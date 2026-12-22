@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bottom bar</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<nav class="app-tabs" aria-label="Sections of the app">
+  <button class="app-tabs__item" aria-current="{{chat}}" onClick="{{openChat}}"><span class="app-tabs__icon"><i class="ic ic-chat"></i></span><span class="t-label-medium" data-str="lab_chat_title">Chat</span></button>
+  <button class="app-tabs__item" aria-current="{{notes}}" onClick="{{openNotes}}"><span class="app-tabs__icon"><i class="ic ic-notes"></i></span><span class="t-label-medium" data-str="lab_consistency_notes">Notes</span></button>
+  <button class="app-tabs__item" aria-current="{{progress}}" onClick="{{openProgress}}"><span class="app-tabs__icon"><i class="ic ic-progress"></i></span><span class="t-label-medium" data-str="lab_home_ia_progress">Progress</span></button>
+  <button class="app-tabs__item" aria-current="{{history}}" onClick="{{openHistory}}"><span class="app-tabs__icon"><i class="ic ic-history"></i></span><span class="t-label-medium" data-str="history">History</span></button>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tab":{"editor":"enum","options":["lab_chat","notes","progress","history"],"default":"lab_chat"},"$preview":{"width":360,"height":80}}'>
+// AppTabs in ui/home/AppTabs.kt. tab: the selected one, by route.
+class Component extends DCLogic {
+  renderVals() {
+    const tab = this.props.tab ?? 'lab_chat';
+    const current = (route) => (route === tab ? 'page' : 'false');
+    const open = (route) => () => LZ.nav.open(route);
+    return {
+      chat: current('lab_chat'), notes: current('notes'), progress: current('progress'), history: current('history'),
+      openChat: open('lab_chat'), openNotes: open('notes'), openProgress: open('progress'), openHistory: open('history'),
+    };
+  }
+}
+</script>
+</body>
+</html>

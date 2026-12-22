@@ -1,0 +1,9 @@
+[
+  {"row": "Components", "boards": [
+    {"file": "Components", "title": "Components", "sources": ["ui/components/Buttons.kt", "ui/components/Content.kt", "ui/components/Disclosure.kt", "ui/components/Field.kt", "ui/components/Sections.kt", "ui/theme/Theme.kt"]}]},
+  {"row": "Bars and language", "boards": [
+    {"file": "AppBar", "title": "Top bar", "sources": ["ui/components/AppNavigation.kt"]},
+    {"file": "AppTabs", "title": "Bottom bar", "sources": ["ui/home/AppTabs.kt"]},
+    {"file": "LanguageSwitch", "title": "Language selector", "sources": ["ui/language/LanguageSwitch.kt", "ui/components/FilterDropdown.kt"]},
+    {"file": "LanguageIcon", "title": "Language icon", "sources": ["ui/language/catalog/LanguageIcon.kt"]}]}
+]

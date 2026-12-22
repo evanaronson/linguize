@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Top bar</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<header class="app-bar">
+  <sc-if value="{{page}}" hint-placeholder-val="{{ true }}">
+    <button class="icon-button icon-button--ink" aria-label="{{backLabel}}" onClick="{{back}}"><i class="ic ic-back"></i></button>
+    <div class="app-bar__title">
+      <h1 class="t-title-large one-line">{{title}}</h1>
+      <sc-if value="{{subtitle}}" hint-placeholder-val="{{ false }}"><p class="t-label-medium muted one-line">{{subtitle}}</p></sc-if>
+    </div>
+  </sc-if>
+  <sc-if value="{{root}}" hint-placeholder-val="{{ false }}">
+    <h1 class="app-bar__title app-bar__title--root" aria-label="Linguize"><i class="ic ic-wordmark"></i></h1>
+  </sc-if>
+  <sc-if value="{{selector}}" hint-placeholder-val="{{ false }}">
+    <dc-import name="LanguageSwitch" hint-size="52px,48px"></dc-import>
+  </sc-if>
+  <sc-if value="{{root}}" hint-placeholder-val="{{ false }}">
+    <button class="icon-button" data-str-label="settings" aria-label="Settings" onClick="{{openSettings}}"><i class="ic ic-settings"></i></button>
+  </sc-if>
+  {{children}}
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"root":{"editor":"boolean","default":true},"title":{"editor":"text","default":"Words"},"subtitle":{"editor":"text","default":""},"selector":{"editor":"boolean","default":false},"onBack":{"editor":null},"$preview":{"width":360,"height":64}}'>
+// AppNavigation in ui/components/AppNavigation.kt. Two kinds: root (a tab: wordmark, language selector, Settings) and a
+// page (Back and its title). selector: a page that keeps the language selector (a note). onBack: overrides going back.
+class Component extends DCLogic {
+  renderVals() {
+    const { title, subtitle, selector, onBack, children } = this.props;
+    const root = this.props.root === true || this.props.root === 'true' || (this.props.root === undefined && title === undefined);
+    return {
+      root, page: !root, title: title ?? '', subtitle: subtitle || null, selector: root || selector === true || selector === 'true',
+      backLabel: LZ.s('back_to', LZ.s('app_name')), back: onBack ?? (() => LZ.nav.back()),
+      openSettings: () => LZ.nav.open('settings'), children: children ?? null,
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Language icon</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<sc-if value="{{flag}}" hint-placeholder-val="{{ true }}"><span class="language-icon" style="width: {{size}}; height: {{size}}"><span class="language-icon__flag" style="background-position: {{flag}}"></span></span></sc-if>
+<sc-if value="{{emblem}}" hint-placeholder-val="{{ false }}"><span class="language-icon" style="width: {{size}}; height: {{size}}"><span class="language-icon__emblem {{emblem}}"></span></span></sc-if>
+<sc-if value="{{auto}}" hint-placeholder-val="{{ false }}"><span class="language-icon language-icon--auto" style="width: {{size}}; height: {{size}}"><i class="ic ic-lang-selector-auto"></i></span></sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"code":{"editor":"text","default":"ca"},"variety":{"editor":"text","default":""},"size":{"editor":"int","default":24},"$preview":{"width":24,"height":24}}'>
+// LanguageIcon in ui/language/catalog/LanguageIcon.kt: a language's flag or emblem, or Linguize's "A" with no code.
+class Component extends DCLogic {
+  renderVals() {
+    const { code, variety } = this.props;
+    const language = code ? LZ.language(code) : null;
+    const named = language?.varieties?.find((it) => it.name === variety);
+    const { flag = null, emblem = null } = named ?? language ?? {};
+    return { flag, emblem, auto: !language, size: `${this.props.size ?? 24}px` };
+  }
+}
+</script>
+</body>
+</html>

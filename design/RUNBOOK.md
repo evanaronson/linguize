@@ -1,0 +1,60 @@
+# The prototypes and their canvas
+
+For a Claude Code session. `design/canvas/` holds a web page for every screen of the app, and
+[Linguize app prototype](https://claude.ai/artifact/KEBVSZQUDfd8bD3VZu1MzP) shows them on a claude.ai Design canvas, where
+they can be clicked through and edited. A canvas can't read or write the repo, so a session moves the files, and only
+when asked: **update** sends the repo to the canvas, **save** brings the canvas to the repo.
+
+The app is the truth. A new idea is tried on the canvas first, saved, then built in Kotlin.
+
+## Once per session
+
+The checks draw boards with the canvas's own runtime, which isn't ours to commit. Read `artifact-type/dc-runtime.js` from
+the canvas (Artifact, `action: "read"`, with `path`) and copy it to `design/.runtime/dc-runtime.js`.
+
+## Update the canvas
+
+1. `python3 scripts/design/generate.py`, then `python3 scripts/design/check_boards.py`.
+2. `node scripts/design/check.cjs` draws every board and fails on errors, missing files and overflow.
+3. `python3 scripts/design/canvas.py prepare` stages the files in `design/.runtime/publish` and prints what changed. If it asks
+   for an upload first (a new font or flag sheet), send that file with `asset: true`, record its id as it says, and run it again.
+4. Check the canvas hasn't been edited since the last time: its newest version is `version` in the record
+   (`design/canvases/reference.json`), or save it first.
+5. Publish in one call: `url` from the record, `root` `design/.runtime/publish`, `file_path` its `project/canvas.json`, and
+   `files` as printed. A file replaced for the first time in a session must be read first (`paths`).
+6. `python3 scripts/design/canvas.py sent`, put the version id the publish answered with in the record as `version`, and commit.
+
+## Save what was changed on the canvas
+
+1. Read the changed files from the canvas: `action: "list"` with `scope: "files"` gives each file's hash; compare with the
+   record, and read those that differ with `paths`. They land in a folder the result names.
+2. `python3 scripts/design/canvas.py pull FOLDER` copies them here. A file changed in both places is merged, and it says
+   where a choice is needed.
+3. Look at `git diff design/`. Tell the owner what changed in plain words, then commit.
+4. Update the canvas, so both hold the same.
+
+## Build a saved design in the app
+
+1. `git diff` of the board is the brief: what moved, which words, which token.
+2. Wording goes in `strings.xml`, colours in `Theme.kt`, sizes in `Dimens.kt`, motion in `Motion.kt`; then the screen, with the
+   components in [docs/components.md](../docs/components.md). `python3 scripts/design/generate.py` carries the first four back here.
+3. Draw the real screen (`ScreenShots`, see [docs/testing.md](../docs/testing.md)) and compare:
+   `python3 scripts/design/diff.py APP.png PROTOTYPE.png OUT.png`. Fix the app until only text smoothing is left.
+
+## After changing a screen in the app
+
+`python3 scripts/design/canvas.py affected` lists the prototypes whose Kotlin source changed since the canvas was last updated.
+Bring those up to date in the same branch, then update the canvas once it's merged. CI can't do this step, as it has no
+Claude; it does fail when generated files are old, a board's wording isn't the app's, or a screen has no board.
+
+## Try something without touching this canvas
+
+Create a Design canvas (Artifact `quickstart`, `intent: "design"`), add `design/canvases/NAME.json` with its `url` and a
+`createdAt` time, and use the same steps with NAME: `canvas.py prepare NAME`. Its first update asks for the fonts and flags.
+
+## Whole-app check
+
+`node scripts/design/crawl.cjs` clicks through the app from Main and lists any screen that can't be reached and any control that
+does nothing.
+
+How a board is built: [BRIEF.md](BRIEF.md).

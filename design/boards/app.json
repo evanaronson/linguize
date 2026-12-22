@@ -1,0 +1,4 @@
+[
+  {"row": "Click through the app", "boards": [
+    {"file": "Main", "title": "Linguize", "sources": ["ui/home/HomeActivity.kt", "ui/home/Navigation.kt"]}]}
+]

@@ -1,0 +1,27 @@
+{
+ "assets": {
+  "fonts/Roboto-Regular.woff2": {
+   "id": "1ab6cbd726e7d005e156b3b11936b5be",
+   "sha256": "b326dbde5d827d026794d96a3fc2531d646abd1ae0457c7655991d20d5354aeb"
+  },
+  "fonts/Roboto-Medium.woff2": {
+   "id": "66f28cdab2e54f4a4f4f8f56c6fca6ea",
+   "sha256": "ea7c7ce0f772deba8e8c50ffb513bb39455dfb305aabe64dba819299f2acd50e"
+  },
+  "fonts/Roboto-Bold.woff2": {
+   "id": "2126c89afdb143b70e11bb022e0f70a8",
+   "sha256": "871460b5b557d000a3403682cff06e2eb9f1301ab9c25db0f1f19852c96ba324"
+  },
+  "fonts/Roboto-Italic.woff2": {
+   "id": "ceaf7028cdffd4c16fdbdfb0bb5bbae9",
+   "sha256": "fc5d2320d43b31f3e7bc184f36e7821cd3888b6ffd9a22944d288bd0f855678e"
+  },
+  "flags.webp": {
+   "id": "630e88ecf6276e8bab0de73568bb6abc",
+   "sha256": "83cbf6939ef48c4179532a85624dc079dc8cc88d30adcb479604310579ff0593"
+  }
+ },
+ "files": {},
+ "url": "https://claude.ai/artifact/KEBVSZQUDfd8bD3VZu1MzP",
+ "createdAt": "2026-12-22T18:14:44Z"
+}

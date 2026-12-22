@@ -13,10 +13,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.evanaronson.linguize.R
 import com.evanaronson.linguize.ui.card.Loading
-import com.evanaronson.linguize.ui.card.Outcome
-import com.evanaronson.linguize.ui.card.ResultSurface
 import com.evanaronson.linguize.ui.components.ButtonKind
+import com.evanaronson.linguize.ui.components.CardMessage
 import com.evanaronson.linguize.ui.components.LinguizeButton
+import com.evanaronson.linguize.ui.components.ResultSurface
 
 /** Shown for the moment between opening and the window getting focus. */
 @Composable
@@ -69,7 +69,7 @@ internal fun ClipboardMessageCard(copied: Copied, onRetry: () -> Unit, modifier:
         else -> R.string.lab_quick_tile_empty to R.string.lab_quick_tile_empty_hint
     }
     ResultSurface(modifier) {
-        Outcome(stringResource(title), stringResource(hint))
+        CardMessage(stringResource(title), stringResource(hint))
         Spacer(Modifier.height(12.dp))
         LinguizeButton(stringResource(R.string.retry), onRetry, ButtonKind.Filled)
     }

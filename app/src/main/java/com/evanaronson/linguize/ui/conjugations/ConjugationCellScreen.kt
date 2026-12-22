@@ -1,7 +1,6 @@
 package com.evanaronson.linguize.ui.conjugations
 
 import com.evanaronson.linguize.ui.components.EvidenceFailureNotice
-import com.evanaronson.linguize.ui.progress.PageLoading
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -22,6 +21,7 @@ import com.evanaronson.linguize.R
 import com.evanaronson.linguize.core.conjugations.Cell
 import com.evanaronson.linguize.core.conjugations.VerbList
 import com.evanaronson.linguize.ui.components.CardNote
+import com.evanaronson.linguize.ui.components.PageLoading
 import com.evanaronson.linguize.ui.components.ScreenColumn
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader

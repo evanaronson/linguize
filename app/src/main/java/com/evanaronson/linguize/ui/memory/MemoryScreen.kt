@@ -62,10 +62,10 @@ import com.evanaronson.linguize.ui.components.RowDivider
 import com.evanaronson.linguize.ui.components.ScreenColumn
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
+import com.evanaronson.linguize.ui.components.SwipeToDelete
 import com.evanaronson.linguize.ui.components.SwitchRow
 import com.evanaronson.linguize.ui.components.shortDate
 import com.evanaronson.linguize.ui.components.uiLocale
-import com.evanaronson.linguize.ui.history.SwipeToDelete
 import com.evanaronson.linguize.ui.theme.Linguize
 
 /**

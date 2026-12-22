@@ -60,6 +60,7 @@ import com.evanaronson.linguize.data.phrasebook.PhraseSource
 import com.evanaronson.linguize.data.phrasebook.PhrasebookStore
 import com.evanaronson.linguize.ui.components.ButtonKind
 import com.evanaronson.linguize.ui.components.ChoiceRow
+import com.evanaronson.linguize.ui.components.EmptyCard
 import com.evanaronson.linguize.ui.components.LinguizeButton
 import com.evanaronson.linguize.ui.components.LinguizeTextField
 import com.evanaronson.linguize.ui.components.ListCard
@@ -70,10 +71,10 @@ import com.evanaronson.linguize.ui.components.ScreenColumn
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
 import com.evanaronson.linguize.ui.components.shortDate
+import com.evanaronson.linguize.ui.components.SwipeToDelete
 import com.evanaronson.linguize.ui.components.uiLocale
 import com.evanaronson.linguize.ui.copyToClipboard
 import com.evanaronson.linguize.ui.history.AppLabels
-import com.evanaronson.linguize.ui.history.SwipeToDelete
 import com.evanaronson.linguize.ui.openExternal
 import com.evanaronson.linguize.ui.text.displayName
 import com.evanaronson.linguize.ui.theme.Linguize
@@ -150,7 +151,7 @@ fun PhrasebookScreen(model: PhrasebookViewModel, language: String?, onOpenCheck:
             }
             when {
                 // Lab, Progress IA: the same empty state as every page Progress opens.
-                current.total == 0 -> com.evanaronson.linguize.ui.progress.EmptyCard(
+                current.total == 0 -> EmptyCard(
                     stringResource(R.string.lab_ia_progress_phrasebook_empty),
                     stringResource(R.string.lab_ia_progress_phrasebook_empty_hint),
                 )

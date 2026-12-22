@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.dp
 import com.evanaronson.linguize.R
 import com.evanaronson.linguize.ui.theme.Linguize
 
+private val WordmarkHeight = 29.dp
+
 /**
  * What the app's top bar shows. There are exactly two kinds, so every page looks the same:
  * a root tab ([Root]: Chat, Notes, Progress, History) has the wordmark on the left and, on
@@ -59,22 +61,17 @@ internal fun AppNavigation(
                 TopBar.Root -> Image(
                     painterResource(R.drawable.wordmark),
                     contentDescription = stringResource(R.string.app_name),
-                    modifier = Modifier.height(29.dp).semantics { heading() },
+                    modifier = Modifier.height(WordmarkHeight).semantics { heading() },
                 )
                 is TopBar.Page -> Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
                     Text(bar.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge)
-                    bar.subtitle?.let {
-                        Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    bar.subtitle?.let { Meta(it, maxLines = 1) }
                 }
             }
         },
         navigationIcon = {
             if (bar is TopBar.Page) {
-                IconButton(onClick = onBack) {
-                    Icon(painterResource(R.drawable.ic_back), contentDescription = stringResource(R.string.back_to, backLabel))
-                }
+                LinguizeIconButton(R.drawable.ic_back, stringResource(R.string.back_to, backLabel), onBack)
             }
         },
         actions = {

@@ -29,12 +29,12 @@ import com.evanaronson.linguize.core.time.SpeedChange
 import com.evanaronson.linguize.core.time.SpeedDirection
 import com.evanaronson.linguize.core.time.SpeedPoint
 import com.evanaronson.linguize.core.time.SpeedTrend
+import com.evanaronson.linguize.ui.components.CardTextPadding
+import com.evanaronson.linguize.ui.components.ChartLegend
 import com.evanaronson.linguize.ui.components.Quiet
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.shortDate
 import com.evanaronson.linguize.ui.components.uiLocale
-import com.evanaronson.linguize.ui.progress.ChartLegend
-import com.evanaronson.linguize.ui.progress.ProgressCardPadding
 import com.evanaronson.linguize.ui.theme.Linguize
 import com.evanaronson.linguize.ui.words.languageLabel
 import java.time.LocalDate
@@ -48,7 +48,7 @@ import java.time.ZoneId
  */
 @Composable
 internal fun SpeedOverTime(trend: SpeedTrend) {
-    SectionCard(contentPadding = ProgressCardPadding) {
+    SectionCard(contentPadding = CardTextPadding) {
         val language = trend.language
         if (language == null || (!trend.hasWriting && !trend.hasReview)) {
             Column(Modifier.semantics(mergeDescendants = true) { }) {

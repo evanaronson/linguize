@@ -29,7 +29,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.evanaronson.linguize.R
 import com.evanaronson.linguize.ui.components.ButtonKind
-import com.evanaronson.linguize.ui.components.DISABLED_ALPHA
 import com.evanaronson.linguize.ui.components.LinguizeButton
 import com.evanaronson.linguize.ui.components.ListCard
 import com.evanaronson.linguize.ui.components.ListRow
@@ -37,6 +36,7 @@ import com.evanaronson.linguize.ui.components.SwitchRow
 import com.evanaronson.linguize.ui.components.shortDate
 import com.evanaronson.linguize.ui.components.uiLocale
 import com.evanaronson.linguize.ui.openExternal
+import com.evanaronson.linguize.ui.theme.Alphas
 
 /** The save-history preference. Data controls belong to the full History page. */
 @Composable
@@ -72,7 +72,7 @@ internal fun HistoryDataCard(settings: SettingsViewModel) {
             ListRow(
                 stringResource(R.string.export),
                 stringResource(if (settings.exporting) R.string.exporting else R.string.export_summary),
-                modifier = if (enabled) Modifier else Modifier.alpha(DISABLED_ALPHA),
+                modifier = if (enabled) Modifier else Modifier.alpha(Alphas.disabled),
                 onClick = if (enabled) settings::exportHistory else null,
             )
         },

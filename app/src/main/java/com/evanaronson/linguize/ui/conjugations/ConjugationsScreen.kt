@@ -43,19 +43,19 @@ import com.evanaronson.linguize.core.conjugations.MonthPoint
 import com.evanaronson.linguize.core.conjugations.VerbList
 import com.evanaronson.linguize.core.morphology.Person
 import com.evanaronson.linguize.ui.components.CardNote
+import com.evanaronson.linguize.ui.components.CardTextPadding
+import com.evanaronson.linguize.ui.components.EmptyCard
 import com.evanaronson.linguize.ui.components.ListRow
+import com.evanaronson.linguize.ui.components.PageLoading
 import com.evanaronson.linguize.ui.components.RowDivider
 import com.evanaronson.linguize.ui.components.ScreenColumn
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
 import com.evanaronson.linguize.ui.components.uiLocale
 import com.evanaronson.linguize.ui.components.Quiet
-import com.evanaronson.linguize.ui.progress.EmptyCard
+import com.evanaronson.linguize.ui.components.StatRow
 import com.evanaronson.linguize.ui.progress.HowItsCounted
-import com.evanaronson.linguize.ui.progress.PageLoading
-import com.evanaronson.linguize.ui.progress.ProgressCardPadding
 import com.evanaronson.linguize.ui.progress.ScopeHeader
-import com.evanaronson.linguize.ui.progress.StatRow
 import com.evanaronson.linguize.ui.language.scopeLanguageName
 import com.evanaronson.linguize.ui.theme.Linguize
 import java.time.format.DateTimeFormatter
@@ -152,7 +152,7 @@ private fun Report(report: ConjugationReport, onOpenCell: (Cell) -> Unit, onOpen
 
 @Composable
 private fun Summary(report: ConjugationReport) {
-    SectionCard(contentPadding = ProgressCardPadding) {
+    SectionCard(contentPadding = CardTextPadding) {
         StatRow(
             stringResource(R.string.lab_ia_progress_stat_of, report.usedGridCells, report.gridCells.size) to stringResource(R.string.lab_ia_progress_stat_forms),
             report.verbs.size.toString() to stringResource(R.string.lab_ia_progress_stat_verbs),

@@ -33,7 +33,6 @@ import com.evanaronson.linguize.history.SessionRecord
 import com.evanaronson.linguize.ui.card.AssumptionList
 import com.evanaronson.linguize.ui.components.ButtonKind
 import com.evanaronson.linguize.ui.components.CardNote
-import com.evanaronson.linguize.ui.components.DISABLED_ALPHA
 import com.evanaronson.linguize.ui.components.LinguizeButton
 import com.evanaronson.linguize.ui.components.ListCard
 import com.evanaronson.linguize.ui.components.ListRow
@@ -51,6 +50,7 @@ import com.evanaronson.linguize.ui.text.titleResource
 import com.evanaronson.linguize.ui.phrasebook.PhraseOrigin
 import com.evanaronson.linguize.ui.phrasebook.ProvidePhraseOrigin
 import com.evanaronson.linguize.ui.time.messageTimeLine
+import com.evanaronson.linguize.ui.theme.Alphas
 
 private val BlockPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp)
 
@@ -227,7 +227,7 @@ private fun DeleteRow(onDelete: () -> Unit, deleting: Boolean) {
             ListRow(
                 stringResource(if (deleting) R.string.deleting_check else R.string.delete_this_check),
                 stringResource(R.string.delete_this_check_summary),
-                modifier = if (deleting) Modifier.alpha(DISABLED_ALPHA) else Modifier,
+                modifier = if (deleting) Modifier.alpha(Alphas.disabled) else Modifier,
                 onClick = if (deleting) null else ({ confirming = true }),
                 onClickLabel = stringResource(R.string.delete),
             )

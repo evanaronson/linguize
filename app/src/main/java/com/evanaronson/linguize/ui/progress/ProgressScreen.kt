@@ -34,6 +34,7 @@ import com.evanaronson.linguize.ui.components.ListCard
 import com.evanaronson.linguize.ui.components.ListRow
 import com.evanaronson.linguize.ui.components.ScreenColumn
 import com.evanaronson.linguize.ui.components.SectionHeader
+import com.evanaronson.linguize.ui.components.Sparkline
 import com.evanaronson.linguize.ui.conjugations.CONJUGATION_LANGUAGES
 import com.evanaronson.linguize.ui.conjugations.ConjugationsViewModel
 import com.evanaronson.linguize.ui.language.LanguageIcon
@@ -41,7 +42,6 @@ import com.evanaronson.linguize.ui.language.LanguageOption
 import com.evanaronson.linguize.ui.language.brandName
 import com.evanaronson.linguize.ui.language.scopeLanguageName
 import com.evanaronson.linguize.ui.patterns.PatternsViewModel
-import com.evanaronson.linguize.ui.patterns.Sparkline
 import com.evanaronson.linguize.ui.patterns.patternsSummary
 import com.evanaronson.linguize.ui.phrasebook.inLanguage
 import com.evanaronson.linguize.ui.time.TimeHeadline

@@ -27,7 +27,6 @@ import androidx.compose.ui.res.stringResource
 import com.evanaronson.linguize.ui.ClipboardText
 import com.evanaronson.linguize.ui.readCopiedText
 import com.evanaronson.linguize.ui.copyToClipboard
-import com.evanaronson.linguize.ui.card.ResultSurface
 import com.evanaronson.linguize.ui.components.ButtonKind
 import com.evanaronson.linguize.ui.components.LinguizeButton
 import com.evanaronson.linguize.data.PopupPosition
@@ -49,6 +48,7 @@ import com.evanaronson.linguize.ui.card.CheckViewModel
 import com.evanaronson.linguize.ui.card.ReplyContextActions
 import com.evanaronson.linguize.ui.components.LanguagePicker
 import com.evanaronson.linguize.ui.components.MenuState
+import com.evanaronson.linguize.ui.components.ResultSurface
 import com.evanaronson.linguize.ui.popup.PopupAppActivity
 import com.evanaronson.linguize.ui.popup.PopupReturn
 import com.evanaronson.linguize.ui.theme.AppTheme

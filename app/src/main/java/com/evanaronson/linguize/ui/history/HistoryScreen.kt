@@ -43,6 +43,7 @@ import com.evanaronson.linguize.ui.components.ScreenColumn
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
 import com.evanaronson.linguize.ui.components.cardSegment
+import com.evanaronson.linguize.ui.components.SwipeToDelete
 import com.evanaronson.linguize.ui.settings.HistoryDataCard
 import com.evanaronson.linguize.ui.settings.HistoryExportEffect
 import com.evanaronson.linguize.ui.settings.SettingsViewModel

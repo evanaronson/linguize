@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -37,6 +35,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.evanaronson.linguize.R
 import com.evanaronson.linguize.ui.motion.Motion
+import com.evanaronson.linguize.ui.theme.Sizes
 import kotlinx.coroutines.delay
 
 /*
@@ -62,7 +61,7 @@ fun rememberDisclosureState(vararg keys: Any?, initiallyExpanded: Boolean = fals
  * trigger whose content is laid out elsewhere (a chip under a chat bubble).
  */
 @Composable
-fun Modifier.disclosureToggle(
+internal fun Modifier.disclosureToggle(
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
     expandLabel: String? = null,
@@ -86,14 +85,14 @@ fun Modifier.disclosureToggle(
  * the state is on the toggle.
  */
 @Composable
-fun DisclosureChevron(expanded: Boolean, modifier: Modifier = Modifier, size: Int = 22) {
+internal fun DisclosureChevron(expanded: Boolean, modifier: Modifier = Modifier) {
     val turn = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     val angle by animateFloatAsState(
         targetValue = turn * if (expanded) -90f else 90f,
         animationSpec = Motion.chevronTurn,
         label = "chevron",
     )
-    Chevron(modifier.rotate(angle), size)
+    Chevron(modifier.rotate(angle))
 }
 
 /**
@@ -131,7 +130,7 @@ fun Disclosure(
             Modifier
                 .fillMaxWidth()
                 .disclosureToggle(expanded, onExpandedChange, expandLabel, collapseLabel)
-                .heightIn(min = 48.dp)
+                .heightIn(min = Sizes.touchTarget)
                 .padding(headerPadding),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -166,15 +165,7 @@ fun Disclosure(
     Disclosure(
         expanded = expanded,
         onExpandedChange = { expanded = it },
-        header = {
-            Column {
-                Text(title, style = MaterialTheme.typography.bodyLarge)
-                if (!summary.isNullOrEmpty()) {
-                    Text(summary, style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        },
+        header = { RowText(title, summary) },
         modifier = modifier,
         expandLabel = expandLabel,
         collapseLabel = collapseLabel,

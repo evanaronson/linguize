@@ -47,9 +47,9 @@ import com.evanaronson.linguize.ui.components.RowDivider
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
 import com.evanaronson.linguize.ui.components.cardSegment
+import com.evanaronson.linguize.ui.components.CardTextPadding
+import com.evanaronson.linguize.ui.components.PageLoading
 import com.evanaronson.linguize.ui.components.uiLocale
-import com.evanaronson.linguize.ui.progress.PageLoading
-import com.evanaronson.linguize.ui.progress.ProgressCardPadding
 import java.util.Locale
 
 /*
@@ -179,7 +179,7 @@ fun ConjugationVerbsScreen(model: ConjugationsViewModel, language: String, cell:
         }
         if (arranged.isEmpty()) {
             item(key = "none") {
-                SectionCard(contentPadding = ProgressCardPadding) { Quiet(stringResource(R.string.lab_conjugations_page_no_match)) }
+                SectionCard(contentPadding = CardTextPadding) { Quiet(stringResource(R.string.lab_conjugations_page_no_match)) }
             }
         }
         itemsIndexed(arranged, key = { _, verb -> verb.lemma }, contentType = { _, _ -> "verb" }) { position, verb ->

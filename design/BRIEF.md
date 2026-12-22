@@ -2,7 +2,7 @@
 
 Every screen of the app exists here as a web page a claude.ai Design canvas can show and edit. `Main.dc.html` is the
 whole app in one phone: it draws each screen's own board and keeps the back stack. The app's source is the truth;
-a screenshot of the real screen is the check.
+the pictures its tests draw are the check.
 
 ## Files
 
@@ -27,6 +27,8 @@ and also to `Main.dc.html`). A screen is `<div class="phone" data-theme="{{theme
   children (`.col`), and `spacedBy(n)` is `gap`.
 - **Colours** only as `var(--on-surface-variant)` and the like, named as in `Theme.kt`. **Text styles** only as
   `t-body-large` and the like. **Icons** `<i class="ic ic-check"></i>`.
+  A size written in an area's css needs its font too: `font-family: var(--font-14); font-size: 14px`. Each size has a copy
+  of Roboto with letters as wide as Android draws them, so lines wrap where the app's do (`scripts/design/fonts.py`).
 - **Wording** comes from the app. Write it as literal text with its resource name, `<span data-str="history">History</span>`,
   so it can be edited on the canvas; `scripts/design/check_boards.py` compares it with `strings.xml`. Text with counts or
   names in it: `LZ.s('name', …)` or `LZ.plural('name', n)` in `renderVals()`. Never write your own UI wording.
@@ -53,9 +55,13 @@ and also to `Main.dc.html`). A screen is `<div class="phone" data-theme="{{theme
 ## Checking
 
     node scripts/design/check.cjs --out design/.runtime/shots WordsScreen "Main?route=words"     loads, and draws at 3x
-    python3 scripts/design/diff.py APP.png PROTOTYPE.png OUT.png --shift 64                       app, prototype, difference
+    node scripts/design/compare.cjs progress        every picture the app's tests drew of an area, against the prototype
+    node scripts/design/compare.cjs words-used      one of them
 
-Look at every board you make, light and dark, beside the app's screenshot of the same state.
+`design/compare/<area>.cjs` gives each of the app's pictures the board that shows it, and the board the data the app's test
+used, so the two must be the same: every text, icon, colour and edge, light and dark. A screen is done when all its pictures
+say "same" and `node scripts/design/crawl.cjs --only <kind>` finds nothing dead. The pictures come from the app's `*ShotsTest`
+classes, in `app/build/screens`.
 
 ## `design/boards/<area>.json`
 

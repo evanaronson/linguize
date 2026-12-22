@@ -2,7 +2,7 @@
    with the rest of the app is in kit.css. */
 
 /* A part on its own board has no .phone around it: the kit's page defaults, for that board only. */
-body:not(:has(.phone)) { background: var(--ground); color: var(--on-surface); font: 16px/24px Roboto, system-ui, sans-serif; letter-spacing: 0.5px; -webkit-font-smoothing: antialiased; }
+body:not(:has(.phone)) { background: var(--ground); color: var(--on-surface); font: 16px/24px var(--font-16); letter-spacing: 0.5px; -webkit-font-smoothing: antialiased; }
 :where(body:not(:has(.phone)) :is(p, h1, h2, h3)) { margin: 0; font: inherit; letter-spacing: inherit; }
 :where(body:not(:has(.phone)) :is(button, input)) { font: inherit; letter-spacing: inherit; color: inherit; }
 :where(body:not(:has(.phone)) button) { appearance: none; border: 0; background: none; padding: 0; margin: 0; text-align: start; cursor: pointer; }

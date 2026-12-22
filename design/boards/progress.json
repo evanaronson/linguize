@@ -69,7 +69,7 @@
   {"row": "Parts of Progress", "boards": [
     {"file": "ProgressBars", "title": "Bars of a week", "sources": ["ui/patterns/PatternsScreen.kt"]},
     {"file": "ProgressHowItsCounted", "title": "How it's counted", "sources": ["ui/progress/ProgressKit.kt"]},
-    {"file": "ProgressEvidenceFailure", "title": "Writing not read", "sources": ["ui/components/EvidenceFailureNotice.kt"]},
+    {"file": "ProgressEvidenceFailure", "title": "Writing not read", "sources": ["ui/components/Status.kt"]},
     {"file": "TimeSpentTotals", "title": "Time of a period", "sources": ["ui/time/TimeSpentScreen.kt"]},
     {"file": "TimeSpentSeries", "title": "Speed, one figure", "sources": ["ui/time/SpeedOverTime.kt"]},
     {"file": "WordsDropdown", "title": "A list filter", "sources": ["ui/components/FilterDropdown.kt"]},

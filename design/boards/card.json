@@ -1,6 +1,6 @@
 [
   {"row": "The check card", "boards": [
-    {"file": "CheckCard", "title": "Check card", "app": "card-fixes-and-rewordings", "sources": ["ui/card/AssessmentDetails.kt", "ui/card/CardActions.kt", "ui/card/ChangeMarkers.kt", "ui/card/CheckViewModel.kt", "ui/card/Clarify.kt", "ui/card/CorrectFeedback.kt", "ui/card/Explanation.kt", "ui/card/HighlightedText.kt", "ui/card/LanguageHint.kt", "ui/card/MeaningLands.kt", "ui/card/ReplyingTo.kt", "ui/card/ResultCard.kt", "ui/card/ReviewContent.kt", "ui/card/ReviewFlowCard.kt", "ui/card/ReviewQueue.kt", "ui/card/StatusViews.kt", "ui/card/TypeToAccept.kt", "ui/card/Understanding.kt", "ui/teachme/TeachMe.kt", "ui/teachme/LessonController.kt", "ui/teachme/LessonTopics.kt", "ui/tonecheck/LandingDetails.kt", "ui/components/KeyboardHint.kt", "ui/phrasebook/PhraseSave.kt", "ui/text/Labels.kt"]},
+    {"file": "CheckCard", "title": "Check card", "app": "card-fixes-and-rewordings", "sources": ["ui/card/AssessmentDetails.kt", "ui/card/CardActions.kt", "ui/card/ChangeMarkers.kt", "ui/card/CheckViewModel.kt", "ui/card/Clarify.kt", "ui/card/CorrectFeedback.kt", "ui/card/Explanation.kt", "ui/card/HighlightedText.kt", "ui/card/LanguageHint.kt", "ui/card/MeaningLands.kt", "ui/card/ReplyingTo.kt", "ui/card/ResultCard.kt", "ui/card/ReviewContent.kt", "ui/card/ReviewFlowCard.kt", "ui/card/ReviewQueue.kt", "ui/components/Status.kt", "ui/card/TypeToAccept.kt", "ui/card/Understanding.kt", "ui/teachme/TeachMe.kt", "ui/teachme/LessonController.kt", "ui/teachme/LessonTopics.kt", "ui/tonecheck/LandingDetails.kt", "ui/components/KeyboardHint.kt", "ui/phrasebook/PhraseSave.kt", "ui/text/Labels.kt"]},
     {"file": "CardLoading", "title": "Checking"},
     {"file": "CardSeveralFixes", "title": "Several fixes"},
     {"file": "CardFixOpen", "title": "A fix opened"},
@@ -13,7 +13,7 @@
     {"file": "CardTyping", "title": "Half typed", "sources": ["ui/card/TypeToAccept.kt", "ui/card/CorrectFeedback.kt"]},
     {"file": "CardTypingOff", "title": "A slip"}]},
   {"row": "Nothing to change, and failures", "boards": [
-    {"file": "CardClean", "title": "Looks good", "sources": ["ui/card/StatusViews.kt", "ui/card/LanguageHint.kt"]},
+    {"file": "CardClean", "title": "Looks good", "sources": ["ui/components/Status.kt", "ui/card/LanguageHint.kt"]},
     {"file": "CardWithheld", "title": "Some suggestions missing"},
     {"file": "CardWrongLanguage", "title": "Another language"},
     {"file": "CardErrors", "title": "Every failure"}]},
@@ -59,7 +59,7 @@
     {"file": "CardReplyingTo", "title": "Replying to", "sources": ["ui/card/ReplyingTo.kt"]},
     {"file": "CardMeaning", "title": "Meaning", "sources": ["ui/card/MeaningLands.kt", "ui/card/Understanding.kt"]},
     {"file": "TeachMe", "title": "A lesson", "sources": ["ui/teachme/TeachMe.kt"]},
-    {"file": "CardFailure", "title": "A failure", "sources": ["ui/card/StatusViews.kt"]},
+    {"file": "CardFailure", "title": "A failure", "sources": ["ui/components/Status.kt"]},
     {"file": "CardRecord", "title": "A past check’s changes", "sources": ["ui/card/ChangeRecord.kt"]},
     {"file": "CardClipboard", "title": "Copied text", "app": "clipboard-popup", "sources": ["menu/ClipboardCards.kt"]},
     {"file": "CardShared", "title": "Shared text", "sources": ["menu/ShareActivity.kt"]},

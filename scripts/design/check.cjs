@@ -42,11 +42,15 @@ const sizeOf = (name) => {
 };
 
 /** Opens one board and returns the page with the problems found so far (the list keeps filling). */
-const open = async (browser, origin, spec, { dark = false, scale = 1 } = {}) => {
+const open = async (browser, origin, spec, { dark = false, scale = 1, height, change } = {}) => {
   const [name, query = ''] = spec.split('?');
-  const context = await browser.newContext({ viewport: sizeOf(name), deviceScaleFactor: scale, locale: 'en-US', timezoneId: 'UTC' });
+  const context = await browser.newContext({ viewport: { ...sizeOf(name), ...(height ? { height } : {}) }, deviceScaleFactor: scale, locale: 'en-US', timezoneId: 'UTC' });
   const page = await context.newPage();
   const problems = [];
+  if (change) await page.route(`**/${name}.dc.html*`, async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: change(await response.text()) });
+  });
   page.on('pageerror', (error) => problems.push(`script error: ${error.message.slice(0, 300)}`));
   page.on('console', (message) => {
     const text = message.text();

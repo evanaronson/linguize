@@ -2,13 +2,13 @@
    composable's own. Shared pieces (buttons, fields, text blocks, disclosures) are in kit.css. */
 
 /* A part of the card on its own board has no .phone around it: the kit's page defaults, for that board only. */
-body:not(:has(.phone)) { background: var(--ground); color: var(--on-surface); font: 16px/24px Roboto, system-ui, sans-serif; letter-spacing: 0.5px; -webkit-font-smoothing: antialiased; }
+body:not(:has(.phone)) { background: var(--ground); color: var(--on-surface); font: 16px/24px var(--font-16); letter-spacing: 0.5px; -webkit-font-smoothing: antialiased; }
 :where(body:not(:has(.phone)) :is(p, h1, h2, h3)) { margin: 0; font: inherit; letter-spacing: inherit; }
 :where(body:not(:has(.phone)) :is(button, input, textarea)) { font: inherit; letter-spacing: inherit; color: inherit; }
 :where(body:not(:has(.phone)) button) { appearance: none; border: 0; background: none; padding: 0; margin: 0; text-align: start; cursor: pointer; }
 
 /* ---- ResultSurface: the card itself ---- */
-.card { position: relative; width: 100%; display: flex; flex-direction: column; border-radius: 24px; background: var(--popup); color: var(--on-surface); font-size: 16px; line-height: 24px; letter-spacing: 0.5px; }
+.card { position: relative; width: 100%; display: flex; flex-direction: column; border-radius: 24px; background: var(--popup); color: var(--on-surface); font-family: var(--font-16); font-size: 16px; line-height: 24px; letter-spacing: 0.5px; }
 .card::after { content: ""; position: absolute; inset: 0; z-index: 2; border: 1px solid var(--outline-variant); border-radius: 24px; pointer-events: none; }
 /* 8 dp of elevation, as Android draws it over the lower half of a screen. */
 .card--floating { box-shadow: var(--shadow-card); }
@@ -23,7 +23,7 @@ body:not(:has(.phone)) { background: var(--ground); color: var(--on-surface); fo
 .card__divider { width: 100%; height: 1px; flex: none; margin: 14px 0; border: 0; background: var(--outline-variant); }
 .card__edge { width: 100%; height: 1px; flex: none; margin: 0; border: 0; background: var(--outline-variant); }
 
-/* ---- StatusViews: Outcome and SuccessLine ---- */
+/* ---- Status.kt: CardMessage and SuccessLine ---- */
 .success-line { display: flex; align-items: center; gap: 8px; }
 .success-line .ic { width: 18px; height: 18px; }
 .success-line--quiet { color: var(--on-surface-variant); }
@@ -236,7 +236,7 @@ body:not(:has(.phone)) { background: var(--ground); color: var(--on-surface); fo
 .chat-app__send:disabled { opacity: 0.38; }
 
 /* Android's own floating toolbar over selected text. */
-.selection { position: absolute; z-index: 15; left: 0; bottom: calc(100% + 6px); max-width: 328px; border-radius: 24px; background: var(--card); box-shadow: var(--shadow-phone); color: var(--on-surface); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0.1px; overflow: hidden; }
+.selection { position: absolute; z-index: 15; left: 0; bottom: calc(100% + 6px); max-width: 328px; border-radius: 24px; background: var(--card); box-shadow: var(--shadow-phone); color: var(--on-surface); font-family: var(--font-14); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0.1px; overflow: hidden; }
 .chat-app__composer .selection { left: 16px; }
 .selection__row { display: flex; padding-inline: 4px; }
 .selection__item { min-height: 48px; padding-inline: 11px; white-space: nowrap; }

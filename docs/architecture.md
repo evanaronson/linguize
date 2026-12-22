@@ -55,6 +55,15 @@ fully qualified references or prove that library dependencies are platform-free;
 those still need review. Update this document and the guard together when a
 real dependency change is needed.
 
+Within `ui`, [ui/motion/Motion.kt](../app/src/main/java/com/evanaronson/linguize/ui/motion/Motion.kt)
+holds every animation the app owns: durations, easings, springs, transitions, and
+the waits timed to them, each named for what it is for. Values are plain constants,
+so a script can read them without running Compose. The same check keeps it that way:
+elsewhere in `ui`, `menu`, and `accessibility`, code may not build an animation spec
+(`tween`, `spring`, and the rest), and `AnimatedVisibility`, `Crossfade`, and
+`animate*AsState` must be given their motion rather than fall back on the library's.
+Timers that aren't motion (Undo, saving, timeouts) stay with their feature.
+
 ## Where behavior belongs
 
 The selection-menu, clipboard/share, accessibility, Notes, and Chat check hosts share

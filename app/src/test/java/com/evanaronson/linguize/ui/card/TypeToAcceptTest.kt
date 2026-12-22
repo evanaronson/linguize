@@ -1,6 +1,7 @@
 package com.evanaronson.linguize.ui.card
 
 import com.evanaronson.linguize.ui.card.TypeToAccept.Progress
+import com.evanaronson.linguize.ui.motion.Motion
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -85,13 +86,13 @@ class TypeToAcceptTest {
     }
 
     @Test fun theChangeSettlesWithinTheHold() {
-        assertTrue("Resolved before it is accepted", SETTLE_MILLIS < CORRECT_HOLD_MILLIS)
-        assertTrue(CORRECT_HOLD_MILLIS in 400L..1000L)
-        assertEquals(1f to 0f, settleStep(0f))
-        val (underline, glow) = settleStep(0.5f)
+        assertTrue("Resolved before it is accepted", Motion.SETTLE_MILLIS < Motion.CORRECT_HOLD_MILLIS)
+        assertTrue(Motion.CORRECT_HOLD_MILLIS in 400L..1000L)
+        assertEquals(1f to 0f, Motion.settleStep(0f))
+        val (underline, glow) = Motion.settleStep(0.5f)
         assertEquals("The mark has let go", 0f, underline, 0f)
         assertEquals("The new words glow", 1f, glow, 0f)
-        assertEquals(0f to 0f, settleStep(1f))
+        assertEquals(0f to 0f, Motion.settleStep(1f))
     }
 
     @Test fun keyboardSpacesDontCountAsWrong() {

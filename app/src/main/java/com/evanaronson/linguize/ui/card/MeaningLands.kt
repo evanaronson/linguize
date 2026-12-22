@@ -1,12 +1,6 @@
 package com.evanaronson.linguize.ui.card
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -30,8 +24,8 @@ import com.evanaronson.linguize.core.CheckResult
 import com.evanaronson.linguize.core.Settled
 import com.evanaronson.linguize.core.lab.Landing
 import com.evanaronson.linguize.ui.components.Disclosure
-import com.evanaronson.linguize.ui.components.DisclosureMotion
 import com.evanaronson.linguize.ui.components.TextBlock
+import com.evanaronson.linguize.ui.motion.Motion
 import com.evanaronson.linguize.ui.tonecheck.LandingDetails
 import com.evanaronson.linguize.ui.tonecheck.overallTitle
 
@@ -167,10 +161,8 @@ private fun MeaningHeader(outline: MeaningOutline, expanded: Boolean) {
             modifier = Modifier.semantics { heading() })
         AnimatedVisibility(
             visible = !expanded,
-            enter = expandVertically(tween(DisclosureMotion.COLLAPSE_MILLIS, easing = FastOutSlowInEasing)) +
-                fadeIn(tween(DisclosureMotion.COLLAPSE_MILLIS)),
-            exit = shrinkVertically(tween(DisclosureMotion.EXPAND_MILLIS, easing = FastOutSlowInEasing)) +
-                fadeOut(tween(DisclosureMotion.EXPAND_MILLIS)),
+            enter = Motion.summaryIn(),
+            exit = Motion.summaryOut(),
         ) {
             Column {
                 if (outline.meaning.isNotBlank()) SummaryLine(outline.meaning, maxLines = 2)

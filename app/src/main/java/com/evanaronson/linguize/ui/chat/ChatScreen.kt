@@ -11,9 +11,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -41,7 +39,7 @@ import com.evanaronson.linguize.ui.card.CardTyping
 import com.evanaronson.linguize.ui.card.CheckViewModel
 import com.evanaronson.linguize.ui.card.LocalCardTyping
 import com.evanaronson.linguize.ui.card.rememberCardTyping
-import com.evanaronson.linguize.ui.components.DisclosureMotion
+import com.evanaronson.linguize.ui.motion.Motion
 import com.evanaronson.linguize.ui.card.Progress
 import androidx.compose.ui.res.stringResource
 import com.evanaronson.linguize.R
@@ -259,7 +257,7 @@ internal fun ConversationAndReview(
         // The share animates, not the height, so the review follows the keyboard as it moves.
         val share by animateFloatAsState(
             if (typing.active) 1f else REVIEW_SHARE,
-            tween(if (typing.active) DisclosureMotion.EXPAND_MILLIS else DisclosureMotion.COLLAPSE_MILLIS, easing = FastOutSlowInEasing),
+            Motion.typingRoom(typing.active),
             label = "reviewShare",
         )
         val reviewMax = maxHeight * share

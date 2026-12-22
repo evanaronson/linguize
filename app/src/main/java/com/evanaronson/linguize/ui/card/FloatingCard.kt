@@ -23,9 +23,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -40,7 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.evanaronson.linguize.R
 import com.evanaronson.linguize.data.PopupPosition
-import com.evanaronson.linguize.ui.components.DisclosureMotion
+import com.evanaronson.linguize.ui.motion.Motion
 
 /**
  * The card floating over a dimmed view of the app the text came from. Tapping
@@ -106,7 +104,7 @@ fun FloatingPopup(
             // change is typed (Type to accept), the card takes the room above the keyboard.
             val share by animateFloatAsState(
                 if (typing.active) 1f else 0.8f,
-                tween(if (typing.active) DisclosureMotion.EXPAND_MILLIS else DisclosureMotion.COLLAPSE_MILLIS, easing = FastOutSlowInEasing),
+                Motion.typingRoom(typing.active),
                 label = "cardShare",
             )
             val cardMaxHeight = maxHeight * share

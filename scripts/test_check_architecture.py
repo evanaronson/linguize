@@ -1,4 +1,4 @@
-"""Regression cases for import parsing and the gate's failure behavior."""
+"""Regression cases for import parsing, the motion rule and the gate's failure behavior."""
 
 from pathlib import Path
 import subprocess
@@ -86,6 +86,70 @@ import android.app.Activity
         count, errors = check(self.repo)
         self.assertEqual(0, count)
         self.assertIn("no Kotlin sources found", errors[0])
+
+    def motion(self, body, relative="ui/card/Example.kt"):
+        """The problems in [body], placed on line 3 of a UI file, without the file's path."""
+        package = ".".join(("com.evanaronson.linguize", *Path(relative).parts[:-1]))
+        self.source(relative, f"package {package}\n\n{body}\n")
+        _, errors = check(self.repo)
+        return [error.split(relative + ":", 1)[1] for error in errors]
+
+    def test_every_raw_animation_spec_is_reported_in_every_ui_layer(self):
+        calls = ("tween(180)", "spring()", "snap<Float>()", "keyframes { durationMillis = 90 }",
+                 "keyframes<Pair<Int, Int>> { }", "TweenSpec<Float>(90)", "SpringSpec<Float>()",
+                 "KeyframesSpec(config)", "infiniteRepeatable(flip)", "androidx.compose.animation.core.tween(180)")
+        for call in calls:
+            with self.subTest(call=call):
+                problem, = self.motion(f"val spec = {call}")
+                self.assertTrue(problem.startswith("3: "), problem)
+                self.assertIn("ui/motion/Motion.kt", problem)
+        self.source("ui/card/Example.kt", "package com.evanaronson.linguize.ui.card\n")
+        for layer in ("menu", "accessibility"):
+            with self.subTest(layer=layer):
+                self.assertEqual(1, len(self.motion("val spec = tween(180)", f"{layer}/Example.kt")))
+                self.source(f"{layer}/Example.kt", f"package com.evanaronson.linguize.{layer}\n")
+
+    def test_the_motion_package_and_the_layers_below_ui_are_exempt(self):
+        self.assertEqual([], self.motion("val flip = tween<Float>(180)", "ui/motion/Motion.kt"))
+        self.assertEqual([], self.motion("fun snap() = snap(1)", "core/Example.kt"))
+
+    def test_specs_in_comments_imports_and_strings_are_not_code(self):
+        self.assertEqual([], self.motion('''import androidx.compose.animation.core.tween
+/* tween(1) /* spring() */ snap() */ // keyframes { }
+val quote = '"' // the string below still starts where it does
+val escaped = "\\" tween(1)"
+val raw = """ "tween(1)" """"
+val name = "a $quote b ${ quote.map { "spring()" } } snap()"'''))
+        self.assertEqual(["3: tween: animation specs belong in ui/motion/Motion.kt; use one by name"],
+                         self.motion('val shown = "in ${ tween(1) }"'))
+
+    def test_names_that_only_look_like_specs_and_other_timers_pass(self):
+        self.assertEqual([], self.motion("fun snap(to: Int) = Unit\nval spring = 1\nsettle.snapTo(0f)\n"
+                                         "delay(UNDO_MS)\nhandler.postDelayed(it, 1500)"))
+
+    def test_animations_left_on_the_library_defaults_are_reported(self):
+        for call, missing in (
+            ("AnimatedVisibility(open) { Text() }", "enter and exit"),
+            ("AnimatedVisibility(visible = open, enter = Motion.expandIn()) { }", "exit"),
+            ("AnimatedVisibility(open, Modifier, Motion.expandIn()) { }", "exit"),
+            ("Crossfade(side, label = f(a, b)) { }", "animationSpec"),
+            ("val a by animateFloatAsState(if (open) 1f else 0f, label = \"a, b\")", "animationSpec"),
+            ("val a by animateValueAsState<Int, V>(1, Int.VectorConverter)", "animationSpec"),
+        ):
+            with self.subTest(call=call):
+                problem, = self.motion(call)
+                self.assertIn(f"without {missing};", problem)
+
+    def test_animations_given_their_motion_pass_by_name_or_position(self):
+        self.assertEqual([], self.motion("""AnimatedVisibility(
+    visible = open == true, // not enter, exit
+    enter = Motion.expandIn(from = Alignment.Top),
+    exit = Motion.collapseOut(),
+) { return@AnimatedVisibility }
+AnimatedVisibility(open, Modifier, Motion.revealIn(), Motion.revealOut()) { }
+Crossfade(side, Modifier.semantics { a = 1 }, animationSpec = Motion.flip) { }
+val a by animateFloatAsState(if (open) f(1, 2) else 0f, Motion.typingRoom(open), label = "a")
+val b by animateValueAsState(1, Int.VectorConverter, Motion.flip)"""))
 
 
 if __name__ == "__main__":

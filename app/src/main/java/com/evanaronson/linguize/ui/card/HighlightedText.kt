@@ -2,10 +2,7 @@ package com.evanaronson.linguize.ui.card
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.runtime.snapshotFlow
@@ -19,7 +16,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
-import com.evanaronson.linguize.ui.components.DisclosureMotion
+import com.evanaronson.linguize.ui.motion.Motion
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.roundToInt
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -186,10 +183,10 @@ fun HighlightedText(
     val settle = remember { Animatable(0f) }
     LaunchedEffect(resolvingIndex != null, resolvingId) {
         settle.snapTo(0f)
-        if (resolvingIndex != null) settle.animateTo(1f, tween(SETTLE_MILLIS, easing = LinearEasing))
+        if (resolvingIndex != null) settle.animateTo(1f, Motion.settle)
     }
     val fading = resolvingId?.takeIf { resolvingIndex != null }?.let { marked.struckBy[it] }
-    val fade = if (fading != null) settleStep(settle.value).first else 1f
+    val fade = if (fading != null) Motion.settleStep(settle.value).first else 1f
 
     // Links keep their identity (and keyboard focus) as the selection moves.
     val currentSelected by rememberUpdatedState(selectedId)
@@ -269,7 +266,7 @@ fun HighlightedText(
     if (typingHere && window != null) lastWindow[0] = window
     val crop by animateFloatAsState(
         if (typingHere && window != null) 1f else 0f,
-        tween(if (typingHere) DisclosureMotion.EXPAND_MILLIS else DisclosureMotion.COLLAPSE_MILLIS, easing = FastOutSlowInEasing),
+        Motion.typingRoom(typingHere),
         label = "typingWindow",
     )
     val windowFade = with(LocalDensity.current) { WINDOW_FADE.toPx() }
@@ -283,7 +280,7 @@ fun HighlightedText(
         if (!typingHere) return@LaunchedEffect
         // Once the panel has opened and the keyboard has settled (and again if it resizes).
         snapshotFlow { ime.getBottom(density) }.collectLatest {
-            frameDelay(EXPAND_MILLIS)
+            Motion.frameDelay(Motion.PANEL_OPENED_WAIT_MILLIS)
             val box = column[0]?.takeIf { it.isAttached } ?: return@collectLatest
             val field = typing.field?.takeIf { it.isAttached } ?: return@collectLatest
             val result = currentLayout ?: return@collectLatest
@@ -366,7 +363,7 @@ fun HighlightedText(
                             index == resolvingIndex -> {
                                 // Typed correctly: the old words fade (above), the mark lets go and
                                 // the new words glow briefly, then settle.
-                                val (underline, glow) = settleStep(settle.value)
+                                val (underline, glow) = Motion.settleStep(settle.value)
                                 drawChangeMark(segments, mark.copy(alpha = mark.alpha * underline), dottedFor(change),
                                     selected = false, tint = tint)
                                 drawChangeMark(newBoxes[index].ifEmpty { segments }, Color.Transparent, false,
@@ -400,7 +397,7 @@ fun HighlightedText(
             val first = !arrived[0]
             arrived[0] = true
             if (shown != null && !(first && selection != null)) {
-                delay(EXPAND_MILLIS)
+                delay(Motion.PANEL_OPENED_WAIT_MILLIS)
                 // While typing, the text and the field are kept in view together instead (above).
                 if (typing?.active != true) explanation.bringIntoView()
             }
@@ -417,7 +414,7 @@ fun HighlightedText(
             // A deletion or spacing change also shows the words around it.
             lastContext[0] = if (shown.needsPanel(text)) shown.context(text) else null
         }
-        AnimatedVisibility(visible = shown != null) {
+        AnimatedVisibility(visible = shown != null, enter = Motion.revealIn(), exit = Motion.revealOut()) {
             val (change, replacement) = lastShown[0] ?: return@AnimatedVisibility
             Column(Modifier.bringIntoViewRequester(explanation)) {
                 Spacer(Modifier.height(8.dp))
@@ -588,29 +585,8 @@ private fun distance(box: LineBox, point: Offset): Float {
 /** How far from a highlight a tap still selects it: roughly a fingertip. */
 private val TOUCH_RADIUS = 24.dp
 
-/** Long enough for the explanation panel's expand animation to finish. */
-private const val EXPAND_MILLIS = 320L
-
-/**
- * Lab, Type to accept: how a correctly typed change resolves in the text, within the hold
- * before it is accepted: the underline fades over the expand time, the soft highlight rises
- * with it, stays, then fades over the expand time again, ending before the accept.
- */
-internal const val SETTLE_MILLIS = 2 * DisclosureMotion.EXPAND_MILLIS + DisclosureMotion.COLLAPSE_MILLIS
-
+/** How strong the highlight of a correctly typed change gets, at its peak ([Motion.settleStep]). */
 private const val SETTLE_GLOW = 0.22f
-
-/** The underline's and the highlight's strength at [progress] (0 to 1) of [SETTLE_MILLIS]. */
-internal fun settleStep(progress: Float): Pair<Float, Float> {
-    val rise = DisclosureMotion.EXPAND_MILLIS.toFloat() / SETTLE_MILLIS
-    val underline = 1f - (progress / rise).coerceIn(0f, 1f)
-    val glow = when {
-        progress < rise -> progress / rise
-        progress < 1f - rise -> 1f
-        else -> ((1f - progress) / rise).coerceIn(0f, 1f)
-    }
-    return underline to glow
-}
 
 /** Lab, Type to accept: a text this long or shorter is shown whole while typing. */
 internal const val TYPING_FULL_LINES = 4

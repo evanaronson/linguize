@@ -96,7 +96,6 @@ Stays something else: the translation flip (replaces in place: same size, same p
 @Composable fun Modifier.disclosureToggle(expanded: Boolean, onExpandedChange: (Boolean) -> Unit,
     expandLabel: String? = null, collapseLabel: String? = null): Modifier
 @Composable fun DisclosureChevron(expanded: Boolean, modifier: Modifier = Modifier, size: Int = 22)
-object DisclosureMotion { EXPAND_MILLIS = 220; COLLAPSE_MILLIS = 160 }
 ```
 
 Use `disclosureToggle` + `DisclosureChevron` when the trigger and the content are laid out apart, such as a chip under a chat bubble. Use `Disclosure` everywhere else.
@@ -111,6 +110,8 @@ Use `disclosureToggle` + `DisclosureChevron` when the trigger and the content ar
 - **Saveable**: state survives rotation and process death (`rememberSaveable` keyed by the item). A restored open section does not scroll.
 
 ## Motion
+
+The values and transitions are in `ui/motion/Motion.kt` (`EXPAND_MILLIS`, `COLLAPSE_MILLIS`, `expandIn`, `collapseOut`, `chevronTurn`).
 
 - Open: grow from the top plus fade in, 220ms, `FastOutSlowInEasing`. Close: shrink plus fade out, 160ms. The chevron turns over the same time.
 - After opening, the card or screen scrolls just enough to show the section (`bringIntoView` on the whole disclosure, so if the content is taller than the viewport the header lands at the top). There is no scroll on restore or on close.

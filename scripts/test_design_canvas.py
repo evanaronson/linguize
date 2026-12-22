@@ -86,6 +86,14 @@ class CanvasTest(unittest.TestCase):
         (self.root / "design/canvas/kit.css").unlink()
         self.assertEqual({"project/Words.dc.html": "project/Words.dc.html", "project/kit.css": None}, self.to_send())
 
+    def test_sent_waits_for_a_commit_that_later_merges_can_compare_with(self):
+        self.words().write_text(board("changed"))
+        with self.assertRaises(SystemExit):
+            canvas.sent("reference")
+        self.commit()
+        canvas.sent("reference")
+        self.assertEqual({}, self.to_send())
+
     def test_a_font_is_sent_by_its_upload_and_asked_for_again_when_it_changes(self):
         self.to_send()
         self.assertIn('url("/_blob/ab12")', (canvas.STAGE / "project/generated/icons.css").read_text())

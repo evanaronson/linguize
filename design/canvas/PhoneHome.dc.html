@@ -42,7 +42,7 @@ body{margin:0}
       </div>
       <button class="phone-home__app t-body-small" onClick="{{openMessages}}"><span class="phone-icon" style="background: var(--secondary-container); color: var(--on-secondary-container)"><i class="ic ic-chat"></i></span><span>Messages</span></button>
     </div>
-    <p class="t-body-small muted" style="padding-top: 20px">Hold Linguize for its shortcuts</p>
+    <p class="t-body-small muted" style="padding-top: 20px">Press and hold Linguize for its shortcuts</p>
   </div>
   <sc-if value="{{held}}" hint-placeholder-val="{{ false }}"><button class="menu-catcher" aria-label="Close" tabindex="-1" onClick="{{letGo}}"></button></sc-if>
   <sc-if value="{{card}}" hint-placeholder-val="{{ false }}"><dc-import name="FloatingCard" from="clipboard" job="{{card.job}}" text="{{card.text}}" session="home-card" on-read="{{read}}" on-close="{{closeCard}}"></dc-import></sc-if>

@@ -23,7 +23,7 @@ the canvas (Artifact, `action: "read"`, with `path`) and copy it to `design/.run
 5. Publish: `url` from the record, `root` `design/.runtime/publish`, `file_path` one of its files, and
    `files` as printed (a line per publish, when there are too many for one). A file replaced for the first time in a session must be read first (`paths`). "write_conflict" with
    nobody editing is claude.ai updating the canvas itself: send the same files again.
-6. `python3 scripts/design/canvas.py sent`, put the version id the publish answered with in the record as `version`, and commit.
+6. Commit, run `python3 scripts/design/canvas.py sent`, put the version id the publish answered with in the record as `version`, and commit that.
 
 ## Save what was changed on the canvas
 

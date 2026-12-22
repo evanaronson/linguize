@@ -135,6 +135,9 @@ def prepare(name):
 
 
 def sent(name):
+    # A later merge compares with what this commit holds.
+    if subprocess.run(["git", "status", "--porcelain", "design/canvas"], cwd=ROOT, capture_output=True, text=True, check=True).stdout:
+        sys.exit("Commit design/canvas first.")
     record = load(name)
     record["commit"] = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
     record["files"] = {path: digest(content) for path, content in canvas_files(record).items()}

@@ -1,4 +1,5 @@
 [
   {"row": "Click through the app", "boards": [
-    {"file": "Main", "title": "Linguize", "sources": ["ui/home/HomeActivity.kt", "ui/home/Navigation.kt"]}]}
+    {"file": "Main", "title": "Linguize", "sources": ["ui/home/HomeActivity.kt", "ui/home/Navigation.kt"]},
+    {"file": "FirstRun", "title": "The first time: no key, nothing written", "sources": ["ui/home/ChatStart.kt"]}]}
 ]

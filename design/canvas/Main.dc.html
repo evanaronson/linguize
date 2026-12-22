@@ -26,6 +26,7 @@
 <script src="data-history.js"></script>
 <script src="data-conjugations.js"></script>
 <script src="data-progress.js"></script>
+<script src="data-new.js"></script>
 </head>
 <body>
 <x-dc>
@@ -72,13 +73,14 @@ body{margin:0}
   <button class="device__home" aria-label="Leave the app: the phone's home screen" onClick="{{goHome}}"></button>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":824}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"newUser":{"editor":"boolean","default":false},"$preview":{"width":360,"height":824}}'>
 // The whole app in one phone. Each route of ui/home/Navigation.kt draws its screen's own board; LZ.nav keeps the back
 // stack, and LZ.store what the writer changed. The bar under the app leaves it for the phone's home screen, where the
 // card over another app starts.
 class Component extends DCLogic {
   constructor(props) {
     super(props);
+    if (props.newUser === true || props.newUser === 'true') LZ.newUser();
     LZ.nav.startApp(['lab_chat']);
     this.node = null;
     this.device = (node) => { this.node = node; };

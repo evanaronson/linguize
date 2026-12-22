@@ -56,14 +56,14 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The cards over other apps: the popup around them, the clipboard's and Understand's. See [StateShots]. */
+/** The cards over other apps: the popup around them, the clipboard's and Understand's. See [ScreenShots]. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PopupShotsTest {
     private val typeToAccept = TypeToAcceptPreferences(ApplicationProvider.getApplicationContext<Context>())
 
-    @get:Rule val names: TestRule = AppLanguageNames()
+    @get:Rule val names: TestRule = CatalogNames()
 
     @After fun tearDown() { typeToAccept.enabled = false }
 
@@ -85,23 +85,23 @@ class PopupShotsTest {
         FloatingCard(live.state, live.actions, {}, {}, position, header)
     }
 
-    @Test fun atTheBottom() = StateShots.draw("popup-bottom") { Popup(header = { Picker(null) }) }
-    @Test fun inTheMiddle() = StateShots.draw("popup-middle") { Popup(PopupPosition.Middle, { Picker(Language.Catalan) }) }
-    @Test fun atTheTop() = StateShots.draw("popup-top") { Popup(PopupPosition.Top, { Picker(Language.Spanish) }) }
+    @Test fun atTheBottom() = ScreenShots.draw("popup-bottom") { Popup(header = { Picker(null) }) }
+    @Test fun inTheMiddle() = ScreenShots.draw("popup-middle") { Popup(PopupPosition.Middle, { Picker(Language.Catalan) }) }
+    @Test fun atTheTop() = ScreenShots.draw("popup-top") { Popup(PopupPosition.Top, { Picker(Language.Spanish) }) }
 
-    @Test fun loading() = StateShots.draw("popup-loading") {
+    @Test fun loading() = ScreenShots.draw("popup-loading", frames = 80) {
         Popup(header = { Picker(null) }) { LiveCard(CardState.Loading(CardSamples.TEXT)) }
     }
 
-    @Test fun longCard() = StateShots.draw("popup-long-card", after = { it.pressLabelled(it.string(R.string.lab_meaning_lands_show)) }) {
+    @Test fun longCard() = ScreenShots.draw("popup-long-card", after = { it.pressLabelled(it.string(R.string.lab_meaning_lands_show)) }) {
         Popup(header = { Picker(null) }) { LiveCard(CardState.Done(request)) }
     }
 
-    @Test fun pickingALanguage() = StateShots.draw("popup-language-menu", after = { it.pressPicker() }) {
+    @Test fun pickingALanguage() = ScreenShots.draw("popup-language-menu", after = { it.pressPicker() }) {
         Popup(PopupPosition.Middle, { Picker(null) })
     }
 
-    @Test fun anotherLanguagePicked() = StateShots.draw("popup-language-picked", after = { it.pressPicker(); it.press("Catalan") }) {
+    @Test fun anotherLanguagePicked() = ScreenShots.draw("popup-language-picked", after = { it.pressPicker(); it.press("Catalan") }) {
         Popup(PopupPosition.Middle, { Picker(null) })
     }
 
@@ -129,13 +129,13 @@ class PopupShotsTest {
 
     private fun OwnComposition.pressVoice() = pressEnding(string(R.string.lab_app_voice_chip_description, ""))
 
-    @Test fun voiceOfTheApp() = StateShots.draw("popup-voice") { Popup(header = { Picker(null); Voice() }) }
+    @Test fun voiceOfTheApp() = ScreenShots.draw("popup-voice") { Popup(header = { Picker(null); Voice() }) }
 
-    @Test fun voiceMenu() = StateShots.draw("popup-voice-menu", after = { it.pressVoice() }) {
+    @Test fun voiceMenu() = ScreenShots.draw("popup-voice-menu", after = { it.pressVoice() }) {
         Popup(PopupPosition.Top, { Picker(null); Voice() })
     }
 
-    @Test fun voiceChosen() = StateShots.draw("popup-voice-chosen",
+    @Test fun voiceChosen() = ScreenShots.draw("popup-voice-chosen",
         after = { it.pressVoice(); it.press(R.string.writing_register_casual); it.pressVoice() }) {
         Popup(PopupPosition.Top, { Picker(null); Voice() })
     }
@@ -144,7 +144,7 @@ class PopupShotsTest {
 
     @Test fun typing() {
         typeToAccept.enabled = true
-        StateShots.draw("popup-typing", after = { it.focus(); it.keyboard(); it.type("cin") }) {
+        ScreenShots.draw("popup-typing", after = { it.focus(); it.keyboard(); it.type("cin") }) {
             Popup(header = { Picker(null) }) { LiveCard(CardState.Done(reviewed(rewording, fix))) }
         }
     }
@@ -157,7 +157,7 @@ class PopupShotsTest {
 
     private val copied = "Et va bé si quedem dissabte a les cinc a la plaça de la Vila? Porto el pastís."
 
-    @Test fun clipboard() = StateShots.draw("clipboard-cards", height = 1300) {
+    @Test fun clipboard() = ScreenShots.draw("clipboard-cards", height = 1300, frames = 80) {
         Stack { modifier ->
             ReadingClipboardCard(modifier)
             ChooseClipboardJobCard(copied, {}, {}, modifier)
@@ -166,7 +166,7 @@ class PopupShotsTest {
         }
     }
 
-    @Test fun clipboardPopup() = StateShots.draw("clipboard-popup") {
+    @Test fun clipboardPopup() = ScreenShots.draw("clipboard-popup") {
         FloatingPopup({}, {}) { modifier -> ChooseClipboardJobCard(copied, {}, {}, modifier) }
     }
 
@@ -177,7 +177,7 @@ class PopupShotsTest {
         UnderstandingNote("la plaça de la Vila", "The square by the town hall."),
     ))
 
-    @Test fun understandWaiting() = StateShots.draw("understand-waiting") {
+    @Test fun understandWaiting() = ScreenShots.draw("understand-waiting", frames = 80) {
         Stack { modifier ->
             UnderstandCard(UnderstandState.ReadingClipboard, {}, modifier)
             UnderstandCard(UnderstandState.Loading(copied), {}, modifier)
@@ -186,25 +186,25 @@ class PopupShotsTest {
         }
     }
 
-    @Test fun understandDone() = StateShots.draw("understand-done", height = 1100) {
+    @Test fun understandDone() = ScreenShots.draw("understand-done", height = 1100) {
         Stack { modifier ->
             UnderstandCard(UnderstandState.Done(copied, understood), {}, modifier)
             UnderstandCard(UnderstandState.Done(copied, understood.copy(notes = emptyList())), {}, modifier, onBackToCheck = {})
         }
     }
 
-    @Test fun understandFailed() = StateShots.draw("understand-failed") {
+    @Test fun understandFailed() = ScreenShots.draw("understand-failed") {
         Stack { modifier ->
             UnderstandCard(UnderstandState.Failed(copied, CheckFailure(CheckFailure.Reason.Offline)), {}, modifier)
             UnderstandCard(UnderstandState.Failed(copied, CheckFailure(CheckFailure.Reason.NoKey)), {}, modifier, onOpenSettings = {}, onBackToCheck = {})
         }
     }
 
-    @Test fun understandPopup() = StateShots.draw("understand-popup") {
+    @Test fun understandPopup() = ScreenShots.draw("understand-popup") {
         FloatingPopup({}, {}) { modifier -> UnderstandCard(UnderstandState.Done(copied, understood), {}, modifier, onBackToCheck = {}) }
     }
 
-    @Test fun copiedTextOffered() = StateShots.draw("popup-understand-copied") {
+    @Test fun copiedTextOffered() = ScreenShots.draw("popup-understand-copied") {
         val live = remember { LiveCard(CardState.Done(reviewed(fix))) }
         FloatingPopup({}, {}) { modifier -> ResultCard(live.state, live.actions, modifier, onUnderstandCopiedText = {}) }
     }

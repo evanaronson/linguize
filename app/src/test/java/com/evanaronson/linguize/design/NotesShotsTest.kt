@@ -16,9 +16,6 @@ import com.evanaronson.linguize.QUESTION_VERDICT
 import com.evanaronson.linguize.data.write.WriteDraft
 import com.evanaronson.linguize.data.write.WriteDraftStore
 import com.evanaronson.linguize.design.ScreenShots.PHONE
-import com.evanaronson.linguize.design.ShotTools.PerTheme
-import com.evanaronson.linguize.design.ShotTools.press
-import com.evanaronson.linguize.design.ShotTools.until
 import com.evanaronson.linguize.fakeChecker
 import com.evanaronson.linguize.history.CheckHistory
 import com.evanaronson.linguize.history.HistoryEnvironment

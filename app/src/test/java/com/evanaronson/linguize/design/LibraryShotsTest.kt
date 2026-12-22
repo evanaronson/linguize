@@ -24,12 +24,6 @@ import com.evanaronson.linguize.data.phrasebook.PhraseDraft
 import com.evanaronson.linguize.data.phrasebook.PhraseSource
 import com.evanaronson.linguize.data.phrasebook.PhrasebookStore
 import com.evanaronson.linguize.design.ScreenShots.PHONE
-import com.evanaronson.linguize.design.ShotTools.PerTheme
-import com.evanaronson.linguize.design.ShotTools.press
-import com.evanaronson.linguize.design.ShotTools.showWindows
-import com.evanaronson.linguize.design.ShotTools.type
-import com.evanaronson.linguize.design.ShotTools.until
-import com.evanaronson.linguize.design.ShotTools.untilShown
 import com.evanaronson.linguize.history.HistoryStore
 import com.evanaronson.linguize.history.Origin
 import com.evanaronson.linguize.history.SessionSummary
@@ -136,7 +130,7 @@ class LibraryShotsTest {
         val named = saved.any { it.app != null && (language == null || it.language == language) }
         ScreenShots.draw(name, height, after = {
             // The app's name is looked up off the main thread.
-            if (named) it.untilShown("From a rewording, WhatsApp")
+            if (named) it.await("From a rewording, WhatsApp")
             it.after(shown.now)
         }) { PhrasebookScreen(shown.take().model, language, onOpenCheck = {}) }
     }
@@ -159,9 +153,9 @@ class LibraryShotsTest {
 
     @Test fun phraseAdded() = phrasebook("phrasebook-adding-filled", height = 1500) {
         press("Add phrase")
-        type("ens veiem", field = 1)
-        type("fins després", field = 2)
-        type("See you", field = 3)
+        type("ens veiem", index = 1)
+        type("fins després", index = 2)
+        type("See you", index = 3)
         press("Spanish")
     }
 
@@ -223,6 +217,7 @@ class LibraryShotsTest {
         facts: List<Fact> = this.facts.take(3),
         on: Boolean = true,
         height: Int = PHONE,
+        windows: Int = 0,
         prepare: Memory.() -> Unit = {},
         after: OwnComposition.(Memory) -> Unit = {},
     ) {
@@ -234,7 +229,7 @@ class LibraryShotsTest {
             }
             Memory(file, keep(MemoryViewModel(store, Dispatchers.Unconfined))).apply(prepare)
         }
-        ScreenShots.draw(name, height, after = { it.after(shown.now) }) { MemoryScreen(shown.take().model) }
+        ScreenShots.draw(name, height, windows = windows, after = { it.after(shown.now) }) { MemoryScreen(shown.take().model) }
     }
 
     @Test fun memoryEmpty() = memory("memory-empty", emptyList())
@@ -243,10 +238,10 @@ class LibraryShotsTest {
 
     @Test fun memoryList() = memory("memory-list", facts, height = 1400)
 
-    @Test fun factOpen() = memory("memory-open") { press("Has a dog") }
+    @Test fun factOpen() = memory("memory-open") { pressStarting("Has a dog") }
 
     @Test fun factEditing() = memory("memory-editing", height = 1200) {
-        press("Has a dog")
+        pressStarting("Has a dog")
         press("Edit")
     }
 
@@ -275,10 +270,7 @@ class LibraryShotsTest {
 
     @Test fun factDeleted() = memory("memory-deleted") { it.model.delete("typed") }
 
-    @Test fun memoryForgetDialog() = memory("memory-forget-dialog") {
-        press("Forget everything")
-        showWindows()
-    }
+    @Test fun memoryForgetDialog() = memory("memory-forget-dialog", windows = 1) { press("Forget everything") }
 
     @Test fun memoryLoadFailed() {
         val model = keep(MemoryViewModel(MemoryStore(folder.newFolder()), Dispatchers.Unconfined))
@@ -346,7 +338,7 @@ class LibraryShotsTest {
     @Test fun appVoiceList() = appsWithRules().let { voice -> ScreenShots.draw("app-voice-list") { AppVoiceListScreen(voice.take()) {} } }
 
     @Test fun appVoiceResetDialog() = appsWithRules().let { voice ->
-        ScreenShots.draw("app-voice-reset-dialog", after = { it.press("Reset all rules"); it.showWindows() }) { AppVoiceListScreen(voice.take()) {} }
+        ScreenShots.draw("app-voice-reset-dialog", windows = 1, after = { it.press("Reset all rules") }) { AppVoiceListScreen(voice.take()) {} }
     }
 
     @Test fun appVoiceWithoutARule() = voice(listOf(WHATSAPP)).let { voice ->
@@ -379,9 +371,9 @@ class LibraryShotsTest {
 
     @Test fun chipForThisCheck() = chip("this-check", { chooseRegister(WritingRegister.Formal) })
 
-    @Test fun chipMenu() = chip("menu") { press("Casual, WhatsApp rule") }
+    @Test fun chipMenu() = chip("menu") { pressStarting("Casual, WhatsApp rule") }
 
-    @Test fun chipMenuForThisCheck() = chip("menu-this-check", { chooseRegister(WritingRegister.Formal) }) { press("Formal, this check") }
+    @Test fun chipMenuForThisCheck() = chip("menu-this-check", { chooseRegister(WritingRegister.Formal) }) { pressStarting("Formal, this check") }
 
     private companion object {
         /** March 3, 2024: another year than today's, so a date is always written the same. */

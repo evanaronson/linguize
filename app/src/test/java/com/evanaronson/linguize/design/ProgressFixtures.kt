@@ -1,23 +1,6 @@
 package com.evanaronson.linguize.design
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Canvas
-import android.graphics.Rect
-import android.os.Looper
-import android.view.PixelCopy
-import android.view.View
-import android.view.ViewGroup
-import android.view.WindowManager
-import android.view.inspector.WindowInspector
-import androidx.compose.ui.node.RootForTest
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsNode
-import androidx.compose.ui.semantics.SemanticsOwner
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
-import androidx.core.view.children
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
@@ -29,14 +12,10 @@ import com.evanaronson.linguize.core.corpus.CorpusSource
 import com.evanaronson.linguize.core.corpus.Lemmatizer
 import com.evanaronson.linguize.core.corpus.Span
 import com.evanaronson.linguize.core.corpus.Utterance
-import com.evanaronson.linguize.core.language.LanguageNames
-import com.evanaronson.linguize.core.language.Languages
 import com.evanaronson.linguize.core.morphology.Morphology
 import com.evanaronson.linguize.core.morphology.MorphologyLemmatizer
 import com.evanaronson.linguize.data.lab.ExplanationStore
 import com.evanaronson.linguize.data.lab.SavedExplanation
-import com.evanaronson.linguize.data.language.CatalogLanguageNames
-import com.evanaronson.linguize.data.language.LanguageCatalogAsset
 import com.evanaronson.linguize.data.vocabgaps.BundledDecks
 import com.evanaronson.linguize.data.vocabgaps.VocabGapsStore
 import com.evanaronson.linguize.history.HistoryStore
@@ -48,7 +27,6 @@ import com.evanaronson.linguize.llm.GenerationRequest
 import com.evanaronson.linguize.llm.Provider
 import com.evanaronson.linguize.llm.ProviderClient
 import com.evanaronson.linguize.llm.lab.PatternsPrompt
-import com.evanaronson.linguize.testing.OwnComposition
 import com.evanaronson.linguize.ui.conjugations.ConjugationsViewModel
 import com.evanaronson.linguize.ui.patterns.PatternsViewModel
 import com.evanaronson.linguize.ui.words.WordsViewModel
@@ -60,7 +38,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.rules.ExternalResource
 import org.junit.rules.TemporaryFolder
-import org.robolectric.Shadows.shadowOf
 
 /**
  * What the pictures of Progress and the pages it opens have in common: one writer's sample
@@ -158,20 +135,6 @@ internal object Writing {
     }
 }
 
-/** Names languages from the bundled catalog, as the app does, whatever an earlier test left. */
-internal class CatalogNames : ExternalResource() {
-    private lateinit var previous: LanguageNames
-
-    override fun before() {
-        previous = Languages.names
-        Languages.names = CatalogLanguageNames { LanguageCatalogAsset.get(ApplicationProvider.getApplicationContext()) }
-    }
-
-    override fun after() {
-        Languages.names = previous
-    }
-}
-
 /**
  * The real view models over sample data. Their background work runs in place, so what is drawn
  * depends only on the frames sent. Everything made here is cleared when the test ends.
@@ -245,64 +208,4 @@ internal class ProgressModels : ExternalResource() {
         private fun bundled(asset: String) =
             ApplicationProvider.getApplicationContext<Context>().assets.open(asset).bufferedReader().use { it.readText() }
     }
-}
-
-/**
- * Lays the content out again, which [OwnComposition.settle] leaves until something is drawn.
- * Until then a lazy list has no rows to find, and a menu, not knowing where to open, is invisible.
- */
-internal fun OwnComposition.layOut() {
-    view.getChildAt(0).requestLayout()
-    settle(2)
-}
-
-/** The window open over the activity's, a menu's or a dialog's, if there is one. */
-internal fun OwnComposition.windowAbove(): View? = WindowInspector.getGlobalWindowViews().lastOrNull { it !== view.rootView }
-
-/** A picture of [window] alone; [ScreenShots] takes only the activity's. */
-internal fun pictureOf(window: View): Bitmap {
-    val picture = Bitmap.createBitmap(window.width, window.height, Bitmap.Config.ARGB_8888)
-    var result = -1
-    val request = PixelCopy.Request.Builder.ofWindow(window).setDestinationBitmap(picture)
-        .setSourceRect(Rect(0, 0, window.width, window.height)).build()
-    PixelCopy.request(request, { it.run() }) { result = it.status }
-    shadowOf(Looper.getMainLooper()).idle()
-    check(result == PixelCopy.SUCCESS) { "PixelCopy failed: $result" }
-    return picture
-}
-
-/**
- * Has [draw] draw the picture called [name] with a menu open, and paints the menu's own window
- * over it, where it sits. [draw] calls what it is given once the menu is open.
- */
-internal fun withMenu(name: String, draw: (opened: (OwnComposition) -> Unit) -> Unit) {
-    val menus = mutableListOf<Pair<Bitmap, WindowManager.LayoutParams>>()
-    draw { compose ->
-        val window = checkNotNull(compose.windowAbove()) { "No menu" }
-        menus += pictureOf(window) to window.layoutParams as WindowManager.LayoutParams
-    }
-    for ((theme, menu) in listOf("light", "dark").zip(menus)) {
-        val file = File("build/screens/$name-$theme.png")
-        val screen = BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inMutable = true })
-        Canvas(screen).drawBitmap(menu.first, menu.second.x.toFloat(), menu.second.y.toFloat(), null)
-        file.outputStream().use { screen.compress(Bitmap.CompressFormat.PNG, 100, it) }
-    }
-}
-
-/** Presses the control whose text or spoken label starts with [label], in the open menu if there is one. */
-internal fun OwnComposition.press(label: String) {
-    layOut()
-    fun flatten(node: SemanticsNode): List<SemanticsNode> = listOf(node) + node.children.flatMap(::flatten)
-    fun owner(view: View): SemanticsOwner? = (view as? RootForTest)?.semanticsOwner
-        ?: (view as? ViewGroup)?.children?.firstNotNullOfOrNull(::owner)
-    val shown = windowAbove()?.let { flatten(checkNotNull(owner(it)).rootSemanticsNode) } ?: nodes()
-    val node = shown.firstOrNull { node ->
-        val said = node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() +
-            node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }
-        said.any { it.startsWith(label) } && node.config.getOrNull(SemanticsActions.OnClick) != null
-    }
-    checkNotNull(node) { "Nothing to press called $label" }.config[SemanticsActions.OnClick].action!!.invoke()
-    settle(2)
-    layOut()
-    settle(40)
 }

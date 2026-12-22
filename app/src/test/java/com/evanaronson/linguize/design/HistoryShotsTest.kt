@@ -23,11 +23,6 @@ import com.evanaronson.linguize.core.time.MessageTime
 import com.evanaronson.linguize.data.KeyStatus
 import com.evanaronson.linguize.data.phrasebook.PhrasebookStore
 import com.evanaronson.linguize.design.ScreenShots.PHONE
-import com.evanaronson.linguize.design.ShotTools.PerTheme
-import com.evanaronson.linguize.design.ShotTools.act
-import com.evanaronson.linguize.design.ShotTools.press
-import com.evanaronson.linguize.design.ShotTools.showWindows
-import com.evanaronson.linguize.design.ShotTools.until
 import com.evanaronson.linguize.history.Decision
 import com.evanaronson.linguize.history.HistoryCursor
 import com.evanaronson.linguize.history.HistoryPage
@@ -151,6 +146,7 @@ class HistoryShotsTest {
         /** How many checks are kept, for the card at the end; it isn't there without any. */
         kept: Int = 0,
         loads: Boolean = true,
+        windows: Int = 0,
         before: (Shown) -> Unit = {},
         after: OwnComposition.(Shown) -> Unit = {},
     ) {
@@ -173,7 +169,7 @@ class HistoryShotsTest {
                 before(it)
             }
         }
-        ScreenShots.draw(name, height, after = { it.after(shown.now) }) {
+        ScreenShots.draw(name, height, windows = windows, after = { it.after(shown.now) }) {
             val now = shown.take()
             HistoryScreen(now.history, now.settings, historyOn, onOpen = {}, onOpenSettings = {}, language = language())
         }
@@ -195,10 +191,7 @@ class HistoryShotsTest {
 
     @Test fun nothingInTheLanguage() = list("history-list-language-empty", language = { "fr" }, height = PHONE, kept = 1)
 
-    @Test fun sourceMenu() = list("history-source-menu", height = PHONE) {
-        press(ALL_SOURCES)
-        showWindows()
-    }
+    @Test fun sourceMenu() = list("history-source-menu", height = PHONE, windows = 1) { press(ALL_SOURCES) }
 
     @Test fun oneApp() = list("history-source-app", height = PHONE) {
         press(ALL_SOURCES)
@@ -264,9 +257,8 @@ class HistoryShotsTest {
         }
     }
 
-    @Test fun deleteAllDialog() = list("history-delete-all-dialog", Saved({ HistoryPage(messages.take(3), null) }), PHONE, kept = 3) {
+    @Test fun deleteAllDialog() = list("history-delete-all-dialog", Saved({ HistoryPage(messages.take(3), null) }), PHONE, kept = 3, windows = 1) {
         press("Delete all")
-        showWindows()
     }
 
     @Test fun exporting() {
@@ -313,6 +305,7 @@ class HistoryShotsTest {
         chat: ChatThreadInfo? = null,
         time: MessageTime? = null,
         delete: suspend () -> Boolean = { true },
+        windows: Int = 0,
         after: OwnComposition.(SessionViewModel) -> Unit = {},
     ) {
         val history = object : HistoryStore by SqliteHistoryStore(app, "unused") {
@@ -325,7 +318,7 @@ class HistoryShotsTest {
                 if (detail != null) until("the check") { it.page != SessionPage.Loading }
             }
         }
-        ScreenShots.draw(name, height, after = { it.after(shown.now) }) {
+        ScreenShots.draw(name, height, windows = windows, after = { it.after(shown.now) }) {
             CompositionLocalProvider(LocalMessageTimes provides MessageTimes { time }) {
                 SessionScreen(shown.take(), onDeleted = {}, onOpenConversation = {})
             }
@@ -333,8 +326,8 @@ class HistoryShotsTest {
     }
 
     private fun page(name: String, detail: SessionDetail, height: Int = 1100, chat: ChatThreadInfo? = null, time: MessageTime? = null,
-        delete: suspend () -> Boolean = { true }, after: OwnComposition.(SessionViewModel) -> Unit = {}) =
-        page(name, SessionDetailResult.Found(detail), height, chat, time, delete, after)
+        delete: suspend () -> Boolean = { true }, windows: Int = 0, after: OwnComposition.(SessionViewModel) -> Unit = {}) =
+        page(name, SessionDetailResult.Found(detail), height, chat, time, delete, windows, after)
 
     @Test fun pageLoading() = page("history-check-loading", null as SessionDetailResult?, PHONE)
 
@@ -345,9 +338,9 @@ class HistoryShotsTest {
     @Test fun pageAccepted() = page("history-check-accepted", accepted(),
         time = MessageTime(80_000, writingEstimated = false, reviewMs = 35_000))
 
-    @Test fun pageFixOpen() = page("history-check-fix-open", accepted(), 1400) { act("Why amigo") }
+    @Test fun pageFixOpen() = page("history-check-fix-open", accepted(), 1400) { act("Why amigo becomes amigos") }
 
-    @Test fun pageRewordingOpen() = page("history-check-rewording-open", accepted(), 1400) { act("Why al cine") }
+    @Test fun pageRewordingOpen() = page("history-check-rewording-open", accepted(), 1400) { act("Why al cine becomes a ver una película") }
 
     @Test fun pageMeaningOpen() = page("history-check-meaning-open",
         accepted(settled = listOf(Settled("When", "Yesterday evening"), Settled.meaning("We watched a film together."))), 1800) {
@@ -404,10 +397,7 @@ class HistoryShotsTest {
 
     @Test fun pageListedOpen() = page("history-check-listed-open", damaged(), 1400) { press("Remove yo") }
 
-    @Test fun pageDeleteDialog() = page("history-check-delete-dialog", accepted()) {
-        press("Delete this check")
-        showWindows()
-    }
+    @Test fun pageDeleteDialog() = page("history-check-delete-dialog", accepted(), windows = 1) { press("Delete this check") }
 
     @Test fun pageDeleting() = page("history-check-deleting", accepted(), delete = { awaitCancellation() }) { it.delete() }
 

@@ -52,12 +52,12 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The chat's list, messages and composer in every state. Whole conversations: ChatScreenShotsTest. See [StateShots]. */
+/** The chat's list, messages and composer in every state. Whole conversations: ChatScreenShotsTest. See [ScreenShots]. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ChatShotsTest {
-    @get:Rule val names: TestRule = AppLanguageNames()
+    @get:Rule val names: TestRule = CatalogNames()
 
     // The list.
 
@@ -67,28 +67,28 @@ class ChatShotsTest {
         ConversationList(conversations, language, listOf(LanguageOption("ca"), LanguageOption("es", "Mexican")), people, {}, { _, _ -> }, {},
             { _, _ -> }, {}, needsKey)
 
-    @Test fun list() = StateShots.draw("chat-list") { Conversations() }
-    @Test fun listInOneLanguage() = StateShots.draw("chat-list-one-language") { Conversations(ChatSamples.list.take(1), "ca") }
-    @Test fun listEmpty() = StateShots.draw("chat-list-empty") { Conversations(emptyList()) }
-    @Test fun listEmptyInOneLanguage() = StateShots.draw("chat-list-empty-language") { Conversations(emptyList(), "ca") }
-    @Test fun listWithoutAKey() = StateShots.draw("chat-list-no-key") { Conversations(ChatSamples.list.take(2), needsKey = true) }
+    @Test fun list() = ScreenShots.draw("chat-list") { Conversations() }
+    @Test fun listInOneLanguage() = ScreenShots.draw("chat-list-one-language") { Conversations(ChatSamples.list.take(1), "ca") }
+    @Test fun listEmpty() = ScreenShots.draw("chat-list-empty") { Conversations(emptyList()) }
+    @Test fun listEmptyInOneLanguage() = ScreenShots.draw("chat-list-empty-language") { Conversations(emptyList(), "ca") }
+    @Test fun listWithoutAKey() = ScreenShots.draw("chat-list-no-key") { Conversations(ChatSamples.list.take(2), needsKey = true) }
 
     private fun OwnComposition.pressMore() = press(R.string.lab_chat_more, "Plans for Saturday")
 
-    @Test fun rowMenu() = StateShots.draw("chat-list-menu", windows = 1, after = { it.pressMore() }) { Conversations() }
+    @Test fun rowMenu() = ScreenShots.draw("chat-list-menu", windows = 1, after = { it.pressMore() }) { Conversations() }
 
-    @Test fun rename() = StateShots.draw("chat-list-rename", windows = 1, after = { it.pressMore(); it.press(R.string.lab_chat_rename) }) {
+    @Test fun rename() = ScreenShots.draw("chat-list-rename", windows = 1, after = { it.pressMore(); it.press(R.string.lab_chat_rename) }) {
         Conversations()
     }
 
-    @Test fun delete() = StateShots.draw("chat-list-delete", windows = 1, after = { it.pressMore(); it.press(R.string.lab_chat_delete) }) {
+    @Test fun delete() = ScreenShots.draw("chat-list-delete", windows = 1, after = { it.pressMore(); it.press(R.string.lab_chat_delete) }) {
         Conversations()
     }
 
     // The new conversation button says nothing a screen reader could find it by.
-    @Test fun newConversation() = StateShots.draw("chat-new", windows = 1, after = { it.pressLast() }) { Conversations() }
+    @Test fun newConversation() = ScreenShots.draw("chat-new", windows = 1, after = { it.pressLast() }) { Conversations() }
 
-    @Test fun newConversationWithPeople() = StateShots.draw("chat-new-people", height = 1100, windows = 1, after = { it.pressLast(); it.press("Jordi, my landlord") }) {
+    @Test fun newConversationWithPeople() = ScreenShots.draw("chat-new-people", height = 1100, windows = 1, after = { it.pressLast(); it.press("Jordi, my landlord") }) {
         Conversations(language = "ca", people = listOf("Jordi, my landlord", "Marta", "My kid's teacher", "The neighbours upstairs"))
     }
 
@@ -107,7 +107,7 @@ class ChatShotsTest {
     @Composable
     private fun Thread(content: @Composable () -> Unit) = Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) { content() }
 
-    @Test fun messages() = StateShots.draw("chat-messages", height = 1000) {
+    @Test fun messages() = ScreenShots.draw("chat-messages", height = 1000) {
         Thread {
             Bubble(opener)
             Bubble(clean)
@@ -121,7 +121,7 @@ class ChatShotsTest {
         }
     }
 
-    @Test fun translations() = StateShots.draw("chat-translations") {
+    @Test fun translations() = ScreenShots.draw("chat-translations") {
         Thread {
             Bubble(reply, flipped = Flipped.Text(reply.translation!!))
             Bubble(reply, flipped = Flipped.Text("Is that all right?", listOf("Et va bé: a light way to propose something.", "Oi que sí: seeks a yes.")))
@@ -131,7 +131,7 @@ class ChatShotsTest {
         }
     }
 
-    @Test fun corrections() = StateShots.draw("chat-corrections", height = 1100) {
+    @Test fun corrections() = ScreenShots.draw("chat-corrections", height = 1100) {
         Thread {
             Bubble(corrected, expanded = true)
             Bubble(many, expanded = true)
@@ -140,28 +140,28 @@ class ChatShotsTest {
         }
     }
 
-    @Test fun correctionsPressedOpen() = StateShots.draw("chat-corrections-reason",
+    @Test fun correctionsPressedOpen() = ScreenShots.draw("chat-corrections-reason",
         after = { it.pressLabelled(it.string(R.string.lab_chat_corrections_show)); it.act(it.string(R.string.change_why_replace, "estas", "estàs")) }) {
         Thread { Bubble(corrected) }
     }
 
-    @Test fun oneOfManyCorrections() = StateShots.draw("chat-corrections-many-reason",
+    @Test fun oneOfManyCorrections() = ScreenShots.draw("chat-corrections-many-reason",
         after = { it.act(it.string(R.string.change_why_replace, "la meva amiga", "una amiga")) }) {
         Thread { ChatCorrections(many, "ca") }
     }
 
     // Held, a message's own menu. Its time is there when it has no corrections to end.
 
-    @Test fun menuOfMine() = StateShots.draw("chat-menu-mine", windows = 1, after = { it.holdMine() }) { Thread { Bubble(opener); Bubble(clean) } }
+    @Test fun menuOfMine() = ScreenShots.draw("chat-menu-mine", windows = 1, after = { it.holdMine() }) { Thread { Bubble(opener); Bubble(clean) } }
 
-    @Test fun menuMidTurn() = StateShots.draw("chat-menu-mid-turn", windows = 1, after = { it.holdMine() }) {
+    @Test fun menuMidTurn() = ScreenShots.draw("chat-menu-mid-turn", windows = 1, after = { it.holdMine() }) {
         Thread { Bubble(opener); Bubble(clean, canEdit = false) }
     }
 
-    @Test fun menuOfTheirs() = StateShots.draw("chat-menu-theirs", windows = 1,
+    @Test fun menuOfTheirs() = ScreenShots.draw("chat-menu-theirs", windows = 1,
         after = { it.hold(it.string(R.string.lab_chat_partner_said, opener.text)) }) { Thread { Bubble(opener); Bubble(clean) } }
 
-    @Test fun menuOfATranslation() = StateShots.draw("chat-menu-translated", windows = 1,
+    @Test fun menuOfATranslation() = ScreenShots.draw("chat-menu-translated", windows = 1,
         after = { it.hold(it.string(R.string.lab_chat_translation_said, opener.translation!!)) }) {
         Thread { Bubble(opener, flipped = Flipped.Text(opener.translation!!)); Bubble(clean) }
     }
@@ -169,14 +169,14 @@ class ChatShotsTest {
     private fun OwnComposition.holdMine() =
         hold(string(R.string.lab_chat_you_said, clean.text) + ". " + string(R.string.lab_chat_looks_good))
 
-    @Test fun editConfirmation() = StateShots.draw("chat-edit-confirm", windows = 1) {
+    @Test fun editConfirmation() = ScreenShots.draw("chat-edit-confirm", windows = 1) {
         Thread { Bubble(opener); Bubble(clean) }
         EditConfirmationDialog(EditConfirmation(ChatSamples.ID, "w1", 3), {}, {})
     }
 
     // What stands in for a reply, and what failed.
 
-    @Test fun waitingAndMissing() = StateShots.draw("chat-reply-missing", height = 1300) {
+    @Test fun waitingAndMissing() = ScreenShots.draw("chat-reply-missing", height = 1300) {
         Thread {
             TypingBubble()
             ReplyMissing(null, {}, {})
@@ -191,7 +191,7 @@ class ChatShotsTest {
         }
     }
 
-    @Test fun bars() = StateShots.draw("chat-bars") {
+    @Test fun bars() = ScreenShots.draw("chat-bars") {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             ChatTopBar("Plans for Saturday", null, {})
             ChatTopBar("", null, {})
@@ -210,7 +210,7 @@ class ChatShotsTest {
         Composer(draft, { draft = it }, language, draft.text.isNotBlank(), {})
     }
 
-    @Test fun composers() = StateShots.draw("chat-composer", height = 1000) {
+    @Test fun composers() = ScreenShots.draw("chat-composer", height = 1000) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             for (language in listOf(null, "ca", "es", "ja", "ar")) Draft("", language)
             Draft("Em sembla bé", "ca")
@@ -220,5 +220,5 @@ class ChatShotsTest {
         }
     }
 
-    @Test fun composerTyped() = StateShots.draw("chat-composer-typed", after = { it.focus(); it.type("Em sembla bé") }) { Draft("", "ca") }
+    @Test fun composerTyped() = ScreenShots.draw("chat-composer-typed", after = { it.focus(); it.type("Em sembla bé") }) { Draft("", "ca") }
 }

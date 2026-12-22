@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.dp
@@ -83,11 +84,14 @@ class WordsShotsTest {
         height: Int = 1500,
         language: String? = "es",
         historyOn: Boolean = true,
+        windows: Int = 0,
         after: (OwnComposition, WordsViewModel) -> Unit = { _, _ -> },
         words: () -> WordsViewModel = { models.words { spanish } },
     ) {
         lateinit var model: WordsViewModel
-        ScreenShots.draw(name, height, after = { after(it, model) }) { WordsScreen(remember { words().also { model = it } }, historyOn, language) { _, _, _ -> } }
+        ScreenShots.draw(name, height, windows = windows, after = { after(it, model) }) {
+            WordsScreen(remember { words().also { model = it } }, historyOn, language) { _, _, _ -> }
+        }
     }
 
     /** A page over the short [DECK], so its end is in the picture. */
@@ -134,8 +138,10 @@ class WordsShotsTest {
         page("words-failed-kept", after = { compose, words ->
             broken = true
             words.refresh()
-            compose.settle(40)
+            compose.play()
             broken = false
+            // The notice goes in above what's in view.
+            checkNotNull(compose.allNodes().firstNotNullOf { it.config.getOrNull(SemanticsActions.ScrollToIndex) }.action).invoke(0)
         }) { models.words { if (broken) throw IOException("Unreadable") else spanish } }
     }
 
@@ -168,12 +174,7 @@ class WordsShotsTest {
 
     @Test fun byName() = page("words-sort-az", 1700, after = { _, words -> words.sortBy(WordSort.Alphabetical) })
 
-    private fun menu(name: String, control: String) = withMenu(name) { opened ->
-        page(name, after = { compose, _ ->
-            compose.press(control)
-            opened(compose)
-        })
-    }
+    private fun menu(name: String, control: String) = page(name, windows = 1, after = { compose, _ -> compose.pressStarting(control) })
 
     @Test fun showMenu() = menu("words-menu-show", "Show: ")
 
@@ -190,7 +191,6 @@ class WordsShotsTest {
     private fun charted(name: String, words: () -> WordsViewModel) {
         var today by mutableStateOf<Rect?>(null)
         ScreenShots.draw(name, 1500, after = { compose ->
-            compose.layOut()
             val chart = compose.nodes().single { node ->
                 node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it.startsWith("Words you've used grew from ") }
             }
@@ -213,8 +213,8 @@ class WordsShotsTest {
     }
 
     /** Few rows, so the imported decks further down are in the picture. */
-    private fun decksPage(name: String, height: Int = 2600, after: (OwnComposition, WordsViewModel) -> Unit = { _, _ -> }) =
-        page(name, height, after = { compose, words ->
+    private fun decksPage(name: String, height: Int = 2600, windows: Int = 0, after: (OwnComposition, WordsViewModel) -> Unit = { _, _ -> }) =
+        page(name, height, windows = windows, after = { compose, words ->
             words.filter(WordFilter.Tried)
             compose.settle()
             after(compose, words)
@@ -222,12 +222,7 @@ class WordsShotsTest {
 
     @Test fun importedDecks() = decksPage("words-imported-decks")
 
-    @Test fun deckMenu() = withMenu("words-menu-deck") { opened ->
-        decksPage("words-menu-deck", 1500) { compose, _ ->
-            compose.press("Deck: ")
-            opened(compose)
-        }
-    }
+    @Test fun deckMenu() = decksPage("words-menu-deck", 1500, windows = 1) { compose, _ -> compose.pressStarting("Deck: ") }
 
     @Test fun importedDeckChosen() = page("words-imported-chosen", 1700, after = { _, words ->
         words.selectDeck(words.state.value.decks.last().id)
@@ -298,9 +293,8 @@ class WordsShotsTest {
 
     @Test fun deletingADeck() = dialog("words-delete-deck", { compose ->
         opened.filter(WordFilter.Tried)
-        compose.settle()
+        compose.play()
         compose.press("Delete deck Travel phrases")
-        compose.settle()
     }, height = 2600) { WordsScreen(remember { models.words(store = imported()) { spanish }.also { opened = it } }, true, "es") { _, _, _ -> } }
 
     @Test fun deletingADeckAlone() = dialog("words-delete-deck-alone") { DeleteDeckDialog({}, {}) }
@@ -314,10 +308,10 @@ class WordsShotsTest {
 
     private fun dialog(name: String, open: (OwnComposition) -> Unit = {}, height: Int = ScreenShots.PHONE, content: @Composable () -> Unit) {
         val pictures = mutableListOf<Bitmap>()
-        ScreenShots.draw(name, height, after = { compose ->
+        ScreenShots.draw(name, height, windows = 1, after = { compose ->
             open(compose)
-            compose.settle(40)
-            pictures += pictureOf(checkNotNull(compose.windowAbove()) { "No dialog" })
+            compose.play()
+            pictures += ScreenShots.pixels(compose.windows().single())
         }, content = content)
         // In place of the screen behind it, which has pictures of its own.
         listOf("light", "dark").zip(pictures) { theme, picture ->

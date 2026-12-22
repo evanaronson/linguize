@@ -5,9 +5,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.text.AnnotatedString
 import com.evanaronson.linguize.core.conjugations.Cell
 import com.evanaronson.linguize.core.corpus.Utterance
 import com.evanaronson.linguize.core.morphology.Person
@@ -41,11 +38,12 @@ class ConjugationsShotsTest {
         name: String,
         height: Int = ScreenShots.PHONE,
         source: () -> (suspend () -> List<Utterance>),
+        windows: Int = 0,
         after: (OwnComposition, ConjugationsViewModel) -> Unit = { _, _ -> },
         content: @Composable (ConjugationsViewModel) -> Unit,
     ) {
         lateinit var model: ConjugationsViewModel
-        ScreenShots.draw(name, height, after = { after(it, model) }) {
+        ScreenShots.draw(name, height, windows = windows, after = { after(it, model) }) {
             content(remember { models.conjugations(source()).also { model = it } })
         }
     }
@@ -56,7 +54,7 @@ class ConjugationsShotsTest {
         height: Int = ScreenShots.PHONE,
         after: (OwnComposition, ConjugationsViewModel) -> Unit = { _, _ -> },
         source: () -> (suspend () -> List<Utterance>),
-    ) = draw(name, height, source, after) { ConjugationsScreen(it, language, { _, _ -> }) }
+    ) = draw(name, height, source, after = after) { ConjugationsScreen(it, language, { _, _ -> }) }
 
     private fun cell(name: String, cell: Cell, height: Int = ScreenShots.PHONE, language: String = "es", source: suspend () -> List<Utterance> = { all }) =
         draw(name, height, { source }) { ConjugationCellScreen(it, language, cell) }
@@ -65,9 +63,10 @@ class ConjugationsShotsTest {
         name: String,
         cell: Cell? = null,
         height: Int = ScreenShots.PHONE,
+        windows: Int = 0,
         after: (OwnComposition) -> Unit = {},
         source: suspend () -> List<Utterance> = { all },
-    ) = draw(name, height, { source }, { compose, _ -> after(compose) }) { ConjugationVerbsScreen(it, "es", cell) { _, _ -> } }
+    ) = draw(name, height, { source }, windows, { compose, _ -> after(compose) }) { ConjugationVerbsScreen(it, "es", cell) { _, _ -> } }
 
     private val all = Writing.spanish() + Writing.catalan()
 
@@ -118,15 +117,10 @@ class ConjugationsShotsTest {
 
     @Test fun verbsFailed() = verbs("conjugations-verbs-failed") { throw IOException("Unreadable") }
 
-    @Test fun verbsSortMenu() = withMenu("conjugations-verbs-menu") { opened ->
-        verbs("conjugations-verbs-menu", after = {
-            it.press("Sort: ")
-            opened(it)
-        })
-    }
+    @Test fun verbsSortMenu() = verbs("conjugations-verbs-menu", windows = 1, after = { it.pressStarting("Sort: ") })
 
     @Test fun verbsByName() = verbs("conjugations-verbs-az", after = {
-        it.press("Sort: ")
+        it.pressStarting("Sort: ")
         it.press("A–Z")
     })
 
@@ -144,11 +138,5 @@ class ConjugationsShotsTest {
                 conjugationVerbsTitle("es", Cell(Tense.Present, Person.S1)),
             )) Text(title, style = MaterialTheme.typography.titleMedium)
         }
-    }
-
-    private fun OwnComposition.type(text: String) {
-        layOut()
-        nodes().first { it.config.getOrNull(SemanticsActions.SetText) != null }
-            .config[SemanticsActions.SetText].action!!.invoke(AnnotatedString(text))
     }
 }

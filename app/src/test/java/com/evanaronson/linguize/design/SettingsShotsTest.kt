@@ -21,10 +21,6 @@ import com.evanaronson.linguize.data.lab.TypeToAcceptPreferences
 import com.evanaronson.linguize.data.language.LanguageChoice
 import com.evanaronson.linguize.data.language.LanguageList
 import com.evanaronson.linguize.design.ScreenShots.PHONE
-import com.evanaronson.linguize.design.ShotTools.PerTheme
-import com.evanaronson.linguize.design.ShotTools.type
-import com.evanaronson.linguize.design.ShotTools.until
-import com.evanaronson.linguize.design.ShotTools.untilShown
 import com.evanaronson.linguize.history.SqliteHistoryStore
 import com.evanaronson.linguize.llm.CheckFailure
 import com.evanaronson.linguize.llm.Provider
@@ -177,7 +173,7 @@ class SettingsShotsTest {
         ScreenShots.draw("settings-history-data-none", height = 300) { ScreenColumn { HistoryDataCard(shown.take()) } }
     }
 
-    @Test fun notices() = ScreenShots.draw("settings-notices", height = 1600, after = { it.untilShown("Languages") }) {
+    @Test fun notices() = ScreenShots.draw("settings-notices", height = 1600, after = { it.await("Languages") }) {
         OpenSourceNoticesScreen()
     }
 

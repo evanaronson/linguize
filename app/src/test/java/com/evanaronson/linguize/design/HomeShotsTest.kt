@@ -22,8 +22,6 @@ import com.evanaronson.linguize.core.Language
 import com.evanaronson.linguize.core.WritingProfile
 import com.evanaronson.linguize.data.language.LanguageChoice
 import com.evanaronson.linguize.data.language.LanguageList
-import com.evanaronson.linguize.design.ShotTools.press
-import com.evanaronson.linguize.design.ShotTools.showWindows
 import com.evanaronson.linguize.ui.components.AppNavigation
 import com.evanaronson.linguize.ui.components.ButtonKind
 import com.evanaronson.linguize.ui.components.Chevron
@@ -102,10 +100,7 @@ class HomeShotsTest {
         }
     }
 
-    private fun languageMenu(name: String, current: String?) = ScreenShots.draw(name, height = 480, after = {
-        it.press("Language: ")
-        it.showWindows()
-    }) {
+    private fun languageMenu(name: String, current: String?) = ScreenShots.draw(name, height = 480, windows = 1, after = { it.pressStarting("Language: ") }) {
         Row(Modifier.padding(start = 200.dp)) { LanguageSwitch(remember { language(current) }, onAddLanguages = {}) {} }
     }
 
@@ -119,11 +114,11 @@ class HomeShotsTest {
         }
     }
 
-    @Test fun languagePickerOpen() = ScreenShots.draw("language-picker-open", height = 480, after = { it.press("Language: ") }) {
+    @Test fun languagePickerOpen() = ScreenShots.draw("language-picker-open", height = 480, after = { it.pressStarting("Language: ") }) {
         ScreenColumn { LanguagePicker(Language.Catalan, {}, Modifier.padding(top = 8.dp)) }
     }
 
-    @Test fun languagePickerOpenAbove() = ScreenShots.draw("language-picker-open-above", height = 480, after = { it.press("Language: ") }) {
+    @Test fun languagePickerOpenAbove() = ScreenShots.draw("language-picker-open-above", height = 480, after = { it.pressStarting("Language: ") }) {
         Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.BottomEnd) { LanguagePicker(null, {}) }
     }
 
@@ -138,10 +133,7 @@ class HomeShotsTest {
         }
     }
 
-    @Test fun filterOpen() = ScreenShots.draw("components-filter-open", height = 400, after = {
-        it.press("Sort: ")
-        it.showWindows()
-    }) {
+    @Test fun filterOpen() = ScreenShots.draw("components-filter-open", height = 400, windows = 1, after = { it.pressStarting("Sort: ") }) {
         ScreenColumn {
             FilterDropdown("Most used", orders, { it }, "Sort", {}, labelled = true, detail = { "What it means".takeIf { _ -> it == "Newest" } })
         }

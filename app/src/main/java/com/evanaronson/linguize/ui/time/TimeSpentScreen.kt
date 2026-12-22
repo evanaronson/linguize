@@ -39,21 +39,21 @@ import com.evanaronson.linguize.core.time.EstimateBasis
 import com.evanaronson.linguize.core.time.TimeReport
 import com.evanaronson.linguize.core.time.TimeTotals
 import com.evanaronson.linguize.core.time.WeekTime
+import com.evanaronson.linguize.ui.components.CardTextPadding
+import com.evanaronson.linguize.ui.components.ChartLegend
+import com.evanaronson.linguize.ui.components.EmptyCard
 import com.evanaronson.linguize.ui.components.ListCard
 import com.evanaronson.linguize.ui.components.ListRow
+import com.evanaronson.linguize.ui.components.PageLoading
 import com.evanaronson.linguize.ui.components.Quiet
 import com.evanaronson.linguize.ui.components.RowDivider
 import com.evanaronson.linguize.ui.components.ScreenColumn
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
+import com.evanaronson.linguize.ui.components.Sparkline
 import com.evanaronson.linguize.ui.components.shortDate
 import com.evanaronson.linguize.ui.components.uiLocale
-import com.evanaronson.linguize.ui.patterns.Sparkline
-import com.evanaronson.linguize.ui.progress.ChartLegend
-import com.evanaronson.linguize.ui.progress.EmptyCard
 import com.evanaronson.linguize.ui.progress.HowItsCounted
-import com.evanaronson.linguize.ui.progress.PageLoading
-import com.evanaronson.linguize.ui.progress.ProgressCardPadding
 import com.evanaronson.linguize.ui.progress.ScopeHeader
 import com.evanaronson.linguize.ui.theme.Linguize
 import com.evanaronson.linguize.ui.words.languageLabel
@@ -82,7 +82,7 @@ fun TimeHeadline(language: String? = null, onOpen: () -> Unit) {
     val openLabel = stringResource(R.string.lab_time_spent_open)
     SectionCard(
         Modifier.clickable(onClickLabel = openLabel, onClick = onOpen).heightIn(min = 88.dp),
-        contentPadding = ProgressCardPadding,
+        contentPadding = CardTextPadding,
     ) {
         when {
             report == null -> Unit

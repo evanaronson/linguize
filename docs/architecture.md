@@ -64,6 +64,11 @@ elsewhere in `ui`, `menu`, and `accessibility`, code may not build an animation 
 `animate*AsState` must be given their motion rather than fall back on the library's.
 Timers that aren't motion (Undo, saving, timeouts) stay with their feature.
 
+Colours, sizes, corner radii, and alphas come from
+[ui/theme](../app/src/main/java/com/evanaronson/linguize/ui/theme/) in the same way, and
+the check keeps numbers for them out of the other UI files. See
+[Shared components](components.md) for the rules and for what screens are built from.
+
 ## Where behavior belongs
 
 The selection-menu, clipboard/share, accessibility, Notes, and Chat check hosts share

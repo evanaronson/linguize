@@ -23,7 +23,9 @@ import com.evanaronson.linguize.core.EditKind
 import com.evanaronson.linguize.core.Revision
 import com.evanaronson.linguize.core.Settled
 import com.evanaronson.linguize.ui.components.ButtonKind
+import com.evanaronson.linguize.ui.components.CardMessage
 import com.evanaronson.linguize.ui.components.LinguizeButton
+import com.evanaronson.linguize.ui.components.SuccessLine
 import com.evanaronson.linguize.ui.theme.Linguize
 
 /**
@@ -35,7 +37,7 @@ import com.evanaronson.linguize.ui.theme.Linguize
 @Composable
 internal fun Suggestions(result: CheckResult.Reviewed, settled: List<Settled>, actions: CardActions) {
     if (result.looksGood) {
-        Outcome(stringResource(R.string.looks_good), stringResource(looksGoodDetail(result.kinds)), success = true)
+        CardMessage(stringResource(R.string.looks_good), stringResource(looksGoodDetail(result.kinds)), success = true)
         // Lab, Leave as written: the clean card's one action, which saves it as written.
         actions.onLeaveAsWritten?.let {
             Spacer(Modifier.height(12.dp))
@@ -56,7 +58,7 @@ internal fun Suggestions(result: CheckResult.Reviewed, settled: List<Settled>, a
             EditKind.Fix in result.withheld -> R.string.fixes_withheld
             else -> R.string.rewordings_withheld
         }
-        Outcome(stringResource(title), stringResource(R.string.withheld_detail))
+        CardMessage(stringResource(title), stringResource(R.string.withheld_detail))
         LinguizeButton(stringResource(R.string.check_again), actions.onRetry, ButtonKind.Text)
     }
 

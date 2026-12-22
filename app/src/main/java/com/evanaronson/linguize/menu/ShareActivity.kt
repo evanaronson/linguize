@@ -30,11 +30,11 @@ import com.evanaronson.linguize.ui.card.CheckViewModel
 import com.evanaronson.linguize.ui.card.ReplyContextActions
 import com.evanaronson.linguize.ui.card.FloatingCard
 import com.evanaronson.linguize.ui.card.FloatingPopup
-import com.evanaronson.linguize.ui.card.ResultSurface
 import com.evanaronson.linguize.ui.card.UnderstandCard
 import com.evanaronson.linguize.ui.ClipboardText
 import com.evanaronson.linguize.ui.components.FooterRow
 import com.evanaronson.linguize.ui.components.LanguagePicker
+import com.evanaronson.linguize.ui.components.ResultSurface
 import com.evanaronson.linguize.ui.home.HomeActivity
 import com.evanaronson.linguize.ui.theme.AppTheme
 import com.evanaronson.linguize.ui.understand.UnderstandState

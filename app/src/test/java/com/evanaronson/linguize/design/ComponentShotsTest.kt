@@ -1,24 +1,61 @@
 package com.evanaronson.linguize.design
 
 import android.app.Application
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.unit.dp
+import com.evanaronson.linguize.R
 import com.evanaronson.linguize.testing.OwnComposition
 import com.evanaronson.linguize.ui.components.ButtonKind
+import com.evanaronson.linguize.ui.components.Caption
+import com.evanaronson.linguize.ui.components.CardLabel
+import com.evanaronson.linguize.ui.components.CardMessage
 import com.evanaronson.linguize.ui.components.CardNote
+import com.evanaronson.linguize.ui.components.CardTextPadding
+import com.evanaronson.linguize.ui.components.ChartAxis
+import com.evanaronson.linguize.ui.components.ChartLegend
+import com.evanaronson.linguize.ui.components.ChoiceCard
 import com.evanaronson.linguize.ui.components.ChoiceRow
 import com.evanaronson.linguize.ui.components.Disclosure
+import com.evanaronson.linguize.ui.components.EmptyCard
+import com.evanaronson.linguize.ui.components.FinePrint
 import com.evanaronson.linguize.ui.components.FooterRow
+import com.evanaronson.linguize.ui.components.FormActions
+import com.evanaronson.linguize.ui.components.Hairline
 import com.evanaronson.linguize.ui.components.LinguizeButton
+import com.evanaronson.linguize.ui.components.LinguizeIconButton
 import com.evanaronson.linguize.ui.components.LinguizeTextField
 import com.evanaronson.linguize.ui.components.ListCard
 import com.evanaronson.linguize.ui.components.ListRow
+import com.evanaronson.linguize.ui.components.MenuButton
+import com.evanaronson.linguize.ui.components.Meta
+import com.evanaronson.linguize.ui.components.NoticeStrip
+import com.evanaronson.linguize.ui.components.PageLoading
+import com.evanaronson.linguize.ui.components.ProgressBar
+import com.evanaronson.linguize.ui.components.Quiet
+import com.evanaronson.linguize.ui.components.ResultSurface
+import com.evanaronson.linguize.ui.components.RetryNotice
 import com.evanaronson.linguize.ui.components.ScreenColumn
+import com.evanaronson.linguize.ui.components.SearchField
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
+import com.evanaronson.linguize.ui.components.Sparkline
+import com.evanaronson.linguize.ui.components.StatRow
+import com.evanaronson.linguize.ui.components.SuccessLine
+import com.evanaronson.linguize.ui.components.SwipeRow
 import com.evanaronson.linguize.ui.components.SwitchRow
+import com.evanaronson.linguize.ui.components.TextBlock
+import com.evanaronson.linguize.ui.theme.Linguize
+import com.evanaronson.linguize.ui.theme.Sizes
 import java.io.File
 import java.util.Locale
 import org.json.JSONObject
@@ -38,7 +75,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], application = Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ComponentShotsTest {
-    @Test fun components() = ScreenShots.draw("components", height = 1800, after = ::comparePositions) {
+    @Test fun components() = ScreenShots.draw("components", height = 3200, after = ::comparePositions) {
         ScreenColumn {
             SectionHeader("Buttons and fields")
             SectionCard {
@@ -67,6 +104,56 @@ class ComponentShotsTest {
                 Disclosure("Closed", summary = "Summary") { Text("Hidden") }
                 Disclosure(true, {}, header = { Text("Open") }) { Text("Shown") }
                 FooterRow("Footer", "Subtitle", {})
+            }
+            // New ones go below, so the ones above keep their place.
+            SectionHeader("Text")
+            SectionCard(contentPadding = CardTextPadding) {
+                CardLabel("Card label")
+                Quiet("Quiet")
+                Caption("Caption")
+                Meta("Meta")
+                FinePrint("Fine print")
+                Hairline(Modifier.padding(vertical = 8.dp))
+                TextBlock("On the inset")
+            }
+            SectionHeader("Icon and menu buttons, forms")
+            SectionCard {
+                Row {
+                    LinguizeIconButton(R.drawable.ic_copy, "Copy", {})
+                    LinguizeIconButton(R.drawable.ic_copy, "Copy", {}, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    MenuButton(ButtonKind.Tonal, "Menu", menu = {}) { Text("Menu") }
+                }
+                SearchField("", {}, "Search")
+                FormActions("Save", {}, "Cancel", {}, Modifier.padding(top = 8.dp))
+                FormActions("Save off", {}, "Cancel", {}, enabled = false)
+            }
+            SectionHeader("Choices, deleting, swiping")
+            ChoiceCard(listOf("One", "Another"), { it == "One" }, { it }, { null }, {})
+            CardNote("Error in a note.", MaterialTheme.colorScheme.error)
+            Spacer(Modifier.height(8.dp))
+            ListCard(
+                { ListRow("Delete", "Summary", onClick = {}, destructive = true) },
+                // SwipeToDelete lies under it, and shows only while swiping.
+                { SwipeRow({}, "Open", emptyList()) { Meta("14:02"); Text("A row to swipe") } },
+            )
+            SectionHeader("Status")
+            NoticeStrip("Notice", "What is missing", "Add", {})
+            PageLoading("Loading")
+            EmptyCard("Nothing yet", "How it fills")
+            RetryNotice("Couldn't read it", {}, Modifier.padding(vertical = 12.dp))
+            ResultSurface(scrollable = false, footer = { FooterRow("Footer", "Subtitle", {}) }) {
+                CardMessage("Something is right", "Detail", success = true)
+                CardMessage("Something went wrong", "Detail")
+                SuccessLine("Accepted")
+                SuccessLine("Accepted, quietly", quiet = true)
+                ProgressBar("Checking")
+            }
+            SectionHeader("Figures and charts")
+            SectionCard(contentPadding = CardTextPadding) {
+                StatRow("312" to "words", "48" to "checks")
+                Sparkline(listOf(2, 5, 0, 3, 8), Modifier.width(Sizes.sparklineWidth).height(Sizes.sparklineHeight))
+                ChartAxis("First", "Last")
+                ChartLegend(Linguize.colors.proof, "Words")
             }
         }
     }

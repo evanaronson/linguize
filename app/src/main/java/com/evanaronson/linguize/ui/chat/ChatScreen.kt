@@ -40,9 +40,9 @@ import com.evanaronson.linguize.ui.card.CheckViewModel
 import com.evanaronson.linguize.ui.card.LocalCardTyping
 import com.evanaronson.linguize.ui.card.rememberCardTyping
 import com.evanaronson.linguize.ui.motion.Motion
-import com.evanaronson.linguize.ui.card.Progress
 import androidx.compose.ui.res.stringResource
 import com.evanaronson.linguize.R
+import com.evanaronson.linguize.ui.components.ProgressBar
 
 /**
  * Lab Chat, the Chat tab's top level: the conversations in the app's current [language]
@@ -149,7 +149,7 @@ fun ChatThreadScreen(
         if (chat.loadFailed) ChatSaveFailure(com.evanaronson.linguize.R.string.lab_chat_load_failed, chat::retryLoad)
         ConversationSaveFailure(chat, id ?: thread?.conversation?.id)
         if (chat.creatingConversationId == id && id != null) {
-            Progress(stringResource(R.string.lab_chat_saving_conversation))
+            ProgressBar(stringResource(R.string.lab_chat_saving_conversation))
         }
         // Lab, Consistency: the card's wrong-language hint can't point at a selector here.
         androidx.compose.runtime.CompositionLocalProvider(

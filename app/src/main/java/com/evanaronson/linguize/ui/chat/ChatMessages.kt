@@ -81,12 +81,12 @@ import com.evanaronson.linguize.ui.card.CardActions
 import com.evanaronson.linguize.ui.card.CardState
 import com.evanaronson.linguize.ui.card.CheckViewModel
 import com.evanaronson.linguize.ui.card.Failure
-import com.evanaronson.linguize.ui.card.Progress
 import com.evanaronson.linguize.ui.card.ResultCard
 import com.evanaronson.linguize.ui.components.ButtonKind
 import com.evanaronson.linguize.ui.motion.Motion
 import com.evanaronson.linguize.ui.components.LinguizeButton
 import com.evanaronson.linguize.ui.components.NavigationBackHandler
+import com.evanaronson.linguize.ui.components.ProgressBar
 import com.evanaronson.linguize.ui.components.tracksFieldFocus
 import com.evanaronson.linguize.ui.copyToClipboard
 import com.evanaronson.linguize.ui.text.titleResource
@@ -465,7 +465,7 @@ internal fun ReviewPanel(chat: ChatViewModel, check: CheckViewModel, maxHeight: 
     )
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
         if (chat.savingMessage) {
-            Progress(stringResource(R.string.lab_chat_saving_message))
+            ProgressBar(stringResource(R.string.lab_chat_saving_message))
             return@Column
         }
         BackToDraft(chat::editDraft)
@@ -477,7 +477,7 @@ internal fun ReviewPanel(chat: ChatViewModel, check: CheckViewModel, maxHeight: 
             // Weighted, so Send as written below keeps its place when the card takes the room.
             ResultCard(state, actions, Modifier.fillMaxWidth().heightIn(max = maxHeight).weight(1f, fill = false), scrollable = true)
         } else {
-            Progress(stringResource(R.string.lab_chat_checking))
+            ProgressBar(stringResource(R.string.lab_chat_checking))
         }
         // With something accepted, the card's own row says "N changes accepted  Undo  Send".
         if (revision != null && !revision.canUndo) {

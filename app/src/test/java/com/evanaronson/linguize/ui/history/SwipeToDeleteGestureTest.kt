@@ -23,6 +23,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
+import com.evanaronson.linguize.ui.components.SwipeToDelete
 import com.evanaronson.linguize.ui.theme.Linguize
 import com.evanaronson.linguize.ui.theme.LinguizeTheme
 import kotlinx.coroutines.CoroutineScope

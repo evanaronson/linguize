@@ -36,12 +36,19 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.evanaronson.linguize.ui.theme.Linguize
+import com.evanaronson.linguize.ui.theme.Sizes
+import com.evanaronson.linguize.ui.theme.Strokes
+
+private val FieldHeight = 44.dp
+
+/** With the text's own line height it makes [FieldHeight]. */
+private val FieldPadding = 11.dp
 
 /**
  * The one text field: a 12dp-rounded box with a hairline outline that turns into a 2dp ink
  * border while focused. [label] sits above the box, [supporting] below it. [large] is for
  * the writer's own text (16sp, as in Check your text and Clarify what you mean); otherwise
- * 14sp. The placeholder is upright and muted, never a floating label.
+ * 14sp. The placeholder is upright and muted, never a floating label. Over a list: [SearchField].
  */
 @Composable
 fun LinguizeTextField(
@@ -87,8 +94,7 @@ fun LinguizeTextField(
     }
     Column(modifier) {
         if (label != null) {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant,
-                modifier = Modifier.clearAndSetSemantics {})
+            Meta(label, Modifier.clearAndSetSemantics {})
             Spacer(Modifier.height(6.dp))
         }
         BasicTextField(
@@ -113,14 +119,14 @@ fun LinguizeTextField(
             cursorBrush = SolidColor(colors.onSurface),
             decorationBox = { inner ->
                 // Focus thickens the border inward, so the text never moves.
-                val width = if (focused || isError || success != null) 2.dp else 1.dp
+                val width = if (focused || isError || success != null) Strokes.strong else Strokes.hairline
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 44.dp)
+                        .heightIn(min = FieldHeight)
                         .background(Linguize.colors.popup, shape)
                         .border(width, borderColor, shape)
-                        .padding(horizontal = 12.dp, vertical = 11.dp),
+                        .padding(horizontal = 12.dp, vertical = FieldPadding),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.weight(1f)) {
@@ -136,7 +142,7 @@ fun LinguizeTextField(
                             tint = colors.onSurface,
                             modifier = Modifier
                                 .padding(start = 8.dp)
-                                .size(20.dp)
+                                .size(Sizes.iconInControl)
                                 .semantics { liveRegion = LiveRegionMode.Polite },
                         )
                     }
@@ -157,4 +163,21 @@ fun LinguizeTextField(
             )
         }
     }
+}
+
+/** The search field over a list, on one line: [label] is both its placeholder and its name. */
+@Composable
+fun SearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    fieldModifier: Modifier = Modifier,
+) {
+    LinguizeTextField(
+        query, onQueryChange, modifier,
+        placeholder = label, accessibleLabel = label, singleLine = true,
+        keyboardOptions = keyboardOptions, fieldModifier = fieldModifier,
+    )
 }

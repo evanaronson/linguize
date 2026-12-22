@@ -33,17 +33,17 @@ import com.evanaronson.linguize.core.chat.RelianceDirection
 import com.evanaronson.linguize.core.chat.RelianceTrend
 import com.evanaronson.linguize.core.chat.TranslationReliance
 import com.evanaronson.linguize.core.chat.WeekShare
+import com.evanaronson.linguize.ui.components.CardTextPadding
+import com.evanaronson.linguize.ui.components.ChartLegend
+import com.evanaronson.linguize.ui.components.EmptyCard
+import com.evanaronson.linguize.ui.components.PageLoading
 import com.evanaronson.linguize.ui.components.Quiet
 import com.evanaronson.linguize.ui.components.ScreenColumn
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
 import com.evanaronson.linguize.ui.components.shortDate
 import com.evanaronson.linguize.ui.components.uiLocale
-import com.evanaronson.linguize.ui.progress.ChartLegend
-import com.evanaronson.linguize.ui.progress.EmptyCard
 import com.evanaronson.linguize.ui.progress.HowItsCounted
-import com.evanaronson.linguize.ui.progress.PageLoading
-import com.evanaronson.linguize.ui.progress.ProgressCardPadding
 import com.evanaronson.linguize.ui.progress.ScopeHeader
 import com.evanaronson.linguize.ui.theme.Linguize
 import java.time.ZoneId
@@ -110,7 +110,7 @@ fun TranslationRelianceScreen(language: String?) {
 
 @Composable
 private fun Report(report: TranslationReliance) {
-    SectionCard(contentPadding = ProgressCardPadding) {
+    SectionCard(contentPadding = CardTextPadding) {
         Column(Modifier.semantics(mergeDescendants = true) { }) {
             relianceSummary(report)?.let {
                 Text(it, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
@@ -140,7 +140,7 @@ private fun Weeks(weeks: List<WeekShare>) {
     val tooFew = stringResource(R.string.lab_reliance_week_too_few)
     val values = weeks.map { week -> week.percent?.let { stringResource(R.string.lab_reliance_week_percent, it) } ?: tooFew }
     val description = stringResource(R.string.lab_reliance_weeks_description, label(weeks.first()), values.joinToString(", "))
-    SectionCard(contentPadding = ProgressCardPadding) {
+    SectionCard(contentPadding = CardTextPadding) {
         Canvas(Modifier.fillMaxWidth().height(96.dp).semantics { contentDescription = description }) {
             val gap = 6.dp.toPx()
             val width = (size.width - gap * (weeks.size - 1)) / weeks.size

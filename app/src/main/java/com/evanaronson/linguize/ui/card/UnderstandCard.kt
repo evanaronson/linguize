@@ -12,7 +12,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.evanaronson.linguize.R
 import com.evanaronson.linguize.ui.components.ButtonKind
+import com.evanaronson.linguize.ui.components.CardMessage
 import com.evanaronson.linguize.ui.components.LinguizeButton
+import com.evanaronson.linguize.ui.components.ResultSurface
 import com.evanaronson.linguize.ui.components.TextBlock
 import com.evanaronson.linguize.ui.understand.UnderstandState
 
@@ -33,7 +35,7 @@ fun UnderstandCard(
         when (state) {
             UnderstandState.ReadingClipboard -> Loading("", stringResource(R.string.reading_copied_text))
             is UnderstandState.Message -> {
-                Outcome(stringResource(
+                CardMessage(stringResource(
                     if (state.unavailable) R.string.clipboard_unavailable else R.string.shortcut_no_input,
                 ))
                 Spacer(Modifier.height(12.dp))

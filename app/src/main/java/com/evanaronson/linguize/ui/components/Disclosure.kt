@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import com.evanaronson.linguize.R
 import com.evanaronson.linguize.ui.motion.Motion
 import com.evanaronson.linguize.ui.theme.Sizes
-import kotlinx.coroutines.delay
 
 /*
  * The app's one expand-in-place pattern (docs/lab/expand-pattern.md): a header row that stays
@@ -120,7 +119,7 @@ fun Disclosure(
     var composed by remember { mutableStateOf(false) }
     LaunchedEffect(expanded) {
         if (composed && expanded) {
-            delay(Motion.EXPAND_MILLIS.toLong())
+            Motion.frameDelay(Motion.EXPAND_MILLIS.toLong())
             requester.bringIntoView()
         }
         composed = true

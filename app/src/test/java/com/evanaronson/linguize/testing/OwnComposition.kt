@@ -8,6 +8,7 @@ import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Recomposer
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.node.RootForTest
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsOwner
@@ -39,7 +40,9 @@ class OwnComposition(
     private val exactHeight: Boolean = false,
 ) {
     private val frames = BroadcastFrameClock()
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + frames)
+    // Not Main.immediate: as on a phone, what waits for a frame goes on once that frame is laid out,
+    // so a scroll knows where it got to.
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main + frames)
     private val recomposer = Recomposer(scope.coroutineContext)
     private var frameTime = 0L
     private var current: ComposeView? = null
@@ -72,6 +75,7 @@ class OwnComposition(
             it.measure(View.MeasureSpec.makeMeasureSpec(width, if (exactWidth) View.MeasureSpec.EXACTLY else View.MeasureSpec.AT_MOST),
                 View.MeasureSpec.makeMeasureSpec(height, if (exactHeight) View.MeasureSpec.EXACTLY else View.MeasureSpec.AT_MOST))
             it.layout(0, 0, it.measuredWidth, it.measuredHeight)
+            (it.getChildAt(0) as? RootForTest)?.measureAndLayoutForTest()
         }
         shadowOf(Looper.getMainLooper()).idle()
     }

@@ -33,7 +33,8 @@ object Motion {
 
     /**
      * Something opens in place: a disclosure, a message's corrections, the room typing takes. A
-     * disclosure also waits this long, by the wall clock, before it scrolls to what it opened.
+     * disclosure also waits this long, by the frame clock ([frameDelay]), before it scrolls to what
+     * it opened.
      */
     const val EXPAND_MILLIS = 220
 

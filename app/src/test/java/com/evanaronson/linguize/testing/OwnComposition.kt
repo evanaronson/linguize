@@ -76,8 +76,11 @@ class OwnComposition(
         shadowOf(Looper.getMainLooper()).idle()
     }
 
-    /** Every semantics node of the shown content, unmerged, root first. */
-    fun nodes(): List<SemanticsNode> {
+    /**
+     * Every semantics node of the shown content, root first, merged as a screen reader has them, or
+     * [unmerged]: each text on its own.
+     */
+    fun nodes(unmerged: Boolean = false): List<SemanticsNode> {
         fun owner(view: View): SemanticsOwner? {
             val method = view.javaClass.methods.firstOrNull { it.name == "getSemanticsOwner" && it.parameterCount == 0 }
             if (method != null) return method.invoke(view) as SemanticsOwner
@@ -85,7 +88,8 @@ class OwnComposition(
             return null
         }
         fun flatten(node: SemanticsNode): List<SemanticsNode> = listOf(node) + node.children.flatMap(::flatten)
-        return flatten(requireNotNull(owner(view)).rootSemanticsNode)
+        val owner = requireNotNull(owner(view))
+        return flatten(if (unmerged) owner.unmergedRootSemanticsNode else owner.rootSemanticsNode)
     }
 
     fun dispose() {

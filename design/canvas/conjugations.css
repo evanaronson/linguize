@@ -7,7 +7,7 @@
 .conjugations-stats > div { flex: 1; min-width: 0; }
 .conjugations-stats .t-headline-small { font-weight: 500; }
 .conjugations-loading { width: 100%; padding: 24px; display: flex; align-items: center; justify-content: center; gap: 12px; }
-.conjugations-loading .spinner, .patterns-explaining .spinner { flex: none; width: 20px; height: 20px; border-width: 2px; border-color: var(--on-surface); border-right-color: transparent; }
+.conjugations-loading .spinner, .patterns-explaining .spinner { --stroke: 2px; width: 20px; height: 20px; color: var(--on-surface); }
 .conjugations-show-all { margin: 8px 0 4px 8px; }
 
 /* ---- Trend: distinct forms by month ---- */
@@ -18,14 +18,15 @@
 
 /* ---- Grid: a tense by row, a person by column ---- */
 .conjugations-grid-card { padding: 12px; }
-.conjugations-grid { width: 100%; display: grid; grid-template-columns: 1.9fr repeat(6, 1fr); align-items: center; }
+/* Weights of 1.9 and six of 1, in whole pixels of the phone: the first ones get what is left over. */
+.conjugations-grid { width: 100%; display: grid; grid-template-columns: 73.333px 38.667px 38.667px repeat(4, 38.333px); align-items: center; }
 .conjugations-grid > * { min-width: 0; }
 .conjugations-grid--head { color: var(--on-surface-variant); }
 .conjugations-grid--head > * { text-align: center; white-space: nowrap; overflow: hidden; }
 .conjugations-grid--head > :first-child { text-align: start; padding-inline-start: 8px; }
 .conjugations-grid--row { padding-block: 2px; }
 .conjugations-grid--row > :first-child { padding-inline: 8px 4px; overflow-wrap: anywhere; }
-.conjugations-grid--other { grid-template-columns: 1.9fr repeat(3, 2fr); }
+.conjugations-grid--other { grid-template-columns: 73px repeat(3, 77px); }
 .conjugations-cell { height: 44px; margin: 2px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--proof) 45%, transparent); display: grid; place-items: center; }
 .conjugations-cell--used { border: 0; background: var(--secondary-container); color: var(--on-secondary-container); }
 .conjugations-cell--none { border: 0; }
@@ -39,6 +40,8 @@
 
 /* ---- Rows of changes, and the explanation ---- */
 .patterns-row { width: 100%; min-height: 48px; padding: 12px 0; display: flex; }
+/* The arrow comes from a taller font, which puts its line 1 dp lower. */
+.patterns-change { position: relative; top: 1px; }
 .patterns-row--example { flex-direction: column; align-items: flex-start; }
 .patterns-why { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .patterns-explaining { display: flex; align-items: center; gap: 12px; }

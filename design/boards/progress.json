@@ -71,9 +71,16 @@
     {"file": "ProgressHowItsCounted", "title": "How it's counted", "sources": ["ui/progress/ProgressKit.kt"]},
     {"file": "ProgressEvidenceFailure", "title": "Writing not read", "sources": ["ui/components/Status.kt"]},
     {"file": "TimeSpentTotals", "title": "Time of a period", "sources": ["ui/time/TimeSpentScreen.kt"]},
+    {"file": "TimeSpentSpeed", "title": "Speed over time", "sources": ["ui/time/SpeedOverTime.kt"]},
     {"file": "TimeSpentSeries", "title": "Speed, one figure", "sources": ["ui/time/SpeedOverTime.kt"]},
     {"file": "WordsDropdown", "title": "A list filter", "sources": ["ui/components/FilterDropdown.kt"]},
     {"file": "WordsGrowth", "title": "Words over time", "sources": ["ui/words/WordsScreen.kt"]},
-    {"file": "WordsImportDialog", "title": "Import deck dialog", "sources": ["ui/words/WordDecks.kt"]}
+    {"file": "WordsImportDialog", "title": "Import deck dialog", "sources": ["ui/words/WordDecks.kt"]},
+    {"file": "WordsYourDecks", "title": "Your decks", "sources": ["ui/words/WordDecks.kt"]},
+    {"file": "WordsImportResults", "title": "What an import says", "app": "words-import-results"},
+    {"file": "WordsMilestone", "title": "Coverage of a deck", "sources": ["ui/words/WordDecks.kt"]},
+    {"file": "WordsMilestones", "title": "Coverage, from none to all", "app": "words-milestones"},
+    {"file": "WordsStorageNotice", "title": "Decks not read or saved", "sources": ["ui/words/WordDecks.kt"]},
+    {"file": "WordsStorageNotices", "title": "Decks not read, saved or deleted", "app": "words-storage-notices"}
   ]}
 ]

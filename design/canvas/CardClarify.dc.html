@@ -62,7 +62,11 @@ class Component extends DCLogic {
     return {
       choices: choices.length ? choices.map((text) => ({ text, picked: picked === text, pick: () => this.setState({ picked: text }) })) : null,
       other, pickOther: () => this.setState({ picked: 'other' }), field: this.field, answer,
-      type: (event) => this.setState({ answer: event.target.value }),
+      type: ({ target }) => {
+        this.setState({ answer: target.value });
+        // Written at the end, the last line stands whole at the bottom.
+        if (target.selectionEnd === target.value.length) target.scrollTop = target.scrollHeight;
+      },
       size: large ? 't-body-large' : 't-body-medium', lines: large ? 2 : 1, fieldMod: isTooLong ? 'field--error' : '',
       tooLong: isTooLong ? LZ.s('clarification_too_long', LZ.card.MAX_CHARS) : null,
       label: about ? LZ.s('clarify_about', about) : LZ.s('what_did_you_mean'),

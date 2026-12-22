@@ -40,14 +40,14 @@ body{margin:0}
 <script type="text/x-dc" data-dc-script data-props='{"points":{"editor":null},"figure":{"editor":"enum","options":["writing","review"],"default":"writing"},"every":{"editor":"text","default":"1"},"$preview":{"width":288,"height":180}}'>
 // Series and SpeedChart in ui/time/SpeedOverTime.kt: a figure's latest value, and a line from zero with one place per week
 // (or two weeks). A dot for each with enough messages, joined only to a neighbour that has one too; a grey dot on the
-// baseline for the rest. points: [{ start, value (seconds, or null), text }]. figure: 'writing' or 'review'.
-const SAMPLE = [3.7, 3.4, 3.5, 3.1, null, 2.7, 2.6].map((value, week) => ({ start: LZ.now - (6 - week) * 7 * 86_400_000, value, text: value && LZ.time.perWord(value) }));
+// baseline for the rest. points: [{ start, value (milliseconds, or null), text }]. figure: 'writing' or 'review'.
+const SAMPLE = [3700, 3400, 3500, 3100, null, 2700, 2600].map((value, week) => ({ start: LZ.now - (6 - week) * 7 * 86_400_000, value, text: value && LZ.time.perWord(value) }));
 class Component extends DCLogic {
   renderVals() {
     const { points = SAMPLE, figure = 'writing', every = 1 } = this.props;
     const height = figure === 'review' ? 64 : 96;
     const values = points.map((point) => point.value);
-    const max = Math.max(0.001, ...values.filter((value) => value !== null)) * 1.15;
+    const max = Math.max(1, ...values.filter((value) => value !== null)) * 1.15;
     const step = 288 / points.length;
     const n = (value) => Number(value.toFixed(2));
     const x = (index) => n(step * (index + 0.5));

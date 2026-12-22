@@ -12,7 +12,7 @@
 .history-filter { width: 100%; padding-top: 8px; display: flex; align-items: center; }
 .history-off { width: 100%; padding: 8px 0; display: flex; align-items: center; }
 .history-loading { width: 100%; padding: 16px; display: grid; place-items: center; }
-.history-loading .spinner { border-color: var(--on-surface); border-right-color: transparent; }
+.history-loading .spinner { color: var(--on-surface); }
 .history-retry { width: 100%; padding: 12px 0; display: flex; flex-direction: column; align-items: flex-start; }
 .error { color: var(--error); }
 .is-disabled { opacity: 0.38; }
@@ -34,6 +34,9 @@
 .saved-block { padding-block: 16px; }
 /* In the list the row already names the change. */
 .saved-list .explanation__line { display: none; }
+.saved-list .explanation__line + p { padding-top: 0 !important; }
+/* The arrow's own font is taller, so its line stands lower. */
+.saved-list__pair { position: relative; top: 1px; }
 
 /* ---- Phrasebook ---- */
 .phrase-row { width: 100%; padding: 12px 0; cursor: pointer; }

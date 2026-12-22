@@ -33,7 +33,7 @@ body{margin:0}
 <script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":231}}'>
 // Checking again keeps what was accepted, which can still be undone.
 class Component extends DCLogic {
-  renderVals() { return { theme: LZ.theme(this), retained: new LZ.card.Revision(LZ.data.checks['ca-platja'].text, LZ.data.checks['ca-platja'].edits, [[0], [1]]) }; }
+  renderVals() { return { theme: LZ.theme(this), retained: [[0], [1]] }; }
 }
 </script>
 </body>

@@ -144,7 +144,7 @@ class Component extends DCLogic {
       used: LZ.s('lab_ia_progress_stat_of', report.used, report.of), verbCount: String(verbs.length),
       trend: report.trend.length > 0 && report.trend.slice(-6).map((point) => ({
         cells: String(point.cells), month: month(point.month, { month: 'short' }), look: point.cells ? '' : 'is-none',
-        height: `${(72 * point.cells) / most}px`,
+        height: `${Math.round((216 * point.cells) / most) / 3}px`,
         spoken: LZ.s('lab_conjugations_trend_bar', month(point.month, { month: 'long', year: 'numeric' }), point.cells, point.total),
       })),
       persons: page ? conjugations.PERSONS.map((person) => ({ name: conjugations.pronoun(person, language) })) : [],

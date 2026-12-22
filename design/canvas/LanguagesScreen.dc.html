@@ -15,6 +15,7 @@
 <script src="generated/motion.js"></script>
 <script src="proto.js"></script>
 <script src="data.js"></script>
+<script src="data-history.js"></script>
 <script src="data-settings.js"></script>
 </head>
 <body>
@@ -26,7 +27,7 @@ body{margin:0}
 </helmet>
 <div class="phone" data-theme="{{theme}}">
   <dc-import name="AppBar" title="Languages"></dc-import>
-  <div class="scroll"><div class="screen-column">
+  <div class="scroll scroll--list"><div class="screen-column">
     <div class="field languages-search"><span class="field__box t-body-medium"><input data-str-label="lab_lang_selector_search" aria-label="Search languages" data-str-placeholder="lab_lang_selector_search" placeholder="Search languages" enterkeyhint="done" autocomplete="off" value="{{query}}" onInput="{{type}}"></span></div>
     <sc-if value="{{browsing}}" hint-placeholder-val="{{ true }}"><p class="card-note t-body-medium" data-str="lab_lang_selector_note">Checked languages appear in the selector at the top. Unchecking one keeps everything saved in it.</p></sc-if>
     <sc-for list="{{sections}}" as="section" hint-placeholder-count="2">
@@ -58,8 +59,12 @@ body{margin:0}
 // LanguagesScreen in ui/language/LanguagesScreen.kt, with the rules of AddLanguages.kt, MyLanguages.kt and
 // LanguageCatalog.search. The list is LZ.store 'languages', which the selector in the top bar shows.
 const MAX = 24;
-/** Languages in the writer's checks and chats, most used first: suggested once they aren't in the list. */
-const WRITTEN = ['ca', 'es'];
+/** Languages in the writer's last 200 checks, most used first: suggested once they aren't in the list. */
+const written = () => {
+  const used = {};
+  for (const { language } of LZ.saved?.all().slice(0, 200) ?? []) if (language) used[language] = (used[language] ?? 0) + 1;
+  return Object.keys(used).sort((a, b) => used[b] - used[a] || a.localeCompare(b));
+};
 const STATES = {
   searching: { query: 'fr' }, 'no match': { query: 'Klingon' },
   suggested: { languages: ['ca'] }, 'last one': { languages: ['ca'], toggle: 'ca' }, full: { languages: 24, toggle: 'zu' },
@@ -71,7 +76,7 @@ class Component extends DCLogic {
     super(props);
     const { query = '', languages } = STATES[props.state] ?? {};
     this.state = { query, toast: null };
-    if (languages) LZ.store.set({ languages: languages === 24 ? ['ca', 'es', ...LZ.languages.map(({ code }) => code).filter((code) => !WRITTEN.includes(code))].slice(0, 24) : languages });
+    if (languages) LZ.store.set({ languages: languages === 24 ? [...new Set(['ca', 'es', ...LZ.languages.map(({ code }) => code)])].slice(0, 24) : languages });
   }
   componentDidMount() {
     this.off = LZ.watch(this);
@@ -124,7 +129,7 @@ class Component extends DCLogic {
       };
     });
     const browsing = !query.trim();
-    const suggested = WRITTEN.filter((code) => !mine.includes(code));
+    const suggested = written().filter((code) => !mine.includes(code));
     const found = browsing ? [] : this.search(query);
     return {
       theme: LZ.theme(this), query, browsing, toast, type: (event) => this.setState({ query: event.target.value }),

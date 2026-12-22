@@ -50,7 +50,7 @@ body{margin:0}
           <div class="section-card">
             <sc-for list="{{pairs}}" as="pair" hint-placeholder-count="2">
               <sc-if value="{{pair.divided}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"></sc-if>
-              <div class="patterns-row" role="group" aria-label="{{pair.spoken}}"><span class="t-body-large grow">{{pair.change}}</span><span class="t-body-medium muted">{{pair.times}}</span></div>
+              <div class="patterns-row" role="group" aria-label="{{pair.spoken}}"><span class="patterns-change t-body-large grow">{{pair.change}}</span><span class="t-body-medium muted">{{pair.times}}</span></div>
             </sc-for>
           </div>
         </sc-if>
@@ -60,7 +60,7 @@ body{margin:0}
         <div class="section-card">
           <sc-for list="{{examples}}" as="example" hint-placeholder-count="6">
             <sc-if value="{{example.divided}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"></sc-if>
-            <button class="patterns-row patterns-row--example" onClick="{{example.open}}"><span class="t-label-medium muted">{{example.meta}}</span><span class="t-body-large">{{example.change}}</span><sc-if value="{{example.why}}" hint-placeholder-val="{{ true }}"><span class="patterns-why t-body-small muted">{{example.why}}</span></sc-if></button>
+            <button class="patterns-row patterns-row--example" onClick="{{example.open}}"><span class="t-label-medium muted">{{example.meta}}</span><span class="patterns-change t-body-large">{{example.change}}</span><sc-if value="{{example.why}}" hint-placeholder-val="{{ true }}"><span class="patterns-why t-body-small muted">{{example.why}}</span></sc-if></button>
           </sc-for>
         </div>
       </sc-if>

@@ -383,7 +383,7 @@
       { text: 'Hola, buenos días. ¿Ya tienes el contrato? Lo necesito hoy.' }] },
     { id: 'pau', name: 'Pau', time: 'Mon', draft: LZ.data.checks['ca-claus'].text, messages: [
       { text: 'Hola! Has parlat amb el de l’agència?' }] },
-    { id: 'nil', name: 'Nil', time: 'Mon', draft: LZ.data.checks['ca-assaig'].text, messages: [
+    { id: 'nil', name: 'Nil', time: 'Mon', locked: true, draft: LZ.data.checks['ca-assaig'].text, messages: [
       { text: 'Demà quedem per assajar?' },
       { text: 'Vindrà en Martí, com ahir?' }] },
     { id: 'sofia', name: 'Sofía', time: 'Sun', draft: LZ.data.checks['es-llaves'].text, messages: [

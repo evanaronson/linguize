@@ -45,7 +45,7 @@ body{margin:0}
       <div class="section-card">
         <sc-for list="{{contexts}}" as="context" hint-placeholder-count="3">
           <sc-if value="{{context.divided}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"></sc-if>
-          <button class="word-context" title="{{openCheck}}" onClick="{{context.open}}"><span class="t-body-large">{{context.before}}<span class="word-context__use {{context.fixed}}">{{context.word}}</span>{{context.after}}</span><span class="quiet">{{context.caption}}</span></button>
+          <button class="word-context" title="{{context.opens}}" disabled="{{context.closed}}" onClick="{{context.open}}"><span class="t-body-large">{{context.before}}<span class="word-context__use {{context.fixed}}">{{context.word}}</span>{{context.after}}</span><span class="quiet">{{context.caption}}</span></button>
         </sc-for>
       </div>
       <sc-if value="{{newest}}" hint-placeholder-val="{{ false }}"><p class="card-note t-body-medium">{{newest}}</p></sc-if>
@@ -105,15 +105,21 @@ class Component extends DCLogic {
     const counts = row?.counts;
     const recent = counts?.recent ?? [];
     return {
-      theme: LZ.theme(this), title: LZ.words.split(key.replace(/^d:/, '').replace(/^w:/, '')).lemma, openCheck: LZ.s('lab_words_open_check'),
-      failure: state === 'failed', retry: () => { this.setState({ state: 'loading' }); this.timer = setTimeout(() => this.setState({ state: 'counted' }), 700); },
-      gone: !row && !['failed', 'loading'].includes(state), facts: row && this.facts({ row, shown }),
+      theme: LZ.theme(this), title: LZ.words.split(key.replace(/^d:/, '').replace(/^w:/, '')).lemma,
+      failure: state === 'failed', retry: () => { this.timer = setTimeout(() => this.setState({ state: 'counted' }), 400); },
+      gone: !row && state !== 'failed', facts: row && this.facts({ row, shown }),
       ambiguous: counts?.ambiguous?.length > 0 || (counts?.level === 'f' && counts.lexemes.length > 1 && shown.words.morphology)
         || (counts?.level === 'd' && counts.forms.some((form) => shown.cover.formRows.get(form)?.length > 1)),
-      contexts: counts && recent.map((use, index) => ({
-        ...LZ.words.context(use), divided: index > 0, fixed: use.wrong ? 'word-context__use--fixed' : '', open: () => LZ.nav.open(`detail:${use.check.id}`),
-        caption: LZ.s(use.wrong ? 'lab_words_context_tried' : 'lab_words_context_caption', LZ.dates.shortDate(use.at), LZ.s('lab_words_source_check')),
-      })),
+      contexts: counts && recent.map((use, index) => {
+        const { id, source = 'check' } = use.check;
+        const isCheck = source === 'check';
+        return {
+          ...LZ.words.context(use), divided: index > 0, fixed: use.wrong ? 'word-context__use--fixed' : '',
+          closed: !isCheck, opens: isCheck ? LZ.s('lab_words_open_check') : null, open: () => LZ.nav.open(`detail:${id}`),
+          caption: LZ.s(use.wrong ? 'lab_words_context_tried' : 'lab_words_context_caption', LZ.dates.shortDate(use.at),
+            ['check', 'chat'].includes(source) ? LZ.s(`lab_words_source_${source}`) : source),
+        };
+      }),
       newest: counts?.uses > recent.length ? LZ.plural('lab_words_contexts_newest', recent.length, recent.length, counts.uses) : null,
     };
   }

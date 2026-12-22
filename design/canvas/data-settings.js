@@ -32,7 +32,7 @@
     keys: { gemini: '1234' },
     /** 'unreadable' or 'failed' while the key field says so. */
     keyProblem: null,
-    /** null, 'testing', { seconds } or { failed: reason, message }. */
+    /** null, 'testing', { seconds } or { failed, message, detail }: the reason, the app's words and the service's own. */
     test: null,
     /** Each service's models, once asked for: 'loading', 'loaded' or 'failed'. */
     models: {},
@@ -151,7 +151,7 @@
     MAX_FACTS: 40,
     MAX_CHARS: 140,
     CATEGORIES: ['about', 'people', 'goals', 'preferences'],
-    /** The day of each chat something was learned from. */
+    /** The day of each chat, and of each check ('check:…'), something was learned from. */
     chats: { pis: day(10, 12), feina: day(10, 27), sopar: day(11, 3), entrevista: day(11, 12) },
     facts: [
       { id: 'n1', category: 'about', text: 'Lives in Gràcia, Barcelona', sources: ['pis'], createdAt: day(10, 12) },

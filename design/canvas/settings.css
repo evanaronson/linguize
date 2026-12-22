@@ -9,6 +9,7 @@
 /* KeyEntry: the key is dots, as on the phone, but no password for the browser to keep. */
 .key-entry { width: 100%; padding: 12px 0 8px; }
 .key-entry__input { -webkit-text-security: disc; }
+.connection { white-space: pre-line; }
 .key-entry__actions { padding-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 8px; }
 /* TypeToAcceptSwitch's nested switches: AnimatedVisibility with Compose's own spring. */
 .type-to-accept { width: 100%; padding-inline-start: 16px; display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows var(--m-reveal) var(--ease-reveal), opacity var(--m-reveal) var(--ease-reveal), visibility 0s var(--m-reveal); }
@@ -17,6 +18,8 @@
 
 /* ---- ui/home/AccessibilitySetup ---- */
 .settings-card--text { padding: 16px 20px; }
+/* The ⋮ of Android's font, drawn: each computer's own is another width. */
+.more-dots { display: inline-block; width: 3px; height: 11px; vertical-align: 0.8px; color: transparent; font-size: 0; background: radial-gradient(circle, var(--on-surface-variant) 0.75px, transparent 1px) -0.33px 0 / 4px 4.2px repeat-y; }
 /* The two buttons fill the row to the pixel here, and are a pixel too wide for it on a phone. */
 .accessibility-actions { width: 100%; padding: 4px 4px 16px 0; display: flex; flex-wrap: wrap; column-gap: 8px; }
 

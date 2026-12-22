@@ -38,15 +38,17 @@ body{margin:0}
     <sc-if value="{{understanding}}" hint-placeholder-val="{{ false }}"><dc-import name="UnderstandCard" text="{{reads}}" session="{{understandSession}}" max-height="{{maxHeight}}" state="{{understandState}}" on-back="{{backToCheck}}" on-retry="{{readAgain}}"></dc-import></sc-if>
     <sc-if value="{{choosing}}" hint-placeholder-val="{{ false }}"><dc-import name="CardClipboard" text="{{text}}" state="{{clipboardState}}" max-height="{{maxHeight}}" on-check="{{startCheck}}" on-understand="{{startUnderstand}}" on-retry="{{readAgain}}"></dc-import></sc-if>
     <sc-if value="{{shared}}" hint-placeholder-val="{{ false }}"><dc-import name="CardShared" text="{{text}}" max-height="{{maxHeight}}" on-check="{{startCheck}}" on-understand="{{startUnderstand}}"></dc-import></sc-if>
+    <sc-if value="{{recovering}}" hint-placeholder-val="{{ false }}"><dc-import name="CardRecovery" text="{{text}}" max-height="{{maxHeight}}" on-dismiss="{{close}}"></dc-import></sc-if>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"from":{"editor":"enum","options":["menu","button","clipboard","share"],"default":"menu"},"check":{"editor":"enum","options":["ca-platja","es-boletos","ca-claus","ca-assaig","es-llaves","es-contrato","es-problema"],"default":"ca-platja"},"state":{"editor":"text","default":"done"},"position":{"editor":"enum","options":["bottom","middle","top"],"default":"bottom"},"text":{"editor":"text","default":""},"onClose":{"editor":null},"$preview":{"width":360,"height":800}}'>
+<script type="text/x-dc" data-dc-script data-props='{"from":{"editor":"enum","options":["menu","button","clipboard","share","recovery"],"default":"menu"},"check":{"editor":"enum","options":["ca-platja","es-boletos","ca-claus","ca-assaig","es-llaves","es-contrato","es-problema"],"default":"ca-platja"},"state":{"editor":"text","default":"done"},"position":{"editor":"enum","options":["bottom","middle","top"],"default":"bottom"},"text":{"editor":"text","default":""},"onClose":{"editor":null},"$preview":{"width":360,"height":800}}'>
 // FloatingPopup in ui/card/FloatingCard.kt with the four things that open it, by where the text comes from:
 //   menu       the selection menu's entry (menu/CheckActivity.kt): Replace, Back and a tap outside all hand back the changes
 //   button     the accessibility button (LinguizeAccessibilityService.kt): also explains copied text, and opens Settings
 //   clipboard  the Quick Settings tile and the launcher's shortcuts (menu/ClipboardActivity.kt): changes go on the clipboard
 //   share      the share sheet (menu/ShareActivity.kt): asks whose words they are, and can only copy
+//   recovery   no longer a check: the accepted text its app didn't take back, to copy
 // job: 'choose', 'check' or 'understand'. on-close(text): the text to put back, or null. The rest: CheckCard's own props.
 class Component extends DCLogic {
   constructor(props) {
@@ -54,7 +56,7 @@ class Component extends DCLogic {
     const { from = 'menu', session, language, app, text, check } = props;
     const kept = session && LZ.card.sessions[session];
     const hasText = Boolean(text?.trim() || check);
-    const first = { menu: 'check', button: hasText ? 'check' : 'understand', clipboard: hasText ? props.job ?? 'choose' : 'choose', share: 'choose' }[from];
+    const first = { menu: 'check', button: hasText ? 'check' : 'understand', clipboard: hasText ? props.job ?? 'choose' : 'choose', share: 'choose', recovery: 'recovery' }[from];
     this.state = kept ?? {
       step: props.job && from !== 'clipboard' ? props.job : first, language: language || LZ.appVoice?.rule(app)?.language || '',
       override: props.override ?? {}, recheck: 0, retained: props.canGoBack === true, reads: from === 'button' ? null : text?.trim() ?? '',
@@ -128,9 +130,9 @@ class Component extends DCLogic {
     const canUnderstand = from === 'button' || from === 'clipboard';
     const isWorkedOn = () => { const { outcome } = this; return Boolean(outcome && (outcome.accepted || outcome.settled.length)); };
     return {
-      root: this.root, position: props.position ?? LZ.card.settings().position, headerLook: hasVoice ? 'popup__header--two' : '', maxHeight: 614.4,
+      root: this.root, position: props.position ?? LZ.card.settings().position, headerLook: hasVoice ? 'popup__header--two' : '', maxHeight: '80cqh',
       close: () => this.close(), openApp: () => LZ.nav.open('lab_chat'),
-      checking, understanding: step === 'understand', choosing: step === 'choose' && from !== 'share', shared: step === 'choose' && from === 'share',
+      checking, understanding: step === 'understand', choosing: step === 'choose' && from !== 'share', shared: step === 'choose' && from === 'share', recovering: step === 'recovery',
       text: props.text?.trim() ?? '', check: props.text ? null : props.check, language, languageOpen: props.menu === 'language', pickLanguage: (code) => this.put({ language: code }),
       app, appName: app && LZ.appVoice ? LZ.appVoice.name(app) : null, voiceOpen: props.menu === 'voice', recheck, kinds: props.kinds ?? (judgments ? LZ.card.kindsOf(judgments) : null),
       voice: hasVoice ? { override, change: (next) => {

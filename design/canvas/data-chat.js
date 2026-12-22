@@ -199,7 +199,7 @@
     updatedAt, clock,
     /**
      * The conversation opened last, and how it was left: { id, draft, opened: the message whose corrections show, replying,
-     * failure: why no reply came, review: null while composing, else { text, state, answered } being checked, outcome: what
+     * failure: { reason, message } for CardFailure, when no reply came; review: null while composing, else { text, state, answered } being checked, outcome: what
      * the card says so far, problem: what couldn't be saved or read, busy: what is being saved }. As ChatViewModel, it
      * outlives the screen, and the partner goes on writing while another one shows.
      */
@@ -272,7 +272,7 @@
       if (!hasKey()) {
         // Nobody can write the first message, so it's the app's own greeting.
         if (isFirst) chat.add(id, { mine: false, text: greeting, older: { translation: GREETINGS.en, notes: [] } });
-        return chat.put({ replying: false, failure: isFirst ? null : 'no_key', problem: null });
+        return chat.put({ replying: false, failure: isFirst ? null : { reason: 'no_key' }, problem: null });
       }
       chat.answering = setTimeout(() => {
         const { language, title, named, next, answered = 0, messages } = chat.get(id);
@@ -324,9 +324,9 @@
       const [width, height] = [node.offsetWidth, node.offsetHeight];
       const [start, end] = [anchor.left - phone.left, anchor.right - phone.left];
       const [top, bottom] = [anchor.top - phone.top, anchor.bottom - phone.top];
-      const left = start + width <= phone.width ? start : Math.max(0, end - width);
       const below = bottom + height <= phone.height - 48;
-      node.style.left = `${left}px`;
+      if (start + width <= phone.width) node.style.left = `${start}px`;
+      else node.style.right = `${phone.width - Math.max(end, width)}px`;
       node.style.top = `${below ? bottom : Math.max(48, top - height)}px`;
     },
   });

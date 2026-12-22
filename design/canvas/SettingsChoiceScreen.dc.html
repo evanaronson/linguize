@@ -112,7 +112,8 @@ class Component extends DCLogic {
       }),
       punctuation: () => ({
         chosen: profile.punctuation, choose: (punctuation) => LZ.settings.setProfile({ punctuation }),
-        options: ['strict', 'moderate', 'casual'].map((id) => ({ id, label: LZ.s(`punctuation_${id}`), description: LZ.s(`punctuation_${id}_description`) })),
+        // Android never ends a line with a ¿.
+        options: ['strict', 'moderate', 'casual'].map((id) => ({ id, label: LZ.s(`punctuation_${id}`), description: LZ.s(`punctuation_${id}_description`).replace('¿ ', '¿\u00a0') })),
       }),
       position: () => ({
         chosen: settings.position, choose: one('position'),

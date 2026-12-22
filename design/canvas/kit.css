@@ -27,7 +27,9 @@
 :where(.phone a) { color: inherit; text-decoration: none; }
 :where(.phone) button:focus-visible, .phone a:focus-visible, .phone [tabindex]:focus-visible { outline: 2px solid var(--on-surface); outline-offset: 2px; }
 :where(.phone) button:disabled { cursor: default; }
-.scroll { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: none; }
+.scroll { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: none; overflow-anchor: none; }
+/* Only a lazy list keeps its place when something above it changes height. */
+.scroll--list { overflow-anchor: auto; }
 .scroll::-webkit-scrollbar { display: none; }
 
 /* Compose's Column and Row: children keep their own width; .fill is fillMaxWidth, .grow is weight(1f). */
@@ -125,7 +127,8 @@
 .chevron::before { content: "›"; }
 .clarify-link { width: 100%; min-height: 48px; padding: 12px 0; display: flex; align-items: center; gap: 12px; border-radius: 8px; }
 .footer-row { width: 100%; padding: 12px 20px 14px; display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--outline-variant); }
-.quiet { font-family: var(--font-14); font-size: 14px; line-height: 20px; letter-spacing: 0.2px; color: var(--on-surface-variant); }
+/* Android leaves out the letter spacing after a line's last letter, so a line fits a little more. */
+.quiet { margin-right: -0.35px; font-family: var(--font-14); font-size: 14px; line-height: 20px; letter-spacing: 0.2px; color: var(--on-surface-variant); }
 
 /* ---- Disclosure: <div class="disclosure" data-open="true"> header button, then .disclosure__content > div ---- */
 .disclosure { width: 100%; }
@@ -147,9 +150,9 @@
 .menu-button { gap: 8px; }
 .menu-button > .dropdown__arrow::before { width: 4px; height: 4px; }
 [aria-expanded="true"] > .dropdown__arrow::before { transform: scaleY(-1); }
-.menu { position: absolute; z-index: 20; top: 100%; min-width: 112px; max-width: 280px; padding-block: 8px; border-radius: 4px; background: var(--surface-container); box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15); color: var(--on-surface); }
+.menu { position: absolute; z-index: 20; top: 100%; width: max-content; min-width: 112px; max-width: 280px; padding-block: 8px; border-radius: 4px; background: var(--surface-container); box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15); color: var(--on-surface); }
 .menu--end { right: 0; }
-.menu__item { width: 100%; min-height: 48px; padding-inline: 12px; display: flex; align-items: center; gap: 12px; font-family: var(--font-14); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0.1px; white-space: nowrap; }
+.menu__item { width: 100%; min-height: 48px; padding-inline: 12px 12.4px; display: flex; align-items: center; gap: 12px; font-family: var(--font-14); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0.1px; }
 .menu__item > :nth-child(1):not(.ic, .language-icon), .menu__item > .grow { flex: 1; }
 .menu__item small { display: block; font-family: var(--font-12); font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: 0.4px; color: var(--on-surface-variant); }
 .menu__item .ic { color: var(--on-surface-variant); }
@@ -184,7 +187,7 @@
 .page-loading .spinner { --stroke: 2px; width: 20px; height: 20px; color: var(--on-surface); }
 /* Material's linear progress: two bars chase each other along a round track. */
 .progress { width: 100%; height: 4px; border-radius: 2px; background: var(--surface-container-highest); overflow: hidden; position: relative; }
-.progress::before, .progress::after { content: ""; position: absolute; inset-block: 0; border-radius: 2px; background: var(--on-surface); }
+.progress::before, .progress::after { content: ""; position: absolute; inset-block: 0; border-radius: 2px; background: var(--on-surface); box-shadow: 0 0 0 4px var(--popup); }
 .progress::before { animation: progress-first 1.75s linear infinite; }
 .progress::after { animation: progress-second 1.75s linear infinite; }
 @keyframes progress-first {
@@ -212,7 +215,7 @@
 .card::after { content: ""; position: absolute; inset: 0; z-index: 2; border: 1px solid var(--outline-variant); border-radius: 24px; pointer-events: none; }
 /* 8 dp of elevation, as Android draws it over the lower half of a screen. */
 .card--floating { box-shadow: var(--shadow-card); }
-.card__scroll { min-height: 0; overflow: hidden auto; scrollbar-width: none; border-radius: 24px; }
+.card__scroll { min-height: 0; overflow: hidden auto; scrollbar-width: none; overflow-anchor: none; border-radius: 24px; }
 .card__scroll::-webkit-scrollbar { display: none; }
 .card--flat .card__scroll { overflow: hidden; }
 .card__body { display: flex; flex-direction: column; align-items: flex-start; padding: 18px 20px; }

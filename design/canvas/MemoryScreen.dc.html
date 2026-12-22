@@ -32,7 +32,11 @@ body{margin:0}
   <div class="scroll"><div class="screen-column">
     <sc-if value="{{failure}}" hint-placeholder-val="{{ false }}">
       <div class="section-card" role="alert"><p class="card-note t-body-medium">{{failure}}</p>
-        <button class="button button--text" data-str="retry" onClick="{{retry}}">Retry</button></div>
+        <sc-if value="{{canRetry}}" hint-placeholder-val="{{ true }}"><button class="button button--text" data-str="retry" onClick="{{retry}}">Retry</button></sc-if></div>
+    </sc-if>
+    <sc-if value="{{undoFailed}}" hint-placeholder-val="{{ false }}">
+      <div class="section-card" role="alert"><p class="card-note t-body-medium" data-str="lab_memory_restore_failed">Couldn't restore your notes. Try again.</p>
+        <button class="button button--text" data-str="retry" onClick="{{retryUndo}}">Retry</button></div>
     </sc-if>
     <sc-if value="{{loaded}}" hint-placeholder-val="{{ true }}">
     <div class="section-card settings-card--first">
@@ -78,19 +82,17 @@ body{margin:0}
   <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><p class="toast" role="status">{{toast}}</p></sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["default","empty","off","note open","adding","editing","deleted","forgetting","not saved","load failed"],"default":"default"},"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":1054}}'>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["default","empty","off","note open","adding","editing","deleted","forgetting","not saved","note not saved","not restored","load failed"],"default":"default"},"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":1054}}'>
 // MemoryScreen in ui/memory/MemoryScreen.kt: what LZ.store 'memory' holds (data-settings.js), by category, oldest first.
 // Deleting is at once, by its button or by swiping the row left, and Undo brings the note back.
-const NOW = Date.UTC(2026, 10, 17, 13, 20);
 const STATES = {
   'note open': { expanded: 'n2' }, adding: { adding: true }, editing: { editing: 'n1' }, forgetting: { asking: true }, 'not saved': { failed: 'lab_memory_save_failed' },
-  'load failed': { failed: 'lab_memory_load_failed' },
+  'note not saved': { failed: 'lab_memory_save_failed', adding: true }, 'not restored': { undoFailed: true }, 'load failed': { failed: 'lab_memory_load_failed' },
 };
-const shortDate = (at) => new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { adding: false, expanded: null, editing: null, asking: false, failed: null, toast: null, ...STATES[props.state] };
+    this.state = { adding: false, expanded: null, editing: null, asking: false, failed: null, undoFailed: null, toast: null, ...STATES[props.state] };
     if (props.state === 'empty') LZ.memory.set({ facts: [] });
     if (props.state === 'off') LZ.memory.set({ enabled: false });
   }
@@ -102,9 +104,9 @@ class Component extends DCLogic {
   origin(fact) {
     const { sources, createdAt, updatedAt = createdAt, byWriter } = fact;
     if (!sources.length) return LZ.s(updatedAt === createdAt ? 'lab_memory_from_you' : 'lab_memory_edited');
-    const latest = shortDate(Math.max(...sources.map((source) => LZ.memory.chats[source] ?? createdAt)));
-    return sources.length > 1 ? LZ.plural(byWriter ? 'lab_memory_from_chats_edited' : 'lab_memory_from_chats', sources.length, sources.length, latest)
-      : LZ.s(byWriter ? 'lab_memory_from_chat_edited' : 'lab_memory_from_chat', latest);
+    const latest = LZ.dates.shortDate(Math.max(...sources.map((source) => LZ.memory.chats[source] ?? createdAt)));
+    if (sources.length > 1) return LZ.plural(byWriter ? 'lab_memory_from_chats_edited' : 'lab_memory_from_chats', sources.length, sources.length, latest);
+    return LZ.s(`lab_memory_from_${sources[0].startsWith('check:') ? 'other' : 'chat'}${byWriter ? '_edited' : ''}`, latest);
   }
   /** Saves a new note (no id) or the writer's edit of one. An edit that changes nothing leaves it as it was. */
   save(id, text, category) {
@@ -113,10 +115,10 @@ class Component extends DCLogic {
     if (!tidy) return;
     if (id) {
       LZ.memory.set({ facts: facts.map((fact) => fact.id !== id || (fact.text === tidy && fact.category === category) ? fact
-        : { ...fact, text: tidy, category, updatedAt: NOW, byWriter: true }) });
+        : { ...fact, text: tidy, category, updatedAt: LZ.now, byWriter: true }) });
       return this.setState({ editing: null });
     }
-    const latest = Math.max(NOW, ...facts.map(({ createdAt }) => createdAt + 1));
+    const latest = Math.max(LZ.now, ...facts.map(({ createdAt }) => createdAt + 1));
     LZ.memory.set({ facts: [...facts, { id: `mine${latest}`, text: tidy, category, sources: [], createdAt: latest, byWriter: true }] });
     this.setState({ adding: false, toast: LZ.s('lab_memory_added') });
     clearTimeout(this.toasting);
@@ -129,12 +131,13 @@ class Component extends DCLogic {
     LZ.notify(LZ.s('lab_memory_deleted'), LZ.s('undo'), () => LZ.memory.set({ facts: [...LZ.memory.get().facts, deleted] }));
   }
   renderVals() {
-    const { adding, expanded, editing, asking, failed, toast } = this.state;
+    const { adding, expanded, editing, asking, failed, undoFailed, toast } = this.state;
     const { enabled, facts } = LZ.memory.get();
     // In the app Main.dc.html draws the snackbar.
     const notice = this.props.route ? null : LZ.store.get('snackbar', null);
     return {
       theme: LZ.theme(this), toast, failure: failed && LZ.s(failed), loaded: failed !== 'lab_memory_load_failed', retry: () => this.setState({ failed: null }),
+      canRetry: this.props.state !== 'note not saved', undoFailed, retryUndo: () => this.setState({ undoFailed: null }),
       enabled: String(enabled), enabledSummary: LZ.s(enabled ? 'lab_memory_switch_on' : 'lab_memory_switch_off'), toggleEnabled: () => LZ.memory.set({ enabled: !enabled }),
       count: LZ.plural('lab_memory_count', facts.length), canAdd: !adding && facts.length < LZ.memory.MAX_FACTS,
       adding, add: () => this.setState({ adding: true }), cancelNew: () => this.setState({ adding: false }), saveNew: (text, category) => this.save(null, text, category),
@@ -149,7 +152,7 @@ class Component extends DCLogic {
         })),
       })).filter((group) => group.facts.length),
       asking, ask: () => this.setState({ asking: true }), cancelForget: () => this.setState({ asking: false }), stay: (event) => event.stopPropagation(),
-      forget: () => { this.setState({ asking: false, expanded: null, editing: null }); LZ.memory.set({ facts: [] }); },
+      forget: () => { this.setState({ asking: false, expanded: null, editing: null }); LZ.memory.set({ facts: [] }); LZ.store.set({ snackbar: null }); },
       snackbar: notice && { ...notice, act: () => { LZ.store.set({ snackbar: null }); notice.onAction(); } },
     };
   }

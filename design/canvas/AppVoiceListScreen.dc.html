@@ -54,13 +54,13 @@ class Component extends DCLogic {
   state = { asking: this.props.state === 'resetting' };
   constructor(props) {
     super(props);
-    if (props.state === 'no rules') LZ.appVoice.resetAll();
+    if (props.state === 'nothing yet') Object.assign(LZ.appVoice, { recent: [], messaging: [] });
+    if (props.state === 'no rules' || props.state === 'nothing yet') LZ.appVoice.resetAll();
   }
   componentDidMount() { this.off = LZ.watch(this); }
   componentWillUnmount() { this.off(); }
   renderVals() {
     const { rules, sections, name } = LZ.appVoice;
-    const empty = this.props.state === 'nothing yet';
     const summary = (rule) => !rule ? LZ.s('lab_app_voice_usual') : [
       rule.language && LZ.language(rule.language).english, rule.register && LZ.s(`writing_register_${rule.register}`),
       rule.judgments && LZ.s({ both: 'judgments_both', fix: 'judgments_fix', naturalize: 'judgments_rewording' }[rule.judgments]),
@@ -71,8 +71,8 @@ class Component extends DCLogic {
     });
     const close = () => this.setState({ asking: false });
     return {
-      theme: LZ.theme(this), empty, anyRule: !empty && Object.keys(rules()).length > 0,
-      sections: empty ? [] : [section('lab_app_voice_with_rule', sections.ruled), section('lab_app_voice_recent', sections.recent),
+      theme: LZ.theme(this), empty: !Object.values(sections).flat().length, anyRule: Object.keys(rules()).length > 0,
+      sections: [section('lab_app_voice_with_rule', sections.ruled), section('lab_app_voice_recent', sections.recent),
         section('lab_app_voice_messaging', sections.messaging)].filter(({ apps }) => apps.length),
       asking: this.state.asking, ask: () => this.setState({ asking: true }), cancel: close, stay: (event) => event.stopPropagation(),
       resetAll: () => { close(); LZ.appVoice.resetAll(); },

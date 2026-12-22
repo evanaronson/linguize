@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Decks not read or saved</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="section-card text-card"><p class="quiet">{{text}}</p><button class="button button--text" data-str="retry" onClick="{{retry}}">Retry</button></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"failure":{"editor":"enum","options":["lab_vocab_gaps_read_failed","lab_vocab_gaps_selection_read_failed","lab_vocab_gaps_selection_save_failed","lab_vocab_gaps_delete_failed"],"default":"lab_vocab_gaps_read_failed"},"onRetry":{"editor":null},"$preview":{"width":328,"height":108}}'>
+// StorageFailureNotice in ui/words/WordDecks.kt. failure: what the phone couldn't do, as its string.
+class Component extends DCLogic {
+  renderVals() {
+    const { failure = 'lab_vocab_gaps_read_failed', onRetry } = this.props;
+    return { text: LZ.s(failure), retry: () => onRetry?.() };
+  }
+}
+</script>
+</body>
+</html>

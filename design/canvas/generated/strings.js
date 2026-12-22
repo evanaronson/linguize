@@ -1171,9 +1171,9 @@
   const fill = (text, args) => {
     let next = 0;
     return text
-      .replace(/%(?:(\d+)\$)?(?:\.(\d))?[sdf]/g, (_, at, digits) => {
+      .replace(/%(?:(\d+)\$)?(,)?(?:\.(\d))?[sdf]/g, (_, at, grouped, digits) => {
         const value = args[at ? at - 1 : next++] ?? '';
-        return digits ? Number(value).toFixed(digits) : String(value);
+        return digits ? Number(value).toFixed(digits) : grouped ? value.toLocaleString('en') : String(value);
       })
       .replace(/%%/g, '%');
   };

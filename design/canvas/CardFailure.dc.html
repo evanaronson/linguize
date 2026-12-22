@@ -29,7 +29,7 @@ body{margin:0}
 <div class="col fill">
   <div role="status"><p class="t-title-medium">{{title}}</p><sc-if value="{{hint}}" hint-placeholder-val="{{ true }}"><p class="t-body-medium muted">{{hint}}</p></sc-if></div>
   <sc-if value="{{message}}" hint-placeholder-val="{{ false }}"><p class="t-body-small muted" style="padding-top: 8px">{{message}}</p></sc-if>
-  <sc-if value="{{detail}}" hint-placeholder-val="{{ false }}"><p class="t-body-small muted" style="padding-top: 8px">{{detail}}</p></sc-if>
+  <sc-if value="{{detail}}" hint-placeholder-val="{{ false }}"><p class="card__detail t-body-small muted">{{detail}}</p></sc-if>
   <sc-if value="{{settings}}" hint-placeholder-val="{{ false }}"><button class="button button--filled" data-str="open_settings" style="margin-top: 16px" onClick="{{openSettings}}">Open settings</button></sc-if>
   <sc-if value="{{retry}}" hint-placeholder-val="{{ true }}"><button class="button button--filled" data-str="retry" style="margin-top: 16px" onClick="{{tryAgain}}">Retry</button></sc-if>
 </div>
@@ -40,10 +40,9 @@ body{margin:0}
 class Component extends DCLogic {
   renderVals() {
     const { reason = 'offline', detail, message, onRetry, onSettings } = this.props;
-    const hint = { timeout: 'hint_wait_moment', server: 'hint_wait_moment', bad_response: null }[reason];
     const settings = ['no_key', 'bad_key', 'bad_model'].includes(reason);
     return {
-      title: LZ.s(`failure_${reason}`), hint: hint === null ? null : LZ.s(hint ?? `hint_${reason}`), detail: detail || null,
+      title: LZ.s(`failure_${reason}`), hint: LZ.card.failureHint(reason), detail: detail || null,
       message: message ? LZ.s(`message_${message}`, LZ.card.MAX_CHARS) : null,
       settings: settings && !this.props.noSettings, retry: !settings && !['too_long', 'too_many'].includes(reason),
       tryAgain: () => onRetry?.(), openSettings: onSettings ?? (() => LZ.nav.open('settings')),

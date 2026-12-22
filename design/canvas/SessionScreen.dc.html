@@ -56,7 +56,7 @@ body{margin:0}
             <sc-for list="{{check.listed}}" as="row" hint-placeholder-count="2">
               <sc-if value="{{row.divided}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"></sc-if>
               <div class="disclosure" data-open="{{row.open}}">
-                <button class="disclosure__header" aria-expanded="{{row.open}}" onClick="{{row.toggle}}"><span class="grow col"><span class="t-body-large">{{row.change}}</span><span class="t-body-medium muted">{{row.status}}</span></span><span class="disclosure__chevron"></span></button>
+                <button class="disclosure__header" aria-expanded="{{row.open}}" onClick="{{row.toggle}}"><span class="grow col"><span class="t-body-large {{row.look}}">{{row.change}}</span><span class="t-body-medium muted">{{row.status}}</span></span><span class="disclosure__chevron"></span></button>
                 <div class="disclosure__content"><div><div style="padding-bottom: 12px"><dc-import name="CardExplanation" change="{{row.explained}}" origin="{{check.origin}}"></dc-import></div></div></div>
               </div>
             </sc-for>
@@ -113,7 +113,7 @@ class Component extends DCLogic {
     return LZ.s({ copied: 'history_copy_only', none: 'outcome_closed', abandoned: 'outcome_abandoned' }[outcome] ?? 'history_no_applied_result');
   }
   /** How it lands is read from the corrected text. */
-  corrected(check) { return LZ.saved.finalText({ ...check, changes: check.changes.map((change) => ({ ...change, decision: change.kind === 'fix' ? 'accepted' : 'ignored' })) }); }
+  corrected(check) { return LZ.saved.finalText({ ...check, final: null, changes: check.changes.map((change) => ({ ...change, decision: change.kind === 'fix' ? 'accepted' : 'ignored' })) }); }
   shown(check) {
     const { state } = this.props;
     const put = check.outcome === undefined || check.outcome === 'applied' || check.outcome === 'as_written';
@@ -137,7 +137,7 @@ class Component extends DCLogic {
       none: !changes.length, record: changes.length && !listed ? changes : null,
       listed: changes.length && listed ? changes.map((change, index) => ({
         divided: index > 0, open: this.state.open === index, toggle: () => this.setState({ open: this.state.open === index ? null : index }),
-        change: this.named(change), status: change.status, explained: { ...change, id: index, status: null },
+        change: this.named(change), look: change.from && change.to ? 'saved-list__pair' : '', status: change.status, explained: { ...change, id: index, status: null },
       })) : null,
       hasMeaning: Boolean(meaning || assumptions.length || settled.length || landing), settled,
       reading: { text: check.text, meaning, assumptions, landing: landing && { ...landing, text: landing.text ?? this.corrected(check) } },

@@ -28,7 +28,7 @@ body{margin:0}
 </helmet>
 <div class="phone" data-theme="{{theme}}">
   <dc-import name="AppBar" title="{{title}}" hint-size="360px,64px"></dc-import>
-  <div class="scroll">
+  <div class="scroll scroll--list">
     <div class="screen-column">
       <sc-if value="{{failure}}" hint-placeholder-val="{{ false }}"><p class="card-note t-body-medium">{{failure}}</p><button class="button button--text" data-str="lab_evidence_retry" onClick="{{retry}}">Try again</button></sc-if>
       <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><div class="conjugations-loading" role="status"><span class="spinner"></span><p class="quiet" data-str="lab_conjugations_loading">Counting your verbs</p></div></sc-if>

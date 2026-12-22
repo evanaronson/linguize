@@ -27,8 +27,11 @@ body{margin:0}
 </helmet>
 <div class="phone" data-theme="{{theme}}" ref="{{phone}}">
   <dc-import name="AppBar" hint-size="360px,64px"></dc-import>
+  <sc-if value="{{problem}}" hint-placeholder-val="{{ false }}">
+    <div class="chat-failure" role="status"><p class="t-title-small">{{problem.text}}</p><button class="button button--filled" data-str="retry" onClick="{{problem.retry}}">Retry</button></div>
+  </sc-if>
   <main class="conversation-list">
-    <div class="scroll">
+    <div class="scroll scroll--list">
       <div class="conversation-list__items">
         <sc-if value="{{needsKey}}" hint-placeholder-val="{{ false }}">
           <div class="no-key-strip">
@@ -43,8 +46,8 @@ body{margin:0}
           </div>
         </sc-if>
         <sc-for list="{{conversations}}" as="row" hint-placeholder-count="6">
-          <div class="conversation-row">
-            <button class="conversation-row__open" aria-label="{{row.spoken}}" onClick="{{row.open}}">
+          <div class="conversation-row" onClick="{{row.open}}">
+            <button class="conversation-row__open" aria-label="{{row.spoken}}">
               <span class="conversation-row__top">
                 <span class="conversation-row__title">
                   <span class="t-body-large">{{row.title}}</span>
@@ -76,7 +79,7 @@ body{margin:0}
     <div class="scrim" onClick="{{dismiss}}">
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rename-title" onClick="{{stay}}">
         <h2 class="dialog__title" id="rename-title" data-str="lab_chat_rename_title">Rename conversation</h2>
-        <label class="field" style="margin-bottom: 24px"><span class="field__label t-label-medium" data-str="lab_chat_title_label">Title</span><span class="field__box t-body-medium"><input value="{{renaming.title}}" maxlength="60" onInput="{{renaming.type}}" onKeyDown="{{renaming.key}}"></span></label>
+        <label class="field" style="margin-bottom: 24px"><span class="field__label t-label-medium" data-str="lab_chat_title_label">Title</span><span class="field__box t-body-medium"><input value="{{renaming.title}}" maxlength="60" onInput="{{renaming.type}}" enterkeyhint="done"></span></label>
         <div class="dialog__buttons">
           <button class="button button--text" data-str="lab_chat_cancel" onClick="{{dismiss}}">Cancel</button>
           <button class="button button--filled" data-str="lab_chat_save" onClick="{{renaming.save}}">Save</button>
@@ -103,7 +106,7 @@ body{margin:0}
       <div class="{{starting.className}}" role="dialog" aria-modal="true" aria-labelledby="new-title" onClick="{{stay}}" onPointerDown="{{starting.press}}" onWheel="{{starting.wheel}}">
         <button class="new-conversation-sheet__handle" aria-label="Expand or collapse" onClick="{{starting.toggle}}"></button>
         <h2 class="t-title-large" id="new-title" style="padding-bottom: 12px" data-str="lab_chat_new">New conversation</h2>
-        <label class="field"><span class="field__label t-label-medium" data-str="lab_chat_who_label">Who are you talking to?</span><span class="field__box t-body-medium"><input value="{{starting.who}}" maxlength="300" placeholder="{{starting.placeholder}}" onInput="{{starting.type}}" onKeyDown="{{starting.key}}"></span><span class="field__supporting t-body-small" data-str="lab_chat_who_note">Optional. Leave it empty to chat with a friendly native speaker.</span></label>
+        <label class="field"><span class="field__label t-label-medium" data-str="lab_chat_who_label">Who are you talking to?</span><span class="field__box t-body-medium"><input value="{{starting.who}}" maxlength="300" placeholder="{{starting.placeholder}}" onInput="{{starting.type}}" enterkeyhint="done"></span><span class="field__supporting t-body-small" data-str="lab_chat_who_note">Optional. Leave it empty to chat with a friendly native speaker.</span></label>
         <sc-if value="{{starting.people}}" hint-placeholder-val="{{ true }}">
           <p class="t-label-medium muted" style="padding-top: 12px" data-str="lab_ia_chat_people">People you write to</p>
           <div class="new-conversation-sheet__people">
@@ -123,15 +126,19 @@ body{margin:0}
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["list","empty","no-key","menu","rename","delete","new","new-full"],"default":"list"},"$preview":{"width":360,"height":800}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["list","empty","no-key","menu","rename","delete","new","new-full","not-loaded","not-renamed","not-deleted"],"default":"list"},"$preview":{"width":360,"height":800}}'>
 // ConversationList in ui/chat/ChatChrome.kt: the conversations in the app's language (all of them under Linguize), their
 // Rename and Delete, and New conversation. Deleting asks first; there is no Undo, as History deletes for good.
 class Component extends DCLogic {
   constructor(props) {
     super(props);
     const first = LZ.chat.all()[0];
-    /** menu, renaming, deleting: a conversation's id; title: what the rename field holds; who: the sheet's field, null while closed; full: the sheet is pulled up. */
+    /**
+     * menu, renaming, deleting: a conversation's id; title: what the rename field holds; who: the sheet's field, null while
+     * closed; full: the sheet is pulled up; problem: what failed.
+     */
     this.state = { menu: null, title: '', who: null, renaming: null, deleting: null, full: false,
+      problem: { 'not-loaded': 'load', 'not-renamed': 'rename', 'not-deleted': 'delete' }[props.state] ?? null,
       ...{ rename: { renaming: first?.id, title: first?.title }, delete: { deleting: first?.id }, new: { who: '' }, 'new-full': { who: '', full: true } }[props.state] };
     this.node = null;
     this.phone = (node) => { this.node = node; };
@@ -143,6 +150,15 @@ class Component extends DCLogic {
     if (this.props.state === 'menu') this.openMenu(this.node.querySelector('[data-more]'));
   }
   componentWillUnmount() { this.off(); }
+  /** What couldn't be read or saved. Trying again works. */
+  retry() {
+    const { problem } = this.state;
+    const [{ id }] = LZ.chat.all();
+    if (problem === 'delete') LZ.chat.remove(id);
+    if (problem === 'rename') this.rename(id, 'Platja amb la meva germana');
+    this.setState({ problem: null });
+  }
+  rename(id, title) { LZ.chat.update(id, { title: title.trim(), named: title.trim() !== '' }); }
   openMenu(button) {
     this.anchor = button.getBoundingClientRect();
     this.setState({ menu: button.dataset.more });
@@ -191,25 +207,25 @@ class Component extends DCLogic {
       variety: varieties[conversation.language], more: LZ.s('lab_chat_more', title),
       spoken: [title, persona, LZ.language(conversation.language).english, time, text].filter(Boolean).join(', '),
       open: () => LZ.nav.open(`lab_chat_thread:${conversation.id}`),
-      openMenu: (event) => this.openMenu(event.currentTarget),
+      openMenu: (event) => { event.stopPropagation(); this.openMenu(event.currentTarget); },
     };
   }
   renderVals() {
     const { state } = this.props;
-    const { menu, renaming, deleting, title, who, full } = this.state;
+    const { menu, renaming, deleting, title, who, full, problem } = this.state;
     const language = LZ.store.get('language', null);
     const varieties = LZ.store.get('varieties', LZ.data.varieties);
-    const shown = state === 'empty' ? [] : LZ.chat.all().filter((it) => !language || it.language === language);
+    const shown = state === 'empty' || problem === 'load' ? [] : LZ.chat.all().filter((it) => !language || it.language === language);
     const { enabled, facts } = LZ.memory.get();
     const people = enabled ? facts.filter((fact) => fact.category === 'people').slice(0, 8) : [];
     const save = () => {
-      const named = title.trim();
-      LZ.chat.update(renaming, { title: named, named: named !== '' });
+      this.rename(renaming, title);
       this.setState({ renaming: null });
     };
     const start = () => LZ.nav.open(`lab_chat_thread:${LZ.chat.create(who)}`);
     return {
       theme: LZ.theme(this), phone: this.phone, placeMenu: this.placeMenu, stay: (event) => event.stopPropagation(),
+      problem: problem && { text: LZ.s(`lab_chat_${problem}_failed`), retry: () => this.retry() },
       needsKey: state === 'no-key' || !LZ.settings.get().hasKey, openSettings: () => LZ.nav.open('settings'),
       empty: shown.length ? null
         : language ? LZ.s('lab_language_scope_chat_empty', LZ.language(language).english) : LZ.s('lab_consistency_chat_empty'),
@@ -221,11 +237,11 @@ class Component extends DCLogic {
         rename: () => this.setState({ menu: null, renaming: menu, title: LZ.chat.get(menu).title }),
         remove: () => this.setState({ menu: null, deleting: menu }),
       },
-      renaming: renaming && { title, save, type: (event) => this.setState({ title: event.target.value }), key: (event) => { if (event.key === 'Enter') save(); } },
+      renaming: renaming && { title, save, type: (event) => this.setState({ title: event.target.value }) },
       deleting: deleting && { confirm: () => { LZ.chat.remove(deleting); this.setState({ deleting: null }); } },
       starting: who !== null && {
         ...this.sheet(), className: `new-conversation-sheet${full ? '' : ' new-conversation-sheet--half'}`, who, start, language, placeholder: LZ.s('lab_chat_who_placeholder'),
-        type: (event) => this.setState({ who: event.target.value }), key: (event) => { if (event.key === 'Enter') start(); },
+        type: (event) => this.setState({ who: event.target.value }),
         people: people.length ? people.map(({ text }) => ({ label: text.slice(0, 40), pick: () => this.setState({ who: text }) })) : null,
         languageLine: language ? LZ.s('lab_consistency_new_in', LZ.language(language).english) : LZ.s('lab_consistency_new_auto'),
       },

@@ -5,7 +5,7 @@
 .conversation-list { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
 .conversation-list__items { padding: 4px 0 96px; display: flex; flex-direction: column; }
 .conversation-list__empty { width: 100%; padding: 32px 24px; display: flex; flex-direction: column; gap: 4px; }
-.conversation-row { margin: 2px 12px; min-height: 72px; padding-left: 12px; border-radius: 16px; display: flex; align-items: center; }
+.conversation-row { margin: 2px 12px; min-height: 72px; padding-left: 12px; border-radius: 16px; display: flex; align-items: center; cursor: pointer; }
 .conversation-row__open { flex: 1; min-width: 0; align-self: stretch; padding-block: 8px; display: flex; flex-direction: column; justify-content: center; }
 .conversation-row__open > * { max-width: 100%; }
 /* As in the app, a title gets half of what the flag and the time leave, and they follow it instead of keeping to the end:
@@ -74,7 +74,8 @@
 .composer { flex: none; padding: 6px 4px 8px 12px; display: flex; align-items: flex-end; }
 .composer__field { flex: 1; min-width: 0; min-height: 48px; max-height: 168px; padding: 12px 16px; border-radius: 24px; background: var(--card); box-shadow: inset 0 0 0 1px var(--outline); overflow: hidden auto; scrollbar-width: none; cursor: text; }
 .composer__field textarea { display: block; width: 100%; min-height: 24px; padding: 0; border: 0; outline: 0; background: none; resize: none; field-sizing: content; caret-color: var(--on-surface); overflow: hidden; }
-.composer__field textarea::placeholder { color: var(--on-surface-variant); opacity: 1; }
+/* In its own language's direction, unlike what is typed, which starts at the left in every language, as in the app. */
+.composer__field textarea::placeholder { color: var(--on-surface-variant); opacity: 1; unicode-bidi: plaintext; text-align: start; }
 .composer__send { margin-left: 4px; color: var(--proof); }
 .composer__send:disabled { color: var(--on-surface-variant); opacity: 0.5; }
 

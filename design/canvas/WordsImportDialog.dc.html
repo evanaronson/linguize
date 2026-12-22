@@ -37,26 +37,26 @@ body{margin:0}
       </div>
       <sc-if value="{{failed}}" hint-placeholder-val="{{ false }}"><p class="quiet" style="padding-top: 12px" data-str="lab_vocab_gaps_save_failed">This phone couldn't save your deck. Try again.</p></sc-if>
     </div>
-    <div class="dialog__buttons"><button type="button" class="button button--text" data-str="lab_vocab_gaps_cancel" onClick="{{cancel}}">Cancel</button><button type="submit" class="button button--filled" data-str="lab_vocab_gaps_import_confirm" disabled="{{saving}}">Import</button></div>
+    <div class="dialog__buttons"><button type="button" class="button button--text" data-str="lab_vocab_gaps_cancel" disabled="{{saving}}" onClick="{{cancel}}">Cancel</button><button type="submit" class="button button--filled" data-str="lab_vocab_gaps_import_confirm" disabled="{{saving}}">Import</button></div>
   </form>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"languages":{"editor":null},"name":{"editor":"text","default":"Viajes"},"failed":{"editor":"boolean","default":false},"onImport":{"editor":null},"onCancel":{"editor":null},"$preview":{"width":360,"height":800}}'>
+<script type="text/x-dc" data-dc-script data-props='{"languages":{"editor":null},"suggested":{"editor":"text","default":"Viajes"},"failed":{"editor":"boolean","default":false},"saving":{"editor":"boolean","default":false},"onImport":{"editor":null},"onCancel":{"editor":null},"$preview":{"width":360,"height":800}}'>
 // ImportDialog in ui/words/WordDecks.kt: names a picked file and chooses the language of its words. The file itself is the
-// one in LZ.data.deckFile, in place of Android's file picker.
+// one in LZ.data.deckFile, in place of Android's file picker. suggested: its name. saving: the phone is saving the deck.
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { name: props.name ?? 'Viajes', language: props.languages?.[0] ?? 'es' };
+    this.state = { name: props.suggested ?? 'Viajes', language: props.languages?.[0] ?? 'es' };
   }
   renderVals() {
-    const { languages = ['es', 'ca'], failed, onImport, onCancel } = this.props;
+    const { languages = ['es', 'ca'], suggested, failed, saving, onImport, onCancel } = this.props;
     const { name, language } = this.state;
     return {
-      title: LZ.s('lab_vocab_gaps_import_title'), name, failed, saving: false, type: (event) => this.setState({ name: event.target.value }),
-      languages: languages.map((code) => ({ name: LZ.language(code).english, chosen: code === language, pick: () => this.setState({ language: code }) })),
-      cancel: () => onCancel?.(), stay: (event) => event.stopPropagation(),
-      save: (event) => { event.preventDefault(); onImport?.(name.trim() || LZ.s('lab_vocab_gaps_default_name'), language); },
+      title: LZ.s('lab_vocab_gaps_import_title'), name, failed, saving, type: (event) => this.setState({ name: event.target.value }),
+      languages: languages.map((code) => ({ name: LZ.words.languageLabel(code), chosen: code === language, pick: () => this.setState({ language: code }) })),
+      cancel: () => { if (!saving) onCancel?.(); }, stay: (event) => event.stopPropagation(),
+      save: (event) => { event.preventDefault(); onImport?.(name.trim() ? name : suggested, language); },
     };
   }
 }

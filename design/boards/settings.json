@@ -44,6 +44,8 @@
     {"file": "MemoryDeleted", "title": "A note deleted"},
     {"file": "MemoryForgetting", "title": "Forgetting everything"},
     {"file": "MemoryNotSaved", "title": "A change not saved"},
+    {"file": "MemoryNoteNotSaved", "title": "A note not saved"},
+    {"file": "MemoryNotRestored", "title": "A note not restored"},
     {"file": "MemoryLoadFailed", "title": "Notes couldn't be loaded"},
     {"file": "MemoryEditor", "title": "A note, being written", "sources": ["ui/memory/MemoryScreen.kt"]}]},
   {"row": "Accessibility button and notices", "boards": [

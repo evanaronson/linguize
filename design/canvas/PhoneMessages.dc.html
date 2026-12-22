@@ -46,6 +46,7 @@ body{margin:0}
           </div>
         </sc-for>
       </div>
+      <sc-if value="{{locked}}" hint-placeholder-val="{{ false }}"><p class="chat-app__locked t-body-small">Other apps can’t change this text box</p></sc-if>
       <div class="chat-app__composer">
         <sc-if value="{{selected}}" hint-placeholder-val="{{ false }}"><div style="display: contents" onClick="{{stay}}"><dc-import name="PhoneSelection" items="{{selected}}"></dc-import></div></sc-if>
         <label class="chat-app__field" onClick="{{stay}}"><textarea class="t-body-large" rows="1" aria-label="Message" placeholder="Message" value="{{draft}}" ref="{{field}}" onPointerDown="{{fieldPressed}}" onClick="{{fieldClicked}}" onInput="{{type}}" onSelect="{{select}}" onKeyUp="{{select}}"></textarea></label>
@@ -59,7 +60,7 @@ body{margin:0}
       <div class="phone-share__sheet" role="dialog" aria-label="Share"><h2 class="t-title-medium">Share</h2><p class="text-block t-body-medium">{{sharing.text}}</p><button class="phone-home__app t-body-small" onClick="{{sharing.open}}"><dc-import name="PhoneIcon"></dc-import><span data-str="app_name">Linguize</span></button></div>
     </div>
   </sc-if>
-  <sc-if value="{{card}}" hint-placeholder-val="{{ false }}"><dc-import name="FloatingCard" from="{{card.from}}" job="{{card.job}}" text="{{card.text}}" language="{{card.language}}" app="{{app}}" read-only="{{card.readOnly}}" messages="{{received}}" session="messages-card" on-close="{{closeCard}}"></dc-import></sc-if>
+  <sc-if value="{{card}}" hint-placeholder-val="{{ false }}"><dc-import name="FloatingCard" from="{{card.from}}" job="{{card.job}}" text="{{card.text}}" language="{{card.language}}" app="{{app}}" read-only="{{card.readOnly}}" messages="{{received}}" session="{{cardSession}}" on-close="{{closeCard}}"></dc-import></sc-if>
   <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status" style="bottom: 72px">{{toast}}</div></sc-if>
 </div>
 </x-dc>
@@ -133,8 +134,13 @@ class Component extends DCLogic {
       send: () => { LZ.phone.set({ sent: { ...sent, [thread.id]: [...(sent[thread.id] ?? []), draft.trim()] } }); this.setDraft(''); this.letGo(); },
       service: accessibility.on && accessibility.shortcut && !messagesCard && !isListed ? () => { const at = range ?? [0, draft.length]; this.openCard({ from: 'button', text: draft.slice(...at), language: '', range: at }); } : null,
       sharing: sharing ? { text: sharing, close: () => this.setState({ sharing: null }), open: () => { this.setState({ sharing: null }); this.openCard({ from: 'share', text: sharing, language: '' }); } } : null,
-      card: messagesCard,
-      closeCard: (text) => { if (text !== null && messagesCard.range) replace(messagesCard.range, text); LZ.phone.set({ messagesCard: null }); },
+      card: messagesCard, cardSession: messagesCard?.from === 'recovery' ? 'messages-recovery' : 'messages-card',
+      locked: !isListed && thread.locked,
+      closeCard: (text) => {
+        const refused = text !== null && thread.locked && messagesCard.from === 'button';
+        if (text !== null && messagesCard.range && !refused) replace(messagesCard.range, text);
+        LZ.phone.set({ messagesCard: refused ? { from: 'recovery', text } : null });
+      },
     };
   }
 }

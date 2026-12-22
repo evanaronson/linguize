@@ -28,21 +28,33 @@
 body{margin:0}
 </style>
 </helmet>
-<div class="chat-corrections">
+<sc-if value="{{here}}" hint-placeholder-val="{{ true }}"><div class="chat-corrections">
   <div class="chat-corrections__card">
     <dc-import name="CardRecord" text="{{text}}" changes="{{changes}}" open="{{open}}" origin="{{origin}}"></dc-import>
     <sc-if value="{{time}}" hint-placeholder-val="{{ true }}"><p class="chat-corrections__time t-label-medium muted">{{time}}</p></sc-if>
   </div>
-</div>
+</div></sc-if>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"message":{"editor":"json","default":{"raw":"Vull anar a la playa amb la meva germana","changes":[{"kind":"fix","from":"playa","to":"platja","why":"Playa is the Spanish word."}]}},"language":{"editor":"text","default":"ca"},"time":{"editor":"text","default":"Writing 19 s, reviewing 14 s"},"open":{"editor":"number","default":null},"$preview":{"width":328,"height":80}}'>
+<script type="text/x-dc" data-dc-script data-props='{"message":{"editor":"json","default":{"raw":"Vull anar a la playa amb la meva germana","changes":[{"kind":"fix","from":"playa","to":"platja","why":"Playa is the Spanish word."}]}},"language":{"editor":"text","default":"ca"},"time":{"editor":"text","default":"Writing 19 s, reviewing 14 s"},"open":{"editor":"number","default":null},"shown":{"editor":"enum","options":["true","false"],"default":"true"},"$preview":{"width":328,"height":80}}'>
 // ChatCorrections in ui/chat/ChatCorrections.kt: what the writer typed, with each accepted change in place, read only.
-// Tapping one shows its reason, Teach me and the star. The message's time ends the block.
+// Tapping one shows its reason, Teach me and the star. The message's time ends the block. Once it has folded away
+// (shown: "false") it's gone, so it opens again with no reason showing.
 class Component extends DCLogic {
+  componentWillUnmount() { clearTimeout(this.folding); }
+  /** Whether it shows, or is still folding away. */
+  here() {
+    const shown = this.props.shown !== 'false';
+    if (this.wasShown && !shown) {
+      this.foldedAt = performance.now() + LZ.motion.COLLAPSE_MILLIS;
+      this.folding = setTimeout(() => this.forceUpdate(), LZ.motion.COLLAPSE_MILLIS + 20);
+    }
+    this.wasShown = shown;
+    return shown || performance.now() < this.foldedAt;
+  }
   renderVals() {
     const { message, language, time, open } = this.props;
     const changes = message.changes.map((change) => ({ ...change, why: change.why?.trim() || LZ.s('history_no_explanation') }));
-    return { text: message.raw, changes, open, time: time || null, origin: { language } };
+    return { here: this.here(), text: message.raw, changes, open, time: time || null, origin: { language } };
   }
 }
 </script>

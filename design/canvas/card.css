@@ -20,15 +20,18 @@ body:not(:has(.phone)) { background: var(--ground); color: var(--on-surface); fo
 @property --mark { syntax: "<color>"; inherits: true; initial-value: transparent; }
 .card-text { width: 100%; }
 /* A space where a line wraps isn't underlined; only a text with doubled spaces has to keep them all. */
-.card-text__body { white-space: pre-line; overflow-wrap: break-word; cursor: default; }
+/* Android leaves out the letter spacing after a line's last letter. */
+.card-text__body { margin-right: -0.5px; white-space: pre-line; overflow-wrap: break-word; cursor: default; }
 .card-text__body--spaced { white-space: pre-wrap; }
-.change { cursor: pointer; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 2.5px 2px; margin-inline: -2px; --accent: var(--proof); --mark: var(--accent); background-origin: content-box, border-box; background-repeat: no-repeat; background-clip: content-box, border-box; background-position: 0 100%, 0 0; background-size: 100% 2px, 100% 100%; background-image: linear-gradient(var(--mark), var(--mark)), linear-gradient(var(--change-tint, transparent), var(--change-tint, transparent)); }
-.change--rewording { --accent: var(--rewording); background-repeat: repeat-x, no-repeat; background-size: 2.5px 1.5px, 100% 100%; background-position: -1.25px calc(100% - 0.25px), 0 0; background-image: radial-gradient(circle at center, var(--mark) 0.6px, transparent 0.9px), linear-gradient(var(--change-tint, transparent), var(--change-tint, transparent)); }
+.change { cursor: pointer; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 2.5px 2px; margin-inline: -2px; --accent: var(--proof); --mark: var(--accent); background-origin: content-box, border-box; background-repeat: no-repeat; background-position: 0 calc(100% + 0.67px), 0 0; background-size: 100% 2px, 100% 100%; background-image: linear-gradient(var(--mark), var(--mark)), linear-gradient(var(--change-tint, transparent), var(--change-tint, transparent)); }
+.change--rewording { --accent: var(--rewording); background-clip: content-box, border-box; background-repeat: repeat-x, no-repeat; background-size: 2.5px 1.5px, 100% 100%; background-position: -1.25px calc(100% + 0.08px), 0 0; background-image: radial-gradient(circle at center, var(--mark) 0.6px, transparent 0.9px), linear-gradient(var(--change-tint, transparent), var(--change-tint, transparent)); }
 .change--open { --change-tint: color-mix(in srgb, var(--on-surface) 6%, transparent); }
 [data-theme="dark"] .change--open { --change-tint: color-mix(in srgb, var(--on-surface) 10%, transparent); }
 .change--skipped { background-image: none; }
 .phone .change:focus-visible { outline: none; text-decoration: underline; --change-tint: color-mix(in srgb, var(--accent) 30%, transparent); }
-.change__struck { color: var(--on-surface-variant); text-decoration: line-through; }
+.change__struck { color: var(--on-surface-variant); }
+/* The app's line through words: thinner and lower than a browser's. */
+.change__struck, .explanation__line s { text-decoration: none; background: linear-gradient(currentcolor, currentcolor) 0 0.614em / 100% 0.056em no-repeat; }
 .change__quiet { color: var(--on-surface-variant); }
 /* Typed correctly: the old words fade out, the underline lets go, the new words glow, all within the hold. */
 .change--settling { --change-tint: transparent; animation: change-underline var(--m-settle) linear forwards; }
@@ -37,7 +40,7 @@ body:not(:has(.phone)) { background: var(--ground); color: var(--on-surface); fo
 @keyframes change-underline { 36.67%, 100% { --mark: transparent; } }
 @keyframes change-struck { 36.67%, 100% { color: transparent; } }
 @keyframes change-glow { 0%, 100% { background-color: transparent; } 36.67%, 63.33% { background-color: color-mix(in srgb, var(--accent) 22%, transparent); } }
-.card-text__copy { display: inline-block; width: 32px; height: 24px; padding: 3px 9px 3px 5px; vertical-align: top; color: var(--on-surface-variant); }
+.card-text__copy { display: inline-block; width: 32px; height: 24px; margin-left: -0.5px; padding: 3px 9px 3px 5px; vertical-align: top; color: var(--on-surface-variant); }
 .card-text__copy .ic { width: 18px; height: 18px; display: block; }
 
 /* What opens under the text: it grows from its bottom edge, as AnimatedVisibility does in a column. */
@@ -50,7 +53,8 @@ body:not(:has(.phone)) { background: var(--ground); color: var(--on-surface); fo
 .explanation::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--proof); }
 /* SemiBold in the app, which this Roboto draws as Medium, as the app's own screenshots do. */
 .explanation__line b { font-weight: 500; }
-.explanation__line s { text-decoration: line-through; }
+/* The arrow's own font is taller, so its line stands lower. */
+.explanation__line:has(s) { position: relative; top: 1px; }
 .explanation__context { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .explanation__actions { align-self: flex-end; padding-top: 8px; display: flex; align-items: center; }
 .explanation__typing { width: 100%; padding-top: 8px; display: flex; align-items: flex-start; }
@@ -106,7 +110,7 @@ body:not(:has(.phone)) { background: var(--ground); color: var(--on-surface); fo
 .replying__quote > :first-child { flex: 1; padding: 8px 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 .replying__remove { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; font-size: 20px; line-height: 24px; color: var(--on-surface-variant); }
 .replying__messages { width: 100%; margin: 6px 0 8px; display: flex; flex-direction: column; gap: 4px; }
-.replying__message { width: 100%; min-height: 48px; padding: 12px; border-radius: 12px; background: var(--panel); }
+.replying__message { width: 100%; min-height: 48px; padding: 12px; display: flex; align-items: flex-start; border-radius: 12px; background: var(--panel); }
 
 .replying__message > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 
@@ -120,20 +124,24 @@ body:not(:has(.phone)) { background: var(--ground); color: var(--on-surface); fo
 .lesson__option > :nth-child(2) { flex: 1; }
 .lesson__option--right, .lesson__option--wrong { font-weight: 600; }
 .lesson__option--wrong { color: var(--proof); }
-.lesson__buttons { align-self: flex-end; padding-top: 8px; display: flex; gap: 8px; }
+/* Android rounds each button up to a whole pixel. */
+.lesson__buttons { align-self: flex-end; padding-top: 8px; display: flex; gap: 8.5px; }
 .lesson__loading { min-height: 48px; display: flex; align-items: center; gap: 10px; color: var(--on-surface-variant); }
 .lesson__loading .spinner { --stroke: 2px; width: 16px; height: 16px; }
-.lesson__failed { width: 100%; display: flex; flex-direction: column; align-items: flex-start; }
+.lesson__failed { width: fit-content; display: flex; flex-direction: column; align-items: flex-start; }
 
 /* ---- FloatingPopup: the card over a dimmed view of the app the text came from ---- */
-.popup { position: absolute; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; padding: 16px; animation: popup-in 150ms var(--ease); }
+.popup { position: absolute; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; padding: 16px; container-type: size; animation: popup-in 150ms var(--ease); }
 .popup--middle { align-items: center; }
 .popup--top { align-items: flex-start; }
 @keyframes popup-in { from { opacity: 0; } }
 /* Behind the column, which isn't positioned. */
 .popup__scrim { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; background: var(--scrim-sheet); cursor: default; }
 .phone .popup__scrim:focus-visible { outline-offset: -2px; }
-.popup__column { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 8px; }
+.popup__column { width: 100%; max-width: 520px; max-height: 100%; display: flex; flex-direction: column; gap: 8px; }
+/* Long text scrolls in the card, which leaves some of the app in view to tap; typing a change, it takes all the room there is. */
+.popup__column .card { min-height: 0; transition: max-height var(--m-collapse) var(--ease); }
+.popup__column:has(.explanation__typing :focus) .card { max-height: 100cqh !important; transition-duration: var(--m-expand); }
 /* Nothing in here is positioned: the menus take their place from .popup, over everything. */
 .popup__header { display: flex; align-items: flex-start; gap: 8px; }
 .popup__wordmark { flex: none; min-height: 40px; margin-block: 4px; padding-inline: 14px; border-radius: 20px; display: inline-flex; align-items: center; background: var(--surface-container-high); box-shadow: inset 0 0 0 1px var(--outline-variant); color: var(--on-surface); }
@@ -158,7 +166,7 @@ body:not(:has(.phone)) { background: var(--ground); color: var(--on-surface); fo
 .card-menu__row { width: 100%; padding: 10px 16px; display: flex; align-items: center; text-align: start; }
 .card-menu__row--option { min-height: 48px; }
 .card-menu__row > .grow { display: flex; flex-direction: column; }
-.card-menu__check { flex: none; width: 14px; margin-left: 16px; font-size: 20px; text-align: center; }
+.card-menu__check { flex: none; width: 14px; margin-left: 16px; font-size: 16px; }
 .card-menu__heading { padding: 10px 16px 2px; color: var(--on-surface-variant); }
 
 /* ---- UnderstandCard and the clipboard's cards ---- */
@@ -189,6 +197,7 @@ body:not(:has(.phone)) { background: var(--ground); color: var(--on-surface); fo
 .chat-app__message--mine .chat-app__bubble { background: var(--secondary-container); color: var(--on-secondary-container); }
 .chat-app__bubble[aria-pressed="true"] > span { background: var(--picked); }
 .chat-app { --picked: color-mix(in srgb, var(--on-surface) 22%, transparent); }
+.chat-app__locked { flex: none; padding: 4px 16px 0; color: var(--on-surface-variant); }
 .chat-app__composer { flex: none; position: relative; padding: 8px 12px 12px 16px; display: flex; align-items: flex-end; gap: 8px; }
 .chat-app__field { flex: 1; min-width: 0; min-height: 48px; padding: 12px 18px; display: flex; border-radius: 24px; background: var(--card); }
 .chat-app__field textarea { flex: 1; min-width: 0; max-height: 144px; padding: 0; margin: 0; border: 0; outline: 0; background: none; resize: none; field-sizing: content; caret-color: var(--on-surface); }
@@ -200,6 +209,7 @@ body:not(:has(.phone)) { background: var(--ground); color: var(--on-surface); fo
 /* Android's own floating toolbar over selected text. */
 .selection { position: absolute; z-index: 15; left: 0; bottom: calc(100% + 6px); max-width: 328px; border-radius: 24px; background: var(--card); box-shadow: var(--shadow-phone); color: var(--on-surface); font-family: var(--font-14); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0.1px; overflow: hidden; }
 .chat-app__composer .selection { left: 16px; }
+.chat-app__message--mine .selection { left: auto; right: 0; }
 .selection__row { display: flex; padding-inline: 4px; }
 .selection__item { min-height: 48px; padding-inline: 11px; white-space: nowrap; }
 .selection__more { width: 40px; min-height: 48px; display: grid; place-items: center; }

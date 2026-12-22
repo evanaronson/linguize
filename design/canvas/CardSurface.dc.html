@@ -59,7 +59,7 @@ class Component extends DCLogic {
   renderVals() {
     const { flat, maxHeight, children } = this.props;
     return {
-      look: flat ? 'card--flat' : 'card--floating', maxHeight: maxHeight ? `${maxHeight}px`.replace(/(px|%|vh)px$/, '$1') : 'none',
+      look: flat ? 'card--flat' : 'card--floating', maxHeight: maxHeight ? `${maxHeight}px`.replace(/(px|%|vh|cqh)px$/, '$1') : 'none',
       scroller: this.scroller, content: this.content, scrolled: () => this.scrolled(), more: this.state.more, children: children ?? null, sample: !children,
     };
   }

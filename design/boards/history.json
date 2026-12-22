@@ -2,9 +2,11 @@
   {"row": "Notes", "boards": [
     {"file": "NotesScreen", "title": "Notes", "app": "notes-list", "sources": ["ui/home/NotesScreen.kt", "ui/notes/NoteEditor.kt", "ui/notes/NotesLayout.kt", "ui/notes/NotesViewModel.kt"]},
     {"file": "NotesDeleted", "title": "A note deleted"},
+    {"file": "NotesDeletedLast", "title": "The last note deleted"},
     {"file": "NotesEmpty", "title": "No notes yet"},
     {"file": "NotesReadFailed", "title": "Notes couldn't be read"},
-    {"file": "NotesDeleteFailed", "title": "Couldn't delete a note"}]},
+    {"file": "NotesDeleteFailed", "title": "Couldn't delete a note"},
+    {"file": "NotesRestoreFailed", "title": "Couldn't bring a note back"}]},
   {"row": "A note", "boards": [
     {"file": "NoteScreen", "title": "A note", "app": "note-saved", "sources": ["ui/home/NotesScreen.kt", "ui/notes/NoteEditor.kt", "ui/notes/NotesLayout.kt", "ui/notes/NoteLanguage.kt", "ui/notes/NoteSamples.kt", "ui/notes/NotesViewModel.kt"]},
     {"file": "NoteNew", "title": "A new note"},
@@ -34,6 +36,7 @@
     {"file": "HistoryEmptyOff", "title": "History off, nothing saved"},
     {"file": "HistoryLoading", "title": "Loading"},
     {"file": "HistoryLoadFailed", "title": "Couldn't load"},
+    {"file": "HistoryMore", "title": "More to load"},
     {"file": "HistoryLoadingMore", "title": "Loading more"},
     {"file": "HistoryMoreFailed", "title": "Couldn't load more"}]},
   {"row": "A saved check", "boards": [

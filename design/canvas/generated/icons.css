@@ -4,7 +4,7 @@
 @font-face { font-family: Roboto; font-weight: 400; src: url("../fonts/Roboto-Regular.woff2") format("woff2"); }
 @font-face { font-family: Roboto; font-weight: 500; src: url("../fonts/Roboto-Medium.woff2") format("woff2"); }
 @font-face { font-family: Roboto; font-weight: 700; src: url("../fonts/Roboto-Bold.woff2") format("woff2"); }
-@font-face { font-family: "Roboto 11"; font-weight: 500; src: url("../fonts/Roboto-Medium-11.woff2") format("woff2"); }
+@font-face { font-family: "Roboto 11"; font-weight: 500; src: url("../fonts/Roboto-Medium-11.woff2") format("woff2"); ascent-override: 100%; }
 @font-face { font-family: "Roboto 12"; font-weight: 400; src: url("../fonts/Roboto-Regular-12.woff2") format("woff2"); }
 @font-face { font-family: "Roboto 12"; font-weight: 500; src: url("../fonts/Roboto-Medium-12.woff2") format("woff2"); }
 @font-face { font-family: "Roboto 12"; font-weight: 700; src: url("../fonts/Roboto-Bold-12.woff2") format("woff2"); }

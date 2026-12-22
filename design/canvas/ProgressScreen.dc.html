@@ -87,8 +87,8 @@ class Component extends DCLogic {
     const { all, week, weeks } = LZ.time.report(language);
     const empty = blank || all.messages === 0;
     if (loading || empty) return { empty: !loading, spoken: loading ? LZ.s('lab_time_spent_open') : null };
-    const seconds = (of) => Math.floor(of.measured + of.estimated + of.review);
-    const total = LZ.time.duration(seconds(week));
+    const seconds = (of) => Math.floor(LZ.time.whole(of) / 1000);
+    const total = LZ.time.duration(LZ.time.whole(week));
     const caption = LZ.plural('lab_ia_progress_time_caption', week.messages, week.messages);
     const most = Math.max(1, ...weeks.map(seconds));
     return { total, caption, weeks: weeks.map((it) => (seconds(it) ? seconds(it) / most : null)), spoken: LZ.s('lab_ia_progress_time_description', total, caption) };

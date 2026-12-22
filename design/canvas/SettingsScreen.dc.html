@@ -50,7 +50,7 @@ body{margin:0}
       <button class="list-row" onClick="{{open.model}}"><span class="list-row__text"><span class="t-body-large" data-str="model">Model</span><span class="t-body-medium muted">{{model}}</span></span></button>
       <sc-if value="{{hasKey}}" hint-placeholder-val="{{ true }}">
         <hr class="row-divider">
-        <div class="list-row"><span class="list-row__text"><span class="t-body-large" data-str="connection">Connection</span><span class="t-body-medium {{testColor}}" role="status">{{test}}</span></span>
+        <div class="list-row"><span class="list-row__text"><span class="t-body-large" data-str="connection">Connection</span><span class="t-body-medium connection {{testColor}}" role="status">{{test}}</span></span>
           <button class="button button--text" data-str="test" disabled="{{testing}}" onClick="{{testModel}}">Test</button></div>
       </sc-if>
     </div>
@@ -160,7 +160,7 @@ class Component extends DCLogic {
       typeKey: (event) => LZ.settings.set({ drafts: { ...settings.drafts, [settings.service]: event.target.value } }),
       saveKey: (event) => { event.preventDefault(); if (draft.trim()) LZ.settings.saveKey(); },
       test: !test ? LZ.s('model_not_tested') : test === 'testing' ? LZ.s('model_testing')
-        : test.failed ? LZ.s('model_test_failed', LZ.s(test.failed)) : LZ.s('model_test_works', test.seconds),
+        : test.failed ? [LZ.s('model_test_failed', LZ.s(test.failed)), test.message && LZ.s(test.message), test.detail].filter(Boolean).join('\n') : LZ.s('model_test_works', test.seconds),
       testColor: test?.failed ? 'error-text' : 'muted', testing: test === 'testing', testModel: LZ.settings.testModel,
       suggest: LZ.s({ both: 'judgments_both', fix: 'judgments_fix', naturalize: 'judgments_rewording' }[settings.suggest]),
       typeToAccept: String(settings.typeToAccept), vibrate: String(settings.vibrate), sound: String(settings.sound),

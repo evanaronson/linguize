@@ -239,8 +239,8 @@
       return { ...placed, end: placed.start + placed.from.length };
     });
   };
-  /** What was put back: the text with what the writer accepted in it. */
-  const finalText = (check) => place(check).filter((change) => change.decision === 'accepted').reverse()
+  /** What was put back: as saved, or the text with what the writer accepted in it. */
+  const finalText = (check) => check.final ?? place(check).filter((change) => change.decision === 'accepted').reverse()
     .reduce((text, { start, end, to }) => text.slice(0, start) + to + text.slice(end), check.text);
 
   // ---- The three stores ----
@@ -294,8 +294,8 @@
     },
     timeLine(check) {
       if (!check.time) return null;
-      const [writing, reviewing] = check.time.map(LZ.dates.duration);
-      return LZ.s(check.measured ? 'lab_time_spent_message' : 'lab_time_spent_message_estimated', writing, reviewing);
+      const [writing, reviewing] = check.time.map((seconds) => seconds !== null && LZ.dates.duration(seconds));
+      return LZ.s(`lab_time_spent_message${check.measured ? '' : '_estimated'}${reviewing ? '' : '_untimed'}`, writing, reviewing);
     },
     join,
   });
@@ -315,9 +315,9 @@
         .map(({ from, to, why, impact, confidence }) => ({ language, from, to, why, impact, confidence, lesson: null })));
       LZ.data.slips.push(...slips, { ...slips[0], from: 'es una', to: 'és una', why: noteChecks.pis.changes[0].why }, { ...slips[0], from: 'a la matí', to: 'al matí', why: noteChecks.pis.changes[1].why });
     },
-    /** The first line with something on it, cut at 60. */
+    /** The first line with something on it, or the title of a note from the old Writing pad, cut at 60. */
     label(note) {
-      const line = note.text.split('\n').map((it) => it.trim()).find(Boolean) ?? '';
+      const line = note.title || (note.text.split('\n').map((it) => it.trim()).find(Boolean) ?? '');
       return line.length <= 60 ? line : `${line.slice(0, 60).trimEnd()}…`;
     },
   });

@@ -29,7 +29,7 @@ body{margin:0}
 </helmet>
 <div class="phone" data-theme="{{theme}}">
   <dc-import name="AppBar" root="true" hint-size="360px,64px"></dc-import>
-  <div class="scroll" onScroll="{{scrolled}}">
+  <div class="scroll scroll--list" ref="{{list}}" onScroll="{{scrolled}}">
     <div class="screen-column">
       <sc-if value="{{off}}" hint-placeholder-val="{{ false }}">
         <div class="section-card" style="margin-top: 16px">
@@ -53,7 +53,7 @@ body{margin:0}
       </sc-if>
       <sc-if value="{{nothing}}" hint-placeholder-val="{{ false }}"><div class="section-card" style="margin-top: {{nothingTop}}"><p class="quiet" style="padding: 16px 0">{{nothing}}</p></div></sc-if>
       <sc-for list="{{days}}" as="day" hint-placeholder-count="3">
-        <h2 class="section-header t-label-large"><span>{{day.title}}</span></h2>
+        <sc-if value="{{day.title}}" hint-placeholder-val="{{ true }}"><h2 class="section-header t-label-large"><span>{{day.title}}</span></h2></sc-if>
         <div class="fill history-card">
           <sc-for list="{{day.rows}}" as="row" hint-placeholder-count="3">
             <div class="card-segment" key="{{row.id}}">
@@ -107,26 +107,30 @@ body{margin:0}
   <sc-if value="{{sharing}}" hint-placeholder-val="{{ false }}"><dc-import name="HistoryShareSheet" heading="{{shareHeading}}" file="linguize-history-2026-11-17.jsonl" on-close="{{closeShare}}" hint-size="360px,800px"></dc-import></sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["list","empty","off","empty-off","loading","failed","more-loading","more-failed","deleted","delete-incomplete","delete-all","exporting","menu","swipe"],"default":"list"},"language":{"editor":"text","default":""},"source":{"editor":"text","default":""},"$preview":{"width":360,"height":3096}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["list","empty","off","empty-off","loading","failed","more","more-loading","more-failed","deleted","delete-incomplete","delete-all","exporting","menu","swipe"],"default":"list"},"language":{"editor":"text","default":""},"source":{"editor":"text","default":""},"page":{"editor":"number","default":0},"$preview":{"width":360,"height":3096}}'>
 // HistoryScreen in ui/history/HistoryScreen.kt: every saved check, by day, newest first; one source at a time; Export and
 // Delete all at the end. The language selector at the top filters it. Swipe a row to delete it, with Undo.
-// state: where it starts. language, source ('chat' or an app's name): what a board starts filtered to.
+// state: where it starts. language, source ('chat' or an app's name): what a board starts filtered to. page: how many
+// checks are loaded.
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    const { state, source } = props;
+    const { state, source, page } = props;
     if (source) LZ.saved.filter = source;
+    this.listRef = (node) => { this.list = node; };
     this.state = {
       menu: state === 'menu', confirming: state === 'delete-all', exporting: state === 'exporting', sharing: false,
       hidden: state === 'deleted' || state === 'delete-incomplete' ? 'informe' : null,
       loading: state === 'loading', failed: state === 'failed',
-      page: state?.startsWith('more-') ? 7 : LZ.saved.PAGE, more: { 'more-loading': 'loading', 'more-failed': 'failed' }[state] ?? null,
+      page: Number(page) || LZ.saved.PAGE, more: { more: 'offered', 'more-loading': 'loading', 'more-failed': 'failed' }[state] ?? null,
     };
   }
   componentDidMount() {
     this.off = LZ.watch(this);
+    this.fill();
     if (this.props.language) LZ.store.set({ language: this.props.language });
   }
+  componentDidUpdate() { this.fill(); }
   componentWillUnmount() {
     this.off();
     clearTimeout(this.timer);
@@ -148,6 +152,13 @@ class Component extends DCLogic {
     LZ.saved.remove(check.id);
     LZ.notify(LZ.s('check_deleted'), LZ.s('undo'), () => LZ.saved.add(check));
   }
+  /** Loads more once the fifth row from the end shows, or while the filter leaves nothing to show. */
+  fill() {
+    if (!this.hasMore || this.state.more) return;
+    const bottom = this.list.getBoundingClientRect().bottom;
+    const rows = this.list.querySelectorAll('h2, .swipe');
+    if (rows.length === 0 || [...rows].at(-5)?.getBoundingClientRect().top < bottom || rows.length < 5) this.loadMore();
+  }
   loadMore() {
     this.setState({ more: 'loading' });
     this.timer = setTimeout(() => this.setState({ more: null, page: this.state.page + LZ.saved.PAGE }), 700);
@@ -164,7 +175,7 @@ class Component extends DCLogic {
     const none = tweak === 'empty' || tweak === 'empty-off';
     const all = none || loading || failed ? [] : LZ.saved.all().filter((check) => check.id !== hidden);
     const loaded = all.slice(0, page);
-    const hasMore = all.length > page;
+    const hasMore = (this.hasMore = all.length > page);
     const language = LZ.store.get('language', null);
     const filter = LZ.saved.filter;
     const isOff = tweak === 'off' || tweak === 'empty-off' || !LZ.settings.get().historyEnabled;
@@ -189,7 +200,9 @@ class Component extends DCLogic {
         swipe: LZ.swipe(() => this.remove(check)), shift: tweak === 'swipe' && days.length === 1 && day.rows.length === 0 ? { transform: 'translateX(-144px)' } : undefined,
       });
     }
-    if (hasMore && days.length) days.at(-1).more = true;
+    // A filter may have nothing to show yet of what is loaded.
+    if (hasMore && !days.length) days.push({ title: null, rows: [] });
+    if (hasMore) days.at(-1).more = true;
 
     const kept = LZ.store.get('saved', LZ.data.saved);
     const nothing = all.length === 0 ? (!loading && !failed && !isOff ? LZ.s('lab_ia_history_empty') : null)
@@ -204,9 +217,9 @@ class Component extends DCLogic {
       days, nothing, nothingTop: all.length === 0 ? '16px' : '8px',
       loading, failed, loadingLabel: LZ.s('loading_history'),
       retry: () => { this.setState({ failed: false, loading: true }); this.timer = setTimeout(() => this.setState({ loading: false }), 700); },
-      loadingMore: more === 'loading', failedMore: more === 'failed', offerMore: hasMore && !more,
+      loadingMore: more === 'loading', failedMore: more === 'failed', offerMore: more === 'offered' || !more,
       loadMore: () => this.loadMore(), retryMore: () => this.loadMore(),
-      scrolled: ({ currentTarget: it }) => { if (hasMore && !more && it.scrollHeight - it.scrollTop - it.clientHeight < 400) this.loadMore(); },
+      list: this.listRef, scrolled: () => this.fill(),
       kept: !none && !loading && kept.length ? LZ.plural('saved_checks_since', kept.length, kept.length, LZ.dates.shortDate(Math.min(...kept.map((check) => check.at)))) : null,
       exporting, exportOff: exporting ? 'is-disabled' : '', exportSummary: LZ.s(exporting ? 'exporting' : 'export_summary'),
       export: () => { this.setState({ exporting: true }); this.timer = setTimeout(() => this.setState({ exporting: false, sharing: true }), 700); },

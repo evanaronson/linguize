@@ -123,7 +123,7 @@
 
   /**
    * The text as the card draws it, in pieces: { text } is plain; a change is { id, parts: [{ role, text }], quiet }, its
-   * roles 'struck' (old words), 'new', 'gap' (the space between them) and 'mark' (a ‸ or ¶ for spacing).
+   * roles 'struck' (old words), 'new' (or a ‸ or ¶ for spacing), 'gap' (the space between them) and 'mark' (a skipped ‸ or ¶).
    * changes: [{ id, range: [start, end], from }], in the text with every change applied. skipped: drawn as written.
    */
   const markChanges = (text, changes, skipped = []) => {
@@ -164,7 +164,7 @@
         } else {
           if (removed) word(id, 'struck', removed, text[start]);
           else if (lineBreaks) mark(id, [{ role: 'struck', text: '¶' }]);
-          else mark(id, [{ role: 'mark', text: replacement.includes('\n') ? '¶' : '‸' }]);
+          else mark(id, [{ role: 'new', text: replacement.includes('\n') ? '¶' : '‸' }]);
           plain(replacement);
         }
         continue;
@@ -350,6 +350,9 @@
     return text.slice(from, to).trim();
   };
 
+  /** What to do about a failed check or lesson; none for an answer that couldn't be used. */
+  const failureHint = (reason) => reason === 'bad_response' ? null : LZ.s({ timeout: 'hint_wait_moment', server: 'hint_wait_moment' }[reason] ?? `hint_${reason}`);
+
   /** The lesson behind Teach me: the sample's own, or a short one made from the change and its reason. */
   const lesson = ({ from, to, why, lesson: id, sentence }) => LZ.data.lessons[id] ?? {
     rule: why,
@@ -420,7 +423,7 @@
   };
 
   LZ.card = {
-    save, intoView, showOpened, placeMenu, copy, toast, reading, settings, kindsOf, sentenceAround, lesson, phraseOf, choicesOf, correctFeedback, recordPassages,
+    save, intoView, showOpened, placeMenu, copy, toast, reading, settings, kindsOf, sentenceAround, failureHint, lesson, phraseOf, choicesOf, correctFeedback, recordPassages,
     Revision, render, touches, walk, walkOrder, reviewQueue, markChanges, visibleValue, isSpacing, contextOf, typing,
     place, make, check: checkOf, detect, understood,
     /** How long a sample check, reading or lesson takes to arrive. The app's own waits for the model; there's no set time. */

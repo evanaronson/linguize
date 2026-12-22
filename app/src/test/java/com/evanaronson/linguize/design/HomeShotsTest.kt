@@ -162,7 +162,6 @@ class HomeShotsTest {
         SectionCard {
             Row(Modifier.padding(vertical = 12.dp), Arrangement.spacedBy(24.dp), Alignment.CenterVertically) {
                 Chevron()
-                Chevron(size = 32)
                 DisclosureChevron(false)
                 DisclosureChevron(true)
             }

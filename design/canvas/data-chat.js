@@ -5,6 +5,7 @@
 //   LZ.chat.all()                every conversation, newest first (LZ.store 'conversations' once something changed)
 //   LZ.chat.get(id)              one of them
 //   LZ.chat.create(who)          starts one in the app's language, and returns its id
+//   LZ.chat.open                 how the one opened last was left; LZ.chat.put changes it
 //   LZ.chat.current(language)    the one the app opens to, or null
 //   LZ.data.chatDraft            what the composer holds in the conversation the writer left last
 (() => {
@@ -155,14 +156,16 @@
       ['¡Claro! Yo haría lo mismo. Oye, ¿y mañana tienes mucho trabajo?', "Of course! I'd do the same. Hey, do you have a lot of work tomorrow?"],
       ['Jaja, ¡muy bueno! ¿Y el fin de semana descansas un poco?', 'Ha ha, very good! And do you get some rest at the weekend?'],
     ],
-    other: [["That's great! Tell me more.", null], ['Really? How did it go?', null], ['I get it. And what will you do now?', null]],
+    other: ["That's great! Tell me more.", 'Really? How did it go?', 'I get it. And what will you do now?'].map((it) => [it, it]),
   };
-  /** The partner writes first. The first of each is the app's own greeting (ChatStart.fallbackOpener). */
+  /** The partner writes first. */
   const OPENERS = {
-    ca: [['Hola! Què tal el dia?', "Hi! How's your day?"], ['Ei! Feia dies que no parlàvem. Com estàs?', "Hey! We hadn't talked in days. How are you?"]],
-    es: [['¡Hola! ¿Qué tal tu día?', "Hi! How's your day?"], ['¡Hola! Hace días que no platicamos. ¿Cómo estás?', "Hi! We haven't talked in days. How are you?"]],
+    ca: ['Ei! Feia dies que no parlàvem. Com estàs?', "Hey! We hadn't talked in days. How are you?"],
+    es: ['¡Hola! Hace días que no platicamos. ¿Cómo estás?', "Hi! We haven't talked in days. How are you?"],
   };
+  /** ChatStart.fallbackOpener: what stands in for it when the partner can't write one. */
   const GREETINGS = {
+    ca: 'Hola! Què tal el dia?', es: '¡Hola! ¿Qué tal tu día?',
     en: 'Hello! How is your day going?', fr: 'Bonjour ! Comment se passe ta journée ?', de: 'Hallo! Wie läuft dein Tag?',
     it: 'Ciao! Come va la giornata?', pt: 'Olá! Como está a correr o teu dia?', nl: 'Hoi! Hoe gaat je dag?',
     gl: 'Ola! Que tal o día?', eu: 'Kaixo! Zer moduz eguna?',
@@ -185,47 +188,72 @@
   const RESUME_WITHIN = 6 * 60 * 60 * 1000;
   const updatedAt = (conversation) => conversation.messages.at(-1)?.at ?? conversation.createdAt;
   const spoken = (conversation) => conversation.messages.some((message) => message.mine);
+  const stored = () => LZ.store.get('conversations', LZ.data.conversations);
   const save = (conversations) => LZ.store.set({ conversations });
   let made = 0;
   /** The app's clock starts at LZ.now and runs. */
   const clock = () => LZ.now + performance.now();
+  const hasKey = () => LZ.settings.get().hasKey;
 
   const chat = (LZ.chat = {
     updatedAt, clock,
     /**
-     * The conversation opened last, and how it was left: { id, text, kept }. It stays in the list before the writer has said
-     * anything; others without a word of theirs don't.
+     * The conversation opened last, and how it was left: { id, draft, opened: the message whose corrections show, replying,
+     * failure: why no reply came, review: null while composing, else { text, state, answered } being checked, outcome: what
+     * the card says so far, problem: what couldn't be saved or read, busy: what is being saved }. As ChatViewModel, it
+     * outlives the screen, and the partner goes on writing while another one shows.
      */
-    open: LZ.data.chatDraft,
-    /** The list showing stops an answer on its way: "No reply yet" when the writer returns. */
-    stopAnswer() { if (chat.open.kept) chat.open.kept.replying = false; },
-    all: () => LZ.store.get('conversations', LZ.data.conversations)
-      .filter((it) => spoken(it) || it.id === chat.open.id).sort((a, b) => updatedAt(b) - updatedAt(a)),
-    get: (id) => LZ.store.get('conversations', LZ.data.conversations).find((it) => it.id === id) ?? null,
-    update(id, values) {
-      save(LZ.store.get('conversations', LZ.data.conversations).map((it) => (it.id === id ? { ...it, ...values } : it)));
+    open: { id: LZ.data.chatDraft.id, draft: LZ.data.chatDraft.text },
+    put(values) { Object.assign(chat.open, values); LZ.store.set({}); },
+    /** Another conversation starts afresh; the one opened last is as it was left. */
+    show(id) {
+      if (chat.open.id === id) return;
+      clearTimeout(chat.answering);
+      LZ.card?.forget(`chat:${chat.open.id}`);
+      chat.open = { id };
+      chat.lastLanguage = chat.get(id).language;
     },
-    /** who: who the partner plays, or empty for the usual partner. In the app's language, else the one used last. */
+    /** The list showing stops an answer on its way: "No reply yet" when the writer returns. */
+    stopAnswer() { clearTimeout(chat.answering); chat.open.replying = false; },
+    /** What the list shows: a conversation the writer said nothing in only while it's the one opened last. */
+    all: () => stored().filter((it) => spoken(it) || it.id === chat.open.id).sort((a, b) => updatedAt(b) - updatedAt(a)),
+    get: (id) => stored().find((it) => it.id === id) ?? null,
+    update(id, values) { save(stored().map((it) => (it.id === id ? { ...it, ...values } : it))); },
+    add(id, message) {
+      const { messages } = chat.get(id);
+      chat.update(id, { messages: [...messages, { id: `${id}-${messages.length + 1}-${Math.round(performance.now())}`, at: clock(), ...message }] });
+    },
+    /** ChatStart.language: the last one used here, the only one the selection menu names, the one checked most, or Spanish. */
+    startLanguage() {
+      const mine = LZ.languagesOf();
+      const named = LZ.settings.menuEntries.filter(({ id, language }) => mine.includes(language) && LZ.settings.get().menu.includes(id));
+      const checked = Object.entries(Object.groupBy(LZ.saved.all(), ({ language }) => language)).sort((a, b) => b[1].length - a[1].length).map(([language]) => language);
+      return [chat.lastLanguage ?? chat.get(chat.open.id)?.language, named.length === 1 && named[0].language, ...checked, 'es', mine[0]].find((it) => mine.includes(it));
+    },
+    /** who: who the partner plays, or empty for the usual partner. In the app's language, if one is chosen. */
     create(who = '') {
       const persona = who.trim().replace(/\s+/g, ' ') || null;
       const id = `new-${++made}`;
-      const language = LZ.store.get('language', null) ?? chat.get(chat.open.id)?.language ?? chat.all()[0]?.language ?? 'es';
-      const others = LZ.store.get('conversations', LZ.data.conversations).filter(spoken);
-      save([{ id, title: persona ? chat.titleFrom(persona) : '', language, persona, createdAt: clock(), messages: [], next: [] }, ...others]);
+      const language = LZ.store.get('language', null) ?? chat.startLanguage();
+      save([{ id, title: persona ? chat.titleFrom(persona) : '', language, persona, createdAt: clock(), messages: [], next: [] }, ...stored().filter(spoken)]);
       return id;
     },
-    /** Its messages, and their checks in History. */
+    /** Its messages, their checks in History, and what was learned from it. */
     remove(id) {
       const gone = chat.get(id);
       if (!gone) return;
-      chat.forgetChecks(gone.messages);
-      save(LZ.store.get('conversations', LZ.data.conversations).filter((it) => it.id !== id));
+      chat.forget(id, gone.messages);
+      save(stored().filter((it) => it.id !== id));
     },
-    forgetChecks: (messages) => messages.forEach((message) => { if (message.session) LZ.saved?.remove(message.session); }),
-    /** What the app opens to: the latest while it's still going, else none. */
+    forget(id, messages) {
+      messages.forEach((message) => { if (message.session) LZ.saved.remove(message.session); });
+      const facts = LZ.memory.get().facts.filter(({ sources, byWriter }) => byWriter || !sources.includes(id) || sources.length > 1);
+      LZ.memory.set({ facts: facts.map((fact) => ({ ...fact, sources: fact.sources.filter((source) => source !== id) })) });
+    },
+    /** What the app opens to: the latest while it's still going, or while only the partner has spoken; else none. */
     current(language) {
-      const latest = chat.all().find((it) => !language || it.language === language);
-      return latest && (!spoken(latest) || LZ.now - updatedAt(latest) < RESUME_WITHIN) ? latest.id : null;
+      const [latest] = stored().filter((it) => !language || it.language === language).sort((a, b) => updatedAt(b) - updatedAt(a));
+      return latest && (!spoken(latest) || clock() - updatedAt(latest) < RESUME_WITHIN) ? latest.id : null;
     },
     /** deriveTitle: the first line, cut at a word near 40. */
     titleFrom(text, max = 40) {
@@ -235,16 +263,46 @@
       const space = cut.lastIndexOf(' ');
       return `${(space >= max / 2 ? cut.slice(0, space) : cut).replace(/[ ,;:]+$/, '')}…`;
     },
-    opener(conversation, turn = 0) {
-      const own = OPENERS[conversation.language];
-      return own ? own[turn % own.length] : [GREETINGS[conversation.language] ?? GREETINGS.en, null];
+    /** The partner writes: the first message of a new conversation, or an answer. */
+    ask() {
+      const { id } = chat.open;
+      clearTimeout(chat.answering);
+      const isFirst = chat.get(id).messages.length === 0;
+      const greeting = GREETINGS[chat.get(id).language] ?? GREETINGS.en;
+      if (!hasKey()) {
+        // Nobody can write the first message, so it's the app's own greeting.
+        if (isFirst) chat.add(id, { mine: false, text: greeting, older: { translation: GREETINGS.en, notes: [] } });
+        return chat.put({ replying: false, failure: isFirst ? null : 'no_key', problem: null });
+      }
+      chat.answering = setTimeout(() => {
+        const { language, title, named, next, answered = 0, messages } = chat.get(id);
+        const any = ANSWERS[language] ?? ANSWERS.other;
+        const [text, translation] = isFirst ? OPENERS[language] ?? [greeting, GREETINGS.en] : next[answered] ?? any[(answered - next.length) % any.length];
+        chat.add(id, { mine: false, text, translation });
+        // One without a title is named after the writer's first message, once that is answered.
+        chat.update(id, { answered: answered + (isFirst ? 0 : 1), title: title || (isFirst || named ? '' : chat.titleFrom(messages.find((it) => it.mine).text)) });
+        chat.put({ replying: false });
+      }, chat.ANSWER_MILLIS);
+      return chat.put({ replying: true, failure: null, problem: null });
     },
-    /** The partner's next answer: the conversation's own while there are some, then one for any message. */
-    answer(conversation) {
-      const answered = conversation.answered ?? 0;
-      const own = conversation.next[answered];
-      const any = ANSWERS[conversation.language] ?? ANSWERS.other;
-      return own ?? any[(answered - conversation.next.length) % any.length];
+
+    /** ui/chat/Flips.kt: the partner's messages that show their translation, and those fetched for one saved without. */
+    flipped: new Set(),
+    fetched: {},
+    /** What a message shows: 'original', 'translation', 'loading' or 'failed'. */
+    sideOf: ({ id, translation }) => (!chat.flipped.has(id) ? 'original' : translation || chat.fetched[id]?.translation ? 'translation' : chat.fetched[id]?.failed ? 'failed' : 'loading'),
+    flip({ id, translation, older, text }) {
+      if (chat.flipped.delete(id)) return LZ.store.set({});
+      chat.flipped.add(id);
+      const known = chat.fetched[id];
+      if (!translation && !known?.translation && !known?.loading) {
+        chat.fetched[id] = { loading: true };
+        setTimeout(() => {
+          chat.fetched[id] = hasKey() ? older ?? LZ.card.reading(text) : { failed: 'no_key' };
+          LZ.store.set({});
+        }, hasKey() ? chat.ANSWER_MILLIS : 0);
+      }
+      return LZ.store.set({ translateHintSeen: true });
     },
     placeholder: (language) => PLACEHOLDERS[language] ?? LZ.s('lab_chat_composer_placeholder'),
     /**

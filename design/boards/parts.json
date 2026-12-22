@@ -1,6 +1,7 @@
 [
   {"row": "Components", "boards": [
-    {"file": "Components", "title": "Components", "sources": ["ui/components/Buttons.kt", "ui/components/Charts.kt", "ui/components/Content.kt", "ui/components/Dialogs.kt", "ui/components/Disclosure.kt", "ui/components/Field.kt", "ui/components/ResultSurface.kt", "ui/components/Sections.kt", "ui/components/Status.kt", "ui/components/Swipe.kt", "ui/components/Text.kt", "ui/theme/Theme.kt", "ui/theme/Dimensions.kt"]}]},
+    {"file": "Components", "title": "Components", "sources": ["ui/components/Buttons.kt", "ui/components/Charts.kt", "ui/components/Content.kt", "ui/components/Dialogs.kt", "ui/components/Disclosure.kt", "ui/components/Field.kt", "ui/components/ResultSurface.kt", "ui/components/Sections.kt", "ui/components/Status.kt", "ui/components/Swipe.kt", "ui/components/Text.kt", "ui/theme/Theme.kt", "ui/theme/Dimensions.kt"]},
+    {"file": "ComponentParts", "title": "More components", "sources": ["ui/components/Sections.kt", "ui/components/Content.kt", "ui/components/Status.kt", "ui/components/FilterDropdown.kt"]}]},
   {"row": "Bars and language", "boards": [
     {"file": "AppBar", "title": "Top bar", "sources": ["ui/components/AppNavigation.kt"]},
     {"file": "AppTabs", "title": "Bottom bar", "sources": ["ui/home/AppTabs.kt"]},

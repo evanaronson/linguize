@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>More components</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}" dir="{{direction}}" style="height: {{height}}">
+<div class="screen-column" style="flex: 1">
+<sc-if value="{{parts}}" hint-placeholder-val="{{ true }}">
+  <h2 class="section-header section-header--action t-label-large"><span>A header with an action</span><button class="button button--text">Add</button></h2>
+  <div class="section-card" style="padding: 20px">
+    <p class="text-block">A block of the writer's text, long enough to take up more than one line.</p>
+    <button class="clarify-link"><span class="grow t-label-large">Clarify what you mean</span><span class="chevron"></span></button>
+    <p class="quiet">Quiet text, for what's worth saying but not reading first.</p>
+  </div>
+  <button class="footer-row"><span class="list-row__text"><span class="t-label-large">A footer row</span><span class="t-body-small muted" style="padding-top: 2px">And what it opens</span></span><span class="chevron"></span></button>
+  <h2 class="section-header t-label-large"><span>Chevrons</span></h2>
+  <div class="section-card">
+    <div class="row" style="gap: 24px; padding-block: 12px"><span class="chevron"></span><span class="disclosure__chevron"></span><span class="disclosure__chevron disclosure__chevron--open"></span></div>
+  </div>
+  <h2 class="section-header t-label-large"><span>A card in lazy pieces</span></h2>
+  <div class="card-segment card-segment--first"><div class="list-row"><span class="list-row__text"><span class="t-body-large">First</span></span></div></div>
+  <div class="card-segment"><hr class="row-divider"><div class="list-row"><span class="list-row__text"><span class="t-body-large">Middle</span></span></div></div>
+  <div class="card-segment card-segment--last"><hr class="row-divider"><div class="list-row"><span class="list-row__text"><span class="t-body-large">Last</span></span></div></div>
+  <div class="card-segment card-segment--first card-segment--last" style="margin-top: 16px"><div class="list-row"><span class="list-row__text"><span class="t-body-large">Only</span></span></div></div>
+  <p class="card-note t-body-medium" data-str="lab_evidence_load_failed">Couldn't load your writing. Try again.</p>
+  <button class="button button--text" data-str="lab_evidence_retry">Try again</button>
+  <p class="card-note t-body-medium" data-str="lab_evidence_refresh_failed">Couldn't refresh your writing. Showing the last available results.</p>
+  <button class="button button--text" data-str="lab_evidence_retry">Try again</button>
+</sc-if>
+<sc-if value="{{choices}}" hint-placeholder-val="{{ false }}">
+  <div class="section-card" style="margin-top: 8px">
+    <sc-for list="{{orders}}" as="order" hint-placeholder-count="3">
+      <sc-if value="{{order.later}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"></sc-if>
+      <button class="list-row {{order.top}}" role="{{role}}" aria-checked="{{order.chosen}}"><span class="{{role}}"></span><span class="list-row__text"><span class="t-body-large">{{order.name}}</span><sc-if value="{{order.detail}}" hint-placeholder-val="{{ true }}"><span class="t-body-medium muted">{{order.detail}}</span></sc-if></span></button>
+    </sc-for>
+  </div>
+  <sc-if value="{{single}}" hint-placeholder-val="{{ true }}">
+    <p class="card-note t-body-medium">A note under the choices.</p>
+    <button class="button button--text">Refresh</button>
+  </sc-if>
+</sc-if>
+<sc-if value="{{filters}}" hint-placeholder-val="{{ false }}">
+  <sc-if value="{{closed}}" hint-placeholder-val="{{ true }}">
+    <div class="dropdown"><button class="dropdown__closed" aria-expanded="false"><span class="t-label-large">Newest</span><span class="dropdown__arrow"></span></button></div>
+  </sc-if>
+  <div class="dropdown"><button class="dropdown__closed" aria-expanded="{{open}}" onClick="{{toggle}}"><span class="t-label-large">Sort: Most used</span><span class="dropdown__arrow"></span></button>
+    <sc-if value="{{open}}" hint-placeholder-val="{{ false }}">
+      <div class="menu" role="listbox">
+        <button class="menu__item" role="option" onClick="{{toggle}}"><span class="grow">Newest<small>What it means</small></span></button>
+        <button class="menu__item" role="option" aria-selected="true" onClick="{{toggle}}"><span class="grow">Most used</span><i class="ic ic-check"></i></button>
+        <button class="menu__item" role="option" onClick="{{toggle}}"><span class="grow">Alphabetical</span></button>
+      </div>
+    </sc-if>
+  </div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"show":{"editor":"enum","options":["parts","one choice","several choices","filters","open filter"],"default":"parts"},"rightToLeft":{"editor":"boolean","default":false},"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":1000}}'>
+// More of the shared components: what HomeShotsTest draws from the app as components-parts, -choice-page and -filter.
+class Component extends DCLogic {
+  state = { open: this.props.show === 'open filter' };
+  renderVals() {
+    const { show = 'parts', rightToLeft } = this.props;
+    const single = show === 'one choice';
+    return {
+      theme: LZ.theme(this), direction: String(rightToLeft) === 'true' ? 'rtl' : 'ltr',
+      height: show === 'parts' ? '1000px' : show === 'filters' ? '200px' : show === 'open filter' ? '400px' : '560px',
+      parts: show === 'parts', choices: single || show === 'several choices', filters: show === 'filters' || show === 'open filter',
+      single, role: single ? 'radio' : 'checkbox', closed: show === 'filters',
+      orders: ['Newest', 'Most used', 'Alphabetical'].map((name, index) => ({
+        name, later: index > 0, chosen: String((name === 'Newest') === single),
+        detail: single && index < 2 ? `${name} first` : '', top: single && index < 2 ? 'list-row--top' : '',
+      })),
+      open: this.state.open, toggle: () => this.setState({ open: !this.state.open }),
+    };
+  }
+}
+</script>
+</body>
+</html>

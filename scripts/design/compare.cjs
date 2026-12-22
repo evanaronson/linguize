@@ -25,12 +25,19 @@ const BARE = '.app-bar, .app-tabs { display: none !important; } *, *::before, *:
 
 const heightOf = (picture) => { const file = fs.openSync(picture, 'r'); const head = Buffer.alloc(24); fs.readSync(file, head, 0, 24, 0); fs.closeSync(file); return head.readUInt32BE(20) / 3; };
 
+/** The board's tweaks set as [query] says: "state=empty&open=2". A canvas keeps what a tweak is set to as its default, too. */
+const tweak = (html, query) => html.replace(/data-props='([^']*)'/, (_, json) => {
+  const props = JSON.parse(json);
+  for (const [name, value] of new URLSearchParams(query)) if (props[name]) props[name].default = /^(true|false|[-\d.]+|[[{].*)$/s.test(value) ? JSON.parse(value) : value;
+  return `data-props='${JSON.stringify(props).replaceAll("'", '&#39;')}'`;
+});
+
 /** Draws one case; returns the problems the page had. */
 const draw = async (browser, origin, it, dark, app) => {
   const height = heightOf(path.join(app, `${it.app}-${dark ? 'dark' : 'light'}.png`));
   const inject = `<style>${it.bars ? '*{caret-color:transparent!important}' : BARE}${it.css ?? ''}</style>${it.data ? `<script>(${it.data})(window.LZ);</script>` : ''}</head>`;
   const { page, context, problems } = await open(browser, origin, `${it.board}${it.query ? `?${it.query}` : ''}`, {
-    dark, scale: 3, height, change: (html) => html.replace('</head>', () => inject),
+    dark, scale: 3, height, change: (html) => tweak(html, it.query).replace('</head>', () => inject),
   });
   try {
     page.setDefaultTimeout(4000);

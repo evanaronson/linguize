@@ -1,7 +1,9 @@
 # Building a prototype screen
 
 Every screen of the app exists here as a web page a claude.ai Design canvas can show and edit. `Main.dc.html` is the
-whole app in one phone: it draws each screen's own board and keeps the back stack. The app's source is the truth;
+whole app in one phone: it draws each screen's own board and keeps the back stack. It also draws what
+the phone adds: a keyboard for the field being typed in, and Back on the Escape key (the keyboard first, then what is
+open, then the page). The app's source is the truth;
 the pictures its tests draw are the check.
 
 ## Files

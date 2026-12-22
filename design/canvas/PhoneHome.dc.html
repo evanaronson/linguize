@@ -69,8 +69,8 @@ class Component extends DCLogic {
     return {
       theme: LZ.theme(this), held: this.state.held, card: homeCard, toast: LZ.store.get('toast', null),
       tile: { description: S('lab_quick_tile_tile_description'), open: () => this.openCard('choose') },
-      openLinguize: () => { if (this.wasHeld) this.wasHeld = false; else LZ.nav.restart('lab_chat'); },
-      openMessages: () => LZ.nav.restart('phone:messages'),
+      openLinguize: () => { if (this.wasHeld) this.wasHeld = false; else LZ.nav.launch(); },
+      openMessages: () => LZ.nav.leave('phone:messages'),
       press: () => { this.wasHeld = false; this.timer = setTimeout(() => this.hold(), 450); }, release: () => clearTimeout(this.timer),
       hold: (event) => { event.preventDefault(); clearTimeout(this.timer); this.hold(); this.wasHeld = false; },
       letGo: () => this.setState({ held: false }),

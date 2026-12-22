@@ -15,19 +15,19 @@ import com.evanaronson.linguize.history.SessionDetail
 import com.evanaronson.linguize.history.SessionText
 import com.evanaronson.linguize.history.patterns.FakePatternHistory
 import com.evanaronson.linguize.testing.OwnComposition
+import com.evanaronson.linguize.ui.components.CardTextPadding
+import com.evanaronson.linguize.ui.components.ChartLegend
+import com.evanaronson.linguize.ui.components.EmptyCard
+import com.evanaronson.linguize.ui.components.PageLoading
 import com.evanaronson.linguize.ui.components.ScreenColumn
 import com.evanaronson.linguize.ui.components.SectionCard
+import com.evanaronson.linguize.ui.components.StatRow
+import com.evanaronson.linguize.ui.components.StatTile
 import com.evanaronson.linguize.ui.conjugations.ConjugationsViewModel
 import com.evanaronson.linguize.ui.language.LanguageOption
-import com.evanaronson.linguize.ui.progress.ChartLegend
-import com.evanaronson.linguize.ui.progress.EmptyCard
 import com.evanaronson.linguize.ui.progress.HowItsCounted
-import com.evanaronson.linguize.ui.progress.PageLoading
-import com.evanaronson.linguize.ui.progress.ProgressCardPadding
 import com.evanaronson.linguize.ui.progress.ProgressScreen
 import com.evanaronson.linguize.ui.progress.ScopeHeader
-import com.evanaronson.linguize.ui.progress.StatRow
-import com.evanaronson.linguize.ui.progress.StatTile
 import com.evanaronson.linguize.ui.theme.Linguize
 import com.evanaronson.linguize.ui.words.WordsViewModel
 import java.io.File
@@ -156,7 +156,7 @@ class ProgressShotsTest {
     @Test fun pieces() = ScreenShots.draw("progress-pieces", 1000) {
         ScreenColumn {
             ScopeHeader("es")
-            SectionCard(contentPadding = ProgressCardPadding) {
+            SectionCard(contentPadding = CardTextPadding) {
                 StatRow("312" to "words", "1,204" to "dictionary words", "18" to "a label long enough to wrap")
                 StatTile("7", "days", Modifier)
                 ChartLegend(Linguize.colors.proof, "All your words: 312")

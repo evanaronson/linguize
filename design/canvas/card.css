@@ -7,47 +7,9 @@ body:not(:has(.phone)) { background: var(--ground); color: var(--on-surface); fo
 :where(body:not(:has(.phone)) :is(button, input, textarea)) { font: inherit; letter-spacing: inherit; color: inherit; }
 :where(body:not(:has(.phone)) button) { appearance: none; border: 0; background: none; padding: 0; margin: 0; text-align: start; cursor: pointer; }
 
-/* ---- ResultSurface: the card itself ---- */
-.card { position: relative; width: 100%; display: flex; flex-direction: column; border-radius: 24px; background: var(--popup); color: var(--on-surface); font-family: var(--font-16); font-size: 16px; line-height: 24px; letter-spacing: 0.5px; }
-.card::after { content: ""; position: absolute; inset: 0; z-index: 2; border: 1px solid var(--outline-variant); border-radius: 24px; pointer-events: none; }
-/* 8 dp of elevation, as Android draws it over the lower half of a screen. */
-.card--floating { box-shadow: var(--shadow-card); }
-.card__scroll { min-height: 0; overflow: hidden auto; scrollbar-width: none; border-radius: 24px; }
-.card__scroll::-webkit-scrollbar { display: none; }
-.card--flat .card__scroll { overflow: hidden; }
-.card__body { display: flex; flex-direction: column; align-items: flex-start; padding: 18px 20px; }
-.card__body--footed { padding-bottom: 14px; }
-/* While there is more below, the bottom edge fades. */
-.card__more { position: absolute; z-index: 1; inset: auto 0 0; height: 32px; border-radius: 0 0 24px 24px; background: linear-gradient(transparent, var(--popup)); pointer-events: none; }
-.card .text-block { white-space: pre-wrap; }
-.card__divider { width: 100%; height: 1px; flex: none; margin: 14px 0; border: 0; background: var(--outline-variant); }
-.card__edge { width: 100%; height: 1px; flex: none; margin: 0; border: 0; background: var(--outline-variant); }
-
-/* ---- Status.kt: CardMessage and SuccessLine ---- */
-.success-line { display: flex; align-items: center; gap: 8px; }
-.success-line .ic { width: 18px; height: 18px; }
-.success-line--quiet { color: var(--on-surface-variant); }
-
 /* ---- Loading ---- */
 .card__checked { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; overflow: hidden; margin-bottom: 14px; white-space: pre-wrap; color: var(--on-surface-variant); }
-/* Material's linear progress: two bars chase each other along a round track. */
-.progress { width: 100%; height: 4px; border-radius: 2px; background: var(--surface-container-highest); overflow: hidden; position: relative; }
-.progress::before, .progress::after { content: ""; position: absolute; inset-block: 0; border-radius: 2px; background: var(--on-surface); }
-.progress::before { animation: progress-first 1.75s linear infinite; }
-.progress::after { animation: progress-second 1.75s linear infinite; }
-@keyframes progress-first {
-  0% { left: 0; right: 100%; animation-timing-function: cubic-bezier(0.3, 0, 0.8, 0.15); }
-  14.3% { left: 0; animation-timing-function: cubic-bezier(0.3, 0, 0.8, 0.15); }
-  57% { right: 0; }
-  71.4%, 100% { left: 100%; right: 0; }
-}
-@keyframes progress-second {
-  0%, 37% { left: 0; right: 100%; animation-timing-function: cubic-bezier(0.05, 0.7, 0.1, 1); }
-  51.4% { left: 0; animation-timing-function: cubic-bezier(0.05, 0.7, 0.1, 1); }
-  85.7% { right: 0; }
-  100% { left: 100%; right: 0; }
-}
-
+.card__detail { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; margin-top: 8px; }
 /* ---- AcceptedRow and the card's other last rows ---- */
 .accepted-row { width: 100%; display: flex; align-items: center; }
 .accepted-row > :first-child { flex: 1; color: var(--on-surface-variant); }
@@ -60,7 +22,7 @@ body:not(:has(.phone)) { background: var(--ground); color: var(--on-surface); fo
 /* A space where a line wraps isn't underlined; only a text with doubled spaces has to keep them all. */
 .card-text__body { white-space: pre-line; overflow-wrap: break-word; cursor: default; }
 .card-text__body--spaced { white-space: pre-wrap; }
-.change { cursor: pointer; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 2.5px 2px; margin-inline: -2px; --accent: var(--proof); --mark: var(--accent); background-origin: content-box; background-repeat: no-repeat; background-clip: content-box, border-box; background-position: 0 100%, 0 0; background-size: 100% 2px, 100% 100%; background-image: linear-gradient(var(--mark), var(--mark)), linear-gradient(var(--change-tint, transparent), var(--change-tint, transparent)); }
+.change { cursor: pointer; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 2.5px 2px; margin-inline: -2px; --accent: var(--proof); --mark: var(--accent); background-origin: content-box, border-box; background-repeat: no-repeat; background-clip: content-box, border-box; background-position: 0 100%, 0 0; background-size: 100% 2px, 100% 100%; background-image: linear-gradient(var(--mark), var(--mark)), linear-gradient(var(--change-tint, transparent), var(--change-tint, transparent)); }
 .change--rewording { --accent: var(--rewording); background-repeat: repeat-x, no-repeat; background-size: 2.5px 1.5px, 100% 100%; background-position: -1.25px calc(100% - 0.25px), 0 0; background-image: radial-gradient(circle at center, var(--mark) 0.6px, transparent 0.9px), linear-gradient(var(--change-tint, transparent), var(--change-tint, transparent)); }
 .change--open { --change-tint: color-mix(in srgb, var(--on-surface) 6%, transparent); }
 [data-theme="dark"] .change--open { --change-tint: color-mix(in srgb, var(--on-surface) 10%, transparent); }
@@ -160,7 +122,7 @@ body:not(:has(.phone)) { background: var(--ground); color: var(--on-surface); fo
 .lesson__option--wrong { color: var(--proof); }
 .lesson__buttons { align-self: flex-end; padding-top: 8px; display: flex; gap: 8px; }
 .lesson__loading { min-height: 48px; display: flex; align-items: center; gap: 10px; color: var(--on-surface-variant); }
-.lesson__loading .spinner { width: 16px; height: 16px; border-width: 2px; }
+.lesson__loading .spinner { --stroke: 2px; width: 16px; height: 16px; }
 .lesson__failed { width: 100%; display: flex; flex-direction: column; align-items: flex-start; }
 
 /* ---- FloatingPopup: the card over a dimmed view of the app the text came from ---- */

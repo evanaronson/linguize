@@ -7,19 +7,8 @@ body:not(:has(.phone)) { background: var(--ground); color: var(--on-surface); fo
 :where(body:not(:has(.phone)) :is(button, input)) { font: inherit; letter-spacing: inherit; color: inherit; }
 :where(body:not(:has(.phone)) button) { appearance: none; border: 0; background: none; padding: 0; margin: 0; text-align: start; cursor: pointer; }
 
-/* A card that holds text rather than rows (ProgressCardPadding). */
-.text-card { padding: 16px 20px; }
-
-/* ---- ProgressKit.kt ---- */
-.stat-row { width: 100%; display: flex; }
-.stat-tile { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.stat-value { font-weight: 500; }
-.page-loading { width: 100%; padding: 24px; display: flex; align-items: center; justify-content: center; gap: 12px; }
-.page-loading .spinner { width: 20px; height: 20px; border-width: 2px; border-color: var(--on-surface); border-right-color: transparent; }
-.chart-legend { padding: 2px 0; display: flex; align-items: center; gap: 8px; }
-.chart-legend__dot { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+/* ---- Progress.kt ---- */
 .legend-note { padding-inline-start: 18px; }
-.chart-dates { width: 100%; padding-top: 4px; display: flex; justify-content: space-between; color: var(--on-surface-variant); }
 
 /* ---- Charts. The colours of a series: measured writing, estimated writing, reviewing, and none. ---- */
 .chart { display: block; overflow: visible; flex: none; }
@@ -65,6 +54,7 @@ body:not(:has(.phone)) { background: var(--ground); color: var(--on-surface); fo
 
 /* ---- TimeSpentScreen.kt ---- */
 .time-total { display: flex; align-items: flex-end; gap: 12px; }
+.time-total > .stat-value { flex: none; }
 .time-total > .quiet { padding-bottom: 4px; }
 .split-bar { width: 100%; height: 10px; margin-top: 12px; border-radius: 5px; background: var(--row-divider); display: flex; }
 .split-bar__part { height: 100%; }

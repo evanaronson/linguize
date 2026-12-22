@@ -20,6 +20,15 @@
 
   const state = { stack: ['lab_chat'], app: false, store: {}, scroll: {} };
 
+  /** startNavigation in ui/home/ChatStart.kt: "Start on", and in Chat or Notes what was open there; tab goes above it. */
+  const start = (tab) => {
+    const first = { notes: 'notes', progress: 'progress', history: 'history' }[LZ.settings?.get().start] ?? 'lab_chat';
+    const root = tab && TABS.includes(tab) && tab !== first ? [first, tab] : [first];
+    if (root.at(-1) === 'notes') return [...root, 'lab_notes_current'];
+    const current = root.length === 1 && !tab && first === 'lab_chat' && LZ.chat?.current(state.store.language ?? null);
+    return [...root, ...(current ? [`lab_chat_thread:${current}`] : []), ...(tab === 'settings' ? [tab] : [])];
+  };
+
   const go = (stack) => {
     if (!state.app) {
       try {
@@ -35,6 +44,7 @@
       return;
     }
     LZ.nav.remember?.();
+    if (stack[0].startsWith('phone:') && !state.stack[0].startsWith('phone:')) state.left = state.stack;
     state.stack = stack;
     changed();
   };
@@ -62,12 +72,16 @@
       else go(['lab_chat']);
     },
     replace(route) { go([...state.stack.slice(0, -1), route]); },
-    /** Leaves for another app, or starts Linguize again from the launcher. */
-    restart(route) { go([route]); },
+    /** Leaves for another app. */
+    leave(route) { go([route]); },
+    /** From the launcher: where the app was left, or its start. */
+    launch() { go(state.left ?? start()); },
+    /** From a launcher shortcut or a popup: the app starts again, with a tab or Settings on top. */
+    restart(route) { go(start(route)); },
     /** Main.dc.html calls this once: from here on, routes open inside it. */
-    startApp(first) {
+    startApp() {
       state.app = true;
-      let stack = first;
+      let stack = start();
       try {
         const handoff = JSON.parse(sessionStorage.getItem(HANDOFF));
         sessionStorage.removeItem(HANDOFF);

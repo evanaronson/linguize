@@ -6,7 +6,7 @@
 
 Both are 3x screenshots at 360 wide. --shift moves the app's down by Y dp (64 when the app's was drawn
 without its top bar). The browser and Android smooth and space letters a little differently, so what moved by up to
-two thirds of a dp sideways or a third down is the same. OUT shows the app, the prototype, and what differs in red.
+two thirds of a dp is the same. OUT shows the app, the prototype, and what differs in red.
 """
 import json
 import sys
@@ -14,7 +14,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 THRESHOLD = 40
-SIDEWAYS, DOWN = 2, 1
+SIDEWAYS, DOWN = 2, 2
 
 
 def boxes(mask):

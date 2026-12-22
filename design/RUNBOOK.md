@@ -38,7 +38,7 @@ the canvas (Artifact, `action: "read"`, with `path`) and copy it to `design/.run
 ## Build a saved design in the app
 
 1. `git diff` of the board is the brief: what moved, which words, which token.
-2. Wording goes in `strings.xml`, colours in `Theme.kt`, sizes in `Dimens.kt`, motion in `Motion.kt`; then the screen, with the
+2. Wording goes in `strings.xml`, colours in `Theme.kt`, sizes in `Dimensions.kt`, motion in `Motion.kt`; then the screen, with the
    components in [docs/components.md](../docs/components.md). `python3 scripts/design/generate.py` carries the first four back here.
 3. Draw the real screen (`ScreenShots`, see [docs/testing.md](../docs/testing.md)) and compare:
    `python3 scripts/design/diff.py APP.png PROTOTYPE.png OUT.png`. Fix the app until only text smoothing is left.
@@ -59,7 +59,11 @@ Create a Design canvas (Artifact `quickstart`, `intent: "design"`), add `design/
 
 ## Whole-app check
 
+`node scripts/design/compare.cjs [area]` lays each prototype over the app's own picture of the same state (`app/build/screens`,
+drawn by the `*ShotsTest` classes), light and dark, and lists what differs by more than 2 dp or in colour. The states are in
+`design/compare/*.cjs`; without an area it also names pictures that have no prototype yet.
+
 `node scripts/design/crawl.cjs` clicks through the app from Main and lists any screen that can't be reached and any control that
-does nothing.
+does nothing. `--new-user` starts from FirstRun, with no key and nothing written; `--only words words` keeps to one area.
 
 How a board is built: [BRIEF.md](BRIEF.md).

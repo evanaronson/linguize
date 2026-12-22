@@ -289,7 +289,9 @@ def icons():
            ".ic { display: inline-block; flex: none; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }"]
     # The only files a canvas can't take by name: scripts/design/canvas.py puts in the addresses they're uploaded to.
     def face(family, weight, file):
-        return f'@font-face {{ font-family: {family}; font-weight: {WEIGHTS[weight]}; src: url("../fonts/{file}.woff2") format("woff2"); }}'
+        # A browser rounds how far a letter reaches up to a whole dp, which puts the 11 sp text most of a dp too high.
+        up = " ascent-override: 100%;" if file.endswith("-11") else ""
+        return f'@font-face {{ font-family: {family}; font-weight: {WEIGHTS[weight]}; src: url("../fonts/{file}.woff2") format("woff2");{up} }}'
     css += [face("Roboto", weight, f"Roboto-{weight}") for weight in WEIGHTS]
     css += [face(f'"Roboto {size}"', weight, f"Roboto-{weight}-{size}")
             for size, weights in sorted(sized_fonts().items()) for weight in WEIGHTS if weight in weights]

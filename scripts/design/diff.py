@@ -10,6 +10,7 @@ two thirds of a dp is the same. OUT shows the app, the prototype, and what diffe
 """
 import json
 import sys
+from multiprocessing import Pool
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
@@ -56,14 +57,23 @@ def compare(app, web, out, shift=0, ignore=()):
     size = (web.width // 3, web.height // 3)
     ours, theirs = moved.resize(size, Image.BOX), web.resize(size, Image.BOX)
     soft = [image.filter(ImageFilter.BoxBlur(1)) for image in (moved, web)]
-    off = ImageChops.lighter(unmatched(*soft), unmatched(*reversed(soft)))
-    mask = off.resize(size, Image.BOX).point(lambda value: 255 if value > THRESHOLD else 0)
+    differs = lambda off: off.resize((off.width // 3, off.height // 3), Image.BOX).point(lambda value: 255 if value > THRESHOLD else 0)
+    # Moving a pixel only finds a closer match, so what is the same where it stands needs no search.
+    mask = differs(strongest(ImageChops.difference(*soft)))
+    around = mask.getbbox()
+    if around:
+        left, top, right, bottom = around
+        near = (max(left - 2, 0), max(top - 2, 0), min(right + 2, size[0]), min(bottom + 2, size[1]))
+        parts = [image.crop([side * 3 for side in near]) for image in soft]
+        mask = Image.new("L", size, 0)
+        mask.paste(differs(ImageChops.lighter(unmatched(*parts), unmatched(*reversed(parts)))), near[:2])
     draw = ImageDraw.Draw(mask)
     for x, y, width, height in ignore:
         draw.rectangle((x, y, x + width - 1, y + height - 1), fill=0)
     if shift:
         draw.rectangle((0, 0, size[0], shift - 1), fill=0)
-    found = boxes(mask)
+    # A speck of 2 square dp is a corner that the two draw a shade apart; nothing in the app is that small.
+    found = [(left, top, right, bottom) for left, top, right, bottom in boxes(mask) if (right - left) * (bottom - top) > 2]
     marked = Image.blend(theirs, Image.new("RGB", size, "white"), 0.7)
     pen = ImageDraw.Draw(marked)
     marked.paste("#e00000", mask=mask)
@@ -76,13 +86,19 @@ def compare(app, web, out, shift=0, ignore=()):
     return found
 
 
+def compare_case(case, app, out):
+    name = case["name"]
+    return name, compare(f"{app}/{name}.png", f"{out}/{name}-web.png", f"{out}/{name}.png", ignore=case["ignore"])
+
+
 def main():
     args = sys.argv[1:]
     if args[0] == "--list":
         failed = False
-        for case in sorted(json.loads(Path(args[1]).read_text()), key=lambda case: case["name"]):
-            name = case["name"]
-            found = compare(f"{args[2]}/{name}.png", f"{args[3]}/{name}-web.png", f"{args[3]}/{name}.png", ignore=case["ignore"])
+        cases = sorted(json.loads(Path(args[1]).read_text()), key=lambda case: case["name"])
+        with Pool() as pool:
+            results = pool.starmap(compare_case, [(case, args[2], args[3]) for case in cases], chunksize=1)
+        for name, found in results:
             failed |= bool(found)
             shown = ", ".join(f"{left},{top} {right - left}x{bottom - top}" for left, top, right, bottom in found[:8])
             print(f"DIFF {name}: {len(found)} places: {shown}" if found else f"same {name}")

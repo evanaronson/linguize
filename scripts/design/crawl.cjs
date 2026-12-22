@@ -2,7 +2,7 @@
 // Clicks through the whole prototype as a person would, and says what is broken: a screen nothing leads to, a control that
 // does nothing, a script error. A session's check, not CI's: it needs the runtime (see check.cjs).
 //
-//   node scripts/design/crawl.cjs [--seconds 170] [--only settings] [route ...]        default: lab_chat and phone:home
+//   node scripts/design/crawl.cjs [--seconds 170] [--only settings] [--new-user] [route ...]     default: lab_chat and phone:home
 //
 // From each route it opens Main.dc.html afresh, clicks one control, and looks. What a click opens in place (a menu, a
 // dialog, a row's actions) is clicked in turn, and a text field is typed in once, for what that turns on. --only keeps to
@@ -24,6 +24,8 @@ const args = process.argv.slice(2);
 const take = (flag) => { const at = args.indexOf(flag); return at < 0 ? undefined : args.splice(at, 2)[1]; };
 const seconds = Number(take('--seconds') ?? 170);
 const only = take('--only') ?? '';
+/** The app as it is just after installing: no key, and every page empty. Some screens can't be reached yet. */
+const newUser = args.includes('--new-user') && Boolean(args.splice(args.indexOf('--new-user'), 1));
 const starts = args.length ? args : ['lab_chat', 'phone:home'];
 
 const kinds = [...fs.readFileSync(path.join(CANVAS, 'Main.dc.html'), 'utf8').matchAll(/<sc-if value="\{\{(\w+)\}\}"[^>]*><dc-import/g)].map((match) => match[1]);
@@ -118,7 +120,7 @@ const main = async () => {
     const look = async ({ route, steps }) => {
       const where = [route, ...steps].join(' › ');
       problems.length = 0;
-      await page.goto(`${origin}/Main.dc.html?route=${encodeURIComponent(route)}`, { waitUntil: 'load' });
+      await page.goto(`${origin}/${newUser ? 'FirstRun' : 'Main'}.dc.html?route=${encodeURIComponent(route)}`, { waitUntil: 'load' });
       const drawn = await page.waitForFunction(() => document.querySelector('.device .phone .sc-host > *, .device .phone .phone'), null, { polling: 50 }).catch(() => null);
       if (!drawn) return fail(where, [...problems, 'nothing was drawn']);
       let before = await settled();
@@ -187,7 +189,7 @@ const main = async () => {
 
   const left = queues.flat().map(({ route, steps }) => [route, ...steps].join(' › '));
   const reached = new Set([...routes.values()].map(({ kind }) => kind));
-  const missed = kinds.filter((kind) => !reached.has(kind) && kind.startsWith(only));
+  const missed = newUser ? [] : kinds.filter((kind) => !reached.has(kind) && kind.startsWith(only));
   console.log(`${clicks} clicks in ${Math.round((Date.now() - began) / 1000)} s, ${routes.size} routes, ${reached.size} of ${kinds.length} kinds of screen${left.length ? `; out of time with ${left.length} left to try` : ''}`);
   for (const kind of kinds.filter((it) => reached.has(it))) console.log(`     ${kind}: ${[...routes].filter(([, it]) => it.kind === kind).map(([route]) => route).slice(0, 4).join(', ')}`);
   const list = (title, lines) => { console.log(`\n${title}: ${lines.length || 'none'}`); for (const line of lines) console.log(`     ${line}`); };

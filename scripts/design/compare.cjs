@@ -28,7 +28,7 @@ const heightOf = (picture) => { const file = fs.openSync(picture, 'r'); const he
 /** The board's tweaks set as [query] says: "state=empty&open=2". A canvas keeps what a tweak is set to as its default, too. */
 const tweak = (html, query) => html.replace(/data-props='([^']*)'/, (_, json) => {
   const props = JSON.parse(json);
-  for (const [name, value] of new URLSearchParams(query)) if (props[name]) props[name].default = /^(true|false|[-\d.]+|[[{].*)$/s.test(value) ? JSON.parse(value) : value;
+  for (const [name, value] of new URLSearchParams(query)) (props[name] ??= { editor: 'text' }).default = /^(true|false|[-\d.]+|[[{].*)$/s.test(value) ? JSON.parse(value) : value;
   return `data-props='${JSON.stringify(props).replaceAll("'", '&#39;')}'`;
 });
 
@@ -41,6 +41,7 @@ const draw = async (browser, origin, it, dark, app) => {
   });
   try {
     page.setDefaultTimeout(4000);
+    await page.setViewportSize({ width: 360, height });
     await it.after?.(page);
     await page.waitForTimeout(it.after ? 600 : 100);
     problems.push(...(await inspect(page)));
@@ -71,7 +72,7 @@ const draw = async (browser, origin, it, dark, app) => {
   const browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
   const queue = wanted.filter((it) => !it.skip).flatMap((it) => [{ it, dark: false }, { it, dark: true }]);
   const drawn = [];
-  await Promise.all([0, 1].map(async () => {
+  await Promise.all([0, 1, 2, 3].map(async () => {
     for (let next = queue.shift(); next; next = queue.shift()) {
       const problems = await draw(browser, origin, next.it, next.dark, app);
       const name = `${next.it.app}-${next.dark ? 'dark' : 'light'}`;

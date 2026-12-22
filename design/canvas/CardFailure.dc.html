@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card: check failed</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="col fill">
+  <div role="status"><p class="t-title-medium">{{title}}</p><sc-if value="{{hint}}" hint-placeholder-val="{{ true }}"><p class="t-body-medium muted">{{hint}}</p></sc-if></div>
+  <sc-if value="{{message}}" hint-placeholder-val="{{ false }}"><p class="t-body-small muted" style="padding-top: 8px">{{message}}</p></sc-if>
+  <sc-if value="{{detail}}" hint-placeholder-val="{{ false }}"><p class="t-body-small muted" style="padding-top: 8px">{{detail}}</p></sc-if>
+  <sc-if value="{{settings}}" hint-placeholder-val="{{ false }}"><button class="button button--filled" data-str="open_settings" style="margin-top: 16px" onClick="{{openSettings}}">Open settings</button></sc-if>
+  <sc-if value="{{retry}}" hint-placeholder-val="{{ true }}"><button class="button button--filled" data-str="retry" style="margin-top: 16px" onClick="{{tryAgain}}">Retry</button></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"reason":{"editor":"enum","options":["no_key","bad_key","bad_model","offline","timeout","rate_limited","server","bad_response","too_long","too_many"],"default":"offline"},"detail":{"editor":"text","default":""},"message":{"editor":"text","default":""},"noSettings":{"editor":"boolean","default":false},"onRetry":{"editor":null},"onSettings":{"editor":null},"$preview":{"width":320,"height":104}}'>
+// Failure in ui/card/ResultCard.kt: what went wrong and the way out: Open settings for the key and the model, nothing for
+// a text too long or too many checks, Retry for the rest. message is a CheckFailure.Message, detail the service's words.
+class Component extends DCLogic {
+  renderVals() {
+    const { reason = 'offline', detail, message, onRetry, onSettings } = this.props;
+    const hint = { timeout: 'hint_wait_moment', server: 'hint_wait_moment', bad_response: null }[reason];
+    const settings = ['no_key', 'bad_key', 'bad_model'].includes(reason);
+    return {
+      title: LZ.s(`failure_${reason}`), hint: hint === null ? null : LZ.s(hint ?? `hint_${reason}`), detail: detail || null,
+      message: message ? LZ.s(`message_${message}`, LZ.card.MAX_CHARS) : null,
+      settings: settings && !this.props.noSettings, retry: !settings && !['too_long', 'too_many'].includes(reason),
+      tryAgain: () => onRetry?.(), openSettings: onSettings ?? (() => LZ.nav.open('settings')),
+    };
+  }
+}
+</script>
+</body>
+</html>

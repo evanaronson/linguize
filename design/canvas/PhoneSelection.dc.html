@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Selection toolbar</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="selection" role="toolbar" aria-label="Selected text" onPointerDown="{{keep}}" onMouseDown="{{keep}}" onClick="{{stay}}">
+  <div class="selection__row"><sc-for list="{{shown}}" as="item" hint-placeholder-count="4"><button class="selection__item" onClick="{{item.act}}">{{item.name}}</button></sc-for><sc-if value="{{more}}" hint-placeholder-val="{{ true }}"><button class="selection__more" aria-label="More options" aria-expanded="{{open}}" onClick="{{toggle}}"><i class="ic ic-more"></i></button></sc-if></div>
+  <sc-if value="{{open}}" hint-placeholder-val="{{ false }}"><div class="selection__list"><sc-for list="{{more}}" as="item" hint-placeholder-count="2"><button class="selection__item" onClick="{{item.act}}">{{item.name}}</button></sc-for></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"items":{"editor":"json","default":[{"name":"Linguize"},{"name":"Catalanize"},{"name":"Cut"},{"name":"Copy"},{"name":"Paste"},{"name":"Select all"}]},"$preview":{"width":328,"height":54}}'>
+// Not the app: Android's own toolbar over selected text. What doesn't fit is behind the last button. items: [{ name, act }].
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { open: false }; }
+  renderVals() {
+    const items = (this.props.items ?? []).map((item) => ({ ...item, act: (event) => { event.stopPropagation(); item.act?.(); } }));
+    // As many as fit across a phone, by a rough width for each letter.
+    const ROOM = 312;
+    const width = (list) => list.reduce((sum, { name }) => sum + 22 + name.length * 6.8, 0);
+    let fits = items.length;
+    while (fits > 1 && width(items.slice(0, fits)) + (fits < items.length ? 40 : 0) > ROOM) fits -= 1;
+    return {
+      shown: items.slice(0, fits), more: fits < items.length ? items.slice(fits) : null, open: this.state.open,
+      toggle: (event) => { event.stopPropagation(); this.setState({ open: !this.state.open }); },
+      keep: (event) => event.preventDefault(), stay: (event) => event.stopPropagation(),
+    };
+  }
+}
+</script>
+</body>
+</html>

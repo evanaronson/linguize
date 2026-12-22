@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card: what did you mean?</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="clarify">
+  <p class="t-body-medium" data-str="what_did_you_mean">What did you mean?</p>
+  <sc-if value="{{choices}}" hint-placeholder-val="{{ true }}">
+    <div class="clarify__options" role="radiogroup">
+      <sc-for list="{{choices}}" as="choice" hint-placeholder-count="2"><button class="clarify__option t-body-medium" role="radio" aria-checked="{{choice.picked}}" onClick="{{choice.pick}}"><span class="radio"></span><span class="grow">{{choice.text}}</span></button></sc-for>
+      <button class="clarify__option t-body-medium" role="radio" aria-checked="{{other}}" onClick="{{pickOther}}"><span class="radio"></span><span class="grow" data-str="something_else">Something else</span></button>
+    </div>
+  </sc-if>
+  <sc-if value="{{other}}" hint-placeholder-val="{{ false }}">
+    <div class="field {{fieldMod}}" style="padding-top: 6px"><span class="field__box {{size}}"><textarea ref="{{field}}" rows="1" style="--lines: {{lines}}" aria-label="{{label}}" data-str-placeholder="clarify_placeholder" placeholder="Say it in your own words" value="{{answer}}" onInput="{{type}}"></textarea></span><sc-if value="{{tooLong}}" hint-placeholder-val="{{ false }}"><span class="field__supporting t-body-small">{{tooLong}}</span></sc-if></div>
+  </sc-if>
+  <div class="clarify__buttons" style="padding-top: {{gap}}">
+    <button class="button {{submitKind}}" data-str="clarify" disabled="{{nothing}}" onClick="{{submit}}">Clarify</button>
+    <button class="button button--text" data-str="cancel" onClick="{{cancel}}">Cancel</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"choices":{"editor":"json","default":["The person you spoke to: you asked them to come","Someone else: you told them about it"]},"initial":{"editor":"text","default":""},"about":{"editor":"text","default":""},"large":{"editor":"boolean","default":false},"kind":{"editor":"enum","options":["filled","tonal"],"default":"filled"},"onSubmit":{"editor":null},"onCancel":{"editor":null},"$preview":{"width":320,"height":204}}'>
+// ClarifyBlock in ui/card/Clarify.kt: the readings to pick from and Something else, or with no choices just the field.
+// Clarify waits for an answer. large: the whole message's field (16 px, two lines), else 14 px and one line.
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { picked: props.choices?.length ? null : 'other', answer: props.initial ?? '' };
+    this.field = (node) => { if (node && !this.focused) { this.focused = true; node.focus({ preventScroll: true }); } if (!node) this.focused = false; };
+  }
+  renderVals() {
+    const { choices = [], about, onSubmit, onCancel, kind = 'filled' } = this.props;
+    const { picked, answer } = this.state;
+    const other = picked === 'other';
+    const large = this.props.large ?? !choices.length;
+    const isTooLong = other && answer.trim().length > LZ.card.MAX_CHARS;
+    const result = other ? (isTooLong ? '' : answer.trim()) : picked;
+    return {
+      choices: choices.length ? choices.map((text) => ({ text, picked: picked === text, pick: () => this.setState({ picked: text }) })) : null,
+      other, pickOther: () => this.setState({ picked: 'other' }), field: this.field, answer,
+      type: (event) => this.setState({ answer: event.target.value }),
+      size: large ? 't-body-large' : 't-body-medium', lines: large ? 2 : 1, fieldMod: isTooLong ? 'field--error' : '',
+      tooLong: isTooLong ? LZ.s('clarification_too_long', LZ.card.MAX_CHARS) : null,
+      label: about ? LZ.s('clarify_about', about) : LZ.s('what_did_you_mean'),
+      gap: choices.length ? '14px' : '8px', submitKind: `button--${kind}`, nothing: !result,
+      submit: () => { if (result) onSubmit?.(result); }, cancel: () => onCancel?.(),
+    };
+  }
+}
+</script>
+</body>
+</html>

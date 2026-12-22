@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card: your clarification</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="col fill">
+  <sc-if value="{{editing}}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{editorTitle}}" hint-placeholder-val="{{ false }}"><p class="t-title-medium" style="padding-bottom: 8px">{{editorTitle}}</p></sc-if>
+    <dc-import name="CardClarify" initial="{{answer}}" about="{{about}}" large="{{large}}" kind="{{kind}}" on-submit="{{submit}}" on-cancel="{{close}}"></dc-import>
+  </sc-if>
+  <sc-if value="{{saved}}" hint-placeholder-val="{{ false }}">
+    <button class="list-row" aria-label="{{label}}" disabled="{{readOnly}}" onClick="{{open}}"><span class="list-row__text"><span class="t-body-large" data-str="your_clarification">Your clarification</span><span class="t-body-medium muted">{{answer}}</span></span><sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}"><span class="chevron"></span></sc-if></button>
+    <sc-if value="{{canRemove}}" hint-placeholder-val="{{ true }}"><button class="button button--destructive" style="padding-inline: 0" aria-label="{{removeLabel}}" data-str="remove_clarification" onClick="{{remove}}">Remove clarification</button></sc-if>
+  </sc-if>
+  <sc-if value="{{link}}" hint-placeholder-val="{{ true }}">
+    <button class="clarify-link t-label-large" onClick="{{open}}"><span class="grow" data-str="clarify_what_you_mean">Clarify what you mean</span><span class="chevron"></span></button>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"answer":{"editor":"text","default":""},"about":{"editor":"text","default":""},"editorTitle":{"editor":"text","default":""},"kind":{"editor":"enum","options":["filled","tonal"],"default":"filled"},"onClarify":{"editor":null},"onRemove":{"editor":null},"$preview":{"width":320,"height":50}}'>
+// Clarification in ui/card/Understanding.kt: the way in ("Clarify what you mean"), the writer's saved answer, or its
+// editor. about: one assumption's question; without it, the whole message. onClarify null: a past check, read only.
+class Component extends DCLogic {
+  state = { editing: false };
+  renderVals() {
+    const { answer = '', about, editorTitle, kind = 'filled', onRemove } = this.props;
+    // On its own board there is no host yet, so nothing says it's read only.
+    const onClarify = this.props.onClarify === undefined ? () => {} : this.props.onClarify;
+    const editing = this.state.editing && Boolean(onClarify);
+    const close = () => this.setState({ editing: false });
+    return {
+      editing, answer, about, kind, large: !about, editorTitle: editorTitle || null,
+      saved: !editing && Boolean(answer), link: !editing && !answer && Boolean(onClarify),
+      canEdit: Boolean(onClarify), readOnly: !onClarify, canRemove: Boolean(onRemove),
+      label: `${LZ.s('your_clarification')}: ${answer}. ${about ? LZ.s('clarify_about', about) : LZ.s('clarify_meaning')}`,
+      removeLabel: about ? LZ.s('remove_clarification_about', about) : LZ.s('remove_clarification'),
+      open: () => this.setState({ editing: true }), close,
+      submit: (text) => { close(); onClarify?.(text); }, remove: () => onRemove?.(),
+    };
+  }
+}
+</script>
+</body>
+</html>

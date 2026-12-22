@@ -10,7 +10,7 @@
     {"file": "ProgressPhrasebookUnread", "title": "Progress, Phrasebook not read"}
   ]},
   {"row": "Words", "boards": [
-    {"file": "WordsScreen", "title": "Words", "sources": ["ui/words/WordsScreen.kt"]},
+    {"file": "WordsScreen", "title": "Words", "sources": ["ui/words/WordsScreen.kt", "ui/words/WordLabels.kt"]},
     {"file": "WordsSpanish", "title": "Words, Spanish"},
     {"file": "WordsForms", "title": "Counted by form"},
     {"file": "WordsLemmas", "title": "Counted by lemma"},

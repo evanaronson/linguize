@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card surface</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="card {{look}}" style="max-height: {{maxHeight}}">
+  <div class="card__scroll" ref="{{scroller}}" onScroll="{{scrolled}}"><div ref="{{content}}">{{children}}<sc-if value="{{sample}}" hint-placeholder-val="{{ false }}"><div class="card__body"><p class="t-body-large">Diumenge vam anar a la platja.</p></div></sc-if></div></div>
+  <sc-if value="{{more}}" hint-placeholder-val="{{ false }}"><span class="card__more"></span></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"flat":{"editor":"boolean","default":false},"maxHeight":{"editor":"text","default":""},"$preview":{"width":328,"height":60}}'>
+// ResultSurface in ui/card/ResultSurface.kt: the rounded card every popup, note and message shows its content on. Taller
+// than max-height it scrolls inside, and its bottom edge fades while there is more below. flat: in a page, no shadow.
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { more: false };
+    this.root = {};
+    this.scroller = (node) => { this.root.scroller = node; this.observe(); };
+    this.content = (node) => { this.root.content = node; this.observe(); };
+  }
+  componentWillUnmount() { this.observer?.disconnect(); }
+  observe() {
+    const { scroller, content } = this.root;
+    this.observer?.disconnect();
+    if (!scroller || !content) return;
+    this.observer = new ResizeObserver(() => this.scrolled());
+    this.observer.observe(content);
+    this.observer.observe(scroller);
+  }
+  scrolled() {
+    const { scroller } = this.root;
+    const more = Boolean(scroller) && !this.props.flat && scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight > 1;
+    if (more !== this.state.more) this.setState({ more });
+  }
+  renderVals() {
+    const { flat, maxHeight, children } = this.props;
+    return {
+      look: flat ? 'card--flat' : 'card--floating', maxHeight: maxHeight ? `${maxHeight}px`.replace(/(px|%|vh)px$/, '$1') : 'none',
+      scroller: this.scroller, content: this.content, scrolled: () => this.scrolled(), more: this.state.more, children: children ?? null, sample: !children,
+    };
+  }
+}
+</script>
+</body>
+</html>

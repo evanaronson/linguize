@@ -1,0 +1,256 @@
+/* The check card and what opens it. One block per composable in ui/card, ui/teachme and ui/tonecheck; sizes are the
+   composable's own. Shared pieces (buttons, fields, text blocks, disclosures) are in kit.css. */
+
+/* A part of the card on its own board has no .phone around it: the kit's page defaults, for that board only. */
+body:not(:has(.phone)) { background: var(--ground); color: var(--on-surface); font: 16px/24px Roboto, system-ui, sans-serif; letter-spacing: 0.5px; -webkit-font-smoothing: antialiased; }
+:where(body:not(:has(.phone)) :is(p, h1, h2, h3)) { margin: 0; font: inherit; letter-spacing: inherit; }
+:where(body:not(:has(.phone)) :is(button, input, textarea)) { font: inherit; letter-spacing: inherit; color: inherit; }
+:where(body:not(:has(.phone)) button) { appearance: none; border: 0; background: none; padding: 0; margin: 0; text-align: start; cursor: pointer; }
+
+/* ---- ResultSurface: the card itself ---- */
+.card { position: relative; width: 100%; display: flex; flex-direction: column; border-radius: 24px; background: var(--popup); color: var(--on-surface); font-size: 16px; line-height: 24px; letter-spacing: 0.5px; }
+.card::after { content: ""; position: absolute; inset: 0; z-index: 2; border: 1px solid var(--outline-variant); border-radius: 24px; pointer-events: none; }
+/* 8 dp of elevation, as Android draws it over the lower half of a screen. */
+.card--floating { box-shadow: var(--shadow-card); }
+.card__scroll { min-height: 0; overflow: hidden auto; scrollbar-width: none; border-radius: 24px; }
+.card__scroll::-webkit-scrollbar { display: none; }
+.card--flat .card__scroll { overflow: hidden; }
+.card__body { display: flex; flex-direction: column; align-items: flex-start; padding: 18px 20px; }
+.card__body--footed { padding-bottom: 14px; }
+/* While there is more below, the bottom edge fades. */
+.card__more { position: absolute; z-index: 1; inset: auto 0 0; height: 32px; border-radius: 0 0 24px 24px; background: linear-gradient(transparent, var(--popup)); pointer-events: none; }
+.card .text-block { white-space: pre-wrap; }
+.card__divider { width: 100%; height: 1px; flex: none; margin: 14px 0; border: 0; background: var(--outline-variant); }
+.card__edge { width: 100%; height: 1px; flex: none; margin: 0; border: 0; background: var(--outline-variant); }
+
+/* ---- StatusViews: Outcome and SuccessLine ---- */
+.success-line { display: flex; align-items: center; gap: 8px; }
+.success-line .ic { width: 18px; height: 18px; }
+.success-line--quiet { color: var(--on-surface-variant); }
+
+/* ---- Loading ---- */
+.card__checked { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; overflow: hidden; margin-bottom: 14px; white-space: pre-wrap; color: var(--on-surface-variant); }
+/* Material's linear progress: two bars chase each other along a round track. */
+.progress { width: 100%; height: 4px; border-radius: 2px; background: var(--surface-container-highest); overflow: hidden; position: relative; }
+.progress::before, .progress::after { content: ""; position: absolute; inset-block: 0; border-radius: 2px; background: var(--on-surface); }
+.progress::before { animation: progress-first 1.75s linear infinite; }
+.progress::after { animation: progress-second 1.75s linear infinite; }
+@keyframes progress-first {
+  0% { left: 0; right: 100%; animation-timing-function: cubic-bezier(0.3, 0, 0.8, 0.15); }
+  14.3% { left: 0; animation-timing-function: cubic-bezier(0.3, 0, 0.8, 0.15); }
+  57% { right: 0; }
+  71.4%, 100% { left: 100%; right: 0; }
+}
+@keyframes progress-second {
+  0%, 37% { left: 0; right: 100%; animation-timing-function: cubic-bezier(0.05, 0.7, 0.1, 1); }
+  51.4% { left: 0; animation-timing-function: cubic-bezier(0.05, 0.7, 0.1, 1); }
+  85.7% { right: 0; }
+  100% { left: 100%; right: 0; }
+}
+
+/* ---- AcceptedRow and the card's other last rows ---- */
+.accepted-row { width: 100%; display: flex; align-items: center; }
+.accepted-row > :first-child { flex: 1; color: var(--on-surface-variant); }
+.card__end { width: 100%; display: flex; justify-content: flex-end; }
+.card__buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---- HighlightedText: every change written in the text ---- */
+@property --mark { syntax: "<color>"; inherits: true; initial-value: transparent; }
+.card-text { width: 100%; }
+/* A space where a line wraps isn't underlined; only a text with doubled spaces has to keep them all. */
+.card-text__body { white-space: pre-line; overflow-wrap: break-word; cursor: default; }
+.card-text__body--spaced { white-space: pre-wrap; }
+.change { cursor: pointer; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 2.5px 2px; margin-inline: -2px; --accent: var(--proof); --mark: var(--accent); background-origin: content-box; background-repeat: no-repeat; background-clip: content-box, border-box; background-position: 0 100%, 0 0; background-size: 100% 2px, 100% 100%; background-image: linear-gradient(var(--mark), var(--mark)), linear-gradient(var(--change-tint, transparent), var(--change-tint, transparent)); }
+.change--rewording { --accent: var(--rewording); background-repeat: repeat-x, no-repeat; background-size: 2.5px 1.5px, 100% 100%; background-position: -1.25px calc(100% - 0.25px), 0 0; background-image: radial-gradient(circle at center, var(--mark) 0.6px, transparent 0.9px), linear-gradient(var(--change-tint, transparent), var(--change-tint, transparent)); }
+.change--open { --change-tint: color-mix(in srgb, var(--on-surface) 6%, transparent); }
+[data-theme="dark"] .change--open { --change-tint: color-mix(in srgb, var(--on-surface) 10%, transparent); }
+.change--skipped { background-image: none; }
+.phone .change:focus-visible { outline: none; text-decoration: underline; --change-tint: color-mix(in srgb, var(--accent) 30%, transparent); }
+.change__struck { color: var(--on-surface-variant); text-decoration: line-through; }
+.change__quiet { color: var(--on-surface-variant); }
+/* Typed correctly: the old words fade out, the underline lets go, the new words glow, all within the hold. */
+.change--settling { --change-tint: transparent; animation: change-underline var(--m-settle) linear forwards; }
+.change--settling .change__struck { animation: change-struck var(--m-settle) linear forwards; }
+.change--settling .change__new { -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 2.5px 2px; margin-inline: -2px; border-radius: 3px; animation: change-glow var(--m-settle) linear forwards; }
+@keyframes change-underline { 36.67%, 100% { --mark: transparent; } }
+@keyframes change-struck { 36.67%, 100% { color: transparent; } }
+@keyframes change-glow { 0%, 100% { background-color: transparent; } 36.67%, 63.33% { background-color: color-mix(in srgb, var(--accent) 22%, transparent); } }
+.card-text__copy { display: inline-block; width: 32px; height: 24px; padding: 3px 9px 3px 5px; vertical-align: top; color: var(--on-surface-variant); }
+.card-text__copy .ic { width: 18px; height: 18px; display: block; }
+
+/* What opens under the text: it grows from its bottom edge, as AnimatedVisibility does in a column. */
+.reveal { width: 100%; display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows var(--m-reveal) var(--ease-reveal), opacity var(--m-reveal) var(--ease-reveal), visibility 0s var(--m-reveal); }
+.reveal > div { min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+.reveal[data-open="true"] { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition: grid-template-rows var(--m-reveal) var(--ease-reveal), opacity var(--m-reveal) var(--ease-reveal); }
+
+/* ---- ExplanationPanel ---- */
+.explanation { position: relative; width: 100%; display: flex; flex-direction: column; align-items: flex-start; padding: 10px 12px 12px 14px; border-radius: 0 12px 12px 0; background: var(--panel); overflow: hidden; }
+.explanation::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--proof); }
+/* SemiBold in the app, which this Roboto draws as Medium, as the app's own screenshots do. */
+.explanation__line b { font-weight: 500; }
+.explanation__line s { text-decoration: line-through; }
+.explanation__context { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.explanation__actions { align-self: flex-end; padding-top: 8px; display: flex; align-items: center; }
+.explanation__typing { width: 100%; padding-top: 8px; display: flex; align-items: flex-start; }
+.explanation__typing .field { flex: 1; min-width: 0; }
+.explanation__typing .ic-check { width: 20px; height: 20px; margin-left: 8px; }
+.explanation__reading { padding: 4px 0; }
+.explanation__line-between { width: 100%; height: 1px; flex: none; border: 0; margin: 10px 0 0; background: var(--outline-variant); }
+.star { flex: none; width: 48px; height: 48px; display: grid; place-items: center; color: var(--on-surface-variant); }
+.star[aria-pressed="true"] { color: var(--on-surface); }
+.meters { width: 100%; padding-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--on-surface-variant); }
+.meter { display: flex; align-items: center; gap: 6px; }
+.meter__bars { display: flex; gap: 2px; }
+.meter__bars i { width: 10px; height: 6px; border-radius: 3px; background: var(--outline-variant); }
+.meter[data-level="1"] i:nth-child(-n+1), .meter[data-level="2"] i:nth-child(-n+2), .meter[data-level="3"] i { background: var(--on-surface); }
+
+/* ---- ClarifyBlock ---- */
+.clarify { width: 100%; display: flex; flex-direction: column; align-items: flex-start; }
+.clarify__options { width: 100%; padding-top: 2px; }
+.clarify__option { width: 100%; min-height: 40px; display: flex; align-items: center; gap: 12px; color: var(--on-surface-variant); }
+.clarify__option[aria-checked="true"] { color: var(--on-surface); }
+.clarify__option .radio::before { border-color: var(--outline); }
+.clarify__option[aria-checked="true"] .radio::before { border-color: var(--on-surface); }
+.clarify__option[aria-checked="true"] .radio::after { background: var(--on-surface); }
+.clarify__buttons { display: flex; gap: 8px; }
+.clarify textarea { min-height: calc(var(--lines, 1) * 1lh); max-height: 4lh; }
+
+/* ---- Meaning: what the text says and how it lands ---- */
+.disclosure.disclosure--meaning > .disclosure__header { padding: 12px 20px 14px; }
+.meaning__summary { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--m-collapse) var(--ease), opacity var(--m-collapse) var(--ease); }
+.meaning__summary > span { display: block; min-height: 0; overflow: hidden; }
+.disclosure[data-open="true"] .meaning__summary { grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--m-expand) var(--ease), opacity var(--m-expand) var(--ease); }
+.meaning__line { display: block; padding-top: 2px; color: var(--on-surface-variant); }
+.meaning__line.meaning__two-lines { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.meaning__content { padding: 0 20px 18px; display: flex; flex-direction: column; align-items: flex-start; }
+.meaning__content--page { padding: 0 0 16px; }
+.inset { width: 100%; margin-top: 4px; border-radius: 12px; background: var(--panel); overflow: hidden; }
+.inset__row { width: 100%; padding: 12px; display: flex; align-items: center; gap: 8px; }
+.inset__row > :first-child { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.landing { width: 100%; display: flex; flex-direction: column; align-items: flex-start; }
+.landing mark { background: color-mix(in srgb, var(--rewording) 22%, transparent); color: inherit; font-weight: 500; }
+.scale { width: 100%; }
+.scale + .scale { margin-top: 10px; }
+.scale__row { display: flex; align-items: center; }
+.scale__row > :first-child { width: 96px; flex: none; }
+.scale__steps { flex: 1; display: flex; gap: 4px; }
+.scale__steps i { flex: 1; height: 8px; border-radius: 4px; background: var(--surface-container-highest); }
+.scale__steps i.on { background: var(--on-surface); }
+.scale__ends { padding: 2px 0 0 96px; display: flex; justify-content: space-between; color: var(--on-surface-variant); }
+
+/* ---- ReplyingToSection ---- */
+.replying { width: 100%; display: flex; flex-direction: column; align-items: flex-start; }
+.replying__quote { width: 100%; margin: 6px 0 12px; padding: 4px 4px 4px 12px; display: flex; align-items: center; border-radius: 12px; background: var(--panel); }
+.replying__quote > :first-child { flex: 1; padding: 8px 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.replying__remove { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; font-size: 20px; line-height: 24px; color: var(--on-surface-variant); }
+.replying__messages { width: 100%; margin: 6px 0 8px; display: flex; flex-direction: column; gap: 4px; }
+.replying__message { width: 100%; min-height: 48px; padding: 12px; border-radius: 12px; background: var(--panel); }
+
+.replying__message > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+
+/* ---- TeachMe ---- */
+.lesson { width: 100%; display: flex; flex-direction: column; }
+.lesson__label { padding-top: 10px; color: var(--on-surface-variant); }
+.lesson__example { padding-top: 4px; }
+.lesson__question { padding-top: 8px; }
+.lesson__option { width: 100%; min-height: 48px; margin-top: 4px; display: flex; align-items: center; gap: 10px; padding: 10px 8px; border-radius: 8px; }
+
+.lesson__option > :nth-child(2) { flex: 1; }
+.lesson__option--right, .lesson__option--wrong { font-weight: 600; }
+.lesson__option--wrong { color: var(--proof); }
+.lesson__buttons { align-self: flex-end; padding-top: 8px; display: flex; gap: 8px; }
+.lesson__loading { min-height: 48px; display: flex; align-items: center; gap: 10px; color: var(--on-surface-variant); }
+.lesson__loading .spinner { width: 16px; height: 16px; border-width: 2px; }
+.lesson__failed { width: 100%; display: flex; flex-direction: column; align-items: flex-start; }
+
+/* ---- FloatingPopup: the card over a dimmed view of the app the text came from ---- */
+.popup { position: absolute; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; padding: 16px; animation: popup-in 150ms var(--ease); }
+.popup--middle { align-items: center; }
+.popup--top { align-items: flex-start; }
+@keyframes popup-in { from { opacity: 0; } }
+/* Behind the column, which isn't positioned. */
+.popup__scrim { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; background: var(--scrim-sheet); cursor: default; }
+.phone .popup__scrim:focus-visible { outline-offset: -2px; }
+.popup__column { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 8px; }
+/* Nothing in here is positioned: the menus take their place from .popup, over everything. */
+.popup__header { display: flex; align-items: flex-start; gap: 8px; }
+.popup__wordmark { flex: none; min-height: 40px; margin-block: 4px; padding-inline: 14px; border-radius: 20px; display: inline-flex; align-items: center; background: var(--surface-container-high); box-shadow: inset 0 0 0 1px var(--outline-variant); color: var(--on-surface); }
+/* The picker and the voice beside it share what the wordmark leaves, half each at most. */
+.popup__choice { min-width: 0; min-height: 48px; display: flex; align-items: center; }
+.popup__header--two .popup__choice { max-width: calc(50% - 60.65px); }
+.popup__choice .button { flex: 0 1 auto; min-width: 0; margin-block: 0; border-radius: 999px; }
+.popup__choice .button > * { flex: none; }
+.popup__choice .button > .name { flex: 0 1 auto; min-width: 0; margin-inline: 8px; text-align: start; }
+.popup__choice .button--outlined > .name { margin-inline-start: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* On a narrow phone the two leave no room for the picker's name, which breaks between letters, as in the app. */
+.popup__header--two .button--tonal > .name { flex: none; width: 27.4px; margin-inline-end: 0; word-break: break-all; }
+.popup__header--two .button--tonal > .popup__arrow { width: 0; }
+.popup__arrow { position: relative; width: 6px; height: 20px; }
+.popup__arrow::before { content: ""; position: absolute; left: 1px; top: 8.8px; width: 4.2px; height: 4.2px; background: currentColor; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.popup__arrow[data-open="true"]::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+
+/* ---- MenuHost: the menus of the popup's header, inside its own window ---- */
+.card-menu { position: absolute; z-index: 20; width: max-content; min-width: 220px; max-width: min(320px, 100%); padding-block: 4px; border-radius: 12px; background: var(--surface-container); box-shadow: var(--shadow-menu); color: var(--on-surface); overflow: hidden auto; }
+.card-menu--wide { width: 320px; }
+.card-menu__row { width: 100%; padding: 10px 16px; display: flex; align-items: center; text-align: start; }
+.card-menu__row--option { min-height: 48px; }
+.card-menu__row > .grow { display: flex; flex-direction: column; }
+.card-menu__check { flex: none; width: 14px; margin-left: 16px; font-size: 20px; text-align: center; }
+.card-menu__heading { padding: 10px 16px 2px; color: var(--on-surface-variant); }
+
+/* ---- UnderstandCard and the clipboard's cards ---- */
+.card__header { width: calc(100% + 12px); margin-left: -12px; padding-bottom: 2px; display: flex; align-items: center; }
+.card__header > * { position: relative; top: -6px; }
+.card__six-lines { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+
+/* ---- Outside the app: a plain phone to open the card from. Not a real phone's or app's design. ---- */
+.phone-icon { flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: var(--on-primary); color: var(--primary); }
+.phone-icon svg { width: 100%; height: 100%; display: block; }
+.phone-home { flex: 1; display: flex; flex-direction: column; padding: 56px 24px 40px; }
+.phone-home__time { font-size: 56px; line-height: 64px; letter-spacing: 0; }
+.phone-home__tile { width: 100%; min-height: 64px; margin-top: 28px; padding: 12px 20px; display: flex; align-items: center; gap: 16px; border-radius: 32px; background: var(--secondary-container); color: var(--on-secondary-container); }
+.phone-home__apps { margin-top: auto; display: flex; gap: 28px; }
+.phone-home__app { width: 72px; display: flex; flex-direction: column; align-items: center; gap: 8px; border-radius: 12px; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.phone-home__held { position: relative; }
+.phone-home__shortcuts { position: absolute; z-index: 20; left: 0; bottom: calc(100% + 10px); width: 224px; padding-block: 6px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow-phone); }
+.phone-home__shortcut { width: 100%; min-height: 48px; padding: 8px 16px; display: flex; align-items: center; gap: 14px; }
+
+.chat-app { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--ground); }
+.chat-app__bar { flex: none; height: 64px; padding: 0 16px 0 4px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--outline-variant); }
+.chat-app__face { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--secondary-container); color: var(--on-secondary-container); }
+.chat-app__row { width: 100%; padding: 12px 16px; display: flex; align-items: center; gap: 16px; }
+.chat-app__messages { flex: 1; min-height: 0; padding: 16px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
+.chat-app__message { position: relative; max-width: 272px; align-self: flex-start; }
+.chat-app__message--mine { align-self: flex-end; }
+.chat-app__bubble { padding: 10px 14px; border-radius: 20px; background: var(--card); }
+.chat-app__message--mine .chat-app__bubble { background: var(--secondary-container); color: var(--on-secondary-container); }
+.chat-app__bubble[aria-pressed="true"] > span { background: var(--picked); }
+.chat-app { --picked: color-mix(in srgb, var(--on-surface) 22%, transparent); }
+.chat-app__composer { flex: none; position: relative; padding: 8px 12px 12px 16px; display: flex; align-items: flex-end; gap: 8px; }
+.chat-app__field { flex: 1; min-width: 0; min-height: 48px; padding: 12px 18px; display: flex; border-radius: 24px; background: var(--card); }
+.chat-app__field textarea { flex: 1; min-width: 0; max-height: 144px; padding: 0; margin: 0; border: 0; outline: 0; background: none; resize: none; field-sizing: content; caret-color: var(--on-surface); }
+.chat-app__field textarea::selection { background: var(--picked); }
+.chat-app__field textarea::placeholder { color: var(--on-surface-variant); opacity: 1; }
+.chat-app__send { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: var(--on-primary); }
+.chat-app__send:disabled { opacity: 0.38; }
+
+/* Android's own floating toolbar over selected text. */
+.selection { position: absolute; z-index: 15; left: 0; bottom: calc(100% + 6px); max-width: 328px; border-radius: 24px; background: var(--card); box-shadow: var(--shadow-phone); color: var(--on-surface); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0.1px; overflow: hidden; }
+.chat-app__composer .selection { left: 16px; }
+.selection__row { display: flex; padding-inline: 4px; }
+.selection__item { min-height: 48px; padding-inline: 11px; white-space: nowrap; }
+.selection__more { width: 40px; min-height: 48px; display: grid; place-items: center; }
+.selection__list { display: flex; flex-direction: column; border-top: 1px solid var(--outline-variant); padding-block: 4px; }
+.selection__list .selection__item { width: 100%; padding-inline: 15px; }
+
+/* The accessibility button Android floats over every app once it is on. */
+.service-button { position: absolute; z-index: 12; right: 8px; bottom: 132px; width: 48px; height: 48px; border-radius: 50%; box-shadow: var(--shadow-phone); }
+.service-button .phone-icon { width: 48px; height: 48px; }
+
+.phone-share { position: absolute; inset: 0; z-index: 30; display: flex; align-items: flex-end; animation: popup-in 150ms var(--ease); }
+.phone-share__scrim { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; background: var(--scrim-sheet); cursor: default; }
+.phone-share__sheet { width: 100%; padding: 20px 24px 28px; display: flex; flex-direction: column; gap: 16px; border-radius: 28px 28px 0 0; background: var(--card); }
+
+/* ---- A board of card states ---- */
+.card-board { width: 360px; min-height: 100vh; padding: 16px; display: flex; flex-direction: column; gap: 16px; background: var(--ground); color: var(--on-surface); }

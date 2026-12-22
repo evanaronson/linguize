@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card: meaning and how it lands</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="col fill">
+  <sc-if value="{{edge}}" hint-placeholder-val="{{ true }}"><hr class="card__edge"></sc-if>
+  <div class="disclosure {{look}}" data-open="{{open}}" ref="{{root}}">
+    <button class="disclosure__header" aria-expanded="{{open}}" onClick="{{toggle}}">
+      <span class="grow col">
+        <span class="t-label-large" data-str="meaning">Meaning</span>
+        <span class="meaning__summary t-body-small fill"><span>
+          <sc-if value="{{meaning}}" hint-placeholder-val="{{ true }}"><span class="meaning__line meaning__two-lines">{{meaning}}</span></sc-if>
+          <sc-if value="{{landingLine}}" hint-placeholder-val="{{ true }}"><span class="meaning__line one-line">{{landingLine}}</span></sc-if>
+          <sc-if value="{{openCount}}" hint-placeholder-val="{{ false }}"><span class="meaning__line one-line">{{openCount}}</span></sc-if>
+          <sc-if value="{{nothing}}" hint-placeholder-val="{{ false }}"><span class="meaning__line one-line" data-str="meaning_subtitle">How your message was read</span></sc-if>
+        </span></span>
+      </span>
+      <span class="disclosure__chevron"></span>
+    </button>
+    <div class="disclosure__content"><div><div class="{{contentLook}}">
+      <sc-if value="{{meaning}}" hint-placeholder-val="{{ true }}"><p class="text-block t-body-large">{{meaning}}</p></sc-if>
+      <sc-if value="{{clarification}}" hint-placeholder-val="{{ true }}"><div class="fill" style="padding-top: {{clarification.gap}}"><dc-import name="CardClarification" answer="{{clarification.answer}}" on-clarify="{{clarify}}" on-remove="{{removeClarification}}"></dc-import></div></sc-if>
+      <sc-if value="{{hasReadings}}" hint-placeholder-val="{{ false }}">
+        <h3 class="t-label-large" style="padding-top: {{readingsGap}}" data-str="assumptions">Assumptions</h3>
+        <p class="t-body-small muted" style="padding-bottom: 8px">{{readingsDetail}}</p>
+        <sc-for list="{{answered}}" as="answer" hint-placeholder-count="1"><div class="inset" style="padding: 12px"><p class="t-label-medium muted">{{answer.about}}</p><dc-import name="CardClarification" answer="{{answer.answer}}" about="{{answer.about}}" on-clarify="{{answer.settle}}" on-remove="{{answer.remove}}"></dc-import></div></sc-for>
+        <sc-for list="{{readings}}" as="reading" hint-placeholder-count="1">
+          <div class="inset">
+            <button class="inset__row" disabled="{{reading.fixed}}" aria-expanded="{{reading.isOpen}}" onClick="{{reading.open}}"><span><span class="t-label-medium muted">{{reading.about}}</span><span class="t-body-large">{{reading.assumed}}</span><sc-if value="{{reading.words}}" hint-placeholder-val="{{ true }}"><span class="t-body-small muted">{{reading.words}}</span></sc-if></span><sc-if value="{{reading.canOpen}}" hint-placeholder-val="{{ true }}"><span class="chevron"></span></sc-if></button>
+            <sc-if value="{{reading.isOpen}}" hint-placeholder-val="{{ false }}"><hr class="card__edge" style="width: auto; margin-inline: 12px"><div style="padding: 8px 12px 12px"><dc-import name="CardClarify" choices="{{reading.choices}}" about="{{reading.about}}" on-submit="{{reading.settle}}" on-cancel="{{reading.close}}"></dc-import></div></sc-if>
+          </div>
+        </sc-for>
+      </sc-if>
+      <sc-if value="{{landing}}" hint-placeholder-val="{{ true }}">
+        <div class="landing" style="padding-top: {{landingGap}}">
+          <h3 class="t-label-large" data-str="lab_tone_check_title">How it lands</h3>
+          <p class="t-body-medium" style="padding: 2px 0 10px">{{landingLine}}</p>
+          <sc-if value="{{landing.pieces}}" hint-placeholder-val="{{ true }}"><p class="text-block t-body-large"><sc-for list="{{landing.pieces}}" as="piece" hint-placeholder-count="1"><sc-if value="{{piece.plain}}" hint-placeholder-val="{{ true }}">{{piece.plain}}</sc-if><sc-if value="{{piece.driver}}" hint-placeholder-val="{{ false }}"><mark>{{piece.driver}}</mark></sc-if></sc-for></p><p class="t-body-small muted" style="padding: 4px 0 14px" data-str="lab_tone_check_drivers">Highlighted words shape it most.</p></sc-if>
+          <sc-for list="{{landing.scales}}" as="scale" hint-placeholder-count="3"><div class="scale" role="img" aria-label="{{scale.spoken}}"><div class="scale__row"><span class="t-label-large">{{scale.name}}</span><span class="scale__steps"><sc-for list="{{scale.steps}}" as="step" hint-placeholder-count="5"><i class="{{step.look}}"></i></sc-for></span></div><div class="scale__ends t-label-small"><span>{{scale.low}}</span><span>{{scale.high}}</span></div></div></sc-for>
+          <sc-if value="{{landing.hasNotes}}" hint-placeholder-val="{{ true }}"><h3 class="t-label-large muted" style="padding-top: 14px" data-str="lab_tone_check_notes">Good to know</h3><sc-for list="{{landing.notes}}" as="note" hint-placeholder-count="1"><p class="t-body-medium" style="padding-top: 4px">{{note}}</p></sc-for></sc-if>
+          <p class="t-body-small muted" style="padding-top: 12px" data-str="lab_tone_check_caveat">A likely reading. People and places vary.</p>
+        </div>
+      </sc-if>
+    </div></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"check":{"editor":"text","default":"ca-claus"},"open":{"editor":"boolean","default":true},"place":{"editor":"enum","options":["card","page"],"default":"card"},"settled":{"editor":"json","default":[]},"readOnly":{"editor":"boolean","default":false},"onToggle":{"editor":null},"onSettle":{"editor":null},"onRemove":{"editor":null},"onClarify":{"editor":null},"$preview":{"width":358,"height":749}}'>
+// MeaningLandsSection in ui/card/MeaningLands.kt, with LandingDetails: what the text says, what that rests on and how it
+// lands. check: an id or anything with { text, meaning, assumptions, landing }. place: "card" runs edge to edge under a
+// hairline; "page" is a saved check's own section. settled: the writer's answers; the one with about '' is the whole
+// message's. Without onToggle it opens and closes itself, starting at open.
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { open: props.open === true || props.open === 'true', reading: null }; this.root = (node) => { this.node = node; }; }
+  isOpen() { return this.props.onToggle ? Boolean(this.props.open) : this.state.open; }
+  componentDidMount() { this.wasOpen = this.isOpen(); }
+  componentDidUpdate() {
+    const isOpen = this.isOpen();
+    if (isOpen && !this.wasOpen) LZ.card.showOpened(this.node);
+    this.wasOpen = isOpen;
+  }
+  renderVals() {
+    const { props } = this;
+    const { settled = [], readOnly, onToggle, onSettle, onRemove, onClarify } = props;
+    const check = LZ.data.checks[props.check] ?? props.check ?? {};
+    const open = this.isOpen();
+    const { assumptions = [], landing } = check;
+    const meaning = check.meaning?.trim() || null;
+    const whole = settled.find((it) => it.about === '');
+    const answers = settled.filter((it) => it.about !== '');
+    const unanswered = assumptions.filter(({ about }) => !answers.some((it) => it.about === about));
+    const hasReadings = unanswered.length + answers.length > 0;
+    const hasClarification = Boolean(whole) || !readOnly;
+    const isPage = props.place === 'page';
+    const line = landing ? LZ.s('lab_tone_check_row_subtitle', LZ.s(`lab_tone_check_${landing.overall}`), landing.summary) : null;
+    const landingText = landing?.text ?? check.text ?? '';
+    const marks = (landing?.drivers ?? []).map((words) => [landingText.indexOf(words), words]).filter(([at]) => at >= 0).sort((a, b) => a[0] - b[0]);
+    const pieces = [];
+    let at = 0;
+    for (const [start, words] of marks) {
+      if (start < at) continue;
+      if (start > at) pieces.push({ plain: landingText.slice(at, start) });
+      pieces.push({ driver: words });
+      at = start + words.length;
+    }
+    if (at < landingText.length) pieces.push({ plain: landingText.slice(at) });
+    const scale = (name, low, high) => {
+      const value = landing[name];
+      const words = [name, low, high].map((it) => LZ.s(`lab_tone_check_${it}`));
+      return { name: words[0], low: words[1], high: words[2], spoken: LZ.s('lab_tone_check_scale_description', words[0], value, 5, words[1], words[2]), steps: [1, 2, 3, 4, 5].map((step) => ({ look: step <= value ? 'on' : '' })) };
+    };
+    return {
+      root: this.root, open, meaning, landingLine: line, look: isPage ? '' : 'disclosure--meaning', contentLook: `meaning__content ${isPage ? 'meaning__content--page' : ''}`, edge: !isPage,
+      openCount: unanswered.length ? LZ.plural('lab_meaning_lands_assumptions', unanswered.length) : null,
+      nothing: !meaning && !landing && !unanswered.length,
+      clarification: hasClarification ? { answer: whole?.answer ?? '', gap: meaning ? '8px' : '0' } : null,
+      clarify: readOnly ? null : (answer) => onClarify?.(answer), removeClarification: readOnly ? null : () => onRemove?.(''),
+      hasReadings, readingsGap: meaning || hasClarification ? '18px' : '0', readingsDetail: LZ.s(readOnly ? 'assumptions_description_past' : 'assumptions_description'),
+      answered: answers.map(({ about, answer }) => ({ about, answer, settle: readOnly ? null : (text) => onSettle?.(about, text), remove: readOnly ? null : () => onRemove?.(about) })),
+      readings: unanswered.map((reading) => {
+        const { about, assumed, words } = reading;
+        const isOpen = !readOnly && this.state.reading === about;
+        return {
+          about, assumed, words: words ? LZ.s('quoted_text', words) : null, choices: LZ.card.choicesOf(reading), isOpen, fixed: Boolean(readOnly) || isOpen, canOpen: !readOnly && !isOpen,
+          open: () => this.setState({ reading: about }), close: () => this.setState({ reading: null }),
+          settle: (answer) => { this.setState({ reading: null }); onSettle?.(about, answer); },
+        };
+      }),
+      landingGap: meaning || hasClarification || hasReadings ? '18px' : '0',
+      landing: landing ? {
+        pieces: marks.length ? pieces : null, notes: landing.notes ?? [], hasNotes: Boolean(landing.notes?.length),
+        scales: [scale('warmth', 'cold', 'warm'), scale('directness', 'indirect', 'blunt'), scale('formality', 'casual', 'formal')],
+      } : null,
+      toggle: () => (onToggle ? onToggle(!open) : this.setState({ open: !open })),
+    };
+  }
+}
+</script>
+</body>
+</html>

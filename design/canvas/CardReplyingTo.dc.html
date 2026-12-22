@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card: what are you replying to?</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="replying">
+  <sc-if value="{{chosen}}" hint-placeholder-val="{{ false }}">
+    <h3 class="t-label-large" data-str="replying_to">Replying to</h3>
+    <div class="replying__quote"><span class="t-body-medium">{{chosen}}</span><button class="replying__remove" aria-label="{{removeLabel}}" onClick="{{remove}}"><span aria-hidden="true">×</span></button></div>
+    <button class="button button--filled" data-str="check_again" onClick="{{checkAgain}}">Check again</button>
+  </sc-if>
+  <sc-if value="{{messages}}" hint-placeholder-val="{{ false }}">
+    <h3 class="t-label-large" data-str="replying_to_tap_their_message">Tap their message</h3>
+    <div class="replying__messages"><sc-for list="{{messages}}" as="message" hint-placeholder-count="2"><button class="replying__message t-body-medium" onClick="{{message.choose}}"><span>{{message.text}}</span></button></sc-for></div>
+  </sc-if>
+  <sc-if value="{{asking}}" hint-placeholder-val="{{ true }}"><h3 class="t-label-large" style="padding-bottom: 8px" data-str="replying_to_what">What are you replying to?</h3></sc-if>
+  <sc-if value="{{buttons}}" hint-placeholder-val="{{ true }}">
+    <div class="card__buttons">
+      <sc-if value="{{canPick}}" hint-placeholder-val="{{ false }}"><button class="button button--tonal" data-str="replying_to_pick" onClick="{{pick}}">Pick their message</button></sc-if>
+      <button class="button button--tonal" data-str="replying_to_paste" onClick="{{paste}}">Paste</button>
+    </div>
+  </sc-if>
+  <sc-if value="{{problem}}" hint-placeholder-val="{{ false }}"><p class="t-body-small muted" style="padding-top: 6px">{{problem}}</p></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"messages":{"editor":"json","default":["Demà a les set hi ha assaig.","Vindrà el mateix noi d’ahir?"]},"step":{"editor":"enum","options":["choose","picking","none","empty","chosen"],"default":"choose"},"onCheckAgain":{"editor":null},"$preview":{"width":318,"height":76}}'>
+// ReplyingToSection in ui/card/ReplyingTo.kt: the message this text answers, picked from the screen behind the card
+// (messages: what that screen shows; without it, only Paste) or pasted from the clipboard (LZ.store 'clipboard').
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { step: props.step ?? 'choose', chosen: props.messages?.at(-1) ?? null }; }
+  renderVals() {
+    const { messages, onCheckAgain } = this.props;
+    const { step, chosen } = this.state;
+    const choose = (text) => this.setState({ step: 'chosen', chosen: text });
+    return {
+      chosen: step === 'chosen' ? LZ.s('replying_to_quote', chosen) : null, removeLabel: LZ.s('replying_to_remove'),
+      messages: step === 'picking' ? messages.slice(-4).map((text) => ({ text, choose: () => choose(text) })) : null,
+      asking: ['choose', 'none', 'empty'].includes(step), buttons: step !== 'chosen', canPick: Boolean(messages),
+      problem: step === 'none' ? LZ.s('replying_to_no_messages') : step === 'empty' ? LZ.s('replying_to_empty_clipboard') : null,
+      pick: () => this.setState({ step: messages.length ? 'picking' : 'none' }),
+      paste: () => { const text = LZ.store.get('clipboard', '').trim(); if (text) choose(text); else this.setState({ step: 'empty' }); },
+      remove: () => this.setState({ step: 'choose' }), checkAgain: () => onCheckAgain?.(chosen),
+    };
+  }
+}
+</script>
+</body>
+</html>

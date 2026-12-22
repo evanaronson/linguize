@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card: text with its changes</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="card-text" ref="{{root}}">
+  <p class="card-text__body t-body-large {{spacing}}" onClick="{{tap}}"><sc-for list="{{pieces}}" as="piece" hint-placeholder-count="1"><sc-if value="{{piece.plain}}" hint-placeholder-val="{{ true }}">{{piece.plain}}</sc-if><sc-if value="{{piece.parts}}" hint-placeholder-val="{{ false }}"><span role="button" tabindex="0" data-change="{{piece.id}}" aria-expanded="{{piece.open}}" aria-label="{{piece.label}}" class="{{piece.look}}" onKeyDown="{{piece.keys}}"><sc-for list="{{piece.parts}}" as="part" hint-placeholder-count="1"><span class="{{part.look}}">{{part.text}}</span></sc-for></span></sc-if></sc-for><sc-if value="{{copyLabel}}" hint-placeholder-val="{{ false }}"> <button class="card-text__copy" aria-label="{{copyLabel}}" onClick="{{copy}}"><i class="ic ic-copy"></i></button></sc-if></p>
+  <div class="reveal" data-open="{{isOpen}}"><div ref="{{panel}}">
+    <sc-if value="{{shown}}" hint-placeholder-val="{{ false }}"><div style="padding-top: 8px"><dc-import name="CardExplanation" change="{{shown}}" shown="{{isOpen}}" position="{{position}}" type-to-accept="{{typeToAccept}}" auto-focus="{{autoFocus}}" typed="{{typed}}" origin="{{origin}}" lesson-state="{{lessonState}}" no-lesson="{{noLesson}}" on-accept="{{accept}}" on-skip="{{skip}}" on-settle="{{settle}}" on-typing="{{typing}}"></dc-import></div></sc-if>
+  </div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"text":{"editor":"text","default":"Hi havia molta gent a la platja."},"changes":{"editor":"json","default":[{"id":0,"kind":"fix","range":[9,19],"from":"molt gent","to":"molta gent","why":"“Gent” is feminine, so “molt” becomes “molta”.","impact":6,"confidence":10,"lesson":"ca-molta"},{"id":1,"kind":"fix","range":[25,31],"from":"playa","to":"platja","why":"“Playa” is Spanish. In Catalan it’s “platja”.","impact":8,"confidence":10,"lesson":"ca-platja"}]},"open":{"editor":"number","default":0},"onSelect":{"editor":null},"onAccept":{"editor":null},"onSkip":{"editor":null},"onSettle":{"editor":null},"onTyping":{"editor":null},"onCopy":{"editor":null},"$preview":{"width":318,"height":229}}'>
+// HighlightedText in ui/card/HighlightedText.kt: a text with every change written in place, and why the open one is there.
+// text has every change applied; changes: [{ id, kind, range, from, to, why, … }] (LZ.card.recordPassages makes them).
+// selected with onSelect: a selection shared with other texts; without onSelect it keeps its own, starting at open.
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { own: props.open ?? null, resolving: null };
+    this.root = (node) => { this.node = node; };
+    this.panel = (node) => { this.panelNode = node; };
+  }
+  componentDidMount() { this.reveal(true); }
+  componentDidUpdate() { this.reveal(false); }
+  componentWillUnmount() { clearTimeout(this.timer); }
+  get selected() { return this.props.onSelect ? this.props.selected ?? null : this.state.own; }
+  /** A change that opens here comes fully into view once its panel has grown; not the one a result opens on. */
+  reveal(first) {
+    const id = this.props.changes?.some((change) => change.id === this.selected) ? this.selected : null;
+    if (id === this.revealed) return;
+    this.revealed = id;
+    clearTimeout(this.timer);
+    if (id === null || first) return;
+    this.timer = setTimeout(() => LZ.card.intoView(this.panelNode), LZ.motion.PANEL_OPENED_WAIT_MILLIS);
+  }
+  select(id) {
+    const { onSelect } = this.props;
+    if (onSelect) onSelect(id); else this.setState({ own: id });
+  }
+  /** The change under a tap, or the nearest within a fingertip of it. */
+  tap(event) {
+    if (event.target.closest('.card-text__copy')) return;
+    const distance = (box) => Math.hypot(Math.max(box.left - event.clientX, 0, event.clientX - box.right), Math.max(box.top - event.clientY, 0, event.clientY - box.bottom));
+    const near = [...this.node.querySelectorAll('[data-change]')]
+      .map((node) => ({ id: Number(node.dataset.change), away: Math.min(...[...node.getClientRects()].map(distance)) }))
+      .filter(({ away }) => away <= 24).sort((a, b) => a.away - b.away)[0];
+    if (near) event.stopPropagation();
+    this.select(!near || near.id === this.selected ? null : near.id);
+  }
+  renderVals() {
+    const { text = '', changes = [], skipped = [], onAccept, onSkip, onSettle, onCopy, onTyping, copyLabel } = this.props;
+    const { selected } = this;
+    const { resolving } = this.state;
+    const current = changes.find((change) => change.id === selected);
+    if (current) {
+      const [start, end] = current.range;
+      const isInvisible = LZ.card.isSpacing(text.slice(start, end));
+      this.last = { ...current, sentence: LZ.card.sentenceAround(text, start, end), context: isInvisible ? LZ.card.contextOf(text, current.range) : null };
+    }
+    const quiet = skipped.filter((id) => id !== selected);
+    const looks = { struck: 'change__struck', new: 'change__new', mark: 'change__quiet' };
+    const pieces = LZ.card.markChanges(text, changes, quiet).map(({ id, parts, text: plain, quiet: isQuiet }) => {
+      if (id === undefined) return { plain };
+      const change = changes.find((it) => it.id === id);
+      const [was, becomes] = [change.from, change.to].map(LZ.card.visibleValue);
+      const toggle = () => this.select(selected === id ? null : id);
+      return {
+        id, open: id === selected, parts: parts.map((part) => ({ text: part.text, look: looks[part.role] ?? '' })),
+        look: ['change', change.kind === 'natural' && 'change--rewording', id === selected && 'change--open', isQuiet && 'change--skipped', id === resolving && 'change--settling'].filter(Boolean).join(' '),
+        label: change.from === '' ? LZ.s('change_why_add', becomes) : change.to === '' ? LZ.s('change_why_remove', was) : LZ.s('change_why_replace', was, becomes),
+        keys: (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggle(); } },
+      };
+    });
+    return {
+      root: this.root, panel: this.panel, pieces, spacing: / {2}/.test(text) ? 'card-text__body--spaced' : '', tap: (event) => this.tap(event), copyLabel: onCopy ? copyLabel : null, copy: () => onCopy(),
+      isOpen: Boolean(current), shown: this.last ?? null, position: this.props.position, typeToAccept: this.props.typeToAccept, autoFocus: this.props.autoFocus,
+      typed: this.props.typed, origin: this.props.origin, lessonState: this.props.lessonState, noLesson: this.props.noLesson,
+      accept: onAccept ? (id) => { if (!this.props.onSelect) this.setState({ own: null }); onAccept(id); } : null,
+      skip: onSkip ?? null, settle: onSettle ?? null,
+      typing: (change) => { if ('resolving' in change) this.setState({ resolving: change.resolving }); onTyping?.(change); },
+    };
+  }
+}
+</script>
+</body>
+</html>

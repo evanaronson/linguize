@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Teach me</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="col fill">
+  <hr class="card__edge" style="margin-top: 10px">
+  <div class="disclosure" data-open="{{open}}" ref="{{root}}">
+    <button class="disclosure__header" aria-expanded="{{open}}" onClick="{{toggle}}"><span class="grow t-label-large" data-str="lab_teach_me_open">Teach me</span><span class="disclosure__chevron"></span></button>
+    <div class="disclosure__content"><div aria-live="polite">
+      <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><p class="lesson__loading t-body-medium"><span class="spinner"></span><span data-str="lab_teach_me_loading">Writing your lesson</span></p></sc-if>
+      <sc-if value="{{failure}}" hint-placeholder-val="{{ false }}">
+        <div class="lesson__failed"><p class="t-title-small">{{failure.title}}</p><sc-if value="{{failure.hint}}" hint-placeholder-val="{{ true }}"><p class="t-body-medium muted">{{failure.hint}}</p></sc-if><button class="button button--tonal" style="align-self: flex-end; margin-top: 12px" data-str="lab_teach_me_retry" onClick="{{retry}}">Retry</button></div>
+      </sc-if>
+      <sc-if value="{{lesson}}" hint-placeholder-val="{{ false }}">
+        <div class="lesson">
+          <h3 class="t-label-large" data-str="lab_teach_me_title">Lesson</h3>
+          <p class="t-body-medium" style="padding-top: 4px">{{lesson.rule}}</p>
+          <h3 class="lesson__label t-label-medium" data-str="lab_teach_me_your_version">Your version</h3>
+          <p class="t-body-medium">{{lesson.yours}}</p>
+          <h3 class="lesson__label t-label-medium" data-str="lab_teach_me_examples">Examples</h3>
+          <sc-for list="{{lesson.examples}}" as="example" hint-placeholder-count="3"><div class="lesson__example"><p class="t-body-medium" style="font-weight: 500">{{example.sentence}}</p><p class="t-body-small muted">{{example.translation}}</p></div></sc-for>
+          <h3 class="lesson__label t-label-medium" data-str="lab_teach_me_trap">Common trap</h3>
+          <p class="t-body-medium">{{lesson.trap}}</p>
+          <h3 class="lesson__label t-label-medium" data-str="lab_teach_me_quiz">Quick quiz</h3>
+          <sc-for list="{{questions}}" as="question" hint-placeholder-count="2">
+            <div class="lesson__question" role="radiogroup">
+              <p class="t-body-small muted">{{question.number}}</p>
+              <p class="t-body-medium">{{question.text}}</p>
+              <sc-for list="{{question.options}}" as="option" hint-placeholder-count="2"><button class="lesson__option t-body-medium {{option.look}}" role="radio" aria-checked="{{option.chosen}}" disabled="{{question.answered}}" onClick="{{option.choose}}"><span aria-hidden="true">{{option.glyph}}</span><span>{{option.text}}</span><sc-if value="{{option.mark}}" hint-placeholder-val="{{ false }}"><span class="t-body-small">{{option.mark}}</span></sc-if></button></sc-for>
+              <sc-if value="{{question.answered}}" hint-placeholder-val="{{ false }}"><p class="t-body-small muted" style="padding-top: 4px">{{question.feedback}}</p></sc-if>
+            </div>
+          </sc-for>
+          <sc-if value="{{score}}" hint-placeholder-val="{{ false }}"><p class="t-label-large" style="padding-top: 10px">{{score}}</p></sc-if>
+          <div class="lesson__buttons">
+            <sc-if value="{{score}}" hint-placeholder-val="{{ false }}"><button class="button button--text" data-str="lab_teach_me_again" onClick="{{again}}">Try again</button></sc-if>
+            <button class="button button--outlined" data-str="lab_teach_me_hide" onClick="{{toggle}}">Hide lesson</button>
+          </div>
+        </div>
+      </sc-if>
+    </div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"change":{"editor":"json","default":{"from":"playa","to":"platja","why":"“Playa” is Spanish. In Catalan it’s “platja”.","lesson":"ca-platja"}},"state":{"editor":"enum","options":["closed","loading","failed","ready"],"default":"ready"},"onOpen":{"editor":null},"$preview":{"width":294,"height":893}}'>
+// TeachMe in ui/teachme/TeachMe.kt: a lesson on one change, asked for when it opens and kept while its change is shown.
+// change: { from, to, why, lesson }, lesson naming one of LZ.data.lessons. state: how it starts, for a board.
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const phase = props.state ?? 'closed';
+    this.state = { phase: phase === 'closed' ? null : phase, open: phase !== 'closed', choices: {} };
+    this.root = (node) => { this.node = node; };
+  }
+  componentDidMount() { this.off = LZ.watch(this); }
+  componentWillUnmount() { this.off(); clearTimeout(this.timer); }
+  componentDidUpdate({ change }) {
+    if (change?.from === this.props.change?.from && change?.to === this.props.change?.to) return;
+    clearTimeout(this.timer);
+    this.setState({ phase: null, open: false, choices: {} });
+  }
+  ask() {
+    this.setState({ phase: 'loading', open: true, choices: {} });
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.setState({ phase: LZ.card.settings().hasKey ? 'ready' : 'no_key' }), LZ.card.ANSWER_MILLIS);
+  }
+  renderVals() {
+    const { change, onOpen } = this.props;
+    const { phase, open, choices } = this.state;
+    const lesson = phase === 'ready' ? LZ.card.lesson(change) : null;
+    const reason = phase === 'failed' ? 'offline' : phase === 'no_key' ? phase : null;
+    const finished = lesson && lesson.quiz.every((_, index) => choices[index] !== undefined);
+    const look = (answered, isChosen, isRight) => !answered ? { look: '', glyph: '○', mark: null }
+      : isRight ? { look: 'lesson__option--right', glyph: '✓', mark: LZ.s(isChosen ? 'lab_teach_me_right' : 'lab_teach_me_right_answer') }
+      : isChosen ? { look: 'lesson__option--wrong', glyph: '✗', mark: LZ.s('lab_teach_me_not_quite') } : { look: '', glyph: '○', mark: null };
+    return {
+      root: this.root, open, loading: phase === 'loading', lesson, again: () => this.setState({ choices: {} }), retry: () => this.ask(),
+      failure: reason && { title: LZ.s(`failure_${reason}`), hint: LZ.s(`hint_${reason}`) },
+      questions: (lesson?.quiz ?? []).map((question, index) => {
+        const answered = choices[index] !== undefined;
+        return {
+          number: LZ.s('lab_teach_me_question', index + 1, lesson.quiz.length), text: question.question, feedback: question.feedback, answered,
+          options: question.options.map((text, option) => ({
+            text, chosen: choices[index] === option, ...look(answered, choices[index] === option, option === question.correct),
+            choose: () => this.setState({ choices: { ...this.state.choices, [index]: option } }),
+          })),
+        };
+      }),
+      score: finished ? LZ.s('lab_teach_me_score', lesson.quiz.filter((question, index) => choices[index] === question.correct).length, lesson.quiz.length) : null,
+      toggle: () => {
+        if (open) return this.setState({ open: false });
+        onOpen?.();
+        LZ.card.showOpened(this.node);
+        // A lesson already written shows at once, with its quiz afresh.
+        if (phase === 'ready') this.setState({ open: true, choices: {} }); else this.ask();
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

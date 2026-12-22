@@ -1,0 +1,56 @@
+/* History, a saved check, Notes and the Phrasebook: what only these screens have. Named after the composables. */
+
+/* ---- SessionRow and SwipeToDelete (ui/history/RecentSection.kt) ---- */
+.swipe { position: relative; width: 100%; }
+.swipe__behind { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; padding: 0 20px; background: var(--error); color: var(--on-error); }
+.swipe__row { position: relative; width: 100%; background: var(--card); touch-action: pan-y; user-select: none; }
+.history-card .card-segment { overflow: hidden; }
+.session-row { width: 100%; padding: 12px 0; display: flex; flex-direction: column; align-items: flex-start; }
+.session-row__text { margin-top: 2px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.history-filter { width: 100%; padding-top: 8px; display: flex; align-items: center; }
+.history-off { width: 100%; padding: 8px 0; display: flex; align-items: center; }
+.history-loading { width: 100%; padding: 16px; display: grid; place-items: center; }
+.history-loading .spinner { border-color: var(--on-surface); border-right-color: transparent; }
+.history-retry { width: 100%; padding: 12px 0; display: flex; flex-direction: column; align-items: flex-start; }
+.error { color: var(--error); }
+.is-disabled { opacity: 0.38; }
+
+/* ---- Notes: New note, "Note deleted" with Undo, no notes yet, Add an API key ---- */
+.notes-page { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.new-note { position: absolute; right: 16px; bottom: 16px; height: 56px; min-width: 80px; padding: 0 20px 0 16px; display: flex; align-items: center; justify-content: center; gap: 12px; border-radius: 16px; background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-fab); }
+.list-row:has(> .note-open) { padding: 0; }
+.list-row:has(> .note-open) > .icon-button { margin-block: 12px; }
+.phone .note-open { padding: 12px 0; min-height: 56px; justify-content: center; }
+.note-deleted { width: 100%; padding: 4px 8px 0 20px; display: flex; align-items: center; }
+.notes-empty { width: 100%; padding: 32px 8px; display: flex; flex-direction: column; gap: 4px; }
+.add-key { width: 100%; margin-top: 8px; padding: 12px 8px 12px 16px; display: flex; align-items: center; border-radius: 16px; background: var(--surface-container-high); }
+.note-actions { width: 100%; padding-top: 12px; display: flex; flex-wrap: wrap; gap: 4px; }
+.note-editor textarea { min-height: 4lh; overflow: hidden; }
+.storage-error { color: var(--error); }
+
+/* ---- SessionScreen ---- */
+.saved-block { padding-block: 16px; }
+/* In the list the row already names the change. */
+.saved-list .explanation__line { display: none; }
+
+/* ---- Phrasebook ---- */
+.phrase-row { width: 100%; padding: 12px 0; cursor: pointer; }
+.phrase-row__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.phrase-row__phrase { font-weight: 600; }
+.phrase-row__meaning { padding: 4px 12px 0 0; }
+.phrase-row__meta { padding-top: 4px; }
+.end-buttons { width: 100%; padding-top: 8px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.add-phrase { width: 100%; padding: 16px 20px; display: flex; flex-direction: column; border-radius: 24px; background: var(--card); }
+.add-phrase .field + .field, .add-phrase__language { margin-top: 12px; }
+
+/* ---- Android's share sheet ---- */
+.share { position: absolute; inset: 0; z-index: 30; display: flex; align-items: flex-end; background: var(--scrim-sheet); color: var(--on-surface); font-family: Roboto, system-ui, sans-serif; }
+.share__sheet { width: 100%; padding: 0 16px 24px; display: flex; flex-direction: column; align-items: center; border-radius: 28px 28px 0 0; background: var(--surface-container-high); animation: share-in var(--m-reveal) var(--ease-reveal); }
+@keyframes share-in { from { transform: translateY(100%); } }
+.share__handle { width: 32px; height: 4px; margin: 16px 0; border-radius: 2px; background: var(--on-surface-variant); }
+.share__content { width: 100%; max-height: 104px; margin-top: 16px; padding: 12px 16px; border-radius: 16px; background: var(--card); white-space: pre-wrap; overflow: hidden; overflow-wrap: anywhere; }
+.share__apps { width: 100%; padding-top: 20px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.share button { appearance: none; border: 0; padding: 0; background: none; font-family: inherit; color: inherit; cursor: pointer; }
+.share h2 { margin: 0; }
+.share .share__app { min-height: 88px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.share__icon { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; background: var(--card); }

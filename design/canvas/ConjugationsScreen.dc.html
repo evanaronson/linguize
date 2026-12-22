@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your conjugations</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<link rel="stylesheet" href="conjugations.css">
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}">
+  <dc-import name="AppBar" title="Your conjugations" hint-size="360px,64px"></dc-import>
+  <div class="scroll">
+    <div class="screen-column">
+      <h2 class="section-header t-label-large"><span>{{languageName}}</span></h2>
+      <sc-if value="{{failure}}" hint-placeholder-val="{{ false }}"><p class="card-note t-body-medium">{{failure}}</p><button class="button button--text" data-str="lab_evidence_retry" onClick="{{retry}}">Try again</button></sc-if>
+      <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><div class="conjugations-loading" role="status"><span class="spinner"></span><p class="quiet" data-str="lab_conjugations_loading">Counting your verbs</p></div></sc-if>
+      <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+        <div style="height: 8px"></div>
+        <div class="section-card conjugations-card"><p class="t-title-small">{{empty.title}}</p><sc-if value="{{empty.hint}}" hint-placeholder-val="{{ true }}"><p class="quiet" style="padding-top: 2px">{{empty.hint}}</p></sc-if></div>
+      </sc-if>
+      <sc-if value="{{page}}" hint-placeholder-val="{{ true }}">
+        <div class="section-card conjugations-card">
+          <div class="conjugations-stats">
+            <div><p class="t-headline-small">{{used}}</p><p class="quiet" data-str="lab_ia_progress_stat_forms">forms used</p></div>
+            <div><p class="t-headline-small">{{verbCount}}</p><p class="quiet" data-str="lab_ia_progress_stat_verbs">verbs</p></div>
+          </div>
+          <p class="quiet" style="padding-top: 12px" data-str="lab_conjugations_intro">Counted from what you typed yourself. Words Linguize flags as wrong don't count.</p>
+        </div>
+        <sc-if value="{{trend}}" hint-placeholder-val="{{ true }}">
+          <h2 class="section-header t-label-large"><span data-str="lab_conjugations_trend">Forms used each month</span></h2>
+          <div class="section-card conjugations-card">
+            <div class="conjugations-trend">
+              <sc-for list="{{trend}}" as="point" hint-placeholder-count="6"><div role="img" aria-label="{{point.spoken}}"><span class="t-label-small">{{point.cells}}</span><i class="{{point.look}}" style="height: {{point.height}}"></i><span class="t-label-small muted">{{point.month}}</span></div></sc-for>
+            </div>
+          </div>
+          <p class="card-note t-body-medium" data-str="lab_conjugations_trend_note">How many different tense and person forms you used each month.</p>
+        </sc-if>
+        <h2 class="section-header t-label-large"><span data-str="lab_conjugations_grid">Tenses and persons</span></h2>
+        <div class="section-card conjugations-grid-card">
+          <div class="conjugations-grid conjugations-grid--head t-label-medium" aria-hidden="true"><span data-str="lab_conjugations_tense_column">Tense</span><sc-for list="{{persons}}" as="person" hint-placeholder-count="6"><span>{{person.name}}</span></sc-for></div>
+          <sc-for list="{{rows}}" as="row" hint-placeholder-count="15">
+            <div class="conjugations-grid conjugations-grid--row" key="{{row.tense}}"><span class="t-body-small" aria-hidden="true">{{row.name}}</span>
+              <sc-for list="{{row.cells}}" as="cell" hint-placeholder-count="6">
+                <sc-if value="{{cell.applies}}" hint-placeholder-val="{{ true }}"><button class="conjugations-cell t-label-large {{cell.look}}" aria-label="{{cell.spoken}}" onClick="{{cell.open}}">{{cell.count}}</button></sc-if>
+                <sc-if value="{{cell.none}}" hint-placeholder-val="{{ false }}"><span class="conjugations-cell conjugations-cell--none" role="img" data-str-label="lab_conjugations_not_a_form" aria-label="No such form"></span></sc-if>
+              </sc-for>
+            </div>
+          </sc-for>
+          <div style="height: 12px"></div>
+          <div class="conjugations-grid conjugations-grid--head conjugations-grid--other t-label-medium" aria-hidden="true"><span></span><span data-str="lab_conjugations_page_abbr_infinitive">Inf.</span><span data-str="lab_conjugations_page_abbr_gerund">Ger.</span><span data-str="lab_conjugations_page_abbr_participle">Part.</span></div>
+          <div class="conjugations-grid conjugations-grid--row conjugations-grid--other"><span class="t-body-small" aria-hidden="true" data-str="lab_conjugations_other_forms">Other forms</span>
+            <sc-for list="{{others}}" as="cell" hint-placeholder-count="3"><button class="conjugations-cell t-label-large {{cell.look}}" aria-label="{{cell.spoken}}" onClick="{{cell.open}}">{{cell.count}}</button></sc-for>
+          </div>
+        </div>
+        <p class="card-note t-body-medium" data-str="lab_conjugations_grid_note">Empty cells are forms you haven't used yet. Tap a cell to see your sentences.</p>
+        <h2 class="section-header t-label-large"><span data-str="lab_conjugations_verbs">Verbs you use</span></h2>
+        <div class="section-card">
+          <sc-for list="{{verbs}}" as="verb" hint-placeholder-count="5">
+            <sc-if value="{{verb.divided}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"></sc-if>
+            <button class="list-row" key="{{verb.lemma}}" onClick="{{verb.open}}"><span class="list-row__text"><span class="t-body-large">{{verb.lemma}}</span><span class="t-body-medium muted">{{verb.summary}}</span></span></button>
+          </sc-for>
+        </div>
+        <sc-if value="{{showAll}}" hint-placeholder-val="{{ true }}"><button class="button button--text conjugations-show-all" onClick="{{openAll}}">{{showAll}}</button></sc-if>
+        <sc-if value="{{verbsNote}}" hint-placeholder-val="{{ false }}"><p class="card-note t-body-medium" data-str="lab_conjugations_page_verbs_note">Tap a verb to see its counts and sentences in Words.</p></sc-if>
+        <sc-if value="{{tried}}" hint-placeholder-val="{{ true }}">
+          <h2 class="section-header t-label-large"><span data-str="lab_conjugations_tried">Flagged as wrong</span></h2>
+          <div class="section-card">
+            <sc-for list="{{tried}}" as="form" hint-placeholder-count="10">
+              <sc-if value="{{form.divided}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"></sc-if>
+              <div class="list-row"><span class="list-row__text"><span class="t-body-large">{{form.form}}</span><span class="t-body-medium muted">{{form.sentence}}</span></span></div>
+            </sc-for>
+          </div>
+          <p class="card-note t-body-medium" data-str="lab_conjugations_tried_note">Forms Linguize proposed fixing, whether or not you accepted. They aren't counted above.</p>
+        </sc-if>
+      </sc-if>
+      <h2 class="section-header t-label-large"><span data-str="lab_ia_progress_how">How it's counted</span></h2>
+      <div class="section-card conjugations-card"><p class="quiet" data-str="lab_conjugations_how_body">Linguize reads the text you typed in checks and chats, before any fix, and recognises verb forms on this phone. Nothing is sent anywhere. He comido and vaig menjar count once, as their own tense. A form that could be two things, like cante, counts half for each. The reading can be wrong, especially for verbs it doesn't know.</p></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["page","loading","failed","failed-kept","empty"],"default":"page"},"language":{"editor":"text","default":""},"$preview":{"width":360,"height":3057}}'>
+// ConjugationsScreen in ui/conjugations/ConjugationsScreen.kt: which tenses and persons the writer has used, of the ones
+// the language has. The language is the one the selector shows; with Auto-detect, the one written most.
+// state: 'loading', 'failed' (nothing to show), 'failed-kept' (the last results stay) or 'empty'. language: a board's own.
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { showing: props.state ?? 'page' };
+  }
+  componentDidMount() { this.off = LZ.watch(this); }
+  componentWillUnmount() { this.off(); clearTimeout(this.timer); }
+  /** Try again: a moment of counting, then the page. */
+  retry() {
+    this.setState({ showing: 'loading' });
+    this.timer = setTimeout(() => this.setState({ showing: 'page' }), 700);
+  }
+  cell(token, report, spoken) {
+    const { language } = report;
+    const stats = report.cells.get(token);
+    return { applies: token !== 'imperative:1s', none: token === 'imperative:1s', look: stats ? 'conjugations-cell--used' : '',
+      count: stats ? LZ.conjugations.number(stats.weight) : '',
+      spoken: spoken(stats ? LZ.conjugations.uses(stats.weight) : LZ.s('lab_conjugations_never_used')),
+      open: () => LZ.nav.open(`conjugation:${language}:${token}`) };
+  }
+  renderVals() {
+    const { showing } = this.state;
+    const conjugations = LZ.conjugations;
+    const language = this.props.language || conjugations.language();
+    const name = LZ.language(language).english;
+    const covered = conjugations.covers(language);
+    const report = conjugations.report(language);
+    const written = showing !== 'empty' && report.verbs.length + report.tried.length > 0;
+    const failed = showing === 'failed' || showing === 'failed-kept';
+    const page = covered && written && (showing === 'page' || showing === 'failed-kept');
+    const verbs = covered ? conjugations.verbs(report) : [];
+    const most = Math.max(1, ...report.trend.map((point) => point.cells));
+    const month = (date, format) => date.toLocaleDateString('en-US', format);
+    return {
+      theme: LZ.theme(this), languageName: name, page,
+      failure: failed ? LZ.s(showing === 'failed' ? 'lab_evidence_load_failed' : 'lab_evidence_refresh_failed') : null,
+      retry: () => this.retry(), loading: covered && showing === 'loading',
+      empty: !covered ? { title: LZ.s('lab_lang_generic_conjugations_unavailable', name) }
+        : !written && !failed && showing !== 'loading' ? { title: LZ.s('lab_ia_progress_conjugations_empty'), hint: LZ.s('lab_conjugations_empty_hint') } : null,
+      used: LZ.s('lab_ia_progress_stat_of', report.used, report.of), verbCount: String(verbs.length),
+      trend: report.trend.length > 0 && report.trend.slice(-6).map((point) => ({
+        cells: String(point.cells), month: month(point.month, { month: 'short' }), look: point.cells ? '' : 'is-none',
+        height: `${(72 * point.cells) / most}px`,
+        spoken: LZ.s('lab_conjugations_trend_bar', month(point.month, { month: 'long', year: 'numeric' }), point.cells, point.total),
+      })),
+      persons: page ? conjugations.PERSONS.map((person) => ({ name: conjugations.pronoun(person, language) })) : [],
+      rows: page ? conjugations.TENSES[language].map((tense) => ({
+        tense, name: conjugations.tense(tense, language),
+        cells: conjugations.PERSONS.map((person) => this.cell(`${tense}:${person}`, report,
+          (uses) => LZ.s('lab_conjugations_cell_description', conjugations.tense(tense, language), conjugations.person(person), uses))),
+      })) : [],
+      others: page ? conjugations.NON_FINITE.map((tense) => this.cell(tense, report,
+        (uses) => LZ.s('lab_conjugations_page_other_cell', conjugations.tense(tense, language), uses))) : [],
+      verbs: verbs.slice(0, 5).map((verb, at) => ({ lemma: verb.lemma, divided: at > 0, summary: conjugations.summary(verb, report, null),
+        open: () => conjugations.openVerb(verb.lemma, language) })),
+      showAll: verbs.length > 5 ? LZ.plural('lab_conjugations_page_show_all', verbs.length) : null, verbsNote: verbs.length <= 5,
+      openAll: () => LZ.nav.open(`conjugation_verbs:${language}:`),
+      tried: report.tried.length > 0 && report.tried.slice(0, 10).map((form, at) => ({ ...form, divided: at > 0 })),
+    };
+  }
+}
+</script>
+</body>
+</html>

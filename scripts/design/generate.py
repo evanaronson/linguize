@@ -24,8 +24,8 @@ ANDROID = "{http://schemas.android.com/apk/res/android}"
 # Material 3's baseline type scale: the app doesn't change it, and it isn't in the app's source.
 # name: size, line height, weight, letter spacing (sp).
 TYPE = {
-    "headline-small": (24, 32, 400, 0), "title-large": (22, 28, 400, 0), "title-medium": (16, 24, 500, 0.15),
-    "title-small": (14, 20, 500, 0.1), "body-large": (16, 24, 400, 0.5), "body-medium": (14, 20, 400, 0.25),
+    "headline-small": (24, 32, 400, 0), "title-large": (22, 28, 400, 0), "title-medium": (16, 24, 500, 0.2),
+    "title-small": (14, 20, 500, 0.1), "body-large": (16, 24, 400, 0.5), "body-medium": (14, 20, 400, 0.2),
     "body-small": (12, 16, 400, 0.4), "label-large": (14, 20, 500, 0.1), "label-medium": (12, 16, 500, 0.5),
     "label-small": (11, 16, 500, 0.5),
 }
@@ -137,7 +137,10 @@ def strings_js():
   const fill = (text, args) => {{
     let next = 0;
     return text
-      .replace(/%(?:(\\d+)\\$)?[sd]/g, (_, at) => String(args[at ? at - 1 : next++] ?? ''))
+      .replace(/%(?:(\\d+)\\$)?(?:\\.(\\d))?[sdf]/g, (_, at, digits) => {{
+        const value = args[at ? at - 1 : next++] ?? '';
+        return digits ? Number(value).toFixed(digits) : String(value);
+      }})
       .replace(/%%/g, '%');
   }};
   const missing = (name) => {{ throw new Error(`No string "${{name}}" in the app`); }};

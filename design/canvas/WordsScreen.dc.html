@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Words</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}">
+  <dc-import name="AppBar" title="{{title}}" hint-size="360px,64px"></dc-import>
+  <div class="scroll" onScroll="{{scrolled}}"><div class="screen-column">
+    <sc-if value="{{failure}}" hint-placeholder-val="{{ false }}"><dc-import name="ProgressEvidenceFailure" kept="{{kept}}" on-retry="{{retry}}" hint-size="328px,100px"></dc-import></sc-if>
+    <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><div class="page-loading" role="status"><span class="spinner"></span><span class="quiet" data-str="lab_vocab_gaps_loading">Counting your words</span></div></sc-if>
+    <sc-if value="{{nothing}}" hint-placeholder-val="{{ false }}">
+      <div class="section-card text-card" style="margin-top: 8px"><p class="t-title-small" data-str="lab_words_empty_title">No words yet</p><p class="quiet" style="padding-top: 2px" data-str="lab_words_empty">Words from the checks you put back show up here.</p></div>
+    </sc-if>
+    <sc-if value="{{offAlone}}" hint-placeholder-val="{{ false }}"><p class="card-note t-body-medium" data-str="history_off">History is off. New checks aren't saved.</p></sc-if>
+
+    <sc-if value="{{page}}" hint-placeholder-val="{{ true }}">
+      <h2 class="section-header t-label-large"><span>{{page.language}}</span></h2>
+      <div class="section-card text-card">
+        <sc-if value="{{page.unwritten}}" hint-placeholder-val="{{ false }}">
+          <p class="t-title-small">{{page.unwritten}}</p>
+          <p class="quiet" style="padding-bottom: 16px" data-str="lab_vocab_gaps_empty">Text you write in checks and chats will count here.</p>
+        </sc-if>
+        <sc-if value="{{page.headline}}" hint-placeholder-val="{{ true }}">
+          <p class="t-title-medium">{{page.headline}}</p>
+          <p class="quiet" style="padding: 4px 0 16px" data-str="lab_vocab_gaps_level_caveat">A count of words you've written, not a level. The deck is approximate.</p>
+        </sc-if>
+        <sc-for list="{{page.milestones}}" as="milestone" hint-placeholder-count="5">
+          <div class="milestone-bar" role="img" aria-label="{{milestone.spoken}}">
+            <div class="milestone-bar__label t-body-medium"><span>{{milestone.name}}</span><span class="muted">{{milestone.used}}</span></div>
+            <div class="milestone-bar__track"><div class="milestone-bar__used" style="width: {{milestone.width}}"></div></div>
+          </div>
+        </sc-for>
+        <sc-if value="{{page.bySpelling}}" hint-placeholder-val="{{ false }}"><p class="quiet" style="padding-top: 8px">{{page.bySpelling}}</p></sc-if>
+        <sc-if value="{{page.deckFailed}}" hint-placeholder-val="{{ false }}"><p class="quiet" style="padding-bottom: 16px" data-str="lab_vocab_gaps_failed">Linguize couldn't read this deck</p></sc-if>
+        <sc-if value="{{page.divided}}" hint-placeholder-val="{{ true }}"><hr class="row-divider" style="margin: 16px 0"></sc-if>
+        <sc-if value="{{page.stats}}" hint-placeholder-val="{{ true }}">
+          <div class="stat-row"><sc-for list="{{page.stats}}" as="stat" hint-placeholder-count="3"><div class="stat-tile"><span class="t-headline-small stat-value">{{stat.value}}</span><span class="quiet">{{stat.label}}</span></div></sc-for></div>
+          <div class="stat-row" style="margin-top: 16px"><sc-for list="{{page.totals}}" as="stat" hint-placeholder-count="2"><div class="stat-tile"><span class="t-headline-small stat-value">{{stat.value}}</span><span class="quiet">{{stat.label}}</span></div></sc-for></div>
+          <sc-if value="{{page.fresh}}" hint-placeholder-val="{{ true }}"><p class="quiet" style="padding-top: 12px">{{page.fresh}}</p></sc-if>
+        </sc-if>
+      </div>
+      <sc-if value="{{storage}}" hint-placeholder-val="{{ false }}">
+        <div class="section-card text-card"><p class="quiet">{{storage}}</p><button class="button button--text" data-str="retry" onClick="{{retryStorage}}">Retry</button></div>
+      </sc-if>
+      <sc-if value="{{page.decks}}" hint-placeholder-val="{{ true }}">
+        <div style="padding-top: 4px"><dc-import name="WordsDropdown" label="{{names.deck}}" options="{{page.decks}}" selected="{{page.deck}}" on-select="{{pickDeck}}" start="{{menu.deck}}" hint-size="280px,48px"></dc-import></div>
+      </sc-if>
+      <sc-if value="{{page.growth}}" hint-placeholder-val="{{ true }}"><dc-import name="WordsGrowth" points="{{page.growth}}" trend-top="{{page.trendTop}}" hint-size="328px,260px"></dc-import></sc-if>
+
+      <h2 class="section-header t-label-large"><span data-str="lab_words_list">Word list</span></h2>
+      <label class="field"><span class="field__box t-body-medium"><input class="words-search" type="search" autocomplete="off" spellcheck="false" aria-label="{{names.search}}" placeholder="{{names.search}}" value="{{query}}" onInput="{{search}}"></span></label>
+      <div class="words-filters">
+        <dc-import name="WordsDropdown" label="{{names.filter}}" options="{{page.filters}}" selected="{{filter}}" on-select="{{pickFilter}}" start="{{menu.filter}}" hint-size="140px,48px"></dc-import>
+        <dc-import name="WordsDropdown" label="{{names.sort}}" options="{{page.sorts}}" selected="{{page.sort}}" on-select="{{pickSort}}" start="{{menu.sort}}" hint-size="100px,48px"></dc-import>
+        <sc-if value="{{page.levels}}" hint-placeholder-val="{{ true }}"><dc-import name="WordsDropdown" label="{{names.level}}" options="{{page.levels}}" selected="{{page.level}}" on-select="{{pickLevel}}" start="{{menu.level}}" hint-size="160px,48px"></dc-import></sc-if>
+      </div>
+      <sc-if value="{{page.ambiguous}}" hint-placeholder-val="{{ true }}"><p class="quiet" style="padding: 0 20px 8px" data-str="lab_words_ambiguous_note">An ambiguous form counts toward every word it could be, so these counts can add up to more than the words you wrote.</p></sc-if>
+
+      <sc-if value="{{next}}" hint-placeholder-val="{{ false }}">
+        <div class="section-card text-card try-next">
+          <p class="t-title-medium" style="padding-bottom: 8px" data-str="lab_vocab_gaps_try_next">Words to try next</p>
+          <sc-if value="{{next.none}}" hint-placeholder-val="{{ false }}"><p class="quiet" data-str="lab_vocab_gaps_all_used">You've used every word in this deck.</p></sc-if>
+          <sc-for list="{{next.groups}}" as="group" hint-placeholder-count="4"><div class="col" style="padding-bottom: 12px"><span class="t-title-small">{{group.name}}</span><span class="t-body-large">{{group.words}}</span></div></sc-for>
+          <sc-if value="{{next.copy}}" hint-placeholder-val="{{ true }}">
+            <button class="button button--tonal" data-str="lab_vocab_gaps_copy_targets" onClick="{{next.copy}}">Copy 5 words</button>
+            <p class="quiet" style="padding-top: 4px" data-str="lab_vocab_gaps_copy_caption">To use in your next message or chat.</p>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{noMatch}}" hint-placeholder-val="{{ false }}"><div class="section-card text-card"><p class="quiet" data-str="lab_words_no_match">No words match</p></div></sc-if>
+      <div class="words-list">
+        <sc-for list="{{rows}}" as="row" hint-placeholder-count="12">
+          <div class="card-segment" key="{{row.key}}"><div class="word-row__inset">
+            <sc-if value="{{row.divided}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"></sc-if>
+            <button class="word-row" title="{{row.opens}}" disabled="{{row.unused}}" onClick="{{row.open}}">
+              <sc-if value="{{page.ranked}}" hint-placeholder-val="{{ true }}"><span class="word-row__rank t-body-small">{{row.rank}}</span></sc-if>
+              <span class="word-row__word"><span class="t-body-large">{{row.label}}</span><sc-if value="{{row.details}}" hint-placeholder-val="{{ true }}"><span class="quiet">{{row.details}}</span></sc-if></span>
+              <span class="word-row__use"><span class="t-body-medium {{row.tone}}">{{row.use}}</span><sc-if value="{{row.last}}" hint-placeholder-val="{{ true }}"><span class="t-body-small muted">{{row.last}}</span></sc-if></span>
+            </button>
+          </div></div>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{page.names}}" hint-placeholder-val="{{ true }}"><p class="card-note t-body-medium">{{page.names}}</p></sc-if>
+      <sc-if value="{{page.stats}}" hint-placeholder-val="{{ true }}"><div class="words-export"><button class="button button--text" data-str="lab_words_export" onClick="{{export}}">Export CSV</button></div></sc-if>
+
+      <h2 class="section-header t-label-large"><span data-str="lab_vocab_gaps_your_decks">Your decks</span></h2>
+      <div class="section-card">
+        <sc-if value="{{noDecks}}" hint-placeholder-val="{{ false }}"><div class="list-row"><span class="list-row__text"><span class="t-body-large" data-str="lab_vocab_gaps_no_decks">No imported decks</span><span class="t-body-medium muted" data-str="lab_vocab_gaps_import_caption">A CSV or tab-separated file with a word column. Anki exports work too.</span></span></div></sc-if>
+        <sc-for list="{{imported}}" as="deck" hint-placeholder-count="1">
+          <sc-if value="{{deck.divided}}" hint-placeholder-val="{{ false }}"><hr class="row-divider"></sc-if>
+          <div class="list-row"><span class="list-row__text"><span class="t-body-large">{{deck.name}}</span><span class="t-body-medium muted">{{deck.summary}}</span></span><button class="button button--destructive" data-str="lab_vocab_gaps_delete_deck" aria-label="{{deck.spoken}}" onClick="{{deck.remove}}">Delete</button></div>
+        </sc-for>
+        <hr class="row-divider">
+        <div class="col" style="padding: 12px 0">
+          <button class="button button--tonal" data-str="lab_vocab_gaps_import" onClick="{{startImport}}">Import a deck</button>
+          <sc-if value="{{importMessage}}" hint-placeholder-val="{{ false }}"><p class="quiet" style="padding-top: 8px" role="status">{{importMessage}}</p></sc-if>
+        </div>
+      </div>
+      <dc-import name="ProgressHowItsCounted" names="{{page.how}}" hint-size="328px,560px"></dc-import>
+      <h2 class="section-header t-label-large"><span data-str="lab_vocab_gaps_about_lists">About these lists</span></h2>
+      <div class="section-card text-card"><p class="quiet" data-str="lab_vocab_gaps_attribution">Adapted from OpenSubtitles2018 frequency lists by hermitdave/FrequencyWords and doozan/spanish_data, CC BY-SA 4.0. Subtitles reflect spoken, informal language: a guide, not a syllabus.</p></div>
+      <sc-if value="{{off}}" hint-placeholder-val="{{ false }}"><p class="card-note t-body-medium" data-str="history_off">History is off. New checks aren't saved.</p></sc-if>
+    </sc-if>
+  </div></div>
+
+  <sc-if value="{{importing}}" hint-placeholder-val="{{ false }}"><dc-import name="WordsImportDialog" languages="{{importing.languages}}" name="{{importing.name}}" failed="{{importing.failed}}" on-import="{{importing.save}}" on-cancel="{{importing.cancel}}" hint-size="360px,800px"></dc-import></sc-if>
+  <sc-if value="{{deleting}}" hint-placeholder-val="{{ false }}">
+    <div class="scrim" onClick="{{cancelDelete}}">
+      <div class="dialog" role="alertdialog" aria-modal="true" onClick="{{stay}}">
+        <h2 class="dialog__title" data-str="lab_vocab_gaps_delete_question">Delete this deck?</h2>
+        <p class="dialog__text" data-str="lab_vocab_gaps_delete_explanation">Its words are deleted from this phone. Your messages are not affected.</p>
+        <div class="dialog__buttons"><button class="button button--text" data-str="lab_vocab_gaps_cancel" onClick="{{cancelDelete}}">Cancel</button><button class="button button--destructive" data-str="lab_vocab_gaps_delete_deck" onClick="{{confirmDelete}}">Delete</button></div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{sharing}}" hint-placeholder-val="{{ false }}"><dc-import name="HistoryShareSheet" heading="{{names.share}}" file="{{sharing}}" on-close="{{stopSharing}}" hint-size="360px,800px"></dc-import></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["written","nothing yet","loading","failed","failed, kept","history off","deck unread","decks unread","nothing in this language","deck imported","import unreadable"],"default":"written"},"language":{"editor":"text","default":""},"filter":{"editor":"enum","options":["","all","used","not_yet","tried"],"default":""},"sort":{"editor":"enum","options":["","rank","most_used","most_misused","newest","az"],"default":""},"level":{"editor":"enum","options":["","f","x","l"],"default":""},"query":{"editor":"text","default":""},"deck":{"editor":"text","default":""},"menu":{"editor":"enum","options":["","deck","show","sort","count by"],"default":""},"dialog":{"editor":"enum","options":["","import","import failed","delete"],"default":""},"route":{"editor":null},"$preview":{"width":360,"height":2600}}'>
+// WordsScreen in ui/words/WordsScreen.kt: coverage of a deck, the words used over time, and one list of the deck's words
+// and the writer's. Show, Sort, Count by, the search and the deck are kept while the app is open (LZ.words.view). The rows
+// are counted in data-progress.js; more are drawn as the list scrolls.
+// state: 'nothing yet', 'loading', 'failed', 'failed, kept', 'history off', 'deck unread', 'decks unread', 'nothing in this language',
+// 'deck imported', 'import unreadable'. menu: the menu a board starts with open. dialog: 'import', 'import failed', 'delete'.
+const PAGE = 60;
+const FILTERS = { all: 'lab_vocab_gaps_filter_all', used: 'lab_vocab_gaps_filter_used', not_yet: 'lab_vocab_gaps_not_yet', tried: 'lab_words_filter_tried' };
+const SORTS = ['rank', 'most_used', 'most_misused', 'newest', 'az'];
+const LEVELS = { f: 'lab_words_by_form', x: 'lab_words_by_lexeme', l: 'lab_words_by_lemma' };
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const { state = 'written', dialog } = props;
+    this.state = { state, sharing: null, deleting: dialog === 'delete' ? LZ.words.imported()[0]?.id : null,
+      importing: dialog?.startsWith('import') ? { failed: dialog === 'import failed' } : null, storage: state === 'decks unread' ? 'lab_vocab_gaps_read_failed' : null,
+      message: { 'deck imported': LZ.plural('lab_vocab_gaps_imported', 18, 18), 'import unreadable': LZ.s('lab_vocab_gaps_import_unreadable') }[state] ?? null };
+  }
+  /** The block it was opened from under Linguize, else the app's language. */
+  get language() {
+    const { language, route = '' } = this.props;
+    return language || (route.startsWith('scoped:') ? route.split(':')[1] : LZ.store.get('language', null));
+  }
+  get view() { return LZ.words.view(this.language); }
+  set(values) { LZ.words.set(this.view, { page: 1, ...values }); }
+  componentDidMount() {
+    this.off = LZ.watch(this);
+    if (this.props.state === 'deck imported') LZ.words.addDeck(LZ.data.deckFile.name, 'es', LZ.data.deckFile.rows);
+    const { filter, sort, level, query, deck } = this.props;
+    if (filter || sort || level || query || deck) this.set({ filter: filter || 'all', sort: sort || null, level: level || null, query: query || '', deck: deck || null });
+  }
+  componentWillUnmount() { this.off(); clearTimeout(this.timer); }
+  details(row, morphology) {
+    const { counts, pos, gloss } = row;
+    const forms = counts?.forms?.join(', ');
+    const ambiguous = counts?.ambiguous?.join(', ');
+    return [
+      pos && LZ.words.posLabel(pos), gloss,
+      counts?.level === 'f' && morphology && counts.lexemes.length > 1 && LZ.s('lab_words_row_could_be', counts.lexemes.map(LZ.words.lexemeTitle).join(', ')),
+      (counts?.level === 'x' || counts?.level === 'l') && (ambiguous ? LZ.s('lab_words_row_forms_ambiguous', forms, ambiguous) : LZ.s('lab_words_row_forms', forms)),
+      row.notInList && LZ.s('lab_words_not_in_list'),
+    ].filter(Boolean).join(', ');
+  }
+  row(row, index, { language, level, words }) {
+    const { counts } = row;
+    return {
+      key: row.key, divided: index > 0, rank: row.rank ?? '', label: row.label, details: this.details(row, words.morphology), unused: !counts,
+      opens: counts ? LZ.s('lab_words_open_word') : null, open: () => LZ.nav.open(`word:${level}:${language}:${row.key}`),
+      use: counts ? LZ.s('lab_words_row_right_wrong', counts.right, counts.wrong) : LZ.s('lab_vocab_gaps_not_yet'), tone: counts?.right ? '' : 'muted',
+      last: counts && LZ.s('lab_words_row_accuracy_last', counts.accuracy, LZ.dates.shortDate(counts.lastAt)),
+    };
+  }
+  /** The page's own parts, above and below the list. */
+  page(shown, deckFailed) {
+    const { language, words, level, decks, deck, cover, sort, counts, growth } = shown;
+    const written = words.total > 0;
+    const stat = (value, label) => ({ value: value.toLocaleString('en-US'), label: LZ.s(label) });
+    const share = ({ top, used }) => Math.floor((used * 100) / top);
+    const size = (it) => LZ.plural('lab_vocab_gaps_deck_size', it.size, it.size);
+    const listed = words.names.slice(0, 8).map((name) => name.written).join(', ');
+    return {
+      language: LZ.language(language).english, unwritten: written ? null : LZ.s('lab_vocab_gaps_empty_title', LZ.language(language).english),
+      headline: cover && written && LZ.s(deck.bundled ? 'lab_vocab_gaps_level_common' : 'lab_vocab_gaps_level_deck', share(cover.headline), cover.headline.top),
+      milestones: (cover?.milestones ?? []).map(({ top, used }) => {
+        const name = LZ.s(top === deck.size ? 'lab_vocab_gaps_all' : 'lab_vocab_gaps_top', top);
+        return { name, used: LZ.s('lab_vocab_gaps_used_of', used, top), width: `${(used / top) * 100}%`, spoken: LZ.s('lab_vocab_gaps_bar_description', name, used, top) };
+      }),
+      bySpelling: cover?.bySpelling ? LZ.plural('lab_vocab_gaps_by_spelling', cover.bySpelling, cover.bySpelling) : null, deckFailed, divided: cover && written,
+      stats: written && [stat(words.distinct.f, 'lab_words_stat_distinct'), ...(words.morphology ? [stat(words.distinct.x, 'lab_words_stat_lexemes'), stat(words.distinct.l, 'lab_words_stat_lemmas')] : [])],
+      totals: [stat(words.total, 'lab_words_stat_total'), stat(words.month, 'lab_words_stat_month')],
+      fresh: written && words.fresh ? LZ.plural('lab_words_new_this_month', words.fresh, words.fresh) : null,
+      decks: decks.length > 1 && decks.map((it) => ({ id: it.id, name: `${it.bundled ? LZ.s('lab_vocab_gaps_bundled_deck') : it.name} · ${size(it)}` })), deck: deck?.id,
+      growth: (growth.length > 1 || growth[0]?.day < new Date(LZ.now).setHours(0, 0, 0, 0)) && growth, trendTop: cover?.trendTop ?? 0,
+      filters: Object.entries(FILTERS).filter(([id]) => cover || id !== 'not_yet').map(([id, name]) => ({ id, name: LZ.s('lab_vocab_gaps_filter_count', LZ.s(name), counts[id]) })),
+      sorts: SORTS.filter((id) => cover || id !== 'rank').map((id) => ({ id, name: LZ.s(`lab_words_sort_${id}`) })), sort,
+      levels: words.morphology && Object.entries(LEVELS).map(([id, name]) => ({ id, name: LZ.s(name) })), level,
+      ambiguous: level !== 'f' && words.ambiguous > 0, ranked: Boolean(cover),
+      names: words.names.length ? LZ.plural('lab_words_names', words.names.length, words.names.length, listed) : null,
+      how: `lab_words_how lab_words_how_tried lab_words_how_accuracy lab_vocab_gaps_how_text ${words.morphology ? 'lab_words_how_levels ' : ''}lab_words_how_ambiguous lab_words_how_delete`,
+    };
+  }
+  next(cover) {
+    const { groups, targets } = LZ.words.tryNext(cover);
+    return {
+      none: !groups.length, groups: groups.map(([group, words]) => ({ name: LZ.s(`lab_vocab_gaps_group_${{ v: 'verb', n: 'noun' }[group] ?? group}`), words: words.join(', ') })),
+      copy: targets.length ? () => navigator.clipboard?.writeText(LZ.s('lab_vocab_gaps_copy_text', targets.join(', '))).catch(() => {}) : null,
+    };
+  }
+  renderVals() {
+    const { state, importing, deleting, sharing, storage, message } = this.state;
+    const { menu } = this.props;
+    const view = this.view;
+    const alone = ['nothing yet', 'loading', 'failed'].includes(state);
+    const off = state === 'history off' || LZ.settings?.get().historyEnabled === false;
+    const shown = alone ? null : LZ.words.shown(view, { deckFailed: state === 'deck unread', noDecks: state === 'decks unread', unwritten: state === 'nothing in this language' });
+    const arranged = shown ? LZ.words.arrange(shown, view) : [];
+    const drawn = arranged.slice(0, view.page * PAGE);
+    const imported = state === 'decks unread' ? [] : LZ.words.imported();
+    const later = (next) => { this.timer = setTimeout(() => this.setState(next), 700); };
+    const name = LZ.data.deckFile.name;
+    return {
+      theme: LZ.theme(this), title: LZ.s('lab_words_title'), off, offAlone: alone && off, loading: state === 'loading', nothing: state === 'nothing yet',
+      failure: state.startsWith('failed'), kept: state === 'failed, kept', retry: () => { this.setState({ state: alone ? 'loading' : 'written' }); later({ state: 'written' }); },
+      names: { deck: LZ.s('lab_vocab_gaps_deck'), search: LZ.s('lab_words_search'), filter: LZ.s('lab_words_filter'), sort: LZ.s('lab_words_sort'), level: LZ.s('lab_words_levels'), share: LZ.s('lab_words_export_chooser') },
+      page: shown && this.page(shown, state === 'deck unread'), menu: { deck: menu === 'deck', filter: menu === 'show', sort: menu === 'sort', level: menu === 'count by' },
+      storage: storage && LZ.s(storage), retryStorage: () => this.setState({ storage: null, state: 'written' }),
+      query: view.query, search: (event) => this.set({ query: event.target.value }), filter: view.filter,
+      pickFilter: (filter) => this.set({ filter }), pickSort: (sort) => this.set({ sort }), pickLevel: (level) => this.set({ level }), pickDeck: (deck) => this.set({ deck }),
+      next: shown?.cover && view.filter === 'not_yet' && !view.query.trim() && this.next(shown.cover),
+      noMatch: shown && !arranged.length, rows: drawn.map((row, index) => this.row(row, index, shown)),
+      scrolled: ({ currentTarget: it }) => { if (drawn.length < arranged.length && it.scrollHeight - it.scrollTop - it.clientHeight < 1800) LZ.words.set(view, { page: view.page + 1 }); },
+      export: () => this.setState({ sharing: `linguize-words-${shown.language}-2026-11-17.csv` }), sharing, stopSharing: () => this.setState({ sharing: null }),
+      noDecks: !imported.length, importMessage: message, startImport: () => this.setState({ importing: {}, message: null }),
+      imported: imported.map((deck, index) => { const size = deck.rows.split(';').length; return { divided: index > 0, name: deck.name,
+        summary: LZ.s('lab_vocab_gaps_deck_summary', LZ.language(deck.language).english, LZ.plural('lab_vocab_gaps_deck_size', size, size)),
+        spoken: LZ.s('lab_vocab_gaps_delete_deck_description', deck.name), remove: () => this.setState({ deleting: deck.id }) }; }),
+      importing: importing && { name, failed: importing.failed, languages: [...new Set([shown?.language, ...LZ.store.get('languages', LZ.data.languages), 'es', 'ca'])].filter(Boolean),
+        cancel: () => this.setState({ importing: null }),
+        save: (called, language) => {
+          const deck = LZ.words.addDeck(called, language, LZ.data.deckFile.rows);
+          const size = deck.rows.split(';').length;
+          this.setState({ importing: null, message: LZ.plural('lab_vocab_gaps_imported', size, size) });
+          this.set(language === shown.language ? { deck: deck.id } : {});
+        } },
+      deleting, cancelDelete: () => this.setState({ deleting: null }), stay: (event) => event.stopPropagation(),
+      confirmDelete: () => { LZ.words.deleteDeck(deleting); this.setState({ deleting: null, message: null }); },
+    };
+  }
+}
+</script>
+</body>
+</html>

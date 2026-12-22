@@ -1,0 +1,79 @@
+[
+  {"row": "Progress", "boards": [
+    {"file": "ProgressScreen", "title": "Progress, every language", "sources": ["ui/progress/ProgressScreen.kt"]},
+    {"file": "ProgressCatalan", "title": "Progress, Catalan chosen"},
+    {"file": "ProgressSpanish", "title": "Progress, Spanish chosen"},
+    {"file": "ProgressEmpty", "title": "Progress, nothing yet"},
+    {"file": "ProgressLoading", "title": "Progress, loading"},
+    {"file": "ProgressFailed", "title": "Progress, failed to load"},
+    {"file": "ProgressFailedKept", "title": "Progress, failed to refresh"},
+    {"file": "ProgressPhrasebookUnread", "title": "Progress, Phrasebook not read"}
+  ]},
+  {"row": "Words", "boards": [
+    {"file": "WordsScreen", "title": "Words", "sources": ["ui/words/WordsScreen.kt"]},
+    {"file": "WordsSpanish", "title": "Words, Spanish"},
+    {"file": "WordsForms", "title": "Counted by form"},
+    {"file": "WordsLemmas", "title": "Counted by lemma"},
+    {"file": "WordsNotYet", "title": "Words to try next"},
+    {"file": "WordsUsedWrong", "title": "Used wrong, most first"},
+    {"file": "WordsNewest", "title": "Used, newest first"},
+    {"file": "WordsSearch", "title": "Searching"},
+    {"file": "WordsNoMatch", "title": "No word found"},
+    {"file": "WordsShowMenu", "title": "Show menu"},
+    {"file": "WordsSortMenu", "title": "Sort menu"},
+    {"file": "WordsLevelMenu", "title": "Count by menu"}
+  ]},
+  {"row": "Words: decks and states", "boards": [
+    {"file": "WordsDeckMenu", "title": "Deck menu"},
+    {"file": "WordsOwnDeck", "title": "An imported deck"},
+    {"file": "WordsImport", "title": "Import deck"},
+    {"file": "WordsImportFailed", "title": "Import deck, not saved"},
+    {"file": "WordsImported", "title": "A deck imported"},
+    {"file": "WordsDeleteDeck", "title": "Delete this deck?"},
+    {"file": "WordsDeckUnread", "title": "Deck not read"},
+    {"file": "WordsDecksUnread", "title": "Imported decks not read"},
+    {"file": "WordsNothingWritten", "title": "Nothing written in Catalan"},
+    {"file": "WordsHistoryOff", "title": "History off"},
+    {"file": "WordsEmpty", "title": "Words, nothing yet"},
+    {"file": "WordsLoading", "title": "Words, loading"},
+    {"file": "WordsFailed", "title": "Words, failed to load"},
+    {"file": "WordsFailedKept", "title": "Words, failed to refresh"}
+  ]},
+  {"row": "A word", "boards": [
+    {"file": "WordDetailScreen", "title": "A word", "sources": ["ui/words/WordDetailScreen.kt"]},
+    {"file": "WordForm", "title": "One form, several words"},
+    {"file": "WordLemma", "title": "A lemma"},
+    {"file": "WordWrong", "title": "Mostly used wrong"},
+    {"file": "WordUnused", "title": "Not used yet"},
+    {"file": "WordGone", "title": "Word gone"},
+    {"file": "WordFailed", "title": "Word, failed to load"}
+  ]},
+  {"row": "Time spent", "boards": [
+    {"file": "TimeSpentScreen", "title": "Time spent, every language", "sources": ["ui/time/TimeSpentScreen.kt", "ui/time/SpeedOverTime.kt"]},
+    {"file": "TimeSpentCatalan", "title": "Time spent, Catalan"},
+    {"file": "TimeSpentSpanish", "title": "Time spent, Spanish"},
+    {"file": "TimeSpentOlder", "title": "Checks from before Time spent"},
+    {"file": "TimeSpentEmpty", "title": "Time spent, nothing yet"},
+    {"file": "TimeSpentLoading", "title": "Time spent, loading"},
+    {"file": "TimeSpentHistoryOff", "title": "Time spent, History off"}
+  ]},
+  {"row": "Translations", "boards": [
+    {"file": "TranslationsScreen", "title": "Translations, every language", "sources": ["ui/reliance/TranslationRelianceScreen.kt"]},
+    {"file": "TranslationsCatalan", "title": "Translations, Catalan"},
+    {"file": "TranslationsUp", "title": "More than before"},
+    {"file": "TranslationsSame", "title": "About the same"},
+    {"file": "TranslationsFew", "title": "Too few to tell"},
+    {"file": "TranslationsEmpty", "title": "Translations, nothing yet"},
+    {"file": "TranslationsLoading", "title": "Translations, loading"}
+  ]},
+  {"row": "Parts of Progress", "boards": [
+    {"file": "ProgressBars", "title": "Bars of a week", "sources": ["ui/patterns/PatternsScreen.kt"]},
+    {"file": "ProgressHowItsCounted", "title": "How it's counted", "sources": ["ui/progress/ProgressKit.kt"]},
+    {"file": "ProgressEvidenceFailure", "title": "Writing not read", "sources": ["ui/components/EvidenceFailureNotice.kt"]},
+    {"file": "TimeSpentTotals", "title": "Time of a period", "sources": ["ui/time/TimeSpentScreen.kt"]},
+    {"file": "TimeSpentSeries", "title": "Speed, one figure", "sources": ["ui/time/SpeedOverTime.kt"]},
+    {"file": "WordsDropdown", "title": "A list filter", "sources": ["ui/components/FilterDropdown.kt"]},
+    {"file": "WordsGrowth", "title": "Words over time", "sources": ["ui/words/WordsScreen.kt"]},
+    {"file": "WordsImportDialog", "title": "Import deck dialog", "sources": ["ui/words/WordDecks.kt"]}
+  ]}
+]

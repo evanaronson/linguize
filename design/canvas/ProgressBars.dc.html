@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bars</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<svg class="chart" style="{{size}}" role="img" aria-label="{{label}}">
+  <path class="chart__fill series-none" ref="{{none}}"></path>
+  <path class="chart__fill series-measured" ref="{{bars}}"></path>
+  <path class="chart__fill series-estimated" ref="{{over}}"></path>
+</svg>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"values":{"editor":null},"over":{"editor":null},"label":{"editor":"text","default":"Time by week"},"width":{"editor":"text","default":"96"},"height":{"editor":"text","default":"36"},"gap":{"editor":"text","default":"3"},"round":{"editor":"text","default":"4"},"least":{"editor":"text","default":"0"},"$preview":{"width":96,"height":36}}'>
+// The bars of Sparkline (ui/patterns/PatternsScreen.kt), Time spent's weeks and Translations' weeks, drawn as their Canvas
+// draws them. values: each bar's height from 0 to 1, or null for the short grey line of a week with nothing. over: a
+// lighter part on top of each. gap, round (a bar's width over its corner), least: the shortest bar in dp.
+class Component extends DCLogic {
+  renderVals() {
+    const { values = [0.4, 0.7, null, 1], over = [], label } = this.props;
+    const [width, height, gap, round, least] = [['width', 96], ['height', 36], ['gap', 3], ['round', 4], ['least', 0]].map(([name, usual]) => Number(this.props[name] ?? usual));
+    const wide = (width - gap * (values.length - 1)) / values.length;
+    const n = (value) => Number(value.toFixed(2));
+    const bar = (index, bottom, tall) => {
+      if (tall <= 0) return '';
+      const r = Math.min(wide / round, tall / 2);
+      const corner = (x, y) => `a${n(r)} ${n(r)} 0 0 1 ${n(x * r)} ${n(y * r)}`;
+      return `M${n(index * (wide + gap) + r)} ${n(bottom - tall)}h${n(wide - 2 * r)}${corner(1, 1)}v${n(tall - 2 * r)}${corner(-1, 1)}h${n(2 * r - wide)}${corner(-1, -1)}v${n(2 * r - tall)}${corner(1, -1)}z`;
+    };
+    const draw = (bars) => (path) => path?.setAttribute('d', bars.join(''));
+    const tall = values.map((value) => (value === null ? 0 : Math.max(least, value * height)));
+    return {
+      size: { width: `${width}px`, height: `${height}px` }, label,
+      none: draw(values.map((value, index) => (value === null ? bar(index, height, 2) : ''))),
+      bars: draw(values.map((value, index) => (value === null ? '' : bar(index, height, tall[index])))),
+      over: draw(over.map((value, index) => bar(index, height - tall[index], value * height))),
+    };
+  }
+}
+</script>
+</body>
+</html>

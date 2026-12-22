@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One choice of Settings</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="settings.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}">
+  <dc-import name="AppBar" title="{{title}}"></dc-import>
+  <div class="scroll"><div class="screen-column">
+    <div class="section-card settings-card--first" role="{{group}}" aria-label="{{title}}">
+      <sc-for list="{{options}}" as="option" hint-placeholder-count="3">
+        <sc-if value="{{option.divider}}" hint-placeholder-val="{{ false }}"><hr class="row-divider"></sc-if>
+        <button class="list-row {{option.align}}" role="{{role}}" aria-checked="{{option.chosen}}" onClick="{{option.choose}}">
+          <span class="{{mark}}"></span>
+          <span class="list-row__text"><span class="t-body-large">{{option.label}}</span><sc-if value="{{option.description}}" hint-placeholder-val="{{ true }}"><span class="t-body-medium muted">{{option.description}}</span></sc-if></span>
+        </button>
+      </sc-for>
+    </div>
+    <sc-if value="{{note}}" hint-placeholder-val="{{ false }}"><p class="card-note t-body-medium">{{note}}</p></sc-if>
+    <sc-if value="{{refresh}}" hint-placeholder-val="{{ false }}"><button class="button button--text settings-refresh" disabled="{{refresh.off}}" onClick="{{refresh.press}}">{{refresh.label}}</button></sc-if>
+  </div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"page":{"editor":"enum","options":["service","model","menu","suggest","writing","register","punctuation","position","start"],"default":"service"},"models":{"editor":"enum","options":["loaded","loading","failed","no key"],"default":"loaded"},"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":800}}'>
+// SettingsChoiceScreen in ui/settings/SettingsScreen.kt: one choice of Settings, by SettingsPage token, on the shared
+// ChoicePage. page: the token when there is no route. models: what the Model page's list is doing.
+const TITLES = {
+  service: 'service', model: 'model', menu: 'selection_menu_label', suggest: 'what_to_suggest', writing: 'writing_language',
+  register: 'writing_register', punctuation: 'punctuation', position: 'popup_position', start: 'lab_settings_start_title',
+};
+class Component extends DCLogic {
+  constructor(props) { super(props); this.showState(); }
+  componentDidMount() {
+    this.off = LZ.watch(this);
+    if (this.page() === 'model') LZ.settings.showModels();
+  }
+  componentDidUpdate() { this.showState(); }
+  componentWillUnmount() { this.off(); }
+  page() { return this.props.route?.split(':')[1] ?? this.props.page ?? 'service'; }
+  /** On its own board the list is as the tweak says; in the app it loads. */
+  showState() {
+    const { route, models = 'loaded' } = this.props;
+    if (route || models === this.shown) return;
+    this.shown = models;
+    const hasKey = models !== 'no key';
+    LZ.settings.set({ hasKey, models: { gemini: hasKey ? models : 'loaded' } });
+  }
+  renderVals() {
+    const page = this.page();
+    const settings = LZ.settings.get();
+    const service = LZ.settings.services[settings.service];
+    const name = LZ.s(service.name);
+    const models = settings.hasKey ? settings.models[settings.service] ?? 'loading' : 'loaded';
+    const profile = LZ.settings.profile();
+    const one = (key) => (id) => LZ.settings.set({ [key]: id });
+    const pages = {
+      service: () => ({
+        chosen: settings.service, choose: LZ.settings.chooseService,
+        options: Object.entries(LZ.settings.services).map(([id, it]) => ({ id, label: LZ.s(it.name), description: LZ.s(it.description) })),
+      }),
+      model: () => ({
+        chosen: settings.model, choose: LZ.settings.chooseModel,
+        options: [{ id: null, label: LZ.s('model_recommended', service.recommended) },
+          ...(settings.hasKey && models === 'loaded' ? service.models : []).map((id) => ({ id, label: id }))],
+        note: LZ.s({ loading: 'models_loading_note', failed: 'models_failed_note', loaded: 'models_note' }[models], name),
+        refresh: settings.hasKey && { off: models === 'loading', press: LZ.settings.loadModels, label: LZ.s(models === 'failed' ? 'retry' : 'models_refresh') },
+      }),
+      menu: () => ({
+        multiple: true, chosen: settings.menu, note: LZ.s('menu_note'),
+        options: LZ.settings.menuEntries.filter(({ language, id }) => !language || LZ.languagesOf().includes(language) || settings.menu.includes(id))
+          .map(({ id, label, language }) => ({ id, label: LZ.s(label), description: language ? LZ.language(language).english : LZ.s('detect_language') })),
+        // The last one stays.
+        choose: (id) => {
+          const on = settings.menu.includes(id);
+          if (!on || settings.menu.length > 1) LZ.settings.set({ menu: on ? settings.menu.filter((it) => it !== id) : [...settings.menu, id] });
+        },
+      }),
+      suggest: () => ({
+        chosen: settings.suggest, choose: one('suggest'),
+        options: [{ id: 'both', label: LZ.s('judgments_both'), description: LZ.s('suggestions_description') },
+          { id: 'fix', label: LZ.s('judgments_fix') }, { id: 'naturalize', label: LZ.s('judgments_rewording') }],
+      }),
+      writing: () => ({
+        chosen: profile.language, choose: one('writing'),
+        options: LZ.languagesOf().map((id) => {
+          const language = LZ.language(id).english;
+          return { id, label: language, description: LZ.s(id === profile.language ? 'writing_language_current' : 'writing_language_other', language) };
+        }),
+      }),
+      register: () => ({
+        chosen: profile.register, choose: (register) => LZ.settings.setProfile({ register }),
+        options: ['casual', 'everyday', 'formal'].map((id) => ({ id, label: LZ.s(`writing_register_${id}`), description: LZ.s(`writing_register_${id}_description`) })),
+      }),
+      punctuation: () => ({
+        chosen: profile.punctuation, choose: (punctuation) => LZ.settings.setProfile({ punctuation }),
+        options: ['strict', 'moderate', 'casual'].map((id) => ({ id, label: LZ.s(`punctuation_${id}`), description: LZ.s(`punctuation_${id}_description`) })),
+      }),
+      position: () => ({
+        chosen: settings.position, choose: one('position'),
+        options: [{ id: 'bottom', label: LZ.s('popup_position_bottom'), description: LZ.s('popup_position_bottom_description') },
+          { id: 'middle', label: LZ.s('popup_position_middle') },
+          { id: 'top', label: LZ.s('popup_position_top'), description: LZ.s('popup_position_top_description') }],
+      }),
+      start: () => ({
+        chosen: settings.start, choose: one('start'), note: LZ.s('lab_settings_start_note'),
+        options: LZ.settings.startTabs.map(({ id, label }) => ({ id, label: LZ.s(label), description: LZ.s(`lab_settings_start_${id}`) })),
+      }),
+    };
+    const { options, chosen, choose, note = null, refresh = null, multiple = false } = pages[page]();
+    return {
+      theme: LZ.theme(this), title: LZ.s(TITLES[page]), note, refresh: refresh || null,
+      group: multiple ? 'group' : 'radiogroup', role: multiple ? 'checkbox' : 'radio', mark: multiple ? 'checkbox' : 'radio',
+      options: options.map((option, index) => ({
+        ...option, description: option.description ?? null, align: option.description ? 'list-row--top' : '', divider: index > 0,
+        chosen: String(multiple ? chosen.includes(option.id) : chosen === option.id), choose: () => choose(option.id),
+      })),
+    };
+  }
+}
+</script>
+</body>
+</html>

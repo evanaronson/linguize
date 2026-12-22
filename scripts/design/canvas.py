@@ -25,6 +25,7 @@ CANVAS = ROOT / "design/canvas"
 STAGE = ROOT / "design/.runtime/publish"
 RECORDS = ROOT / "design/canvases"
 SOURCES = Path("app/src/main/java/com/evanaronson/linguize")
+PER_PUBLISH = 250
 BINARY = {".woff2", ".webp"}
 TOKENS = "ds/linguize/tokens.json"
 PAGES = [("app", "The app"), ("card", "Check card"), ("chat", "Chat"), ("history", "Notes and history"), ("progress", "Progress"),
@@ -124,7 +125,10 @@ def prepare(name):
     send |= {f"project/{path}": None for path in record["files"] if path not in files}
     (STAGE / "files.json").write_text(json.dumps(send) + "\n")
     print(f"{len(send)} of {len(files)} files to send to {record['url']}, from {STAGE.relative_to(ROOT)}:")
-    print(json.dumps(send))
+    # The index goes last, so it never names a board that isn't there yet.
+    names = sorted(send, key=lambda path: path == "project/canvas.json")
+    for at in range(0, len(names), PER_PUBLISH):
+        print(json.dumps({path: send[path] for path in names[at:at + PER_PUBLISH]}))
     unlisted = sorted(path.name for path in CANVAS.glob("*.dc.html") if path.name not in json.loads(files["canvas.json"])["boards"])
     if unlisted:
         print("In no design/boards/*.json: " + ", ".join(unlisted))

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Filter</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="dropdown">
+  <button class="dropdown__closed" aria-haspopup="listbox" aria-expanded="{{open}}" aria-label="{{chosen}}" onClick="{{toggle}}"><span class="t-label-large one-line">{{chosen}}</span><span class="dropdown__arrow" aria-hidden="true"></span></button>
+  <sc-if value="{{open}}" hint-placeholder-val="{{ false }}">
+    <button class="menu-catcher" aria-label="Close menu" tabindex="-1" style="position: fixed" onClick="{{toggle}}"></button>
+    <div class="menu" role="listbox">
+      <sc-for list="{{options}}" as="option" hint-placeholder-count="4">
+        <button class="menu__item" role="option" aria-selected="{{option.selected}}" onClick="{{option.pick}}"><span class="grow">{{option.name}}</span><sc-if value="{{option.selected}}" hint-placeholder-val="{{ false }}"><i class="ic ic-check"></i></sc-if></button>
+      </sc-for>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"label":{"editor":"text","default":"Sort"},"options":{"editor":null},"selected":{"editor":"text","default":"rank"},"onSelect":{"editor":null},"start":{"editor":"boolean","default":false},"$preview":{"width":240,"height":64}}'>
+// FilterDropdown in ui/components/FilterDropdown.kt with its name on it: "Sort: Newest". options: [{ id, name }].
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { open: props.start === true || props.start === 'true' };
+  }
+  renderVals() {
+    const { label = 'Sort', options = [{ id: 'rank', name: 'Rank' }, { id: 'newest', name: 'Newest' }], selected, onSelect } = this.props;
+    const { open } = this.state;
+    const current = options.find((option) => option.id === selected) ?? options[0];
+    return {
+      open, chosen: `${label}: ${current.name}`, toggle: () => this.setState({ open: !open }),
+      options: options.map((option) => ({ name: option.name, selected: option === current,
+        pick: () => { this.setState({ open: false }); if (option !== current) onSelect?.(option.id); } })),
+    };
+  }
+}
+</script>
+</body>
+</html>

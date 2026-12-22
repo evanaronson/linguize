@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Per-app voice</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="settings.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}">
+  <dc-import name="AppBar" title="Per-app voice"></dc-import>
+  <div class="scroll"><div class="screen-column">
+    <p class="card-note t-body-medium" data-str="lab_app_voice_intro">Checks from an app follow its rule. The card says when one applies.</p>
+    <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><p class="card-note t-body-medium" style="margin-top: 16px" data-str="lab_app_voice_empty">Apps you check text in appear here.</p></sc-if>
+    <sc-for list="{{sections}}" as="section" hint-placeholder-count="2">
+      <h2 class="section-header t-label-large"><span>{{section.title}}</span></h2>
+      <div class="section-card">
+        <sc-for list="{{section.apps}}" as="app" hint-placeholder-count="2">
+          <sc-if value="{{app.divider}}" hint-placeholder-val="{{ false }}"><hr class="row-divider"></sc-if>
+          <button class="list-row" onClick="{{app.open}}"><span class="list-row__text"><span class="t-body-large">{{app.name}}</span><span class="t-body-medium muted">{{app.rule}}</span></span></button>
+        </sc-for>
+      </div>
+    </sc-for>
+    <sc-if value="{{anyRule}}" hint-placeholder-val="{{ true }}"><button class="button button--destructive settings-reset" data-str="lab_app_voice_reset_all" onClick="{{ask}}">Reset all rules</button></sc-if>
+  </div></div>
+  <sc-if value="{{asking}}" hint-placeholder-val="{{ false }}">
+    <div class="scrim" onClick="{{cancel}}"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="reset-title" onClick="{{stay}}">
+      <h2 class="dialog__title" id="reset-title" data-str="lab_app_voice_reset_all_question">Reset all rules?</h2>
+      <p class="dialog__text" data-str="lab_app_voice_reset_all_description">Every app goes back to your settings.</p>
+      <div class="dialog__buttons"><button class="button button--text" data-str="cancel" onClick="{{cancel}}">Cancel</button><button class="button button--destructive" data-str="lab_app_voice_reset" onClick="{{resetAll}}">Reset</button></div>
+    </div></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["default","no rules","nothing yet","resetting"],"default":"default"},"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":800}}'>
+// AppVoiceListScreen in ui/appvoice/AppVoiceScreens.kt. The rules are LZ.store 'appVoice' (data-settings.js).
+class Component extends DCLogic {
+  state = { asking: this.props.state === 'resetting' };
+  constructor(props) {
+    super(props);
+    if (props.state === 'no rules') LZ.appVoice.resetAll();
+  }
+  componentDidMount() { this.off = LZ.watch(this); }
+  componentWillUnmount() { this.off(); }
+  renderVals() {
+    const { rules, sections, name } = LZ.appVoice;
+    const empty = this.props.state === 'nothing yet';
+    const summary = (rule) => !rule ? LZ.s('lab_app_voice_usual') : [
+      rule.language && LZ.language(rule.language).english, rule.register && LZ.s(`writing_register_${rule.register}`),
+      rule.judgments && LZ.s({ both: 'judgments_both', fix: 'judgments_fix', naturalize: 'judgments_rewording' }[rule.judgments]),
+    ].filter(Boolean).join(LZ.s('list_separator'));
+    const section = (title, apps) => ({
+      title: LZ.s(title),
+      apps: apps.map((app, index) => ({ name: name(app), rule: summary(rules()[app]), divider: index > 0, open: () => LZ.nav.open(`appvoice:${app}`) })),
+    });
+    const close = () => this.setState({ asking: false });
+    return {
+      theme: LZ.theme(this), empty, anyRule: !empty && Object.keys(rules()).length > 0,
+      sections: empty ? [] : [section('lab_app_voice_with_rule', sections.ruled), section('lab_app_voice_recent', sections.recent),
+        section('lab_app_voice_messaging', sections.messaging)].filter(({ apps }) => apps.length),
+      asking: this.state.asking, ask: () => this.setState({ asking: true }), cancel: close, stay: (event) => event.stopPropagation(),
+      resetAll: () => { close(); LZ.appVoice.resetAll(); },
+    };
+  }
+}
+</script>
+</body>
+</html>

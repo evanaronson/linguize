@@ -1171,7 +1171,10 @@
   const fill = (text, args) => {
     let next = 0;
     return text
-      .replace(/%(?:(\d+)\$)?[sd]/g, (_, at) => String(args[at ? at - 1 : next++] ?? ''))
+      .replace(/%(?:(\d+)\$)?(?:\.(\d))?[sdf]/g, (_, at, digits) => {
+        const value = args[at ? at - 1 : next++] ?? '';
+        return digits ? Number(value).toFixed(digits) : String(value);
+      })
       .replace(/%%/g, '%');
   };
   const missing = (name) => { throw new Error(`No string "${name}" in the app`); };

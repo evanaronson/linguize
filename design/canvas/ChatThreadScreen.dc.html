@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Conversation</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<link rel="stylesheet" href="chat.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+<script src="data-chat.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}" ref="{{phone}}">
+  <dc-import name="AppBar" root="{{ false }}" title="{{title}}" subtitle="{{persona}}" on-back="{{back}}" hint-size="360px,64px"></dc-import>
+  <main class="chat-body">
+    <sc-if value="{{needsKey}}" hint-placeholder-val="{{ false }}">
+      <div class="no-key-strip">
+        <div class="grow"><p class="t-title-small" data-str="lab_chat_no_key_title">No API key</p><p class="t-body-small" data-str="lab_chat_no_key_hint">Add one in settings to get replies and checks.</p></div>
+        <button class="button button--text" data-str="open_settings" onClick="{{openSettings}}">Open settings</button>
+      </div>
+    </sc-if>
+    <div class="scroll chat-messages" data-messages>
+      <div class="chat-messages__items">
+        <sc-for list="{{messages}}" as="message" hint-placeholder-count="6">
+          <div class="{{message.rowClass}}" data-message="{{message.id}}">
+            <div class="{{message.bubbleClass}}" role="{{message.role}}" tabindex="{{message.focusable}}" title="{{message.tapLabel}}" aria-label="{{message.spoken}}" aria-expanded="{{message.expanded}}" lang="{{language}}" onClick="{{message.tap}}" onKeyDown="{{message.key}}" onPointerDown="{{message.hold}}" onPointerUp="{{letGo}}" onPointerMove="{{letGo}}" onPointerLeave="{{letGo}}" onContextMenu="{{message.openMenu}}">
+              <div class="flip">
+                <sc-for list="{{message.sides}}" as="side" hint-placeholder-count="1">
+                  <div class="{{side.className}}" key="{{side.key}}">
+                    <sc-if value="{{side.text}}" hint-placeholder-val="{{ true }}"><p class="t-body-large">{{side.text}}</p></sc-if>
+                    <sc-for list="{{side.notes}}" as="note" hint-placeholder-count="0"><p class="flip__note t-body-small muted">{{note}}</p></sc-for>
+                    <sc-if value="{{side.loading}}" hint-placeholder-val="{{ false }}"><p class="t-body-large muted" data-str="lab_chat_translating">Translating</p></sc-if>
+                    <sc-if value="{{side.failed}}" hint-placeholder-val="{{ false }}"><p class="t-body-medium" data-str="failure_offline">No connection</p><p class="t-body-small muted" data-str="lab_chat_tap_to_retry">Tap to try again</p></sc-if>
+                  </div>
+                </sc-for>
+              </div>
+              <sc-if value="{{message.status}}" hint-placeholder-val="{{ false }}"><p class="bubble__meta t-label-small"><sc-if value="{{message.looksGood}}" hint-placeholder-val="{{ false }}"><i class="ic ic-check"></i></sc-if>{{message.status}}</p></sc-if>
+            </div>
+            <sc-if value="{{message.corrected}}" hint-placeholder-val="{{ false }}">
+              <div class="disclosure fill" data-open="{{message.open}}">
+                <div class="disclosure__content"><div>
+                  <dc-import name="ChatCorrections" message="{{message.source}}" language="{{language}}" time="{{message.time}}"></dc-import>
+                </div></div>
+              </div>
+            </sc-if>
+            <sc-if value="{{message.hint}}" hint-placeholder-val="{{ false }}"><p class="message__hint t-label-small muted" data-str="lab_chat_tap_to_translate">Tap to translate</p></sc-if>
+          </div>
+        </sc-for>
+        <sc-if value="{{replying}}" hint-placeholder-val="{{ false }}">
+          <div class="message"><p class="typing-bubble t-body-large" role="status" data-str-label="lab_chat_typing" aria-label="Writing a reply">•••</p></div>
+        </sc-if>
+        <sc-if value="{{noReply}}" hint-placeholder-val="{{ false }}">
+          <div class="chat-failure" role="status">
+            <sc-if value="{{noReply.failure}}" hint-placeholder-val="{{ false }}"><dc-import name="CardFailure" reason="{{noReply.failure}}" on-retry="{{retryReply}}" on-settings="{{openSettings}}"></dc-import></sc-if>
+            <sc-if value="{{noReply.quiet}}" hint-placeholder-val="{{ true }}"><p class="t-title-small" data-str="lab_chat_no_reply">No reply yet</p><button class="button button--filled" data-str="retry" onClick="{{retryReply}}">Retry</button></sc-if>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+    <sc-if value="{{composing}}" hint-placeholder-val="{{ true }}">
+      <div class="composer">
+        <label class="composer__field t-body-large"><textarea rows="1" data-composer data-str-label="lab_chat_composer_label" aria-label="Your message" lang="{{language}}" dir="auto" autocapitalize="sentences" placeholder="{{placeholder}}" value="{{draft}}" onInput="{{type}}"></textarea></label>
+        <button class="icon-button composer__send" data-str-label="lab_chat_send_checked" aria-label="Check and send message" disabled="{{cantSend}}" onClick="{{send}}"><i class="ic ic-send"></i></button>
+      </div>
+    </sc-if>
+    <sc-if value="{{review}}" hint-placeholder-val="{{ false }}">
+      <div class="review-panel">
+        <button class="button button--text back-to-draft" onClick="{{editDraft}}"><i class="ic ic-back"></i><span data-str="lab_chat_corrections_edit_message">Edit message</span></button>
+        <sc-if value="{{saveFailed}}" hint-placeholder-val="{{ false }}">
+          <div class="chat-failure" role="status"><p class="t-title-small" data-str="lab_chat_message_save_failed">Couldn't save your message. Your draft is still here.</p><button class="button button--filled" data-str="retry" onClick="{{retrySend}}">Retry</button></div>
+        </sc-if>
+        <sc-if value="{{check}}" hint-placeholder-val="{{ true }}">
+          <div class="{{check.className}}" onFocus="{{check.focus}}" onBlur="{{check.blur}}"><dc-import name="CheckCard" host="chat" text="{{check.text}}" check="{{check.check}}" language="{{language}}" state="{{check.state}}" session="{{check.session}}" type-to-accept="{{check.typeToAccept}}" on-change="{{check.change}}" on-apply="{{check.send}}" hint-size="336px,320px"></dc-import></div>
+          <sc-if value="{{asWritten}}" hint-placeholder-val="{{ false }}"><div class="review-panel__send"><button class="button button--filled" data-str="lab_chat_send_as_written" onClick="{{sendAsWritten}}">Send as written</button></div></sc-if>
+        </sc-if>
+      </div>
+    </sc-if>
+  </main>
+  <dc-import name="AppTabs" tab="lab_chat" hint-size="360px,80px"></dc-import>
+
+  <sc-if value="{{menu}}" hint-placeholder-val="{{ false }}">
+    <button class="menu-catcher" aria-label="Close menu" tabindex="-1" onClick="{{closeMenu}}"></button>
+    <div class="menu message-menu" role="menu" ref="{{placeMenu}}">
+      <button class="menu__item" role="menuitem" onClick="{{menu.copy}}"><span data-str="lab_chat_copy">Copy message</span></button>
+      <sc-if value="{{menu.copyTranslation}}" hint-placeholder-val="{{ false }}"><button class="menu__item" role="menuitem" onClick="{{menu.copyTranslation}}"><span data-str="lab_chat_copy_translation">Copy translation</span></button></sc-if>
+      <sc-if value="{{menu.edit}}" hint-placeholder-val="{{ true }}"><button class="menu__item" role="menuitem" disabled="{{menu.busy}}" onClick="{{menu.edit}}"><span data-str="lab_chat_edit_sent">Edit message</span></button></sc-if>
+      <sc-if value="{{menu.time}}" hint-placeholder-val="{{ false }}"><hr class="row-divider"><p class="message-menu__time t-label-medium muted">{{menu.time}}</p></sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{confirm}}" hint-placeholder-val="{{ false }}">
+    <div class="scrim" onClick="{{confirm.cancel}}">
+      <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="edit-title" onClick="{{stay}}">
+        <h2 class="dialog__title" id="edit-title">{{confirm.title}}</h2>
+        <p class="dialog__text">{{confirm.body}}</p>
+        <div class="dialog__buttons">
+          <button class="button button--text" data-str="lab_chat_cancel" onClick="{{confirm.cancel}}">Cancel</button>
+          <button class="button button--destructive" data-str="lab_chat_delete" onClick="{{confirm.go}}">Delete</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["thread","short","flipped","translating","corrections","menu","editing","edit-confirm","checking","fixes","type-to-accept","typing","no-reply","no-connection","save-failed","new","no-key"],"default":"thread"},"$preview":{"width":360,"height":1524}}'>
+// ChatThreadScreen in ui/chat/ChatScreen.kt: one conversation. Send checks the message first, on the card used
+// everywhere; then the partner answers (LZ.chat.answer). Tapping an answer flips it to its translation, tapping a
+// corrected message opens its corrections, holding a message opens its menu.
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const asked = (props.route ?? '').split(':')[1];
+    /** The conversation each board shows; a route names its own, or none for "the current one". */
+    const own = { short: 'weekend', 'no-reply': 'coche', 'no-connection': 'coche', 'no-key': 'coche' }[props.state] ?? 'platja';
+    const id = asked === 'new' || props.state === 'new' ? LZ.chat.create() : asked ?? (props.route ? LZ.chat.current(LZ.store.get('language', null)) : own);
+    const conversation = LZ.chat.get(id);
+    this.id = conversation?.id ?? null;
+    /**
+     * flips: { message id: { side, was } } where a side is 'original', 'translation', 'loading' or 'failed'; opened: the
+     * message whose corrections show; review: null while composing, else { text, state } being checked; outcome: what the
+     * card says so far; typing: a change is being typed on it.
+     */
+    this.state = { draft: '', flips: {}, opened: null, menu: null, confirm: null, replying: false, failure: null, review: null, outcome: null, saveFailed: false, typing: false };
+    if (!conversation) return;
+    // The app keeps a conversation as it was left, an unsent draft or a check included, until another one opens.
+    const isBoard = Boolean(props.state) && props.state !== 'thread';
+    if (LZ.chat.open.id !== this.id) LZ.chat.open = { id: this.id };
+    if (!isBoard) Object.assign(this.state, { draft: LZ.chat.open.text ?? '' }, LZ.chat.open.kept);
+    this.keeps = !isBoard;
+    this.node = null;
+    this.phone = (node) => { this.node = node; };
+    this.placeMenu = (node) => { if (node) LZ.chat.placeMenu(node, this.anchor); };
+    this.timers = new Set();
+    this.show(props.state, conversation);
+  }
+
+  /** A board that starts in the middle of something. */
+  show(state, conversation) {
+    const { messages } = conversation;
+    const last = (test) => messages.findLast(test)?.id;
+    const corrected = last((it) => it.changes?.length);
+    const reply = last((it) => !it.mine);
+    const start = {
+      flipped: { flips: { [reply]: { side: 'translation' } } },
+      translating: { flips: { [reply]: { side: 'loading' } } },
+      corrections: { opened: corrected },
+      'edit-confirm': { confirm: corrected },
+      typing: { replying: true },
+      new: { replying: true },
+      'no-connection': { failure: 'offline' },
+      checking: { review: { text: LZ.data.chatDraft.text, state: 'loading' } },
+      fixes: { review: { text: LZ.data.chatDraft.text, state: 'done' } },
+      'type-to-accept': { review: { text: LZ.data.chatDraft.text, state: 'done', typeToAccept: true } },
+      'save-failed': { saveFailed: true, review: { text: LZ.data.chatDraft.text, state: 'done' },
+        outcome: { original: LZ.data.chatDraft.text, language: conversation.language, changes: [] } },
+    }[state];
+    Object.assign(this.state, start);
+  }
+
+  componentDidMount() {
+    this.off = LZ.watch(this);
+    const conversation = LZ.chat.get(this.id);
+    if (!conversation) return void LZ.nav.back();
+    // The app's language follows the conversation, unless it's on Linguize (any language).
+    const language = LZ.store.get('language', null);
+    if (language && language !== conversation.language) LZ.store.set({ language: conversation.language });
+    if (this.keeps ? this.state.replying || !conversation.messages.length : !conversation.messages.length && this.props.state !== 'new') this.ask();
+    if (this.props.state === 'menu') {
+      const bubble = [...this.node.querySelectorAll('.message--mine .bubble')].at(-1);
+      this.openMenu(bubble.closest('[data-message]').dataset.message, bubble);
+    }
+    if (this.props.state === 'editing') this.rewind(conversation.messages.findLast((it) => it.mine).id);
+  }
+  componentWillUnmount() {
+    this.off();
+    this.timers?.forEach(clearTimeout);
+    if (this.keeps && LZ.chat.open.id === this.id) LZ.chat.open.kept = { ...this.state, menu: null, confirm: null, typing: false };
+  }
+
+  componentDidUpdate() {
+    const { replying, review } = this.state;
+    const now = [LZ.chat.get(this.id)?.messages.length, replying, Boolean(review)].join();
+    if (this.shown !== undefined && this.shown !== now) this.node.querySelector('[data-messages]').scrollTo({ top: 0, behavior: 'smooth' });
+    this.shown = now;
+  }
+
+  get needsKey() { return this.props.state === 'no-key' || !LZ.settings.get().hasKey; }
+  after(millis, then) {
+    const timer = setTimeout(() => { this.timers.delete(timer); then(); }, millis);
+    this.timers.add(timer);
+  }
+  setDraft(text) {
+    if (!text) this.startedAt = null;
+    else this.startedAt ??= Date.now();
+    this.setState({ draft: text });
+  }
+  focusDraft() {
+    requestAnimationFrame(() => {
+      const field = this.node?.querySelector('[data-composer]');
+      field?.focus({ preventScroll: true });
+      field?.setSelectionRange(field.value.length, field.value.length);
+    });
+  }
+
+  /** The partner writes: the first message of a new conversation, or an answer. */
+  ask() {
+    this.setState({ replying: !this.needsKey, failure: this.needsKey ? 'no_key' : null });
+    if (this.needsKey) return;
+    this.after(LZ.chat.ANSWER_MILLIS, () => {
+      const conversation = LZ.chat.get(this.id);
+      if (!conversation) return;
+      const { messages, language } = conversation;
+      const first = messages.length === 0;
+      const [text, translation] = first ? LZ.chat.opener(conversation) : LZ.chat.answer(conversation);
+      // A conversation without a title is named after the writer's first message, once that is answered.
+      const title = conversation.title || (first || conversation.named ? '' : LZ.chat.titleFrom(messages.find((it) => it.mine)?.text ?? ''));
+      LZ.chat.update(this.id, {
+        title, answered: (conversation.answered ?? 0) + (first ? 0 : 1),
+        messages: [...messages, { id: this.newId(conversation), mine: false, at: LZ.chat.clock(), text,
+          translation: translation ?? (language === 'en' ? text : null) }],
+      });
+      this.setState({ replying: false });
+    });
+  }
+
+  /** The check is over: the message goes with the accepted changes, or as typed. outcome: what CheckCard hands over. */
+  sendReviewed(outcome) {
+    const { original: raw, language, changes, meaning = null, landing = null } = outcome;
+    const conversation = LZ.chat.get(this.id);
+    const accepted = changes.filter((change) => change.decision === 'accepted');
+    const seconds = (millis) => Math.max(1, Math.round(millis / 1000));
+    const time = [seconds(this.writing ?? 0), seconds(this.reviewingSince ? Date.now() - this.reviewingSince : 0)];
+    const id = this.newId(conversation);
+    const at = LZ.chat.clock();
+    const session = LZ.settings.get().historyEnabled ? `check-${id}` : null;
+    if (session) {
+      LZ.saved.add({
+        id: session, at, origin: 'chat', app: null, chat: { id: this.id, title: conversation.title }, language, detected: false, time, measured: true,
+        text: raw, meaning, landing, status: 'reviewed', outcome: accepted.length ? 'applied' : changes.length ? 'as_written' : 'none', changes,
+      });
+    }
+    LZ.chat.update(this.id, { messages: [...conversation.messages, {
+      id, mine: true, at, raw, text: accepted.length ? outcome.text : raw, time: session && time, session, changes: accepted,
+      check: accepted.length ? 'corrected' : changes.length ? 'as_written' : 'looks_good',
+    }] });
+    this.setDraft('');
+    this.closeReview();
+    this.ask();
+  }
+  newId(conversation) { return `${this.id}-${conversation.messages.length + 1}-${Math.round(performance.now())}`; }
+  checked(text, language) {
+    const check = LZ.chat.check(text, language);
+    return check ? { check } : { text };
+  }
+  /** What the card says as the check goes on. Nothing to review: the message goes at once. */
+  reviewed(outcome) {
+    if (!this.state.review) return;
+    if (outcome.phase === 'reviewed') this.reviewingSince ??= Date.now();
+    if (outcome.phase === 'reviewed' && outcome.changes.length === 0) this.sendReviewed(outcome);
+    else this.setState({ outcome });
+  }
+  closeReview() {
+    LZ.card.forget(`chat:${this.id}`);
+    this.reviewingSince = null;
+    this.setState({ review: null, outcome: null, typing: false, saveFailed: false });
+  }
+
+  /** Back to just before a message, with its text in the composer. What came after it goes, with its checks. */
+  rewind(id) {
+    const { messages } = LZ.chat.get(this.id);
+    const from = messages.findIndex((it) => it.id === id);
+    LZ.chat.forgetChecks(messages.slice(from));
+    LZ.chat.update(this.id, { messages: messages.slice(0, from) });
+    this.setState({ confirm: null, opened: null, failure: null });
+    this.setDraft(messages[from].text);
+    this.focusDraft();
+  }
+  edit(id) {
+    const { messages } = LZ.chat.get(this.id);
+    const from = messages.findIndex((it) => it.id === id);
+    this.setState({ menu: null });
+    if (messages.slice(from + 1).some((it) => it.mine)) this.setState({ confirm: id });
+    else this.rewind(id);
+  }
+
+  turn(id, side) {
+    const was = this.state.flips[id]?.side ?? 'original';
+    this.setState(({ flips }) => ({ flips: { ...flips, [id]: { side, was } } }));
+    this.after(LZ.motion.FLIP_MILLIS, () => this.setState(({ flips }) => ({ flips: { ...flips, [id]: { side: flips[id].side } } })));
+  }
+  flip(message) {
+    LZ.store.set({ translateHintSeen: true });
+    const side = this.state.flips[message.id]?.side ?? 'original';
+    if (side !== 'original' && side !== 'failed') return this.turn(message.id, 'original');
+    if (message.translation) return this.turn(message.id, 'translation');
+    // Written without a translation: the first tap asks for one.
+    this.turn(message.id, 'loading');
+    return this.after(LZ.chat.ANSWER_MILLIS, () => {
+      const { messages } = LZ.chat.get(this.id);
+      LZ.chat.update(this.id, { messages: messages.map((it) => (it.id === message.id ? { ...it, ...it.older } : it)) });
+      if (this.state.flips[message.id]?.side === 'loading') this.turn(message.id, 'translation');
+    });
+  }
+
+  openMenu(id, bubble) {
+    this.anchor = bubble.getBoundingClientRect();
+    this.setState({ menu: id });
+  }
+  copy(text) {
+    LZ.card.copy(text);
+    this.setState({ menu: null });
+  }
+
+  sideOf(message, side, className) {
+    const translated = side === 'translation';
+    return { key: side, className, loading: side === 'loading', failed: side === 'failed',
+      text: translated ? message.translation : side === 'original' ? message.text : null, notes: translated ? message.notes ?? [] : [] };
+  }
+  bubble(message, conversation, hintId) {
+    const { flips, opened } = this.state;
+    const { mine } = message;
+    const { side = 'original', was } = flips[message.id] ?? {};
+    const flipped = side !== 'original';
+    const corrected = mine && message.changes.length > 0;
+    const open = corrected && opened === message.id;
+    const fixed = corrected && message.changes.some((change) => change.kind === 'fix');
+    const status = !mine ? null : corrected ? LZ.plural(fixed ? 'lab_chat_changes_count' : 'lab_ia_chat_reworded_count', message.changes.length)
+      : LZ.s(message.check === 'as_written' ? 'lab_chat_as_written' : 'lab_chat_looks_good');
+    const said = mine ? LZ.s('lab_chat_you_said', message.text)
+      : side === 'translation' ? LZ.s('lab_chat_translation_said', message.translation) : LZ.s('lab_chat_partner_said', message.text);
+    const act = !mine ? () => this.flip(message) : corrected ? () => this.setState({ opened: open ? null : message.id }) : null;
+    const sides = [this.sideOf(message, side, was ? 'flip__side--in' : '')];
+    if (was && was !== side) sides.unshift(this.sideOf(message, was, 'flip__side--out'));
+    return {
+      id: message.id, source: message, sides, status, looksGood: status && message.check === 'looks_good', corrected, open: String(open), time: this.timeOf(message),
+      rowClass: mine ? 'message message--mine' : 'message',
+      bubbleClass: `bubble${mine ? ' bubble--mine' : ''}${flipped ? ' bubble--flipped' : ''}${open ? ' bubble--open' : ''}`,
+      role: act ? 'button' : 'group', focusable: act ? '0' : undefined, expanded: corrected ? String(open) : undefined,
+      tapLabel: null, spoken: [said, status].filter(Boolean).join('. '),
+      hint: message.id === hintId && !flipped,
+      tap: () => { if (this.held) this.held = false; else if (!getSelection()?.toString()) act?.(); },
+      key: (event) => { if (act && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); act(); } },
+      hold: (event) => {
+        const bubble = event.currentTarget;
+        this.held = false;
+        clearTimeout(this.holding);
+        this.pressed = [event.clientX, event.clientY];
+        this.holding = setTimeout(() => { this.held = true; this.openMenu(message.id, bubble); }, 400);
+      },
+      openMenu: (event) => { event.preventDefault(); clearTimeout(this.holding); this.openMenu(message.id, event.currentTarget); },
+    };
+  }
+  /** What the message took, once it's in History. */
+  timeOf(message) {
+    if (!message.session && !message.time) return null;
+    return LZ.saved.timeLine(LZ.saved.get(message.session) ?? { time: message.time, measured: true });
+  }
+
+  renderVals() {
+    const { draft, replying, failure, review, outcome, saveFailed, typing, menu, confirm, flips } = this.state;
+    const conversation = LZ.chat.get(this.id) ?? { title: '', messages: [], language: 'ca' };
+    const { messages, language } = conversation;
+    const title = conversation.title || LZ.s('lab_chat_untitled');
+    const seen = LZ.store.get('translateHintSeen', false) || Object.keys(flips).length > 0;
+    const last = messages.at(-1);
+    const unanswered = !replying && (failure || last?.mine);
+    const chosen = messages.find((it) => it.id === menu);
+    const flippedText = chosen && flips[menu]?.side === 'translation' ? chosen.translation : null;
+    const stopHold = (event) => {
+      if (event.type === 'pointermove' && Math.hypot(event.clientX - this.pressed?.[0], event.clientY - this.pressed?.[1]) < 8) return;
+      clearTimeout(this.holding);
+    };
+    return {
+      theme: LZ.theme(this), phone: this.phone, placeMenu: this.placeMenu, stay: (event) => event.stopPropagation(), language,
+      title, persona: conversation.persona && conversation.persona !== title ? LZ.s('lab_chat_talking_to', conversation.persona) : '',
+      back: () => LZ.nav.back(), needsKey: this.needsKey, openSettings: () => LZ.nav.open('settings'),
+      messages: messages.map((it) => this.bubble(it, conversation, seen ? null : messages.findLast((other) => !other.mine)?.id)), letGo: stopHold,
+      replying, noReply: unanswered && { failure, quiet: !failure }, retryReply: () => this.ask(),
+      composing: !review, draft, placeholder: LZ.chat.placeholder(language), type: (event) => this.setDraft(event.target.value),
+      cantSend: draft.trim() === '',
+      send: () => {
+        this.writing = Date.now() - (this.startedAt ?? Date.now());
+        this.setState({ review: { text: draft.trim() }, outcome: null });
+      },
+      review: Boolean(review), saveFailed, retrySend: () => this.sendReviewed(outcome),
+      editDraft: () => { this.closeReview(); this.setDraft(review.text); this.focusDraft(); },
+      check: review && !saveFailed && {
+        ...this.checked(review.text, language), state: review.state, typeToAccept: review.typeToAccept, className: `review-panel__card${typing ? ' review-panel__card--typing' : ''}`, session: this.keeps ? `chat:${this.id}` : undefined,
+        change: (next) => this.reviewed(next), send: (final) => this.sendReviewed(final),
+        focus: (event) => { if (event.target.closest('.explanation__typing textarea')) { clearTimeout(this.relaxing); this.setState({ typing: true }); } },
+        blur: () => { this.relaxing = setTimeout(() => this.setState({ typing: false }), LZ.motion.TYPING_HANDOFF_MILLIS); },
+      },
+      // With something accepted, the card's own last row has Send.
+      asWritten: outcome?.phase === 'reviewed' && outcome.accepted === 0, sendAsWritten: () => this.sendReviewed(outcome),
+      closeMenu: () => this.setState({ menu: null }),
+      menu: chosen && {
+        copy: () => this.copy(chosen.text), copyTranslation: flippedText && (() => this.copy(flippedText)),
+        edit: chosen.mine && (() => this.edit(chosen.id)), busy: replying || Boolean(review),
+        time: chosen.mine && !chosen.changes.length ? this.timeOf(chosen) : null,
+      },
+      confirm: confirm && {
+        title: LZ.plural('lab_chat_edit_confirm_title', messages.slice(messages.findIndex((it) => it.id === confirm)).filter((it) => it.mine).length),
+        body: LZ.s('lab_chat_edit_confirm_body'), cancel: () => this.setState({ confirm: null }), go: () => this.rewind(confirm),
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

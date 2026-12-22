@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chat</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="chat.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-chat.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}" ref="{{phone}}">
+  <dc-import name="AppBar" hint-size="360px,64px"></dc-import>
+  <main class="conversation-list">
+    <div class="scroll">
+      <div class="conversation-list__items">
+        <sc-if value="{{needsKey}}" hint-placeholder-val="{{ false }}">
+          <div class="no-key-strip">
+            <div class="grow"><p class="t-title-small" data-str="lab_chat_no_key_title">No API key</p><p class="t-body-small" data-str="lab_chat_no_key_hint">Add one in settings to get replies and checks.</p></div>
+            <button class="button button--text" data-str="open_settings" onClick="{{openSettings}}">Open settings</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+          <div class="conversation-list__empty">
+            <h2 class="t-title-medium">{{empty}}</h2>
+            <p class="t-body-medium muted" data-str="lab_language_scope_chat_empty_hint">Start one and your partner writes first.</p>
+          </div>
+        </sc-if>
+        <sc-for list="{{conversations}}" as="row" hint-placeholder-count="6">
+          <div class="conversation-row">
+            <button class="conversation-row__open" aria-label="{{row.spoken}}" onClick="{{row.open}}">
+              <span class="conversation-row__top">
+                <span class="conversation-row__title">
+                  <span class="t-body-large">{{row.title}}</span>
+                  <span class="conversation-row__when"><sc-if value="{{row.flag}}" hint-placeholder-val="{{ true }}"><dc-import name="LanguageIcon" code="{{row.language}}" variety="{{row.variety}}" size="20" hint-size="20px,20px"></dc-import></sc-if><span class="t-body-small muted">{{row.time}}</span></span>
+                </span>
+                <span class="conversation-row__when conversation-row__when--room"><sc-if value="{{row.flag}}" hint-placeholder-val="{{ true }}"><dc-import name="LanguageIcon" code="{{row.language}}" size="20" hint-size="20px,20px"></dc-import></sc-if><span class="t-body-small">{{row.time}}</span></span>
+              </span>
+              <sc-if value="{{row.persona}}" hint-placeholder-val="{{ false }}"><span class="t-label-medium muted one-line">{{row.persona}}</span></sc-if>
+              <sc-if value="{{row.last}}" hint-placeholder-val="{{ true }}"><span class="t-body-medium muted one-line">{{row.last}}</span></sc-if>
+            </button>
+            <button class="icon-button icon-button--ink" data-more="{{row.id}}" aria-haspopup="menu" aria-label="{{row.more}}" onClick="{{row.openMenu}}"><i class="ic ic-more"></i></button>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <button class="new-conversation t-label-large" onClick="{{start}}"><i class="ic ic-add"></i><span data-str="lab_chat_new">New conversation</span></button>
+  </main>
+  <dc-import name="AppTabs" tab="lab_chat" hint-size="360px,80px"></dc-import>
+
+  <sc-if value="{{menu}}" hint-placeholder-val="{{ false }}">
+    <button class="menu-catcher" aria-label="Close menu" tabindex="-1" onClick="{{closeMenu}}"></button>
+    <div class="menu message-menu" role="menu" ref="{{placeMenu}}">
+      <button class="menu__item" role="menuitem" onClick="{{menu.rename}}"><span data-str="lab_chat_rename">Rename</span></button>
+      <button class="menu__item proof" role="menuitem" onClick="{{menu.remove}}"><span data-str="lab_chat_delete">Delete</span></button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{renaming}}" hint-placeholder-val="{{ false }}">
+    <div class="scrim" onClick="{{dismiss}}">
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rename-title" onClick="{{stay}}">
+        <h2 class="dialog__title" id="rename-title" data-str="lab_chat_rename_title">Rename conversation</h2>
+        <label class="field" style="margin-bottom: 24px"><span class="field__label t-label-medium" data-str="lab_chat_title_label">Title</span><span class="field__box t-body-medium"><input value="{{renaming.title}}" maxlength="60" onInput="{{renaming.type}}" onKeyDown="{{renaming.key}}"></span></label>
+        <div class="dialog__buttons">
+          <button class="button button--text" data-str="lab_chat_cancel" onClick="{{dismiss}}">Cancel</button>
+          <button class="button button--filled" data-str="lab_chat_save" onClick="{{renaming.save}}">Save</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{deleting}}" hint-placeholder-val="{{ false }}">
+    <div class="scrim" onClick="{{dismiss}}">
+      <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-title" onClick="{{stay}}">
+        <h2 class="dialog__title" id="delete-title" data-str="lab_chat_delete_title">Delete conversation?</h2>
+        <p class="dialog__text" data-str="lab_chat_delete_body">Its messages, their checks in History and what was learned from it are deleted.</p>
+        <div class="dialog__buttons">
+          <button class="button button--text" data-str="lab_chat_cancel" onClick="{{dismiss}}">Cancel</button>
+          <button class="button button--destructive" data-str="lab_chat_delete" onClick="{{deleting.confirm}}">Delete</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{starting}}" hint-placeholder-val="{{ false }}">
+    <div class="scrim scrim--sheet" onClick="{{starting.away}}" onPointerMove="{{starting.pull}}" onPointerUp="{{starting.release}}" onPointerCancel="{{starting.release}}">
+      <div class="{{starting.className}}" role="dialog" aria-modal="true" aria-labelledby="new-title" onClick="{{stay}}" onPointerDown="{{starting.press}}" onWheel="{{starting.wheel}}">
+        <button class="new-conversation-sheet__handle" aria-label="Expand or collapse" onClick="{{starting.toggle}}"></button>
+        <h2 class="t-title-large" id="new-title" style="padding-bottom: 12px" data-str="lab_chat_new">New conversation</h2>
+        <label class="field"><span class="field__label t-label-medium" data-str="lab_chat_who_label">Who are you talking to?</span><span class="field__box t-body-medium"><input value="{{starting.who}}" maxlength="300" placeholder="{{starting.placeholder}}" onInput="{{starting.type}}" onKeyDown="{{starting.key}}"></span><span class="field__supporting t-body-small" data-str="lab_chat_who_note">Optional. Leave it empty to chat with a friendly native speaker.</span></label>
+        <sc-if value="{{starting.people}}" hint-placeholder-val="{{ true }}">
+          <p class="t-label-medium muted" style="padding-top: 12px" data-str="lab_ia_chat_people">People you write to</p>
+          <div class="new-conversation-sheet__people">
+            <sc-for list="{{starting.people}}" as="person" hint-placeholder-count="2"><button class="button button--tonal" onClick="{{person.pick}}">{{person.label}}</button></sc-for>
+          </div>
+        </sc-if>
+        <div class="new-conversation-sheet__language">
+          <dc-import name="LanguageIcon" code="{{starting.language}}" hint-size="24px,24px"></dc-import>
+          <p class="t-body-small muted">{{starting.languageLine}}</p>
+        </div>
+        <div class="dialog__buttons">
+          <button class="button button--text" data-str="lab_chat_cancel" onClick="{{dismiss}}">Cancel</button>
+          <button class="button button--filled" data-str="lab_chat_start" onClick="{{starting.start}}">Start</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["list","empty","no-key","menu","rename","delete","new","new-full"],"default":"list"},"$preview":{"width":360,"height":800}}'>
+// ConversationList in ui/chat/ChatChrome.kt: the conversations in the app's language (all of them under Linguize), their
+// Rename and Delete, and New conversation. Deleting asks first; there is no Undo, as History deletes for good.
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const first = LZ.chat.all()[0];
+    /** menu, renaming, deleting: a conversation's id; title: what the rename field holds; who: the sheet's field, null while closed; full: the sheet is pulled up. */
+    this.state = { menu: null, title: '', who: null, renaming: null, deleting: null, full: false,
+      ...{ rename: { renaming: first?.id, title: first?.title }, delete: { deleting: first?.id }, new: { who: '' }, 'new-full': { who: '', full: true } }[props.state] };
+    this.node = null;
+    this.phone = (node) => { this.node = node; };
+    this.placeMenu = (node) => { if (node) LZ.chat.placeMenu(node, this.anchor); };
+  }
+  componentDidMount() {
+    this.off = LZ.watch(this);
+    LZ.chat.stopAnswer();
+    if (this.props.state === 'menu') this.openMenu(this.node.querySelector('[data-more]'));
+  }
+  componentWillUnmount() { this.off(); }
+  openMenu(button) {
+    this.anchor = button.getBoundingClientRect();
+    this.setState({ menu: button.dataset.more });
+  }
+  /** The sheet follows the finger, then settles: up, at half the screen, or away. */
+  sheet() {
+    const settle = (full) => this.setState({ full });
+    return {
+      press: (event) => { this.pulled = false; this.pull = { sheet: event.currentTarget, y: event.clientY, from: new DOMMatrix(getComputedStyle(event.currentTarget).transform).m42 }; },
+      pull: (event) => {
+        if (!this.pull) return;
+        const { sheet } = this.pull;
+        const moved = event.clientY - this.pull.y;
+        if (!this.pulled && Math.abs(moved) < 8) return;
+        if (!this.pulled) event.currentTarget.setPointerCapture(event.pointerId);
+        this.pulled = true;
+        this.pull.moved = moved;
+        Object.assign(sheet.style, { transition: 'none', transform: `translateY(${Math.max(0, this.pull.from + moved)}px)` });
+      },
+      release: () => {
+        const { sheet, moved, from } = this.pull ?? {};
+        this.pull = null;
+        if (moved === undefined) return;
+        Object.assign(sheet.style, { transition: '', transform: '' });
+        const isTall = sheet.offsetHeight > this.node.offsetHeight / 2;
+        if (moved < -40) settle(true);
+        else if (moved > 40 && this.state.full && isTall && from === 0) settle(false);
+        else if (moved > 40) this.setState({ who: null });
+      },
+      // A pull that ends outside the sheet isn't a tap there.
+      away: () => { if (this.pulled) this.pulled = false; else this.setState({ who: null }); },
+      wheel: (event) => settle(event.deltaY > 0),
+      toggle: () => settle(!this.state.full),
+    };
+  }
+  row(conversation, language, varieties) {
+    const last = conversation.messages.at(-1);
+    const title = conversation.title || LZ.s('lab_chat_untitled');
+    const when = LZ.chat.updatedAt(conversation);
+    const isToday = new Date(when).toDateString() === new Date(LZ.now).toDateString();
+    const time = isToday ? LZ.dates.time(when) : LZ.dates.shortDate(when);
+    const persona = conversation.persona && conversation.persona !== title ? LZ.s('lab_chat_talking_to', conversation.persona) : null;
+    const text = last && (last.mine ? LZ.s('lab_ia_chat_last_you', last.text) : last.text);
+    return {
+      id: conversation.id, title, time, persona, last: text ?? null, flag: !language, language: conversation.language,
+      variety: varieties[conversation.language], more: LZ.s('lab_chat_more', title),
+      spoken: [title, persona, LZ.language(conversation.language).english, time, text].filter(Boolean).join(', '),
+      open: () => LZ.nav.open(`lab_chat_thread:${conversation.id}`),
+      openMenu: (event) => this.openMenu(event.currentTarget),
+    };
+  }
+  renderVals() {
+    const { state } = this.props;
+    const { menu, renaming, deleting, title, who, full } = this.state;
+    const language = LZ.store.get('language', null);
+    const varieties = LZ.store.get('varieties', LZ.data.varieties);
+    const shown = state === 'empty' ? [] : LZ.chat.all().filter((it) => !language || it.language === language);
+    const { enabled, facts } = LZ.memory.get();
+    const people = enabled ? facts.filter((fact) => fact.category === 'people').slice(0, 8) : [];
+    const save = () => {
+      const named = title.trim();
+      LZ.chat.update(renaming, { title: named, named: named !== '' });
+      this.setState({ renaming: null });
+    };
+    const start = () => LZ.nav.open(`lab_chat_thread:${LZ.chat.create(who)}`);
+    return {
+      theme: LZ.theme(this), phone: this.phone, placeMenu: this.placeMenu, stay: (event) => event.stopPropagation(),
+      needsKey: state === 'no-key' || !LZ.settings.get().hasKey, openSettings: () => LZ.nav.open('settings'),
+      empty: shown.length ? null
+        : language ? LZ.s('lab_language_scope_chat_empty', LZ.language(language).english) : LZ.s('lab_consistency_chat_empty'),
+      conversations: shown.map((it) => this.row(it, language, varieties)),
+      start: () => this.setState({ who: '', full: false }),
+      dismiss: () => this.setState({ renaming: null, deleting: null, who: null }),
+      closeMenu: () => this.setState({ menu: null }),
+      menu: menu && {
+        rename: () => this.setState({ menu: null, renaming: menu, title: LZ.chat.get(menu).title }),
+        remove: () => this.setState({ menu: null, deleting: menu }),
+      },
+      renaming: renaming && { title, save, type: (event) => this.setState({ title: event.target.value }), key: (event) => { if (event.key === 'Enter') save(); } },
+      deleting: deleting && { confirm: () => { LZ.chat.remove(deleting); this.setState({ deleting: null }); } },
+      starting: who !== null && {
+        ...this.sheet(), className: `new-conversation-sheet${full ? '' : ' new-conversation-sheet--half'}`, who, start, language, placeholder: LZ.s('lab_chat_who_placeholder'),
+        type: (event) => this.setState({ who: event.target.value }), key: (event) => { if (event.key === 'Enter') start(); },
+        people: people.length ? people.map(({ text }) => ({ label: text.slice(0, 40), pick: () => this.setState({ who: text }) })) : null,
+        languageLine: language ? LZ.s('lab_consistency_new_in', LZ.language(language).english) : LZ.s('lab_consistency_new_auto'),
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Translations</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}">
+  <dc-import name="AppBar" title="{{title}}" hint-size="360px,64px"></dc-import>
+  <div class="scroll"><div class="screen-column">
+    <h2 class="section-header t-label-large"><span>{{scope}}</span></h2>
+    <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><div class="page-loading" role="status"><span class="spinner"></span><span class="quiet" data-str="lab_reliance_title">Translations</span></div></sc-if>
+    <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+      <div class="section-card text-card" style="margin-top: 8px"><p class="t-title-small" data-str="lab_reliance_empty_title">No replies measured yet</p><p class="quiet" style="padding-top: 2px" data-str="lab_reliance_empty">Replies in the chat count from this version on. Tap one to see its translation.</p></div>
+    </sc-if>
+    <sc-if value="{{summary}}" hint-placeholder-val="{{ true }}">
+      <div class="section-card text-card">
+        <p class="t-title-medium">{{summary}}</p>
+        <p class="quiet" style="padding-top: 4px">{{trend}}</p>
+        <p class="quiet" style="padding-top: 8px" data-str="lab_reliance_kind">Needing a translation is part of learning. A new topic or a new partner can raise it for a while.</p>
+      </div>
+      <sc-if value="{{weeks}}" hint-placeholder-val="{{ true }}">
+        <h2 class="section-header t-label-large"><span data-str="lab_reliance_weeks">Last 8 weeks</span></h2>
+        <div class="section-card text-card">
+          <dc-import name="ProgressBars" values="{{weeks}}" label="{{weeksSpoken}}" width="288" height="96" gap="6" round="6" least="2" hint-size="288px,96px"></dc-import>
+          <div class="chart-dates t-label-medium" aria-hidden="true"><span>{{firstWeek}}</span><span data-str="lab_time_spent_this_week">This week</span></div>
+          <div class="chart-legend" style="margin-top: 12px"><i class="chart-legend__dot series-measured"></i><span class="quiet" data-str="lab_reliance_legend">Share of replies that needed a translation</span></div>
+          <p class="quiet legend-note" data-str="lab_reliance_weeks_caption">A week needs 5 replies for a bar</p>
+        </div>
+      </sc-if>
+    </sc-if>
+    <dc-import name="ProgressHowItsCounted" names="lab_reliance_how_needed lab_reliance_how_screen lab_reliance_how_since lab_reliance_how_trend lab_reliance_how_delete" hint-size="328px,340px"></dc-import>
+  </div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["measured","nothing yet","loading","few","up","same"],"default":"measured"},"language":{"editor":"text","default":""},"route":{"editor":null},"$preview":{"width":360,"height":960}}'>
+// TranslationRelianceScreen in ui/reliance/TranslationRelianceScreen.kt: how often the writer needed a reply's translation,
+// the trend, and the share of each of the last eight weeks from 0 to 100%.
+// state: 'nothing yet', 'loading', 'few' (too few replies for a percentage or a trend), 'up', 'same'.
+class Component extends DCLogic {
+  componentDidMount() { this.off = LZ.watch(this); }
+  componentWillUnmount() { this.off(); }
+  renderVals() {
+    const { state = 'measured', route = '', language: shown } = this.props;
+    const language = shown || (route.startsWith('scoped:') ? route.split(':')[1] : LZ.store.get('language', null));
+    const samples = { 'nothing yet': [], few: [[2, 1], [0, 0], [1, 0], [0, 0], [2, 1], [0, 0], [1, 0], [0, 0]],
+      up: [[7, 2], [8, 2], [6, 1], [7, 2], [8, 3], [7, 3], [6, 3], [5, 3]], same: [[7, 3], [8, 3], [6, 2], [7, 3], [8, 3], [7, 3], [6, 2], [5, 2]] };
+    const report = LZ.reliance.report(language, samples[state]);
+    const { weeks, trend } = report;
+    const loading = state === 'loading';
+    const first = LZ.dates.shortDate(weeks[0].start);
+    return {
+      theme: LZ.theme(this), title: LZ.s('lab_reliance_title'), scope: language ? LZ.language(language).english : LZ.s('lab_ia_progress_all_languages'),
+      loading, empty: !loading && report.replies === 0, summary: !loading && LZ.reliance.summary(report),
+      trend: trend ? LZ.s(`lab_reliance_trend_${trend.direction}`, trend.now, trend.before) : LZ.s('lab_reliance_trend_not_yet'),
+      weeks: weeks.some((week) => week.percent !== null) && weeks.map((week) => (week.percent === null ? null : week.percent / 100)), firstWeek: first,
+      weeksSpoken: LZ.s('lab_reliance_weeks_description', first,
+        weeks.map((week) => (week.percent === null ? LZ.s('lab_reliance_week_too_few') : LZ.s('lab_reliance_week_percent', week.percent))).join(', ')),
+    };
+  }
+}
+</script>
+</body>
+</html>

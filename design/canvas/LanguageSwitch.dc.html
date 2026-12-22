@@ -24,7 +24,7 @@ body{margin:0}
 <div class="dropdown">
   <button class="dropdown__closed" aria-haspopup="listbox" aria-expanded="{{open}}" aria-label="{{spoken}}" onClick="{{toggle}}">
     <dc-import name="LanguageIcon" code="{{current}}" variety="{{variety}}" hint-size="24px,24px"></dc-import>
-    <span class="t-label-medium" aria-hidden="true">{{arrow}}</span>
+    <span class="dropdown__arrow" aria-hidden="true"></span>
   </button>
   <sc-if value="{{open}}" hint-placeholder-val="{{ false }}">
     <button class="menu-catcher" aria-label="Close menu" tabindex="-1" style="position: fixed" onClick="{{toggle}}"></button>
@@ -44,7 +44,7 @@ body{margin:0}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":52,"height":48}}'>
 // LanguageSwitch in ui/language/LanguageSwitch.kt: Linguize (Auto-detect), the writer's languages, Add languages.
-// Reads and sets LZ.store 'language' (null is Auto) and reads 'languages' (the writer's, in order).
+// One chosen before it was removed from the writer's still shows. Reads and sets LZ.store 'language' (null is Auto) and reads 'languages' (the writer's, in order).
 class Component extends DCLogic {
   state = { open: false };
   componentDidMount() { this.off = LZ.watch(this); }
@@ -69,7 +69,7 @@ class Component extends DCLogic {
     const chosen = describe(current);
     const { open } = this.state;
     return {
-      open, current, variety: chosen.variety, arrow: open ? '▴' : '▾', options: [null, ...mine].map(describe),
+      open, current, variety: chosen.variety, options: [...new Set([null, ...mine, current])].map(describe),
       spoken: `${LZ.s('lab_language_scope_language')}: ${chosen.brand}, ${chosen.detail}`,
       toggle: () => this.setState({ open: !open }),
       add: () => { this.setState({ open: false }); LZ.nav.open('lab_lang_selector'); },

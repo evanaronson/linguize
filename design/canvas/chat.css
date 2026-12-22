@@ -1,0 +1,89 @@
+/* Chat's own pieces: ui/chat/ChatChrome.kt (the list) and ui/chat/ChatScreen.kt, ChatMessages.kt, ChatCorrections.kt
+   (a conversation). Values are the composables'. */
+
+/* ---- ConversationList ---- */
+.conversation-list { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
+.conversation-list__items { padding: 4px 0 96px; display: flex; flex-direction: column; }
+.conversation-list__empty { width: 100%; padding: 32px 24px; display: flex; flex-direction: column; gap: 4px; }
+.conversation-row { margin: 2px 12px; min-height: 72px; padding-left: 12px; border-radius: 16px; display: flex; align-items: center; }
+.conversation-row__open { flex: 1; min-width: 0; align-self: stretch; padding-block: 8px; display: flex; flex-direction: column; justify-content: center; }
+.conversation-row__open > * { max-width: 100%; }
+/* As in the app, a title gets half of what the flag and the time leave, and they follow it instead of keeping to the end:
+   ConversationRow gives the title and the space after it the same weight. */
+.conversation-row__top { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+.conversation-row__title { display: flex; align-items: center; white-space: nowrap; }
+.conversation-row__title > :first-child { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.conversation-row__title > .conversation-row__when { margin-left: 100%; }
+.conversation-row__when { grid-column: 3; flex: none; display: flex; align-items: center; gap: 8px; }
+.conversation-row__when--room { grid-row: 1; height: 0; visibility: hidden; }
+.new-conversation { position: absolute; right: 16px; bottom: 16px; height: 56px; min-width: 187px; padding: 0 20px 0 16px; display: flex; align-items: center; gap: 12px; border-radius: 16px; background: var(--primary); color: var(--on-primary); box-shadow: 0 1px 3px color-mix(in srgb, var(--scrim) 20%, transparent), 0 4px 8px 1px color-mix(in srgb, var(--scrim) 16%, transparent); }
+
+/* ---- NoKeyStrip ---- */
+.no-key-strip { flex: none; margin: 8px 16px 0; padding: 12px 8px 12px 16px; display: flex; align-items: center; border-radius: 16px; background: var(--surface-container-high); }
+
+/* ---- NewConversationSheet: Material's bottom sheet ---- */
+.scrim--sheet { container-type: size; padding: 0; place-items: end stretch; background: color-mix(in srgb, var(--scrim) 32%, transparent); }
+.new-conversation-sheet { max-height: 100%; overflow: auto; padding: 0 24px 24px; border-radius: 28px 28px 0 0; background: var(--ground); touch-action: none; transition: transform var(--m-reveal) var(--ease-reveal); animation: sheet-in var(--m-reveal) var(--ease-reveal); }
+/* Taller than half the screen, Material opens it at half: pull it up to reach the rest. */
+.new-conversation-sheet--half { transform: translateY(max(0px, 100% - 50cqh)); }
+.new-conversation-sheet__handle { display: block; padding: 22px 0; margin: 0 auto; }
+.new-conversation-sheet__handle::before { content: ""; display: block; width: 32px; height: 4px; border-radius: 2px; background: var(--on-surface-variant); }
+.new-conversation-sheet__people { display: flex; flex-wrap: wrap; gap: 4px 8px; padding-top: 4px; }
+.new-conversation-sheet__language { display: flex; align-items: center; gap: 8px; padding: 16px 0; }
+@keyframes sheet-in { from { transform: translateY(100%); } }
+
+/* ---- ConversationAndReview: the messages, and the composer or the check under them ---- */
+.chat-body { flex: 1; min-height: 0; display: flex; flex-direction: column; container-type: size; }
+/* The newest message is at the bottom, and a short conversation sits there. */
+.chat-messages { display: flex; flex-direction: column-reverse; overflow-anchor: none; }
+.chat-messages__items { flex: none; padding: 12px 16px; }
+
+/* ---- MessageBubble ---- */
+.message { width: 100%; padding-block: 4px; display: flex; flex-direction: column; align-items: flex-start; }
+.message--mine { align-items: flex-end; }
+.bubble { max-width: 300px; padding: 10px 14px; display: flex; flex-direction: column; align-items: flex-start; border-radius: 18px 18px 18px 4px; background: var(--card); color: var(--on-surface); box-shadow: inset 0 0 0 1px var(--outline-variant); overflow-wrap: anywhere; user-select: text; -webkit-touch-callout: none; }
+.bubble[role="button"] { cursor: pointer; }
+.bubble--flipped { background: color-mix(in srgb, var(--proof) 8%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--proof) 35%, transparent); }
+.bubble--mine { border-radius: 18px 18px 4px 18px; background: var(--primary); color: var(--on-primary); box-shadow: none; }
+.bubble--open { box-shadow: inset 0 0 0 2px var(--proof); }
+.bubble__meta { align-self: flex-end; padding-top: 4px; display: flex; align-items: center; gap: 3px; opacity: 0.72; }
+.bubble__meta .ic { width: 12px; height: 12px; }
+/* Crossfade: both sides share the bubble while one fades into the other. */
+.flip { display: grid; }
+.flip > * { grid-area: 1 / 1; }
+.flip__side--in { animation: flip-in var(--m-flip) var(--ease); }
+.flip__side--out { animation: flip-in var(--m-flip) var(--ease) reverse forwards; }
+@keyframes flip-in { from { opacity: 0; } }
+.flip__note { padding-top: 6px; }
+.message__hint { padding: 2px 0 0 8px; }
+.typing-bubble { padding: 10px 16px; border-radius: 18px 18px 18px 4px; background: var(--card); color: var(--on-surface-variant); box-shadow: inset 0 0 0 1px var(--outline-variant); }
+.message-menu { top: 0; }
+.message-menu__time { padding: 8px 12px; }
+.menu__item:disabled { opacity: 0.38; }
+
+/* ---- ReplyMissing, ChatSaveFailure ---- */
+.chat-failure { width: 100%; padding-block: 8px; display: flex; flex-direction: column; align-items: flex-start; }
+.chat-failure > .button { margin-top: 12px; }
+
+/* ---- ChatCorrections ---- */
+.chat-corrections { width: 100%; padding: 4px 0 8px; }
+.chat-corrections__card { padding: 12px 14px; border-radius: 24px; background: var(--card); }
+.chat-corrections__time { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--row-divider); }
+
+/* ---- Composer ---- */
+.composer { flex: none; padding: 6px 4px 8px 12px; display: flex; align-items: flex-end; }
+.composer__field { flex: 1; min-width: 0; min-height: 48px; max-height: 168px; padding: 12px 16px; border-radius: 24px; background: var(--card); box-shadow: inset 0 0 0 1px var(--outline); overflow: hidden auto; scrollbar-width: none; cursor: text; }
+.composer__field textarea { display: block; width: 100%; min-height: 24px; padding: 0; border: 0; outline: 0; background: none; resize: none; field-sizing: content; caret-color: var(--on-surface); overflow: hidden; }
+.composer__field textarea::placeholder { color: var(--on-surface-variant); opacity: 1; }
+.composer__send { margin-left: 4px; color: var(--proof); }
+.composer__send:disabled { color: var(--on-surface-variant); opacity: 0.5; }
+
+/* ---- ReviewPanel: the check before sending ---- */
+.review-panel { flex: 0 1 auto; min-height: 0; padding: 6px 12px; display: flex; flex-direction: column; align-items: flex-start; }
+.back-to-draft { gap: 8px; padding-inline: 8px 16px; }
+.back-to-draft .ic { width: 20px; height: 20px; }
+/* At most 62% of the room, so the conversation stays in view; all of it while a change is typed. */
+.review-panel__card { width: 100%; min-height: 0; max-height: 62cqh; display: flex; flex-direction: column; transition: max-height var(--m-collapse) var(--ease); }
+.review-panel__card .card { min-height: 0; }
+.review-panel__card--typing { max-height: 100cqh; transition: max-height var(--m-expand) var(--ease); }
+.review-panel__send { width: 100%; padding-top: 8px; display: flex; justify-content: flex-end; }

@@ -2,12 +2,6 @@ package com.evanaronson.linguize.ui.chat
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -90,7 +84,7 @@ import com.evanaronson.linguize.ui.card.Failure
 import com.evanaronson.linguize.ui.card.Progress
 import com.evanaronson.linguize.ui.card.ResultCard
 import com.evanaronson.linguize.ui.components.ButtonKind
-import com.evanaronson.linguize.ui.components.DisclosureMotion
+import com.evanaronson.linguize.ui.motion.Motion
 import com.evanaronson.linguize.ui.components.LinguizeButton
 import com.evanaronson.linguize.ui.components.NavigationBackHandler
 import com.evanaronson.linguize.ui.components.tracksFieldFocus
@@ -207,7 +201,7 @@ internal fun MessageBubble(
                     },
             ) {
                 Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                    Crossfade(flipped, Modifier.clearAndSetSemantics {}, animationSpec = tween(180), label = "translation") { side ->
+                    Crossfade(flipped, Modifier.clearAndSetSemantics {}, animationSpec = Motion.flip, label = "translation") { side ->
                         when (side) {
                             null -> SelectionContainer { Text(message.text, style = MaterialTheme.typography.bodyLarge) }
                             is Flipped.Text -> SelectionContainer {
@@ -254,9 +248,8 @@ internal fun MessageBubble(
             // The expand pattern's motion: grow from the top and fade in, shrink and fade out.
             AnimatedVisibility(
                 visible = open,
-                enter = expandVertically(tween(DisclosureMotion.EXPAND_MILLIS, easing = FastOutSlowInEasing), expandFrom = Alignment.Top) +
-                    fadeIn(tween(DisclosureMotion.EXPAND_MILLIS)),
-                exit = shrinkVertically(tween(DisclosureMotion.COLLAPSE_MILLIS)) + fadeOut(tween(DisclosureMotion.COLLAPSE_MILLIS)),
+                enter = Motion.expandIn(from = Alignment.Top),
+                exit = Motion.collapseOut(),
             ) {
                 ChatCorrections(message, language)
             }

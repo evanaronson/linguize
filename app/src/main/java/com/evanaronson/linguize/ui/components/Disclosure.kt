@@ -1,13 +1,7 @@
 package com.evanaronson.linguize.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -42,6 +36,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.evanaronson.linguize.R
+import com.evanaronson.linguize.ui.motion.Motion
 import kotlinx.coroutines.delay
 
 /*
@@ -50,12 +45,6 @@ import kotlinx.coroutines.delay
  * below the header. A chevron pointing to the end (›) still means "go somewhere": a page,
  * or an editor that takes over the row.
  */
-
-/** Timing shared by everything that opens in place, so the card's sections move alike. */
-object DisclosureMotion {
-    const val EXPAND_MILLIS = 220
-    const val COLLAPSE_MILLIS = 160
-}
 
 /**
  * Remembers whether a disclosure is open, across recomposition, rotation and process death,
@@ -101,7 +90,7 @@ fun DisclosureChevron(expanded: Boolean, modifier: Modifier = Modifier, size: In
     val turn = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     val angle by animateFloatAsState(
         targetValue = turn * if (expanded) -90f else 90f,
-        animationSpec = tween(DisclosureMotion.EXPAND_MILLIS, easing = FastOutSlowInEasing),
+        animationSpec = Motion.chevronTurn,
         label = "chevron",
     )
     Chevron(modifier.rotate(angle), size)
@@ -132,7 +121,7 @@ fun Disclosure(
     var composed by remember { mutableStateOf(false) }
     LaunchedEffect(expanded) {
         if (composed && expanded) {
-            delay(DisclosureMotion.EXPAND_MILLIS.toLong())
+            delay(Motion.EXPAND_MILLIS.toLong())
             requester.bringIntoView()
         }
         composed = true
@@ -152,10 +141,8 @@ fun Disclosure(
         }
         AnimatedVisibility(
             visible = expanded,
-            enter = expandVertically(tween(DisclosureMotion.EXPAND_MILLIS, easing = FastOutSlowInEasing)) +
-                fadeIn(tween(DisclosureMotion.EXPAND_MILLIS)),
-            exit = shrinkVertically(tween(DisclosureMotion.COLLAPSE_MILLIS, easing = FastOutSlowInEasing)) +
-                fadeOut(tween(DisclosureMotion.COLLAPSE_MILLIS)),
+            enter = Motion.expandIn(),
+            exit = Motion.collapseOut(),
         ) {
             Column(Modifier.fillMaxWidth(), content = content)
         }

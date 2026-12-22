@@ -29,8 +29,8 @@ import com.evanaronson.linguize.ui.components.LinguizeTextField
 import com.evanaronson.linguize.ui.components.imeVisible
 import com.evanaronson.linguize.ui.components.rememberKeyboardTag
 import com.evanaronson.linguize.ui.components.withLanguage
+import com.evanaronson.linguize.ui.motion.Motion
 import java.text.Normalizer
-import androidx.compose.runtime.withFrameMillis
 
 /**
  * Lab, Type to accept: with the setting on, the open change's Accept button becomes a field,
@@ -154,7 +154,7 @@ fun rememberCardTyping(): CardTyping = remember { CardTyping() }
 
 /**
  * Keeps [CardTyping.active] in step with the field's focus and the keyboard's real visibility
- * (its IME insets). It turns on at once and off only after [TYPING_HANDOFF_MILLIS]: accepting
+ * (its IME insets). It turns on at once and off only after [Motion.TYPING_HANDOFF_MILLIS]: accepting
  * one change disposes its field a frame before the next one takes focus, and the keyboard may
  * blink in between, which shouldn't make the layout jump.
  */
@@ -164,34 +164,13 @@ internal fun TrackTyping(typing: CardTyping) {
     LaunchedEffect(typing, now) {
         if (now) typing.active = true
         else {
-            frameDelay(TYPING_HANDOFF_MILLIS)
+            Motion.frameDelay(Motion.TYPING_HANDOFF_MILLIS)
             typing.active = false
         }
     }
     // A card that goes away (sent, replaced, closed) leaves its host relaxed.
     DisposableEffect(typing) { onDispose { typing.active = false } }
 }
-
-internal const val TYPING_HANDOFF_MILLIS = 250L
-
-/**
- * Waits [millis] by the frame clock, as an animation does, rather than the wall clock: the
- * waits here belong to what's on screen (they pause with it), and tests can drive them.
- */
-internal suspend fun frameDelay(millis: Long) {
-    val start = withFrameMillis { it }
-    do {
-        val now = withFrameMillis { it }
-    } while (now - start < millis)
-}
-
-/**
- * How long a correctly typed change shows as correct before it is accepted and the card moves
- * on. Under about 400 ms the success state isn't registered before it's gone; over a second
- * it feels sluggish when a check has many changes. The system's animator scale shortens the
- * motion around it, not this hold, so the success state always shows.
- */
-internal const val CORRECT_HOLD_MILLIS = 700L
 
 /**
  * The field that stands in for Accept. When the card first shows it waits, unfocused, so the
@@ -201,7 +180,7 @@ internal const val CORRECT_HOLD_MILLIS = 700L
  * state the moment the text stops matching, and on an exact match locks,
  * shows it is correct (a check at its end, read out as "Correct"), resolves the change in the
  * text above ([CardTyping.resolving]), gives the feedback the writer chose, and after
- * [CORRECT_HOLD_MILLIS] accepts through the same [onAccept] as the button, once.
+ * [Motion.CORRECT_HOLD_MILLIS] accepts through the same [onAccept] as the button, once.
  *
  * One field serves every change typed in the same explanation ([key] is the change): it
  * starts empty for each, and keeps focus, so the keyboard stays up between changes. If the
@@ -243,7 +222,7 @@ internal fun TypeToAcceptField(
     DisposableEffect(key) { onDispose { acceptOnce(pending) } }
     LaunchedEffect(key, matched) {
         if (matched) {
-            frameDelay(CORRECT_HOLD_MILLIS)
+            Motion.frameDelay(Motion.CORRECT_HOLD_MILLIS)
             acceptOnce(pending)
         }
     }

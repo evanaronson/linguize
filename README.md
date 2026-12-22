@@ -75,10 +75,12 @@ them; `ui` uses root and below; `menu` and `accessibility` are entry points abov
 | `ui/home/`, `ui/history/`, `ui/settings/` | App screens and their state; `HomeActivity` owns the full app's navigation |
 | `ui/popup/` | Opening the app from a popup and returning to the existing check |
 | `ui/components/`, `ui/text/`, `ui/theme/` | The design system (Proofmark tokens in `Theme.kt`; buttons, the text field, section cards and rows, choice pages, footer rows and clarify links as shared components), localized labels |
+| `ui/motion/` | Every animation's duration, easing, and spring, and the waits timed to them |
 | `menu/`, `accessibility/` | Selection-menu and accessibility hosts, source-field handling, and replacement |
 
-`python3 scripts/check_architecture.py` checks production imports and package
-declarations before Gradle runs in CI. It treats `ui/` as one layer so hosts can
+`python3 scripts/check_architecture.py` checks production imports, package
+declarations, and that UI code takes its animations from `ui/motion/`, before Gradle
+runs in CI. It treats `ui/` as one layer so hosts can
 share the card and controls. Fully qualified references and dependencies introduced
 by libraries still need code review.
 

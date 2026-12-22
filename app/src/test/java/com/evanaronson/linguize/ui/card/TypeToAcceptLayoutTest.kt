@@ -28,7 +28,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextDecoration
-import com.evanaronson.linguize.ui.components.DisclosureMotion
+import com.evanaronson.linguize.ui.motion.Motion
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
@@ -187,7 +187,7 @@ class TypeToAcceptLayoutTest {
             if (view is ViewGroup) for (index in 0 until view.childCount) send(view.getChildAt(index))
         }
         send(root)
-        millis(TYPING_HANDOFF_MILLIS + 600)
+        millis(Motion.TYPING_HANDOFF_MILLIS + 600)
     }
 
     @Test fun whileTypingTheChangeAndTheFieldAreInViewTogether() {
@@ -257,7 +257,7 @@ class TypeToAcceptLayoutTest {
         keyboard(up = true)
         assertTrue(typing.active)
         focusManager!!.clearFocus()
-        millis(TYPING_HANDOFF_MILLIS + 400)
+        millis(Motion.TYPING_HANDOFF_MILLIS + 400)
         assertFalse("Focus leaving the field ends it too", typing.active)
     }
 
@@ -289,7 +289,7 @@ class TypeToAcceptLayoutTest {
         assertEquals("Locked during the hold", "amb la",
             field(label("amb la"))?.config?.getOrNull(SemanticsProperties.EditableText)?.text)
 
-        millis(CORRECT_HOLD_MILLIS - 200)
+        millis(Motion.CORRECT_HOLD_MILLIS - 200)
         assertTrue("Still holding", accepted.isEmpty())
         millis(300)
         assertEquals("Accepted once, after the hold", listOf(fix.id), accepted)
@@ -314,10 +314,10 @@ class TypeToAcceptLayoutTest {
         assertEquals(1f, struckAlpha(), 0.01f)
         type(label("amb la"), "amb la")
         assertEquals(fix.id, typing.resolving)
-        millis(DisclosureMotion.EXPAND_MILLIS.toLong() + 50)
+        millis(Motion.EXPAND_MILLIS.toLong() + 50)
         assertEquals("The old words have faded out", 0f, struckAlpha(), 0.05f)
         assertTrue("Still in the text until the accept", accepted.isEmpty())
-        millis(CORRECT_HOLD_MILLIS)
+        millis(Motion.CORRECT_HOLD_MILLIS)
         assertEquals(listOf(fix.id), accepted)
         assertTrue("Accepted: just the new words", drawn().text.contains("numero 30 amb la unes"))
         assertFalse(drawn().text.contains("numero 30 amb amb la"))
@@ -330,7 +330,7 @@ class TypeToAcceptLayoutTest {
         shown.value = false
         frames(3)
         assertEquals(listOf(fix.id), accepted)
-        millis(CORRECT_HOLD_MILLIS + 200)
+        millis(Motion.CORRECT_HOLD_MILLIS + 200)
         assertEquals("Once", listOf(fix.id), accepted)
         assertEquals(setOf(fix.id), revision.acceptedEdits.map { it.id }.toSet())
     }
@@ -353,7 +353,7 @@ class TypeToAcceptLayoutTest {
                 it.config.getOrNull(SemanticsActions.OnClick)?.label == activity.getString(R.string.lab_teach_me_open_action)
         }.let { node -> generateSequence(node) { it.parent }.first { it.config.getOrNull(SemanticsActions.OnClick) != null } }
         assertTrue(requireNotNull(teach.config[SemanticsActions.OnClick].action).invoke())
-        millis(TYPING_HANDOFF_MILLIS + 200)
+        millis(Motion.TYPING_HANDOFF_MILLIS + 200)
         val field = field(label("amb la"))
         assertEquals("Focus leaves the field", false, field?.config?.getOrNull(SemanticsProperties.Focused))
         assertEquals("What was typed stays", "amb", field?.config?.getOrNull(SemanticsProperties.EditableText)?.text)

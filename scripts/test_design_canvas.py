@@ -44,7 +44,7 @@ class CanvasTest(unittest.TestCase):
         for path, text in {"design/canvas/Words.dc.html": board("one\ntwo\nthree\nfour\nfive"), "design/canvas/kit.css": ".row {}\n",
                            "design/canvas/generated/icons.css": 'x { src: url("../fonts/A.woff2") }\n', "design/canvas/fonts/A.woff2": "font",
                            "design/boards/app.json": json.dumps([{"row": "Words", "boards": [
-                               {"file": "Words", "title": "Words", "sources": ["ui/words/WordsScreen.kt"]}]}]),
+                               {"file": "Words", "title": "Words", "app": "words", "sources": ["ui/words/WordsScreen.kt"]}]}]),
                            "design/canvases/reference.json": json.dumps({"url": "https://example.com", "createdAt": "2026-01-01T00:00:00Z"}),
                            f"{canvas.SOURCES}/ui/words/WordsScreen.kt": "fun Words() {}\n"}.items():
             (self.root / path).parent.mkdir(parents=True, exist_ok=True)
@@ -100,6 +100,20 @@ class CanvasTest(unittest.TestCase):
         (self.root / "design/canvas/fonts/A.woff2").write_text("another font")
         self.to_send()
         self.assertTrue(any(line.startswith("Upload design/canvas/fonts/A.woff2") for line in self.printed))
+
+    def test_the_apps_picture_sits_beside_its_prototype(self):
+        picture = self.root / "app/build/screens/words-light.png"
+        picture.parent.mkdir(parents=True)
+        picture.write_bytes(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" + (1080).to_bytes(4, "big") + (2400).to_bytes(4, "big"))
+        with mock.patch.object(canvas, "SHOTS", picture.parent):
+            self.to_send()
+            self.assertTrue(any(line.startswith("Upload app/build/screens/words-light.png") for line in self.printed))
+            canvas.uploaded("reference", "app/words-light.png", "cd34")
+        self.assertEqual({"project/App-Words.dc.html", "project/canvas.json"}, set(self.to_send()))
+        self.assertIn('src="/_blob/cd34"', (canvas.STAGE / "project/App-Words.dc.html").read_text())
+        boards = json.loads((canvas.STAGE / "project/canvas.json").read_text())["boards"]
+        self.assertEqual((360, 800), (boards["App-Words.dc.html"]["w"], boards["App-Words.dc.html"]["h"]))
+        self.assertGreater(boards["App-Words.dc.html"]["x"], boards["Words.dc.html"]["x"])
 
     def test_an_edit_on_the_canvas_is_taken(self):
         self.on_canvas("Words.dc.html", board("one\nTWO\nthree\nfour\nfive"))

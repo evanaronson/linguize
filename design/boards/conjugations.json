@@ -1,6 +1,6 @@
 [
   {"row": "Your conjugations", "boards": [
-    {"file": "ConjugationsScreen", "title": "Your conjugations", "sources": ["ui/conjugations/ConjugationsScreen.kt", "ui/conjugations/ConjugationLabels.kt", "ui/progress/ProgressKit.kt"]},
+    {"file": "ConjugationsScreen", "title": "Your conjugations", "app": "conjugations-catalan", "sources": ["ui/conjugations/ConjugationsScreen.kt", "ui/conjugations/ConjugationLabels.kt", "ui/progress/ProgressKit.kt"]},
     {"file": "ConjugationsSpanish", "title": "Spanish"},
     {"file": "ConjugationsEmpty", "title": "Nothing written yet"},
     {"file": "ConjugationsUnavailable", "title": "A language it does not cover"},
@@ -8,14 +8,14 @@
     {"file": "ConjugationsFailed", "title": "Failed to load"},
     {"file": "ConjugationsFailedKept", "title": "Failed to refresh"}]},
   {"row": "One verb form", "boards": [
-    {"file": "ConjugationCellScreen", "title": "Present, jo", "sources": ["ui/conjugations/ConjugationCellScreen.kt"]},
+    {"file": "ConjugationCellScreen", "title": "Present, jo", "app": "conjugations-cell-used", "sources": ["ui/conjugations/ConjugationCellScreen.kt"]},
     {"file": "ConjugationShared", "title": "A form that counts in part"},
     {"file": "ConjugationInfinitive", "title": "A form without a person"},
     {"file": "ConjugationUnused", "title": "Not used yet"},
     {"file": "ConjugationCellLoading", "title": "Loading"},
     {"file": "ConjugationCellFailed", "title": "Failed to load"}]},
   {"row": "Verbs you use", "boards": [
-    {"file": "ConjugationVerbsScreen", "title": "Every verb", "sources": ["ui/conjugations/ConjugationVerbs.kt"]},
+    {"file": "ConjugationVerbsScreen", "title": "Every verb", "app": "conjugations-verbs", "sources": ["ui/conjugations/ConjugationVerbs.kt"]},
     {"file": "ConjugationVerbsOfForm", "title": "The verbs of one form"},
     {"file": "ConjugationVerbsMenu", "title": "Choosing the order"},
     {"file": "ConjugationVerbsAlphabetical", "title": "A to Z"},
@@ -24,7 +24,7 @@
     {"file": "ConjugationVerbsLoading", "title": "Loading"},
     {"file": "ConjugationVerbsFailed", "title": "Failed to load"}]},
   {"row": "Your patterns", "boards": [
-    {"file": "PatternsScreen", "title": "Your patterns", "sources": ["ui/patterns/PatternsScreen.kt", "ui/patterns/PatternLabels.kt", "ui/patterns/PatternsEntry.kt"]},
+    {"file": "PatternsScreen", "title": "Your patterns", "app": "patterns-all-languages", "sources": ["ui/patterns/PatternsScreen.kt", "ui/patterns/PatternLabels.kt", "ui/patterns/PatternsEntry.kt"]},
     {"file": "PatternsCatalan", "title": "Catalan"},
     {"file": "PatternsSpanish", "title": "Spanish"},
     {"file": "PatternsExplaining", "title": "Explaining"},
@@ -39,7 +39,7 @@
     {"file": "PatternsFailed", "title": "Failed to load"},
     {"file": "PatternsFailedKept", "title": "Failed to refresh"}]},
   {"row": "One pattern", "boards": [
-    {"file": "PatternDetailScreen", "title": "Written accents", "sources": ["ui/patterns/PatternDetailScreen.kt"]},
+    {"file": "PatternDetailScreen", "title": "Written accents", "app": "pattern-exact", "sources": ["ui/patterns/PatternDetailScreen.kt"]},
     {"file": "PatternInferred", "title": "Grouped by Linguize"},
     {"file": "PatternSeveralBases", "title": "Grouped in two ways"},
     {"file": "PatternOther", "title": "Not grouped"},

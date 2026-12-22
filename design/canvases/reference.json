@@ -19,6 +19,262 @@
   "flags.webp": {
    "id": "630e88ecf6276e8bab0de73568bb6abc",
    "sha256": "83cbf6939ef48c4179532a85624dc079dc8cc88d30adcb479604310579ff0593"
+  },
+  "app/card-fixes-and-rewordings-light.png": {
+   "id": "696921fb1cb65e4e074e81bef33ce393",
+   "sha256": "2c49d10ef2c82b30752d91cf181e7354cb0cb24a1d7dd491a504b7b86e209bdd",
+   "size": [
+    360,
+    1000
+   ]
+  },
+  "app/understand-done-light.png": {
+   "id": "18a6f1bba9d5795d1afe9a81061f90b1",
+   "sha256": "cdedbbe80825e9b3002a8e1214fcbe28abbe47d577f77f16924abbd511aa418e",
+   "size": [
+    360,
+    1100
+   ]
+  },
+  "app/popup-bottom-light.png": {
+   "id": "5946020766812a92c027f37bac0946ee",
+   "sha256": "45411587207a9548f37c23f883c56bfe1757f313cda9233b6ae0feb9ab2d901b",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/clipboard-popup-light.png": {
+   "id": "aca4b4dbfc5ef51961fd4245701f0eba",
+   "sha256": "221f6ac94377162165cfe4552c1bbf480e8648858ccc045d3cc93b35f9569379",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/chat-tab-light.png": {
+   "id": "1e6647043f6c9680d61fb96256c404ad",
+   "sha256": "9eaabb543791c9791ef534d03a69fe4f644fb92e64b677d8022daa9a4425d4d5",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/chat-new-light.png": {
+   "id": "a9e5e053db96b9663ceec6ffb0889cb4",
+   "sha256": "6615da0df1ba215578f91a22cf0668dcc034bb8dfec8e688541fc32727fe3049",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/chat-thread-light.png": {
+   "id": "6069ab0b3568f8e022de664f456d77cc",
+   "sha256": "60b2106c7e94dfe304c9682e506246e11bd2a0d5eaa3a2fbe09cc5cb32a84f62",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/chat-thread-review-light.png": {
+   "id": "b05d75d0b0f0046e952b14847e30d865",
+   "sha256": "caf5380494295013fe7975d706738cb58f5419c6f0c2b5effde303b728113db3",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/notes-list-light.png": {
+   "id": "b7767ff18155784959d45c550f291a43",
+   "sha256": "4ba3be604d1f342ee70e92bc8904b2d614e602f0ddf470d58244cc6e12c8dc5a",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/note-saved-light.png": {
+   "id": "7b32e5fb6b93d4cabddb31c65acca4f9",
+   "sha256": "d1992ad6953c1edaadf975f5487577cc06e5559aee209fb76831e18d5ef1b643",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/note-checked-light.png": {
+   "id": "2cb03a9bd457f94b1287c142100b1e19",
+   "sha256": "764b5b9cdcb89e4fa9257de2a168730345d1075b1e2b9ae13f070610079214ec",
+   "size": [
+    360,
+    1100
+   ]
+  },
+  "app/history-list-light.png": {
+   "id": "d1123a21087d57e9d2f355743b0b91c7",
+   "sha256": "7857ac3d55bc311fee09092d999ee08cec679bd71b48c17412fd631ad6667fc2",
+   "size": [
+    360,
+    1500
+   ]
+  },
+  "app/history-check-accepted-light.png": {
+   "id": "ee0364b8c9eccd0126c9f8a6f63cc7e5",
+   "sha256": "b2190af79b42751ef9141d3dacdb97a9188e21d65b3858985aad06fed308428e",
+   "size": [
+    360,
+    1100
+   ]
+  },
+  "app/phrasebook-list-light.png": {
+   "id": "8a30e12f2fdfa9695b0775f59d19f327",
+   "sha256": "ccab53e4d3fc4e891db210753c47f853a96479866fc2930fa2adc178328e49d7",
+   "size": [
+    360,
+    1100
+   ]
+  },
+  "app/progress-all-languages-light.png": {
+   "id": "badc1406c28d8116993f40fceb5d62e2",
+   "sha256": "29e1edb7538ab0efd964d05d7af615701d504a9e3d2fe24f57284935b3f12c4d",
+   "size": [
+    360,
+    1300
+   ]
+  },
+  "app/words-catalan-light.png": {
+   "id": "10e3b1da9988e92cc50a5d6e991b0a48",
+   "sha256": "cee50368dcfd5de15d9e9e74b105bb0e9f69a6874c3f00f93cfc2348a7c7a1f3",
+   "size": [
+    360,
+    2000
+   ]
+  },
+  "app/word-lexeme-light.png": {
+   "id": "e9682ee2ae4a0b9af61518b0f2e0b408",
+   "sha256": "5df42eb086efaad19afc00f422e84ef1a7817617cd34b53e113ac8b0892cfb9b",
+   "size": [
+    360,
+    1200
+   ]
+  },
+  "app/time-all-languages-light.png": {
+   "id": "2b6c1e0116b5ca26dcb6d4375342cc19",
+   "sha256": "65a83205af31fabe4f5b4a3aae483271dc7ddaf7d6d55da4d6c30eb765588c61",
+   "size": [
+    360,
+    3000
+   ]
+  },
+  "app/translations-weeks-light.png": {
+   "id": "fa11f79ccc126e30c5bb459e2f53c547",
+   "sha256": "605549f660db416700a369ea603089e89a99e02d582a7453b523c03d6a6679af",
+   "size": [
+    360,
+    1100
+   ]
+  },
+  "app/conjugations-catalan-light.png": {
+   "id": "c03f795320e732d621d7326fc5bdc28a",
+   "sha256": "f2c5e0e8567124898c7129d642997b1ef9bdac4580b1a40194e69f7bedbfa7e9",
+   "size": [
+    360,
+    2400
+   ]
+  },
+  "app/conjugations-cell-used-light.png": {
+   "id": "c9d29de67a8d60f2a4fdfe14558fc40a",
+   "sha256": "574b990a88762cfaeceae4254cbe939bbbb7871a0082edfca6c8c555d438447d",
+   "size": [
+    360,
+    1400
+   ]
+  },
+  "app/conjugations-verbs-light.png": {
+   "id": "f0f869d7176ba440abd65b131e415230",
+   "sha256": "69ce0787ad334371c5677dfba173bc7f5284df270f1c874edd80f864ed1baab9",
+   "size": [
+    360,
+    2600
+   ]
+  },
+  "app/patterns-all-languages-light.png": {
+   "id": "aaf9c61640e7170b0db65a88c95e1d93",
+   "sha256": "5823799ef22e9f3542d273acd2af8dddc079cedd74226d1b8fa9cd888e426a47",
+   "size": [
+    360,
+    1900
+   ]
+  },
+  "app/pattern-exact-light.png": {
+   "id": "003dceb2e12895f1728fbf2d2cb2ded4",
+   "sha256": "fee750a56764bc868f33a7b149276178d0dd38206dab81829e2abe4da255dab8",
+   "size": [
+    360,
+    1700
+   ]
+  },
+  "app/settings-set-up-light.png": {
+   "id": "8f7c514cf4ff43336a89e2be8a0a1980",
+   "sha256": "5bcd5a2c99f7edb75a1fe55eed50ec054302efeca7d74029328b4bc6a1324af2",
+   "size": [
+    360,
+    2000
+   ]
+  },
+  "app/settings-page-service-light.png": {
+   "id": "4d74e08d28445e90ea59a2aa79eaf2c2",
+   "sha256": "c7429da42df485631d7a8e307ed5d8b13ba48bd951e445c0776204bd204c5d46",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/languages-light.png": {
+   "id": "690f8d96a51478d67f6e8bafdf310262",
+   "sha256": "c524371fca2bc5175ce399b684e85874bcc84250543389f27c1bfb650a952ebd",
+   "size": [
+    360,
+    1600
+   ]
+  },
+  "app/app-voice-list-light.png": {
+   "id": "acb0382436ba84082b9e8aec0cdeedb6",
+   "sha256": "2147bb52709d083383221f66b62264f9a2bc50770d0a87f2efffe7d227657674",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/app-voice-page-rule-light.png": {
+   "id": "7614634625a1384a17cfb543824c42a7",
+   "sha256": "b21859ddfef74086caeab6b25e252e31607cc9461bf55a8d1813696b5a697433",
+   "size": [
+    360,
+    1200
+   ]
+  },
+  "app/memory-list-light.png": {
+   "id": "95786b83efd16a06b8ef6eff65a3b4f9",
+   "sha256": "3afc15620b92125c49bf0b3f88dd2b36e97a4b9a10db9414b5ba8f9ce137f45a",
+   "size": [
+    360,
+    1400
+   ]
+  },
+  "app/home-accessibility-setup-light.png": {
+   "id": "ab1071690fc2d912f1b5680e02406cd5",
+   "sha256": "cea8f428d67f522745e7e9a6bff46d58c3365a768e3901a4c9406e7af561b11d",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/settings-notices-light.png": {
+   "id": "5373cef204e8c26380a91df83ad85529",
+   "sha256": "e0cb016639fc7c67e7e56d93ea3a378bff34390c4552752db5b7a78a671a14e0",
+   "size": [
+    360,
+    1600
+   ]
   }
  },
  "files": {

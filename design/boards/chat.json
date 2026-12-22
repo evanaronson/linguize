@@ -1,15 +1,15 @@
 [
   {"row": "Chat", "boards": [
-    {"file": "ChatListScreen", "title": "Chat", "sources": ["ui/chat/ChatScreen.kt", "ui/chat/ChatChrome.kt", "ui/chat/ChatViewModel.kt", "ui/home/ChatStart.kt", "data/chat/ChatStore.kt", "core/chat/ChatModel.kt"]},
+    {"file": "ChatListScreen", "title": "Chat", "app": "chat-tab", "sources": ["ui/chat/ChatScreen.kt", "ui/chat/ChatChrome.kt", "ui/chat/ChatViewModel.kt", "ui/home/ChatStart.kt", "data/chat/ChatStore.kt", "core/chat/ChatModel.kt"]},
     {"file": "ChatListEmpty", "title": "No conversations"},
     {"file": "ChatListNoKey", "title": "No API key"},
     {"file": "ChatListMenu", "title": "Conversation menu"},
     {"file": "ChatRename", "title": "Rename conversation"},
     {"file": "ChatDelete", "title": "Delete conversation"},
-    {"file": "ChatNewConversation", "title": "New conversation"},
+    {"file": "ChatNewConversation", "title": "New conversation", "app": "chat-new"},
     {"file": "ChatNewConversationFull", "title": "New conversation, pulled up"}]},
   {"row": "A conversation", "boards": [
-    {"file": "ChatThreadScreen", "title": "Conversation", "sources": ["ui/chat/ChatScreen.kt", "ui/chat/ChatMessages.kt", "ui/chat/ChatChrome.kt", "ui/chat/ChatViewModel.kt", "ui/home/ChatStart.kt", "core/chat/ChatModel.kt", "core/chat/SendFlow.kt", "core/language/KeyboardLanguage.kt"]},
+    {"file": "ChatThreadScreen", "title": "Conversation", "app": "chat-thread", "sources": ["ui/chat/ChatScreen.kt", "ui/chat/ChatMessages.kt", "ui/chat/ChatChrome.kt", "ui/chat/ChatViewModel.kt", "ui/home/ChatStart.kt", "core/chat/ChatModel.kt", "core/chat/SendFlow.kt", "core/language/KeyboardLanguage.kt"]},
     {"file": "ChatOpener", "title": "Partner writes first"},
     {"file": "ChatTyping", "title": "Partner writing"},
     {"file": "ChatFlipped", "title": "Reply translated"},
@@ -21,7 +21,7 @@
     {"file": "ChatCorrections", "title": "Corrections", "sources": ["ui/chat/ChatCorrections.kt", "ui/time/MessageTimeLine.kt", "ui/card/ChangeRecord.kt"]}]},
   {"row": "Sending a message", "boards": [
     {"file": "ChatChecking", "title": "Checking before sending"},
-    {"file": "ChatCheckFixes", "title": "Check with fixes"},
+    {"file": "ChatCheckFixes", "title": "Check with fixes", "app": "chat-thread-review"},
     {"file": "ChatTypeToAccept", "title": "Type to accept"},
     {"file": "ChatSaveFailed", "title": "Message not saved"},
     {"file": "ChatNoReply", "title": "No reply yet"},

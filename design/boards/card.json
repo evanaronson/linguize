@@ -1,6 +1,6 @@
 [
   {"row": "The check card", "boards": [
-    {"file": "CheckCard", "title": "Check card", "sources": ["ui/card/AssessmentDetails.kt", "ui/card/CardActions.kt", "ui/card/ChangeMarkers.kt", "ui/card/CheckViewModel.kt", "ui/card/Clarify.kt", "ui/card/CorrectFeedback.kt", "ui/card/Explanation.kt", "ui/card/HighlightedText.kt", "ui/card/LanguageHint.kt", "ui/card/MeaningLands.kt", "ui/card/ReplyingTo.kt", "ui/card/ResultCard.kt", "ui/card/ReviewContent.kt", "ui/card/ReviewFlowCard.kt", "ui/card/ReviewQueue.kt", "ui/card/StatusViews.kt", "ui/card/TypeToAccept.kt", "ui/card/Understanding.kt", "ui/teachme/TeachMe.kt", "ui/teachme/LessonController.kt", "ui/teachme/LessonTopics.kt", "ui/tonecheck/LandingDetails.kt", "ui/components/KeyboardHint.kt", "ui/phrasebook/PhraseSave.kt", "ui/text/Labels.kt"]},
+    {"file": "CheckCard", "title": "Check card", "app": "card-fixes-and-rewordings", "sources": ["ui/card/AssessmentDetails.kt", "ui/card/CardActions.kt", "ui/card/ChangeMarkers.kt", "ui/card/CheckViewModel.kt", "ui/card/Clarify.kt", "ui/card/CorrectFeedback.kt", "ui/card/Explanation.kt", "ui/card/HighlightedText.kt", "ui/card/LanguageHint.kt", "ui/card/MeaningLands.kt", "ui/card/ReplyingTo.kt", "ui/card/ResultCard.kt", "ui/card/ReviewContent.kt", "ui/card/ReviewFlowCard.kt", "ui/card/ReviewQueue.kt", "ui/card/StatusViews.kt", "ui/card/TypeToAccept.kt", "ui/card/Understanding.kt", "ui/teachme/TeachMe.kt", "ui/teachme/LessonController.kt", "ui/teachme/LessonTopics.kt", "ui/tonecheck/LandingDetails.kt", "ui/components/KeyboardHint.kt", "ui/phrasebook/PhraseSave.kt", "ui/text/Labels.kt"]},
     {"file": "CardLoading", "title": "Checking"},
     {"file": "CardSeveralFixes", "title": "Several fixes"},
     {"file": "CardFixOpen", "title": "A fix opened"},
@@ -27,12 +27,12 @@
     {"file": "TeachMeLoading", "title": "On its way"},
     {"file": "TeachMeFailed", "title": "Failed"}]},
   {"row": "A message explained", "boards": [
-    {"file": "UnderstandCard", "title": "Understand", "sources": ["ui/card/UnderstandCard.kt"]},
+    {"file": "UnderstandCard", "title": "Understand", "app": "understand-done", "sources": ["ui/card/UnderstandCard.kt"]},
     {"file": "UnderstandCardLoading", "title": "On its way"},
     {"file": "UnderstandCardFromCheck", "title": "From a check"},
     {"file": "UnderstandCardMessages", "title": "Nothing to read, and a failure"}]},
   {"row": "The popup, over any app", "boards": [
-    {"file": "FloatingCard", "title": "Popup", "sources": ["ui/card/FloatingCard.kt", "accessibility/OverlayWindow.kt", "menu/CheckActivity.kt", "ui/components/LanguagePicker.kt", "ui/components/MenuHost.kt", "ui/components/BackNavigation.kt", "ui/appvoice/AppVoiceChip.kt"]},
+    {"file": "FloatingCard", "title": "Popup", "app": "popup-bottom", "sources": ["ui/card/FloatingCard.kt", "accessibility/OverlayWindow.kt", "menu/CheckActivity.kt", "ui/components/LanguagePicker.kt", "ui/components/MenuHost.kt", "ui/components/BackNavigation.kt", "ui/appvoice/AppVoiceChip.kt"]},
     {"file": "FloatingCardTop", "title": "At the top"},
     {"file": "FloatingCardLanguage", "title": "Choosing the language"},
     {"file": "FloatingCardVoice", "title": "An app with its own rule"},
@@ -61,7 +61,7 @@
     {"file": "TeachMe", "title": "A lesson", "sources": ["ui/teachme/TeachMe.kt"]},
     {"file": "CardFailure", "title": "A failure", "sources": ["ui/card/StatusViews.kt"]},
     {"file": "CardRecord", "title": "A past check’s changes", "sources": ["ui/card/ChangeRecord.kt"]},
-    {"file": "CardClipboard", "title": "Copied text", "sources": ["menu/ClipboardCards.kt"]},
+    {"file": "CardClipboard", "title": "Copied text", "app": "clipboard-popup", "sources": ["menu/ClipboardCards.kt"]},
     {"file": "CardShared", "title": "Shared text", "sources": ["menu/ShareActivity.kt"]},
     {"file": "LanguagePicker", "title": "Language picker", "sources": ["ui/components/LanguagePicker.kt"]},
     {"file": "CardVoice", "title": "App voice", "sources": ["ui/appvoice/AppVoiceChip.kt", "ui/appvoice/CardVoiceViewModel.kt"]},

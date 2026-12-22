@@ -17,7 +17,8 @@ the canvas (Artifact, `action: "read"`, with `path`) and copy it to `design/.run
 1. `python3 scripts/design/generate.py`, then `python3 scripts/design/check_boards.py`.
 2. `node scripts/design/check.cjs` draws every board and fails on errors, missing files and overflow.
 3. `python3 scripts/design/canvas.py prepare` stages the files in `design/.runtime/publish` and prints what changed. If it asks
-   for an upload first (a new font or flag sheet), send that file with `asset: true`, record its id as it says, and run it again.
+   for an upload first (a font, a flag sheet, or a new picture of the app), send that file with `asset: true`, record its id as it
+   says, and run it again.
 4. Check the canvas hasn't been edited since the last time: its newest version is `version` in the record
    (`design/canvases/reference.json`), or save it first.
 5. Publish: `url` from the record, `root` `design/.runtime/publish`, `file_path` one of its files, and
@@ -41,6 +42,9 @@ the canvas (Artifact, `action: "read"`, with `path`) and copy it to `design/.run
    components in [docs/components.md](../docs/components.md). `python3 scripts/design/generate.py` carries the first four back here.
 3. Draw the real screen (`ScreenShots`, see [docs/testing.md](../docs/testing.md)) and compare:
    `python3 scripts/design/diff.py APP.png PROTOTYPE.png OUT.png`. Fix the app until only text smoothing is left.
+
+The canvas shows the real screen beside each main prototype: `"app"` in `design/boards/*.json` names its picture, and
+`canvas.py prepare` uses the ones in `app/build/screens`. Run the `*ShotsTest` classes first to renew them.
 
 ## After changing a screen in the app
 

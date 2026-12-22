@@ -1,6 +1,6 @@
 [
   {"row": "Progress", "boards": [
-    {"file": "ProgressScreen", "title": "Progress, every language", "sources": ["ui/progress/ProgressScreen.kt"]},
+    {"file": "ProgressScreen", "title": "Progress, every language", "app": "progress-all-languages", "sources": ["ui/progress/ProgressScreen.kt"]},
     {"file": "ProgressCatalan", "title": "Progress, Catalan chosen"},
     {"file": "ProgressSpanish", "title": "Progress, Spanish chosen"},
     {"file": "ProgressEmpty", "title": "Progress, nothing yet"},
@@ -10,7 +10,7 @@
     {"file": "ProgressPhrasebookUnread", "title": "Progress, Phrasebook not read"}
   ]},
   {"row": "Words", "boards": [
-    {"file": "WordsScreen", "title": "Words", "sources": ["ui/words/WordsScreen.kt", "ui/words/WordLabels.kt"]},
+    {"file": "WordsScreen", "title": "Words", "app": "words-catalan", "sources": ["ui/words/WordsScreen.kt", "ui/words/WordLabels.kt"]},
     {"file": "WordsSpanish", "title": "Words, Spanish"},
     {"file": "WordsForms", "title": "Counted by form"},
     {"file": "WordsLemmas", "title": "Counted by lemma"},
@@ -40,7 +40,7 @@
     {"file": "WordsFailedKept", "title": "Words, failed to refresh"}
   ]},
   {"row": "A word", "boards": [
-    {"file": "WordDetailScreen", "title": "A word", "sources": ["ui/words/WordDetailScreen.kt"]},
+    {"file": "WordDetailScreen", "title": "A word", "app": "word-lexeme", "sources": ["ui/words/WordDetailScreen.kt"]},
     {"file": "WordForm", "title": "One form, several words"},
     {"file": "WordLemma", "title": "A lemma"},
     {"file": "WordWrong", "title": "Mostly used wrong"},
@@ -49,7 +49,7 @@
     {"file": "WordFailed", "title": "Word, failed to load"}
   ]},
   {"row": "Time spent", "boards": [
-    {"file": "TimeSpentScreen", "title": "Time spent, every language", "sources": ["ui/time/TimeSpentScreen.kt", "ui/time/SpeedOverTime.kt"]},
+    {"file": "TimeSpentScreen", "title": "Time spent, every language", "app": "time-all-languages", "sources": ["ui/time/TimeSpentScreen.kt", "ui/time/SpeedOverTime.kt"]},
     {"file": "TimeSpentCatalan", "title": "Time spent, Catalan"},
     {"file": "TimeSpentSpanish", "title": "Time spent, Spanish"},
     {"file": "TimeSpentOlder", "title": "Checks from before Time spent"},
@@ -58,7 +58,7 @@
     {"file": "TimeSpentHistoryOff", "title": "Time spent, History off"}
   ]},
   {"row": "Translations", "boards": [
-    {"file": "TranslationsScreen", "title": "Translations, every language", "sources": ["ui/reliance/TranslationRelianceScreen.kt"]},
+    {"file": "TranslationsScreen", "title": "Translations, every language", "app": "translations-weeks", "sources": ["ui/reliance/TranslationRelianceScreen.kt"]},
     {"file": "TranslationsCatalan", "title": "Translations, Catalan"},
     {"file": "TranslationsUp", "title": "More than before"},
     {"file": "TranslationsSame", "title": "About the same"},

@@ -1,24 +1,24 @@
 [
   {"row": "Notes", "boards": [
-    {"file": "NotesScreen", "title": "Notes", "sources": ["ui/home/NotesScreen.kt", "ui/notes/NoteEditor.kt", "ui/notes/NotesLayout.kt", "ui/notes/NotesViewModel.kt"]},
+    {"file": "NotesScreen", "title": "Notes", "app": "notes-list", "sources": ["ui/home/NotesScreen.kt", "ui/notes/NoteEditor.kt", "ui/notes/NotesLayout.kt", "ui/notes/NotesViewModel.kt"]},
     {"file": "NotesDeleted", "title": "A note deleted"},
     {"file": "NotesEmpty", "title": "No notes yet"},
     {"file": "NotesReadFailed", "title": "Notes couldn't be read"},
     {"file": "NotesDeleteFailed", "title": "Couldn't delete a note"}]},
   {"row": "A note", "boards": [
-    {"file": "NoteScreen", "title": "A note", "sources": ["ui/home/NotesScreen.kt", "ui/notes/NoteEditor.kt", "ui/notes/NotesLayout.kt", "ui/notes/NoteLanguage.kt", "ui/notes/NoteSamples.kt", "ui/notes/NotesViewModel.kt"]},
+    {"file": "NoteScreen", "title": "A note", "app": "note-saved", "sources": ["ui/home/NotesScreen.kt", "ui/notes/NoteEditor.kt", "ui/notes/NotesLayout.kt", "ui/notes/NoteLanguage.kt", "ui/notes/NoteSamples.kt", "ui/notes/NotesViewModel.kt"]},
     {"file": "NoteNew", "title": "A new note"},
     {"file": "NoteSample", "title": "First start, with the sample"},
     {"file": "NoteNoKey", "title": "No API key"},
     {"file": "NoteBlank", "title": "Checking nothing"},
     {"file": "NoteChecking", "title": "Checking"},
-    {"file": "NoteChecked", "title": "Checked"},
+    {"file": "NoteChecked", "title": "Checked", "app": "note-checked"},
     {"file": "NoteClean", "title": "Checked, nothing to change"},
     {"file": "NoteCheckFailed", "title": "Couldn't check"},
     {"file": "NoteOpenFailed", "title": "Couldn't open"},
     {"file": "NoteSaveFailed", "title": "Couldn't save"}]},
   {"row": "History", "boards": [
-    {"file": "HistoryScreen", "title": "History", "sources": ["ui/history/HistoryScreen.kt", "ui/history/HistoryList.kt", "ui/history/RecentSection.kt", "ui/history/HistoryLabels.kt", "ui/history/AppLabels.kt", "ui/history/HistoryPager.kt", "ui/history/HistoryViewModel.kt", "ui/settings/HistorySection.kt", "ui/components/FilterDropdown.kt"]},
+    {"file": "HistoryScreen", "title": "History", "app": "history-list", "sources": ["ui/history/HistoryScreen.kt", "ui/history/HistoryList.kt", "ui/history/RecentSection.kt", "ui/history/HistoryLabels.kt", "ui/history/AppLabels.kt", "ui/history/HistoryPager.kt", "ui/history/HistoryViewModel.kt", "ui/settings/HistorySection.kt", "ui/components/FilterDropdown.kt"]},
     {"file": "HistoryLanguage", "title": "One language"},
     {"file": "HistorySourceMenu", "title": "Sources"},
     {"file": "HistorySource", "title": "One source"},
@@ -37,7 +37,7 @@
     {"file": "HistoryLoadingMore", "title": "Loading more"},
     {"file": "HistoryMoreFailed", "title": "Couldn't load more"}]},
   {"row": "A saved check", "boards": [
-    {"file": "SessionScreen", "title": "A saved check", "sources": ["ui/history/SessionScreen.kt", "ui/history/SessionViewModel.kt", "ui/history/SavedSuggestions.kt", "ui/history/Rebuild.kt", "ui/history/RecentSection.kt", "ui/tonecheck/SavedLanding.kt", "ui/card/ChangeRecord.kt", "ui/card/Explanation.kt", "ui/card/MeaningLands.kt", "ui/time/MessageTimeLine.kt"]},
+    {"file": "SessionScreen", "title": "A saved check", "app": "history-check-accepted", "sources": ["ui/history/SessionScreen.kt", "ui/history/SessionViewModel.kt", "ui/history/SavedSuggestions.kt", "ui/history/Rebuild.kt", "ui/history/RecentSection.kt", "ui/tonecheck/SavedLanding.kt", "ui/card/ChangeRecord.kt", "ui/card/Explanation.kt", "ui/card/MeaningLands.kt", "ui/time/MessageTimeLine.kt"]},
     {"file": "SessionChat", "title": "From a conversation"},
     {"file": "SessionFix", "title": "A change open"},
     {"file": "SessionMeaning", "title": "Its meaning open"},
@@ -55,7 +55,7 @@
     {"file": "SessionLoading", "title": "Loading"},
     {"file": "SessionLoadFailed", "title": "Couldn't load"}]},
   {"row": "Phrasebook", "boards": [
-    {"file": "PhrasebookScreen", "title": "Phrasebook", "sources": ["ui/phrasebook/PhrasebookScreen.kt", "ui/phrasebook/PhrasebookViewModel.kt", "ui/progress/ProgressKit.kt"]},
+    {"file": "PhrasebookScreen", "title": "Phrasebook", "app": "phrasebook-list", "sources": ["ui/phrasebook/PhrasebookScreen.kt", "ui/phrasebook/PhrasebookViewModel.kt", "ui/progress/ProgressKit.kt"]},
     {"file": "PhrasebookOpen", "title": "A phrase open"},
     {"file": "PhrasebookAdding", "title": "Adding a phrase"},
     {"file": "PhrasebookNoMatch", "title": "Nothing found"},

@@ -3,6 +3,8 @@
 /* ---- SessionRow and SwipeToDelete (ui/history/RecentSection.kt) ---- */
 .swipe { position: relative; width: 100%; }
 .swipe__behind { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; padding: 0 20px; background: var(--error); color: var(--on-error); }
+/* Only while a row is pulled aside, or its red shows at the row's edges when the canvas is zoomed out. */
+.swipe:not(:has(> .swipe__row[style*="transform"])) > .swipe__behind { visibility: hidden; }
 .swipe__row { position: relative; width: 100%; background: var(--card); touch-action: pan-y; user-select: none; }
 .history-card .card-segment { overflow: hidden; }
 .session-row { width: 100%; padding: 12px 0; display: flex; flex-direction: column; align-items: flex-start; }

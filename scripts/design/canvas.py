@@ -25,9 +25,33 @@ CANVAS = ROOT / "design/canvas"
 STAGE = ROOT / "design/.runtime/publish"
 RECORDS = ROOT / "design/canvases"
 SOURCES = Path("app/src/main/java/com/evanaronson/linguize")
+SHOTS = ROOT / "app/build/screens"
 PER_PUBLISH = 250
 BINARY = {".woff2", ".webp"}
 TOKENS = "ds/linguize/tokens.json"
+PICTURE = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{title}</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{{margin:0}}
+</style>
+</helmet>
+<img src="/_blob/{id}" alt="{title}" width="{width}" height="{height}" style="display:block">
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":{width},"height":{height}}}}}'>
+// The real screen, drawn by {shot} in app/src/test/…/design. Not a design to edit: canvas.py makes this from the app.
+class Component extends DCLogic {{}}
+</script>
+</body>
+</html>
+"""
 PAGES = [("app", "The app"), ("card", "Check card"), ("chat", "Chat"), ("history", "Notes and history"), ("progress", "Progress"),
          ("conjugations", "Conjugations and patterns"), ("settings", "Settings"), ("parts", "Shared parts")]
 # The owner's Linguize design system. The tokens sent are the app's own (generated/tokens.json), not a copy of its.
@@ -43,24 +67,42 @@ def size(name):
     return int(match.group(1)), int(match.group(2))
 
 
-def canvas_index(created_at):
-    boards, order, notes, pages = {}, [], {}, []
+def areas():
+    """Each page's rows of boards: (area, title, rows)."""
     for area, title in PAGES:
         path = ROOT / f"design/boards/{area}.json"
-        if not path.exists():
-            continue
+        if path.exists():
+            yield area, title, json.loads(path.read_text())
+
+
+def shots():
+    """The app's own pictures shown beside the prototypes: {board: picture}. A board names one as "app"."""
+    return {board["file"]: board["app"] for _, _, rows in areas() for row in rows for board in row["boards"] if "app" in board}
+
+
+def png_size(content):
+    """In dp: ScreenShots draws three pixels for each."""
+    return tuple(int.from_bytes(content[at:at + 4], "big") // 3 for at in (16, 20))
+
+
+def canvas_index(record):
+    created_at = record["createdAt"]
+    boards, order, notes, pages = {}, [], {}, []
+    for area, title, rows in areas():
         pages.append({"id": area, "name": title})
         y = 0
-        for at, row in enumerate(json.loads(path.read_text())):
+        for at, row in enumerate(rows):
             x, tallest, y = 0, 0, y + TITLE
             for board in row["boards"]:
-                width, height = size(board["file"])
-                boards[f"{board['file']}.dc.html"] = {
-                    "x": x, "y": y, "w": max(40, width), "h": max(40, height), "title": board["title"], "page": area,
-                    "is_interactive": True}
-                order.append(f"{board['file']}.dc.html")
-                x += max(width, 240) + GAP
-                tallest = max(tallest, height)
+                shown = [(board["file"], board["title"], size(board["file"]))]
+                if picture := record["assets"].get(shot_path(board.get("app"))):
+                    shown.append((f"App-{board['file']}", "In the app", picture["size"]))
+                for file, name, (width, height) in shown:
+                    boards[f"{file}.dc.html"] = {
+                        "x": x, "y": y, "w": max(40, width), "h": max(40, height), "title": name, "page": area, "is_interactive": True}
+                    order.append(f"{file}.dc.html")
+                    x += max(width, 240) + GAP
+                    tallest = max(tallest, height)
             notes[f"{area}-{at}"] = {"x": 0, "y": y - TITLE + 10, "text": row["row"], "kind": "title1", "maxW": max(x - GAP, 900), "page": area}
             y += tallest + ROW_GAP
     return {"v": 3, "createdOnFiles": {"v": 1, "at": created_at}, "title": "Linguize app prototype",
@@ -68,13 +110,19 @@ def canvas_index(created_at):
             "designSystems": [{"title": "Linguize", "namespace": "linguize", "artifact": DESIGN_SYSTEM, "version": None, "copiedAt": created_at}]}
 
 
+def shot_path(picture):
+    return f"app/{picture}-light.png"
+
+
 def digest(content):
     return hashlib.sha256(content).hexdigest()
 
 
 def assets():
-    """The files a canvas takes only as uploads, by path."""
-    return {str(path.relative_to(CANVAS)): path for path in sorted(CANVAS.rglob("*")) if path.suffix in BINARY}
+    """The files a canvas takes only as uploads, by path: fonts, flags, and the app's pictures if they have been drawn here."""
+    files = {str(path.relative_to(CANVAS)): path for path in sorted(CANVAS.rglob("*")) if path.suffix in BINARY}
+    drawn = {shot_path(shot): SHOTS / f"{shot}-light.png" for shot in shots().values()}
+    return files | {path: file for path, file in drawn.items() if file.exists()}
 
 
 def with_uploads(text, uploads):
@@ -96,7 +144,11 @@ def canvas_files(record):
             content = with_uploads(content.decode(), record["assets"]).encode()
         # The tokens go where the canvas's colour and text menus look for them.
         files[TOKENS if name == "generated/tokens.json" else name] = content
-    files["canvas.json"] = (json.dumps(canvas_index(record["createdAt"]), indent=1, ensure_ascii=False) + "\n").encode()
+    for board, shot in shots().items():
+        if picture := record["assets"].get(shot_path(shot)):
+            width, height = picture["size"]
+            files[f"App-{board}.dc.html"] = PICTURE.format(title=shot, id=picture["id"], shot=shot, width=width, height=height).encode()
+    files["canvas.json"] = (json.dumps(canvas_index(record), indent=1, ensure_ascii=False) + "\n").encode()
     return files
 
 
@@ -115,7 +167,7 @@ def prepare(name):
     record = load(name)
     for path, file in assets().items():
         if record["assets"].get(path, {}).get("sha256") != digest(file.read_bytes()):
-            print(f"Upload design/canvas/{path}, then: scripts/design/canvas.py uploaded {name} {path} ID")
+            print(f"Upload {file.relative_to(ROOT)}, then: scripts/design/canvas.py uploaded {name} {path} ID")
     files = canvas_files(record)
     shutil.rmtree(STAGE, ignore_errors=True)
     for path, content in files.items():
@@ -151,7 +203,7 @@ def pull(name, folder):
     mine = canvas_files(record)
     for path in sorted(folder.rglob("*")):
         name_there = str(path.relative_to(folder))
-        if not path.is_file() or name_there.startswith("ds/"):
+        if not path.is_file() or name_there.startswith(("ds/", "App-")):
             continue
         theirs = path.read_bytes()
         if digest(theirs) in (record["files"].get(name_there), digest(mine.get(name_there, b""))):
@@ -190,7 +242,8 @@ def affected(name):
 
 def uploaded(name, path, upload):
     record = load(name)
-    record["assets"][path] = {"id": upload, "sha256": digest((CANVAS / path).read_bytes())}
+    content = assets()[path].read_bytes()
+    record["assets"][path] = {"id": upload, "sha256": digest(content)} | ({"size": png_size(content)} if path.startswith("app/") else {})
     save(name, record)
 
 

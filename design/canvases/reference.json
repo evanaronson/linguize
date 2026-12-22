@@ -40,7 +40,7 @@
   "CardClarification.dc.html": "59d0062943bdeb894e27d4a6cca7b3353216257e3f77d8be9cd67a7778f80b3d",
   "CardClarify.dc.html": "6874c424bfd3ce880ff1b0e98dd928ab1116fd16b71a8b5632a3998f8209f4ae",
   "CardClean.dc.html": "c31be39c40607266a36089db97db55f9a9af6a54f4fe60937f4d22331d655ba1",
-  "CardClipboard.dc.html": "2a3ee187fc7f42a071d0f65a2f33e33ec8a620f36007b91055aca225fd478203",
+  "CardClipboard.dc.html": "c62fa58148eb950ab874a7dfc85cf250b11f7ee1ca0d767decb48663471e00b8",
   "CardClipboardMessages.dc.html": "469557e374fa568f12f82820150bffac5fd5a508603a74d416c0613d3839db9a",
   "CardErrors.dc.html": "65d8ec4c14198f67a56bad85015df75b1a5ebb12bbb7dfd8fcadececef0c03fe",
   "CardExplanation.dc.html": "b927475e789d5109e8d5bfe985cea717ba15d4d0c0e337361390c273d2e68baa",
@@ -200,7 +200,7 @@
   "PatternsNoneRecurring.dc.html": "7fadedeab6c503c238251a19e9353474c608257b18ad4c3362c9a754c755e130",
   "PatternsScreen.dc.html": "b4595f20d0929f3cff7e8d620560ce1cbdb58bdd7adc9ceb9a37cf1df7fd5e24",
   "PatternsSpanish.dc.html": "67be9dbc0c124ef21a31d26ace4d04a088bd7a19dad557049bf7fbe164b9c407",
-  "PhoneHome.dc.html": "9362e7b17f62f4bfd4a62456a9a7d566bf6c72d1bb6c065f8eb1f36f58171dc2",
+  "PhoneHome.dc.html": "2f8f156397123ea9288a444af965184394a4c45b8b1f6ea20a7e994cac1fc866",
   "PhoneHomeShortcuts.dc.html": "ba08d2be65f07e922b4de5a73b73e421e6177ad937a45e7f7a12caf2403129f8",
   "PhoneIcon.dc.html": "4ebe8cfd72ae30e1870949deb18aa0a0a1169af569f1611e2df3a6fed62f8de2",
   "PhoneMessages.dc.html": "cff5455d29bd2c4a1edb7d9ad1413d845dd900f6b7dada85f992bb8668e37226",
@@ -352,5 +352,5 @@
  },
  "url": "https://claude.ai/artifact/KEBVSZQUDfd8bD3VZu1MzP",
  "createdAt": "2026-12-22T18:14:44Z",
- "commit": "ee8aadbb808ce9b88710080afe755176a65111f6"
+ "commit": "75c99ea38c3a9a4436d952947be78b79de50de14"
 }

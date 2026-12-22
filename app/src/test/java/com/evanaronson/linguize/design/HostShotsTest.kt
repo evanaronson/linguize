@@ -71,7 +71,7 @@ class HostShotsTest {
             WindowRecomposerPolicy.withFactory({ recomposer }) {
                 val (window, close) = open()
                 play(window)
-                val pixels = StateShots.pixels(window)
+                val pixels = ScreenShots.pixels(window)
                 // The window is see-through where the app under it shows.
                 val picture = Bitmap.createBitmap(pixels.width, pixels.height, Bitmap.Config.ARGB_8888)
                 Canvas(picture).apply { drawColor(if (theme == "dark") Color.BLACK else Color.WHITE); drawBitmap(pixels, 0f, 0f, null) }

@@ -70,7 +70,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Whole chat screens on the real view models and database, with a fake provider and a fixed clock. See [StateShots]. */
+/** Whole chat screens on the real view models and database, with a fake provider and a fixed clock. See [ScreenShots]. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = App::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -179,7 +179,7 @@ class ChatScreenShotsTest {
     private fun thread(name: String, windows: Int = 0, hint: Boolean = false, frames: Int = 40, id: () -> String = { ChatSamples.ID },
         after: (OwnComposition) -> Unit = {}, create: () -> Chat = { Chat(ChatSamples.messages) }) {
         ChatPreferences(context).translateHintSeen = !hint
-        StateShots.draw(name, windows = windows, frames = frames, after = after) { Screen(create) { ChatThreadScreen(id(), null, {}, {}, {}) } }
+        ScreenShots.draw(name, windows = windows, frames = frames, after = after) { Screen(create) { ChatThreadScreen(id(), null, {}, {}, {}) } }
     }
 
     private fun OwnComposition.write(text: String = QUESTION) {
@@ -247,7 +247,7 @@ class ChatScreenShotsTest {
 
     @Test fun draft() = thread("chat-thread-draft", after = { it.write("Em sembla molt bé, quedem a les cinc") })
 
-    @Test fun checking() = thread("chat-thread-checking", after = { it.write(); it.press(R.string.lab_chat_send_checked) }) {
+    @Test fun checking() = thread("chat-thread-checking", frames = 80, after = { it.write(); it.press(R.string.lab_chat_send_checked) }) {
         Chat(ChatSamples.messages.take(3), check = { awaitCancellation() })
     }
 
@@ -275,7 +275,7 @@ class ChatScreenShotsTest {
         it.await("the reply") { now.chat.send == SendState.Composing && !now.chat.replying }
     }) { Chat(ChatSamples.messages.take(3)) }
 
-    @Test fun savingAMessage() = thread("chat-thread-saving", after = { it.review(); now.storage.held = true; it.press(R.string.lab_chat_send_as_written) }) {
+    @Test fun savingAMessage() = thread("chat-thread-saving", frames = 80, after = { it.review(); now.storage.held = true; it.press(R.string.lab_chat_send_as_written) }) {
         Chat(ChatSamples.messages.take(3))
     }
 
@@ -286,12 +286,12 @@ class ChatScreenShotsTest {
     // Making a conversation, and storage that fails.
 
     /** A new conversation as the list starts one: made first, then opened. */
-    private fun starting(name: String, prepare: (Chat) -> Unit) {
+    private fun starting(name: String, frames: Int = 40, prepare: (Chat) -> Unit) {
         var id = ""
-        thread(name, id = { id }) { Chat(null).also { prepare(it); id = it.chat.newConversation("My kid's teacher", "ca") } }
+        thread(name, frames = frames, id = { id }) { Chat(null).also { prepare(it); id = it.chat.newConversation("My kid's teacher", "ca") } }
     }
 
-    @Test fun making() = starting("chat-thread-making") { it.storage.held = true }
+    @Test fun making() = starting("chat-thread-making", frames = 80) { it.storage.held = true }
 
     @Test fun notMade() = starting("chat-thread-not-made") { it.fail("conversations") }
 
@@ -303,7 +303,7 @@ class ChatScreenShotsTest {
 
     private fun list(name: String, after: (OwnComposition) -> Unit = {}, create: () -> Chat = { Chat(ChatSamples.messages) }) {
         ChatPreferences(context).translateHintSeen = true
-        StateShots.draw(name, after = after) { Screen(create) { ChatListScreen(null, {}, {}) } }
+        ScreenShots.draw(name, after = after) { Screen(create) { ChatListScreen(null, {}, {}) } }
     }
 
     @Test fun conversations() = list("chat-tab")

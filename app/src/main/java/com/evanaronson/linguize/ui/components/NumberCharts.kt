@@ -1,10 +1,13 @@
 package com.evanaronson.linguize.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
@@ -16,6 +19,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -41,13 +45,18 @@ data class DayCount(val day: LocalDate, val count: Int)
 @Immutable
 data class StepLine(val color: Color, val points: List<DayCount>)
 
-/** Numbers and, under them, how they have changed: a [chart] with its first and last dates. */
+/** Numbers and, under them, how they have changed: a [chart] with its first and last dates, and a [legend] if it has more than one thing in it. */
 @Composable
-fun NumberChart(stats: List<Stat>, from: String, to: String, chart: @Composable () -> Unit) {
+fun NumberChart(stats: List<Stat>, from: String, to: String, legend: List<Pair<Color, String>> = emptyList(), chart: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         if (stats.isNotEmpty()) Stats(stats, Modifier.padding(bottom = 16.dp))
         chart()
         ChartAxis(from, to)
+        if (legend.size > 1) {
+            FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                legend.forEach { (color, name) -> ChartLegend(color, name) }
+            }
+        }
     }
 }
 

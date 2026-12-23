@@ -46,6 +46,7 @@ import com.evanaronson.linguize.ui.time.duration
 import com.evanaronson.linguize.ui.time.timeSpent
 import com.evanaronson.linguize.ui.time.timeToType
 import com.evanaronson.linguize.ui.words.WordsViewModel
+import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
@@ -154,7 +155,7 @@ fun ProgressScreen(
                         Stats(weekStats(code, report, byLanguage[code], conjugationsState.reports[code]))
                     }
                     TimePerDay(report) { onOpen(ProgressView.Time, code) }
-                    TotalWords(listOfNotNull(byLanguage[code]), ::option)
+                    TotalWords(listOfNotNull(byLanguage[code]), report.today, ::option)
                     SectionHeader(stringResource(R.string.lab_reliance_title))
                     OpenCard({ onOpen(ProgressView.Translations, code) }, stringResource(R.string.lab_reliance_open)) {
                         Stats(listOf(Stat(repliesTranslated(relianceState?.report(code)), stringResource(R.string.progress_replies_all_time))))
@@ -163,7 +164,7 @@ fun ProgressScreen(
                 is ProgressContent.All -> {
                     ScopeHeading(stringResource(R.string.progress_all_languages), first = true)
                     TimePerDay(overview.all) { onOpen(ProgressView.Time, null) }
-                    TotalWords(content.languages.mapNotNull(byLanguage::get), ::option)
+                    TotalWords(content.languages.mapNotNull(byLanguage::get), overview.all.today, ::option)
                     content.languages.forEach { code ->
                         val name = scopeLanguageName(code)
                         ScopeHeading(name, option(code))
@@ -206,7 +207,7 @@ private fun TimePerDay(report: TimeReport, onOpen: () -> Unit) {
 
 /** How the words of each language grew. Nothing until one is used right. */
 @Composable
-private fun TotalWords(languages: List<LanguageWords>, option: (String) -> LanguageOption) {
+private fun TotalWords(languages: List<LanguageWords>, today: LocalDate, option: (String) -> LanguageOption) {
     val lines = remember(languages) {
         languages.mapNotNull { words ->
             val growth = WordList.growth(words.rows(words.usualLevel), null).map { DayCount(it.day, it.words) }
@@ -215,7 +216,7 @@ private fun TotalWords(languages: List<LanguageWords>, option: (String) -> Langu
     }
     if (lines.isEmpty()) return
     SectionHeader(stringResource(R.string.progress_total_words))
-    SectionCard(contentPadding = CardTextPadding) { WordLines(lines.map { (code, growth) -> LanguageGrowth(option(code), growth) }) }
+    SectionCard(contentPadding = CardTextPadding) { WordLines(lines.map { (code, growth) -> LanguageGrowth(option(code), growth) }, today) }
 }
 
 /** "42%", or "3 of 8" while a percentage would say more than there is, or Not yet. */

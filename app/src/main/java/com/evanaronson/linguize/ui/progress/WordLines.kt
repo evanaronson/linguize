@@ -49,7 +49,7 @@ class LanguageGrowth(val option: LanguageOption, val points: List<DayCount>) {
 
 /** How the words of each language grew, on one scale. A line ends in its flag and how many words that is. */
 @Composable
-fun WordLines(languages: List<LanguageGrowth>, today: LocalDate = LocalDate.now()) {
+fun WordLines(languages: List<LanguageGrowth>, today: LocalDate) {
     val lines = languages.filter { it.points.isNotEmpty() }.ifEmpty { return }
     val height = Sizes.weeklyChartHeight
     val ends = endsOf(lines.map { it.words }, height)

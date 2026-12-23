@@ -10,6 +10,7 @@ import com.evanaronson.linguize.PatternsLab
 import com.evanaronson.linguize.PatternsSnapshot
 import com.evanaronson.linguize.llm.CheckFailure
 import com.evanaronson.linguize.llm.Provider
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -20,7 +21,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.io.IOException
 
 /** Why an explanation request failed, as the card shows it. */
 data class ExplainFailure(val reason: CheckFailure.Reason, val message: CheckFailure.Message?)
@@ -38,6 +38,8 @@ data class PatternsState(
     val explainFailure: ExplainFailure? = null,
     /** Lab, Progress IA: the language the report is for, which the page names; null is every language. */
     val language: String? = null,
+    /** When the snapshot was read. */
+    val now: Long = 0,
 )
 
 /**
@@ -127,6 +129,7 @@ class PatternsViewModel internal constructor(
                 loading = false,
                 failed = snapshot == null,
                 snapshot = snapshot ?: it.snapshot,
+                now = if (snapshot != null) lab.now() else it.now,
                 canExplain = canExplain,
                 provider = provider,
             )

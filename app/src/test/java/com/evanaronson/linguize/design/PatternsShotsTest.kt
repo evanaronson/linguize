@@ -2,7 +2,9 @@ package com.evanaronson.linguize.design
 
 import android.app.Application
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import com.evanaronson.linguize.R
 import com.evanaronson.linguize.history.HistoryEvidenceResult
 import com.evanaronson.linguize.history.HistoryStore
 import com.evanaronson.linguize.history.SessionDetail
@@ -107,9 +109,15 @@ class PatternsShotsTest {
 
     @Test fun recurring() = page("patterns-ask", 1900)
 
+    @Test fun moreStats() = page("patterns-more-stats", 1900) { compose.press(R.string.progress_more_stats) }
+
+    /** Enough written over the last months for a rate, and for a change. */
+    @Test fun fixesOverTime() = page("patterns-fixes", 1900, checks = List(24) {
+        check("a$it", 20_250 + it * 3, *Array(if (it < 12) 2 else 1) { fix("esta", "está") }, text = "Hoy esta lloviendo mucho y no quiero salir de casa $it")
+    })
+
     @Test fun everyLanguage() = page("patterns-all-languages", 1900, language = null)
 
-    /** Accents alone: a fact about the text, so no note that groups are inferred. */
     @Test fun nothingInferred() = page("patterns-exact-only", 1200, checks = List(3) { check("a$it", 20_300 + it, fix("esta", "está")) })
 
     @Test fun noKey() = page("patterns-no-key", 1900, key = null)

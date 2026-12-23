@@ -17,6 +17,7 @@ import com.evanaronson.linguize.ui.components.NumberChart
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.Stat
 import com.evanaronson.linguize.ui.components.WeekDots
+import com.evanaronson.linguize.ui.components.dayLabel
 import java.time.LocalDate
 
 /**

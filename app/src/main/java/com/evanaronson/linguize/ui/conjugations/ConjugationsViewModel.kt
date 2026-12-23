@@ -10,6 +10,7 @@ import com.evanaronson.linguize.core.conjugations.ConjugationMap
 import com.evanaronson.linguize.core.conjugations.ConjugationReport
 import com.evanaronson.linguize.core.corpus.Utterance
 import com.evanaronson.linguize.core.morphology.Morphology
+import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +23,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.ZoneId
 
 /** The languages the grid covers, in the order of the switch. */
 val CONJUGATION_LANGUAGES = listOf("es", "ca")

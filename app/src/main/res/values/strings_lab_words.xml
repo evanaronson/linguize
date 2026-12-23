@@ -94,14 +94,14 @@
     <string name="lab_words_detail_ambiguous">Ambiguous forms</string>
     <string name="lab_words_pos_noun">noun</string>
     <string name="lab_words_pos_verb">verb</string>
-    <string name="lab_words_pos_adjective">adj</string>
-    <string name="lab_words_pos_adverb">adv</string>
-    <string name="lab_words_pos_pronoun">pron</string>
-    <string name="lab_words_pos_determiner">det</string>
-    <string name="lab_words_pos_article">art</string>
-    <string name="lab_words_pos_preposition">prep</string>
-    <string name="lab_words_pos_conjunction">conj</string>
-    <string name="lab_words_pos_numeral">num</string>
-    <string name="lab_words_pos_interjection">interj</string>
+    <string name="lab_words_pos_adjective">adjective</string>
+    <string name="lab_words_pos_adverb">adverb</string>
+    <string name="lab_words_pos_pronoun">pronoun</string>
+    <string name="lab_words_pos_determiner">determiner</string>
+    <string name="lab_words_pos_article">article</string>
+    <string name="lab_words_pos_preposition">preposition</string>
+    <string name="lab_words_pos_conjunction">conjunction</string>
+    <string name="lab_words_pos_numeral">number</string>
+    <string name="lab_words_pos_interjection">interjection</string>
     <string name="lab_words_pos_other">other</string>
 </resources>

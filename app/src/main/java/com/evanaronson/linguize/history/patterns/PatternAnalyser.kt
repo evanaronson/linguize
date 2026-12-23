@@ -1,10 +1,13 @@
 package com.evanaronson.linguize.history.patterns
 
+import androidx.compose.ui.semantics.getOrNull
 import com.evanaronson.linguize.core.EditKind
 import com.evanaronson.linguize.core.SuggestionAssessment
+import com.evanaronson.linguize.core.time.TimeRecord
 import com.evanaronson.linguize.history.Decision
 import com.evanaronson.linguize.history.SessionDetail
 import java.security.MessageDigest
+import kotlin.math.roundToInt
 
 /*
  * "Your patterns": learning derived from History, kept apart from it.
@@ -74,6 +77,43 @@ data class Pattern(
 /** Which recorded rows one counted check contributed. */
 data class PatternSource(val sessionId: String, val attempt: Int, val suggestionIds: List<String>)
 
+/** One counted check: how much was written, and how many fixes Linguize suggested for it, accepted or not. */
+data class CheckedText(val at: Long, val words: Int, val fixes: Int)
+
+/**
+ * Fixes per 100 words in equal spans of [PERIOD_MS], oldest first, the last ending now. Null where too little was
+ * written for one to mean anything.
+ */
+data class FixRate(val rates: List<Int?>, val start: Long) {
+    val now: Int? get() = rates.last()
+
+    /** The first span with a rate that isn't the last, to compare the last with. */
+    private val first: Int? get() = rates.dropLast(1).indexOfFirst { it != null }.takeIf { it >= 0 }
+
+    val before: Int? get() = first?.let { rates[it] }
+
+    val beforeAt: Long? get() = first?.let { start + it * PERIOD_MS }
+
+    companion object {
+        const val PERIODS = 6
+        const val PERIOD_MS = 28 * 86_400_000L
+        const val MIN_WORDS = 50
+
+        fun of(checks: List<CheckedText>, now: Long): FixRate {
+            val start = now - PERIODS * PERIOD_MS
+            return FixRate(
+                List(PERIODS) { index ->
+                    val from = start + index * PERIOD_MS
+                    val inPeriod = checks.filter { it.at > from && it.at <= from + PERIOD_MS }
+                    val words = inPeriod.sumOf { it.words }
+                    if (words < MIN_WORDS) null else (inPeriod.sumOf { it.fixes } * 100.0 / words).roundToInt()
+                },
+                start,
+            )
+        }
+    }
+}
+
 /** Everything derived from one read of History. */
 data class PatternReport(
     val analyser: String,
@@ -95,6 +135,8 @@ data class PatternReport(
     val unpatterned: List<PatternExample>,
     /** Stable identity of the evidence and analyser: changes when either does. */
     val fingerprint: String,
+    /** Every counted check's length and fixes, for [FixRate]. */
+    val written: List<CheckedText> = emptyList(),
 ) {
     /** Checks that contributed at least one example. */
     val evidenceSessions: Set<String>
@@ -213,6 +255,14 @@ object PatternAnalyser {
             patterns = patterns,
             unpatterned = unpatterned,
             fingerprint = fingerprint(sources),
+            written = counted.map { (detail, decided) ->
+                CheckedText(
+                    detail.session.startedAt, TimeRecord.countWords(detail.session.text),
+                    detail.suggestions.count {
+                        it.kind == EditKind.Fix && it.decision != Decision.Superseded && (decided == null || it.attempt == decided)
+                    },
+                )
+            },
         )
     }
 

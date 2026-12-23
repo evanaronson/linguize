@@ -4,24 +4,14 @@ import android.app.Application
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.onClick
 import androidx.test.core.app.ApplicationProvider
-import com.evanaronson.linguize.core.corpus.Utterance
+import com.evanaronson.linguize.R
 import com.evanaronson.linguize.core.vocab.DeckEntry
 import com.evanaronson.linguize.core.vocab.DeckParse
 import com.evanaronson.linguize.core.vocab.Milestone
@@ -30,8 +20,11 @@ import com.evanaronson.linguize.core.words.WordLevel
 import com.evanaronson.linguize.core.words.WordSort
 import com.evanaronson.linguize.data.vocabgaps.VocabGapsStore
 import com.evanaronson.linguize.testing.OwnComposition
+import com.evanaronson.linguize.ui.components.LocalPageMenu
+import com.evanaronson.linguize.ui.components.PageMenuState
 import com.evanaronson.linguize.ui.components.ScreenColumn
 import com.evanaronson.linguize.ui.components.SectionCard
+import com.evanaronson.linguize.ui.words.DecksDialog
 import com.evanaronson.linguize.ui.words.DeleteDeckDialog
 import com.evanaronson.linguize.ui.words.ImportDialog
 import com.evanaronson.linguize.ui.words.ImportMessage
@@ -43,7 +36,6 @@ import com.evanaronson.linguize.ui.words.WordsScreen
 import com.evanaronson.linguize.ui.words.WordsState
 import com.evanaronson.linguize.ui.words.WordsStorageFailure
 import com.evanaronson.linguize.ui.words.WordsViewModel
-import com.evanaronson.linguize.ui.words.YourDecks
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
@@ -64,8 +56,7 @@ import org.robolectric.annotation.GraphicsMode
  * Words, a word's page, and the deck dialogs, in their states. See [ScreenShots].
  *
  * The chart of words over time runs to today, which nothing can set. So the sample writing is
- * dated after today: on one day, which draws no chart, or over several for the pictures of the
- * chart, where the only thing left that changes, today's date under it, is covered.
+ * dated after today, and the chart ends with the last of it.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
@@ -89,9 +80,16 @@ class WordsShotsTest {
     ) {
         lateinit var model: WordsViewModel
         ScreenShots.draw(name, height, windows = windows, after = { after(it, model) }) {
-            WordsScreen(remember { words().also { model = it } }, historyOn, language) { _, _, _ -> }
+            CompositionLocalProvider(LocalPageMenu provides menu) {
+                WordsScreen(remember { words().also { model = it } }, historyOn, language) { _, _, _ -> }
+            }
         }
     }
+
+    /** The menu of the bar, which these pictures don't have. */
+    private val menu = PageMenuState()
+
+    private fun choose(action: Int) = menu.actions.single { it.name == context.getString(action) }.onClick()
 
     /** A page over the short [DECK], so its end is in the picture. */
     private fun shortPage(name: String, height: Int = 2600, after: (OwnComposition, WordsViewModel) -> Unit) =
@@ -139,14 +137,14 @@ class WordsShotsTest {
         }) { models.words { if (broken) throw IOException("Unreadable") else spanish } }
     }
 
-    /** Written minutes ago, so new this month; the search leaves out the rows, which would say today's date. */
-    @Test fun newThisMonth() = page("words-new-this-month", after = { _, words -> words.search("xyz") }) {
-        models.words { Writing.spanish(System.currentTimeMillis(), step = 0) }
-    }
-
     @Test fun shortDeck() = shortPage("words-short-deck", 4200) { _, _ -> }
 
-    @Test fun used() = page("words-used", 2400, after = { _, words -> words.filter(WordFilter.Used) })
+    @Test fun all() = page("words-all", 2400, after = { _, words -> words.filter(WordFilter.All) })
+
+    @Test fun moreStats() = page("words-more-stats", 2600, after = { compose, _ -> compose.press(R.string.progress_more_stats) })
+
+    /** Without the first twenty only. */
+    @Test fun everyWord() = page("words-show-all", 3000, after = { compose, _ -> compose.pressStarting("Show all 1") })
 
     @Test fun notYet() = page("words-not-yet", 2000, after = { _, words -> words.filter(WordFilter.NotYet) })
 
@@ -168,36 +166,17 @@ class WordsShotsTest {
 
     @Test fun byName() = page("words-sort-az", 1700, after = { _, words -> words.sortBy(WordSort.Alphabetical) })
 
-    private fun menu(name: String, control: String) = page(name, windows = 1, after = { compose, _ -> compose.pressStarting(control) })
+    private fun open(name: String, control: String) = page(name, windows = 1, after = { compose, _ -> compose.pressStarting(control) })
 
-    @Test fun showMenu() = menu("words-menu-show", "Show: ")
+    @Test fun showMenu() = open("words-menu-show", "Show: ")
 
-    @Test fun sortMenu() = menu("words-menu-sort", "Sort: ")
-
-    @Test fun levelMenu() = menu("words-menu-count-by", "Count by: ")
+    @Test fun sortMenu() = open("words-menu-sort", "Sort: ")
 
     // The chart.
 
-    @Test fun chart() = charted("words-chart") { models.words { Writing.spanish(Writing.LATER) } }
+    @Test fun chart() = page("words-chart", after = { compose, _ -> compose.press(R.string.progress_more_stats) }) { models.words { Writing.spanish(Writing.LATER) } }
 
-    @Test fun chartWithoutADeck() = charted("words-chart-no-deck") { models.words(decks = false) { Writing.spanish(Writing.LATER) } }
-
-    private fun charted(name: String, words: () -> WordsViewModel) {
-        var today by mutableStateOf<Rect?>(null)
-        ScreenShots.draw(name, 1500, after = { compose ->
-            val chart = compose.nodes().single { node ->
-                node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it.startsWith("Words you've used grew from ") }
-            }
-            today = chart.boundsInRoot
-        }) {
-            WordsScreen(remember { today = null; words() }, true, "es") { _, _, _ -> }
-            today?.let { chart ->
-                // The label under the chart's right-hand end.
-                Box(Modifier.offset((chart.right / 3).dp - 100.dp, (chart.bottom / 3).dp + 4.dp).size(100.dp, 18.dp)
-                    .background(MaterialTheme.colorScheme.outline))
-            }
-        }
-    }
+    @Test fun chartWithoutADeck() = page("words-chart-no-deck") { models.words(decks = false) { Writing.spanish(Writing.LATER) } }
 
     // Decks.
 
@@ -205,18 +184,6 @@ class WordsShotsTest {
         import("Travel phrases", "es", listOf(DeckEntry(1, "mercado", "n"), DeckEntry(2, "playa", "n"), DeckEntry(3, "maleta", "n")), now = Writing.START)
         import("Mots de cuina", "ca", listOf(DeckEntry(1, "forn", "n")), now = Writing.START)
     }
-
-    /** Few rows, so the imported decks further down are in the picture. */
-    private fun decksPage(name: String, height: Int = 2600, windows: Int = 0, after: (OwnComposition, WordsViewModel) -> Unit = { _, _ -> }) =
-        page(name, height, windows = windows, after = { compose, words ->
-            words.filter(WordFilter.Tried)
-            compose.settle()
-            after(compose, words)
-        }) { models.words(store = imported()) { spanish } }
-
-    @Test fun importedDecks() = decksPage("words-imported-decks")
-
-    @Test fun deckMenu() = decksPage("words-menu-deck", 1500, windows = 1) { compose, _ -> compose.pressStarting("Deck: ") }
 
     @Test fun importedDeckChosen() = page("words-imported-chosen", 1700, after = { _, words ->
         words.selectDeck(words.state.value.decks.last().id)
@@ -254,14 +221,6 @@ class WordsShotsTest {
         }
     }
 
-    @Test fun importResults() = ScreenShots.draw("words-import-results", 1800) {
-        ScreenColumn {
-            for (message in listOf(ImportMessage.Imported(1), ImportMessage.Imported(1_250), ImportMessage.Failed(DeckParse.Reason.Empty),
-                ImportMessage.Failed(DeckParse.Reason.NoWords), ImportMessage.Unreadable, ImportMessage.TooLarge, ImportMessage.SaveFailed,
-            )) YourDecks(WordsState(importMessage = message), {}, {})
-        }
-    }
-
     @Test fun milestones() = ScreenShots.draw("words-milestones") {
         ScreenColumn {
             SectionCard {
@@ -285,11 +244,31 @@ class WordsShotsTest {
 
     @Test fun importingAFileFailed() = importDialog("words-import-failed", failed = true)
 
-    @Test fun deletingADeck() = dialog("words-delete-deck", { compose ->
-        opened.filter(WordFilter.Tried)
+    private fun onPage(name: String, words: () -> WordsViewModel, open: (OwnComposition) -> Unit) = dialog(name, open) {
+        CompositionLocalProvider(LocalPageMenu provides menu) { WordsScreen(remember { words().also { opened = it } }, true, "es") { _, _, _ -> } }
+    }
+
+    @Test fun decks() = onPage("words-decks", { models.words(store = imported()) { spanish } }) { choose(R.string.progress_decks) }
+
+    @Test fun decksOnlyTheBundled() = onPage("words-decks-bundled", { models.words { spanish } }) { choose(R.string.progress_decks) }
+
+    @Test fun countBy() = onPage("words-count-by", { models.words { spanish } }) { choose(R.string.lab_words_levels) }
+
+    @Test fun howItsCounted() = onPage("words-how", { models.words { spanish } }) { choose(R.string.lab_ia_progress_how) }
+
+    @Test fun decksAfterAnImport() = dialog("words-decks-imported") {
+        DecksDialog(WordsState(importMessage = ImportMessage.Imported(1_250)), {}, {}, {}, {})
+    }
+
+    @Test fun decksAfterAFailedImport() = dialog("words-decks-import-failed") {
+        DecksDialog(WordsState(importMessage = ImportMessage.Failed(DeckParse.Reason.NoWords)), {}, {}, {}, {})
+    }
+
+    @Test fun deletingADeck() = onPage("words-delete-deck", { models.words(store = imported()) { spanish } }) { compose ->
+        choose(R.string.progress_decks)
         compose.play()
         compose.press("Delete deck Travel phrases")
-    }, height = 2600) { WordsScreen(remember { models.words(store = imported()) { spanish }.also { opened = it } }, true, "es") { _, _, _ -> } }
+    }
 
     @Test fun deletingADeckAlone() = dialog("words-delete-deck-alone") { DeleteDeckDialog({}, {}) }
 
@@ -361,6 +340,9 @@ class WordsShotsTest {
     @Test fun manyContexts() = detail("word-many-contexts", "gracias", WordLevel.Forms, 3000) {
         models.words(decks = false) { List(35) { Writing.said("$it", "es", "Gracias por el mensaje $it.", Writing.START + it * Writing.DAY) } }
     }
+
+    /** The list of words used opens one by the writer's own key, in the deck or not. */
+    @Test fun usedWord() = detail("word-used", "w:casa/n", height = 1200) { models.words(deck = { DECK }) { Writing.spanish() } }
 
     @Test fun wordGone() = detail("word-gone", "maleta/n", height = ScreenShots.PHONE)
 

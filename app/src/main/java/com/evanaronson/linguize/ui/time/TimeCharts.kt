@@ -52,15 +52,14 @@ import com.evanaronson.linguize.ui.components.ChartLegend
 import com.evanaronson.linguize.ui.components.Meta
 import com.evanaronson.linguize.ui.components.Stat
 import com.evanaronson.linguize.ui.components.Stats
+import com.evanaronson.linguize.ui.components.dayLabel
 import com.evanaronson.linguize.ui.components.grouped
-import com.evanaronson.linguize.ui.components.shortDate
 import com.evanaronson.linguize.ui.components.uiLocale
 import com.evanaronson.linguize.ui.theme.Alphas
 import com.evanaronson.linguize.ui.theme.Linguize
 import com.evanaronson.linguize.ui.theme.Radii
 import com.evanaronson.linguize.ui.theme.Sizes
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import kotlin.math.ceil
@@ -227,7 +226,3 @@ internal fun TimeWeeks(weeks: List<WeekTime>) {
         ChartLegend(colors.reviewing, stringResource(R.string.progress_reviewing))
     }
 }
-
-@Composable
-internal fun dayLabel(day: LocalDate): String =
-    shortDate(day.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli(), locale = LocalResources.current.uiLocale)

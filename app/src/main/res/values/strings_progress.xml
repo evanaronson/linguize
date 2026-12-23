@@ -68,4 +68,107 @@
     <string name="progress_how_time_estimate_speed">Writing in other apps can\'t be timed, so it\'s estimated from your speed in the chat. Speed over time leaves estimates out, and has no point for a week with too few messages.</string>
     <string name="progress_how_time_typical">Typical means the middle one, so one slow message doesn\'t change it.</string>
     <string name="progress_how_time_limits">Only messages you sent or put back count, while History is on. Deleting one takes its time away.</string>
+
+    <!-- Words. -->
+    <string name="progress_decks">Decks</string>
+    <string name="progress_decks_about">The words yours are compared with.</string>
+    <string name="progress_level_words">Words</string>
+    <string name="progress_level_words_about">casa and casas count once</string>
+    <string name="progress_level_forms">Spellings</string>
+    <string name="progress_level_forms_about">casa and casas count as two</string>
+    <string name="progress_level_entries">Dictionary entries</string>
+    <string name="progress_level_entries_about">la the article and la the pronoun count once</string>
+    <string name="progress_of_common">Of the most common words</string>
+    <!-- %1$s: a deck's name. -->
+    <string name="progress_of_deck">Of the words in %1$s</string>
+    <string name="progress_of_top">Of the top %1$s</string>
+    <string name="progress_all_your_words">All your words</string>
+    <string name="progress_growth_description">Total unique words by day from %1$s: %2$s now</string>
+    <string name="progress_new_words_month">New words this month</string>
+    <string name="progress_written_month">Written this month</string>
+    <string name="progress_forms_once">Words, forms counted once</string>
+    <string name="progress_by_spelling">Matched by spelling</string>
+    <string name="progress_wrong_words">Words you get wrong</string>
+    <string name="progress_spoken_wrong">words you get wrong</string>
+    <string name="progress_times_wrong">Times wrong</string>
+    <string name="progress_unused_words">Common words you haven\'t used</string>
+    <string name="progress_unused_in_deck">Words in %1$s you haven\'t used</string>
+    <string name="progress_word_list">Word list</string>
+    <string name="progress_spoken_words">words</string>
+    <string name="progress_uses">Uses</string>
+    <string name="progress_sort_common">Most common</string>
+    <string name="progress_about_word">About this word</string>
+    <string name="progress_part_of_speech">Part of speech</string>
+    <string name="progress_meaning">Meaning</string>
+    <string name="progress_words">Words</string>
+    <string name="progress_how_words_yours">Only words you typed yourself count. Words Linguize suggested don\'t.</string>
+    <string name="progress_how_words_wrong">A word counts as wrong when Linguize suggests a fix for it, even if you don\'t accept the fix. A rewording doesn\'t count against you.</string>
+    <string name="progress_how_words_two">If a word could be two words, both count.</string>
+    <string name="progress_how_words_delete">Deleting a check takes its words away.</string>
+    <string name="progress_how_words_source">The most common words come from film subtitles, so they are everyday speech. Adapted from hermitdave/FrequencyWords and doozan/spanish_data, CC BY-SA 4.0.</string>
+    <!-- %1$s: a language. -->
+    <string name="progress_no_words">No %1$s words yet</string>
+
+    <!-- Conjugations. -->
+    <plurals name="progress_verbs">
+        <item quantity="one">Verb</item>
+        <item quantity="other">Verbs</item>
+    </plurals>
+    <string name="progress_new_forms_month">New forms this month</string>
+    <string name="progress_forms_by_month">Different forms used each month</string>
+    <string name="progress_forms_description">Verb forms used by the end of each month: %1$s</string>
+    <string name="progress_times_used">Times used</string>
+    <plurals name="progress_times_used_count">
+        <item quantity="one">Time used</item>
+        <item quantity="other">Times used</item>
+    </plurals>
+    <string name="progress_forms">Forms</string>
+    <string name="progress_spoken_verbs">verbs</string>
+    <string name="progress_how_conjugations_yours">Only verbs you typed yourself count. Forms Linguize flagged as wrong don\'t.</string>
+    <string name="progress_how_conjugations_compound">He comido and vaig menjar count once, as their own tense.</string>
+    <string name="progress_how_conjugations_two">A form that could be two things, like cante, counts half for each.</string>
+    <string name="progress_how_conjugations_misread">Linguize can misread a verb, most of all one it doesn\'t know.</string>
+    <string name="progress_how_conjugations_phone">This is worked out on your phone. Nothing is sent anywhere.</string>
+
+    <!-- Patterns. -->
+    <string name="progress_fixes">Fixes per 100 words</string>
+    <string name="progress_fixes_description">Fixes per 100 words, every 4 weeks from %1$s: %2$s</string>
+    <string name="progress_too_few_words">too few words</string>
+    <string name="progress_up">+%1$s</string>
+    <string name="progress_down">−%1$s</string>
+    <plurals name="progress_patterns">
+        <item quantity="one">Pattern</item>
+        <item quantity="other">Patterns</item>
+    </plurals>
+    <string name="progress_checks_counted">Checks counted</string>
+    <string name="progress_counted_since">Counted since</string>
+    <string name="progress_times">Times</string>
+    <string name="progress_other_fixes">Other fixes</string>
+    <!-- %1$s: "Less often". -->
+    <string name="progress_lately_row">%1$s lately</string>
+    <string name="progress_lately_unknown">Too early to tell</string>
+    <string name="progress_lately">Lately</string>
+    <string name="progress_lately_fewer">Less often</string>
+    <string name="progress_lately_more">More often</string>
+    <string name="progress_lately_same">The same</string>
+    <plurals name="progress_times_fixed">
+        <item quantity="one">Time fixed</item>
+        <item quantity="other">Times fixed</item>
+    </plurals>
+    <!-- %1$s: a service, %2$s: a date. -->
+    <string name="progress_explained_by">Written by %1$s on %2$s</string>
+    <string name="progress_how_patterns_fixes">Fixes per 100 words counts every fix Linguize suggested, even if you didn\'t accept it. Rewordings don\'t count.</string>
+    <string name="progress_how_patterns_twice">A pattern is the same kind of fix in 2 checks or more. Only fixes you accepted and put back count here.</string>
+    <string name="progress_how_patterns_guess">Linguize groups the fixes itself, so treat the groups as hints. Only checks you saved count, and different kinds of text can change the numbers too.</string>
+    <string name="progress_how_patterns_newest">Your %1$d newest checks count. A text checked again counts once.</string>
+    <string name="progress_how_patterns_delete">Deleting a check takes its fixes away, and any explanation that used it.</string>
+
+    <!-- Translations. -->
+    <string name="progress_replies">Replies translated</string>
+    <string name="progress_translated">Translated</string>
+    <string name="progress_how_translations_learning">Needing a translation is part of learning. A new topic or a new partner can raise it for a while.</string>
+    <string name="progress_how_translations_needed">A reply needed its translation if you looked at it for 2.5 seconds or more.</string>
+    <string name="progress_how_translations_once">Each reply you answered counts once. Replies from before Linguize measured this are left out.</string>
+    <string name="progress_how_translations_enough">A week needs 5 replies for a bar. A change needs 20 replies in the last 4 weeks and 20 in the 4 before.</string>
+    <string name="progress_how_translations_delete">Deleting a chat takes its replies away.</string>
 </resources>

@@ -3,12 +3,10 @@ package com.evanaronson.linguize.ui.conjugations
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -21,16 +19,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -49,18 +50,32 @@ import com.evanaronson.linguize.ui.components.CountedPageMenu
 import com.evanaronson.linguize.ui.components.EmptyCard
 import com.evanaronson.linguize.ui.components.EvidenceFailureNotice
 import com.evanaronson.linguize.ui.components.ListRow
+import com.evanaronson.linguize.ui.components.MoreStats
+import com.evanaronson.linguize.ui.components.MoreStatsCardPadding
+import com.evanaronson.linguize.ui.components.NumberChart
 import com.evanaronson.linguize.ui.components.PageLoading
-import com.evanaronson.linguize.ui.components.Quiet
 import com.evanaronson.linguize.ui.components.RowDivider
 import com.evanaronson.linguize.ui.components.ScreenColumn
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
-import com.evanaronson.linguize.ui.components.StatRow
+import com.evanaronson.linguize.ui.components.Stat
+import com.evanaronson.linguize.ui.components.StatGroup
+import com.evanaronson.linguize.ui.components.Stats
+import com.evanaronson.linguize.ui.components.TimeBars
+import com.evanaronson.linguize.ui.components.grouped
 import com.evanaronson.linguize.ui.components.uiLocale
 import com.evanaronson.linguize.ui.language.scopeLanguageName
+import com.evanaronson.linguize.ui.progress.languageColor
+import com.evanaronson.linguize.ui.theme.Alphas
 import com.evanaronson.linguize.ui.theme.Linguize
-import java.time.format.DateTimeFormatter
+import com.evanaronson.linguize.ui.theme.Radii
+import com.evanaronson.linguize.ui.theme.Strokes
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
 import java.time.format.TextStyle
+import java.time.temporal.TemporalAdjusters
 
 /** The tense column's share of a grid row; each person column is 1. */
 private const val LABEL_WEIGHT = 1.9f
@@ -70,9 +85,9 @@ private const val TRIED_SHOWN = 10
 private const val TREND_MONTHS = 6
 
 /**
- * Your conjugations: a summary and forms per month, then a grid of tenses and persons the
- * writer has used, counted from their own text; the verbs they use; and forms they tried that
- * a fix replaced.
+ * Conjugations: how many verb forms the writer has used, this week and in all, and how that grew. Then a grid of
+ * the tenses and persons they have used, counted from their own text, the verbs they use, and forms Linguize
+ * flagged as wrong.
  */
 @Composable
 fun ConjugationsScreen(
@@ -106,58 +121,74 @@ fun ConjugationsScreen(
                 onOpenVerb = { onOpenVerb(report.language, it) },
             )
         }
-        CountedPageMenu(listOf(stringResource(R.string.lab_conjugations_how_body)))
+        CountedPageMenu(
+            listOf(
+                stringResource(R.string.progress_how_conjugations_yours),
+                stringResource(R.string.progress_how_conjugations_compound),
+                stringResource(R.string.progress_how_conjugations_two),
+                stringResource(R.string.progress_how_conjugations_misread),
+                stringResource(R.string.progress_how_conjugations_phone),
+            ),
+        )
     }
-}
-
-/** The page's sections below its language, in order. */
-internal enum class ConjugationSection { Summary, Trend, Grid, Verbs, Tried }
-
-/**
- * Lab, Conjugations page: the summary, then the trend (a summary over time, as Words puts
- * its chart right under its totals), then the detail: the grid with its Other forms row, the
- * verbs, and what was tried. Sections with nothing to show are left out.
- */
-internal fun conjugationSections(report: ConjugationReport): List<ConjugationSection> = buildList {
-    add(ConjugationSection.Summary)
-    if (report.trend.isNotEmpty()) add(ConjugationSection.Trend)
-    add(ConjugationSection.Grid)
-    if (report.verbs.isNotEmpty()) add(ConjugationSection.Verbs)
-    if (report.tried.isNotEmpty()) add(ConjugationSection.Tried)
 }
 
 @Composable
 private fun Report(report: ConjugationReport, onOpenCell: (Cell) -> Unit, onOpenVerbs: () -> Unit, onOpenVerb: (String) -> Unit) {
-    conjugationSections(report).forEach { section ->
-        when (section) {
-            ConjugationSection.Summary -> Summary(report)
-            ConjugationSection.Trend -> Trend(report.trend.takeLast(TREND_MONTHS))
-            ConjugationSection.Grid -> {
-                SectionHeader(stringResource(R.string.lab_conjugations_grid))
-                SectionCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 12.dp)) {
-                    Grid(report, onOpenCell)
-                    Spacer(Modifier.height(12.dp))
-                    OtherForms(report, onOpenCell)
-                }
-                CardNote(stringResource(R.string.lab_conjugations_grid_note))
-            }
-            ConjugationSection.Verbs -> {
-                SectionHeader(stringResource(R.string.lab_conjugations_verbs))
-                VerbPreviewCard(VerbList.preview(VerbList.rows(report)), report.language, cell = null, onOpenVerb = onOpenVerb, onShowAll = onOpenVerbs)
-            }
-            ConjugationSection.Tried -> Tried(report)
-        }
+    Numbers(report)
+    SectionHeader(stringResource(R.string.lab_conjugations_grid))
+    SectionCard(contentPadding = GridPadding) {
+        Grid(report, onOpenCell)
+        Spacer(Modifier.height(12.dp))
+        OtherForms(report, onOpenCell)
     }
+    CardNote(stringResource(R.string.lab_conjugations_grid_note))
+    if (report.verbs.isNotEmpty()) {
+        SectionHeader(stringResource(R.string.lab_conjugations_verbs), stringResource(R.string.progress_times_used))
+        VerbPreviewCard(VerbList.preview(VerbList.rows(report)), report.language, cell = null, onOpenVerb = onOpenVerb, onShowAll = onOpenVerbs)
+    }
+    if (report.tried.isNotEmpty()) Tried(report)
 }
 
+private val CellHeight = 44.dp
+private val GridPadding = PaddingValues(12.dp)
+
+/** The forms used this week, then all of them, of those the language has, by the end of each month. */
 @Composable
-private fun Summary(report: ConjugationReport) {
+private fun Numbers(report: ConjugationReport) {
+    val zone = ZoneId.systemDefault()
+    val today = LocalDate.now(zone)
+    val monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+    val label = stringResource(R.string.progress_verb_forms)
+    SectionHeader(stringResource(R.string.progress_this_week))
     SectionCard(contentPadding = CardTextPadding) {
-        StatRow(
-            stringResource(R.string.lab_ia_progress_stat_of, report.usedGridCells, report.gridCells.size) to stringResource(R.string.lab_ia_progress_stat_forms),
-            report.verbs.size.toString() to stringResource(R.string.lab_ia_progress_stat_verbs),
+        Stats(listOf(Stat(report.gridCellsUsedSince(monday.atStartOfDay(zone).toInstant().toEpochMilli()).grouped(), label)))
+    }
+
+    val locale = LocalResources.current.uiLocale
+    val months = report.trend.takeLast(TREND_MONTHS)
+    fun name(point: MonthPoint) = point.month.month.getDisplayName(TextStyle.FULL_STANDALONE, locale)
+    var more by rememberSaveable { mutableStateOf(false) }
+    SectionHeader(stringResource(R.string.progress_all_time))
+    SectionCard(contentPadding = if (months.isEmpty()) CardTextPadding else MoreStatsCardPadding) {
+        val used = listOf(Stat(stringResource(R.string.progress_of, report.usedGridCells.grouped(), report.gridCells.size.grouped()), label))
+        if (months.size < 2) Stats(used) else NumberChart(used, name(months.first()), name(months.last())) {
+            val most = months.maxOf { it.cumulative }.coerceAtLeast(1)
+            TimeBars(
+                months.map { it.cumulative.toFloat() / most }, languageColor(report.language),
+                stringResource(R.string.progress_forms_description, months.map { "${name(it)} ${it.cumulative.grouped()}" }.joinToString(", ")),
+            )
+        }
+        if (months.isEmpty()) return@SectionCard
+        val fresh = if (months.last().month == YearMonth.from(today)) months.last().cumulative - (months.getOrNull(months.size - 2)?.cumulative ?: 0) else 0
+        MoreStats(
+            listOfNotNull(
+                Stat(report.verbs.size.grouped(), pluralStringResource(R.plurals.progress_verbs, report.verbs.size)),
+                if (months.size > 1) Stat(fresh.grouped(), stringResource(R.string.progress_new_forms_month)) else null,
+            ),
+            more, { more = it },
+            listOf(StatGroup(stringResource(R.string.progress_forms_by_month), months.map { Stat(it.cells.grouped(), name(it)) })),
         )
-        Quiet(stringResource(R.string.lab_conjugations_intro), Modifier.padding(top = 12.dp))
     }
 }
 
@@ -238,7 +269,7 @@ private fun Grid(report: ConjugationReport, onOpenCell: (Cell) -> Unit) {
                         GridCell(cell, stats, description, onOpenCell)
                     } else {
                         val none = stringResource(R.string.lab_conjugations_not_a_form)
-                        Box(Modifier.fillMaxWidth().height(44.dp).semantics { contentDescription = none })
+                        Box(Modifier.fillMaxWidth().height(CellHeight).semantics { contentDescription = none })
                     }
                 }
             }
@@ -249,17 +280,17 @@ private fun Grid(report: ConjugationReport, onOpenCell: (Cell) -> Unit) {
 @Composable
 private fun GridCell(cell: Cell, stats: CellStats?, description: String, onOpenCell: (Cell) -> Unit) {
     val locale = LocalResources.current.uiLocale
-    val shape = RoundedCornerShape(8.dp)
+    val shape = RoundedCornerShape(Radii.cell)
     val colors = MaterialTheme.colorScheme
     val base = Modifier
         .fillMaxWidth()
-        .heightIn(min = 44.dp)
+        .heightIn(min = CellHeight)
         .clip(shape)
         .clickable(onClickLabel = stringResource(R.string.lab_conjugations_cell_examples), role = Role.Button) { onOpenCell(cell) }
         .semantics { contentDescription = description }
     if (stats == null) {
         // Never used: an outlined, empty cell, so gaps stand out.
-        Box(base.border(1.dp, Linguize.colors.proof.copy(alpha = 0.45f), shape), contentAlignment = Alignment.Center) {}
+        Box(base.border(Strokes.hairline, Linguize.colors.proof.copy(alpha = Alphas.emptyCellOutline), shape), contentAlignment = Alignment.Center) {}
     } else {
         Box(base.background(colors.secondaryContainer), contentAlignment = Alignment.Center) {
             Text(
@@ -281,39 +312,6 @@ internal fun usesSummary(stats: CellStats?): String {
     val uses = pluralStringResource(R.plurals.lab_conjugations_uses, usesQuantity(stats.weight), formatUses(stats.weight, locale))
     val verbs = pluralStringResource(R.plurals.lab_conjugations_verb_count, stats.verbs.size, stats.verbs.size)
     return stringResource(R.string.lab_conjugations_cell_summary, uses, verbs)
-}
-
-@Composable
-private fun Trend(points: List<MonthPoint>) {
-    val locale = LocalResources.current.uiLocale
-    val most = points.maxOf { it.cells }.coerceAtLeast(1)
-    SectionHeader(stringResource(R.string.lab_conjugations_trend))
-    SectionCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 16.dp)) {
-        Row(Modifier.fillMaxWidth().height(120.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
-            points.forEach { point ->
-                val month = point.month.month.getDisplayName(TextStyle.SHORT, locale)
-                val full = point.month.format(DateTimeFormatter.ofPattern("MMMM yyyy", locale))
-                val description = stringResource(R.string.lab_conjugations_trend_bar, full, point.cells, point.cumulative)
-                Column(
-                    Modifier.weight(1f).fillMaxHeight().clearAndSetSemantics { contentDescription = description },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Bottom,
-                ) {
-                    Text(point.cells.toString(), style = MaterialTheme.typography.labelSmall)
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .height((72f * point.cells / most).coerceAtLeast(2f).dp)
-                            .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
-                            // Lab, Progress IA: bars in the proof colour, an empty month a hairline, like every chart here.
-                            .background(if (point.cells == 0) Linguize.colors.rowDivider else Linguize.colors.proof),
-                    )
-                    Text(month, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-                }
-            }
-        }
-    }
-    CardNote(stringResource(R.string.lab_conjugations_trend_note))
 }
 
 @Composable

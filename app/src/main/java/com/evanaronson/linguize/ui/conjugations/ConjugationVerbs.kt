@@ -1,7 +1,5 @@
 package com.evanaronson.linguize.ui.conjugations
 
-import com.evanaronson.linguize.ui.components.EvidenceFailureNotice
-
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
@@ -36,19 +35,20 @@ import com.evanaronson.linguize.core.corpus.Pos
 import com.evanaronson.linguize.core.morphology.Tense
 import com.evanaronson.linguize.core.words.WordLevel
 import com.evanaronson.linguize.core.words.key
-import com.evanaronson.linguize.ui.components.ButtonKind
 import com.evanaronson.linguize.ui.components.CardNote
+import com.evanaronson.linguize.ui.components.CardTextPadding
+import com.evanaronson.linguize.ui.components.EvidenceFailureNotice
 import com.evanaronson.linguize.ui.components.FilterDropdown
-import com.evanaronson.linguize.ui.components.LinguizeButton
 import com.evanaronson.linguize.ui.components.LinguizeTextField
-import com.evanaronson.linguize.ui.components.ListRow
+import com.evanaronson.linguize.ui.components.NumberRow
+import com.evanaronson.linguize.ui.components.PageLoading
 import com.evanaronson.linguize.ui.components.Quiet
 import com.evanaronson.linguize.ui.components.RowDivider
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
+import com.evanaronson.linguize.ui.components.ShowAll
 import com.evanaronson.linguize.ui.components.cardSegment
-import com.evanaronson.linguize.ui.components.CardTextPadding
-import com.evanaronson.linguize.ui.components.PageLoading
+import com.evanaronson.linguize.ui.components.grouped
 import com.evanaronson.linguize.ui.components.uiLocale
 import java.util.Locale
 
@@ -84,44 +84,31 @@ fun conjugationVerbsTitle(language: String, cell: Cell?): String =
     cell?.let { stringResource(R.string.lab_conjugations_page_cell_verbs_title, conjugationCellTitle(language, it)) }
         ?: stringResource(R.string.lab_conjugations_verbs)
 
-/** A capped list of verbs in a card, with "Show all N verbs" when there are more. */
+/** The first few verbs in a card, with the rest behind Show all. Their number is at the end of the list's header. */
 @Composable
 internal fun VerbPreviewCard(preview: VerbPreview, language: String, cell: Cell?, onOpenVerb: (String) -> Unit, onShowAll: () -> Unit) {
     SectionCard {
         preview.shown.forEachIndexed { index, verb ->
             if (index > 0) RowDivider()
-            VerbRowItem(verb, language, cell, onOpenVerb)
+            VerbRowItem(verb, language, cell, byForms = false, onOpenVerb)
         }
     }
-    if (preview.more) {
-        LinguizeButton(
-            pluralStringResource(R.plurals.lab_conjugations_page_show_all, preview.total, preview.total),
-            onShowAll, ButtonKind.Text, Modifier.padding(start = 8.dp, top = 4.dp),
-        )
-    } else {
-        CardNote(stringResource(R.string.lab_conjugations_page_verbs_note))
-    }
+    if (preview.more) ShowAll(preview.total, stringResource(R.string.progress_spoken_verbs), onShowAll)
+    else CardNote(stringResource(R.string.lab_conjugations_page_verbs_note))
 }
 
 /**
- * One verb: its forms and tenses (named as in [language]: Catalan's "Simple past"), or within
- * a [cell] its uses there. Opens its Words page.
+ * One verb, and how often it was used, or with [byForms] in how many forms. Without a [cell], the tenses it was
+ * used in too, named as in [language]: Catalan's "Simple past". Opens its Words page.
  */
 @Composable
-internal fun VerbRowItem(verb: VerbRow, language: String, cell: Cell?, onOpenVerb: (String) -> Unit, modifier: Modifier = Modifier) {
-    val summary = if (cell == null) {
-        val tenses = verb.tenses.map { stringResource(it.labelResource(language)) }.joinToString(", ")
-        pluralStringResource(R.plurals.lab_conjugations_page_verb_forms, verb.cells, verb.cells, tenses)
-    } else {
-        val locale = LocalResources.current.uiLocale
-        pluralStringResource(R.plurals.lab_conjugations_uses, usesQuantity(verb.weight), formatUses(verb.weight, locale))
-    }
-    ListRow(
-        title = verb.lemma,
-        summary = summary,
-        modifier = modifier,
-        onClick = { onOpenVerb(verb.lemma) },
-        onClickLabel = stringResource(R.string.lab_conjugations_page_open_word),
+internal fun VerbRowItem(verb: VerbRow, language: String, cell: Cell?, byForms: Boolean, onOpenVerb: (String) -> Unit) {
+    NumberRow(
+        verb.lemma,
+        about = if (cell == null) verb.tenses.map { stringResource(it.labelResource(language)) }.joinToString(", ") else null,
+        value = if (byForms) verb.cells.grouped() else formatUses(verb.weight, LocalResources.current.uiLocale),
+        onOpenLabel = stringResource(R.string.lab_conjugations_page_open_word),
+        onOpen = { onOpenVerb(verb.lemma) },
     )
 }
 
@@ -146,6 +133,8 @@ fun ConjugationVerbsScreen(model: ConjugationsViewModel, language: String, cell:
     var query by rememberSaveable(language, cell?.token) { mutableStateOf("") }
     var sortToken by rememberSaveable(language, cell?.token) { mutableStateOf(VerbSort.MostUsed.token) }
     val sort = VerbSort.read(sortToken) ?: VerbSort.MostUsed
+    // The number is what the list is in order of.
+    val byForms = cell == null && sort == VerbSort.MostForms
     val rows = remember(report, cell) { report?.let { VerbList.rows(it, cell) }.orEmpty() }
     val arranged = remember(rows, sort, query) { VerbList.arrange(rows, sort, query, Locale.forLanguageTag(language)) }
 
@@ -157,7 +146,10 @@ fun ConjugationVerbsScreen(model: ConjugationsViewModel, language: String, cell:
         }
         item(key = "controls") {
             Column {
-                SectionHeader(pluralStringResource(R.plurals.lab_conjugations_verb_count, rows.size, rows.size))
+                SectionHeader(
+                    pluralStringResource(R.plurals.lab_conjugations_verb_count, rows.size, rows.size),
+                    stringResource(if (byForms) R.string.progress_forms else R.string.progress_times_used),
+                )
                 LinguizeTextField(
                     value = query,
                     onValueChange = { query = it },
@@ -185,7 +177,7 @@ fun ConjugationVerbsScreen(model: ConjugationsViewModel, language: String, cell:
         itemsIndexed(arranged, key = { _, verb -> verb.lemma }, contentType = { _, _ -> "verb" }) { position, verb ->
             Column(Modifier.cardSegment(first = position == 0, last = position == arranged.lastIndex)) {
                 if (position > 0) RowDivider()
-                VerbRowItem(verb, language, cell, onOpenVerb = { onOpenVerb(language, it) })
+                VerbRowItem(verb, language, cell, byForms) { onOpenVerb(language, it) }
             }
         }
         item(key = "note") {

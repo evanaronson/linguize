@@ -73,7 +73,7 @@ class PatternsLab(
     private val keys: ProviderKeys,
     private val clients: Map<Provider, ProviderClient>,
     private val prompt: () -> PatternsPrompt,
-    private val now: () -> Long = System::currentTimeMillis,
+    internal val now: () -> Long = System::currentTimeMillis,
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val evidence: HistoryEvidenceReader = HistoryEvidenceReader(history),
 ) {

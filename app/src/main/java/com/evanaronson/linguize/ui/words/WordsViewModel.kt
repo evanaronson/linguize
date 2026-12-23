@@ -3,6 +3,8 @@ package com.evanaronson.linguize.ui.words
 import android.content.ContentResolver
 import android.net.Uri
 import android.provider.OpenableColumns
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.getOrNull
 import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -11,8 +13,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.evanaronson.linguize.App
 import com.evanaronson.linguize.DeckChoice
-import com.evanaronson.linguize.ImportOutcome
 import com.evanaronson.linguize.DeckLibrary
+import com.evanaronson.linguize.ImportOutcome
 import com.evanaronson.linguize.core.corpus.Corpus
 import com.evanaronson.linguize.core.corpus.CorpusReadStatus
 import com.evanaronson.linguize.core.corpus.CorpusSourceCoverage
@@ -32,9 +34,13 @@ import com.evanaronson.linguize.data.Exports
 import com.evanaronson.linguize.data.vocabgaps.ImportedDeck
 import com.evanaronson.linguize.data.vocabgaps.VocabGapsStore
 import com.evanaronson.linguize.data.vocabgaps.VocabSelection
-import kotlinx.coroutines.Dispatchers
+import java.io.File
+import java.io.IOException
+import java.time.LocalDate
+import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -48,10 +54,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.io.IOException
-import java.time.LocalDate
-import java.util.concurrent.atomic.AtomicLong
 
 /** A file picked for import, waiting for a name and a language. */
 data class PendingImport(val text: String, val suggestedName: String)
@@ -88,9 +90,10 @@ data class WordsState(
     val language: String? = null,
     /** Languages with words or a deck, most written first. */
     val languages: List<String> = emptyList(),
-    /** Null: the default, by rank when there's a deck, otherwise most used. */
+    /** Null: the order that suits what is shown ([shownSort]). */
     val sort: WordSort? = null,
-    val filter: WordFilter = WordFilter.All,
+    /** Null: the words used, or all of them until one is. */
+    val filter: WordFilter? = null,
     val query: String = "",
     /** Null: lexemes when morphology is known, otherwise word forms. */
     val level: WordLevel? = null,
@@ -122,8 +125,17 @@ data class WordsState(
     val shownLevel: WordLevel
         get() = if (shown?.morphology != true) WordLevel.Forms else level ?: WordLevel.Lexemes
 
+    val shownFilter: WordFilter
+        get() = (filter ?: if ((shown?.known(shownLevel) ?: 0) > 0) WordFilter.Used else WordFilter.All)
+            .takeIf { it != WordFilter.NotYet || coverage != null } ?: WordFilter.All
+
+    /** Words used come newest first and words used wrong by how often. Words to come go by how common they are. */
     val shownSort: WordSort
-        get() = sort?.takeIf { it != WordSort.Rank || coverage != null } ?: if (coverage != null) WordSort.Rank else WordSort.MostUsed
+        get() = sort?.takeIf { it != WordSort.Rank || coverage != null } ?: when (shownFilter) {
+            WordFilter.Used -> WordSort.Newest
+            WordFilter.Tried -> WordSort.MostMisused
+            else -> if (coverage != null) WordSort.Rank else WordSort.MostUsed
+        }
 }
 
 /** A CSV ready for the share sheet, or a failed write. */
@@ -385,7 +397,7 @@ class WordsViewModel internal constructor(
         languageChosen = true
         if (!changed) return null
         scopeVersion++
-        return { it.copy(language = language, deckId = null, filter = WordFilter.All, query = "") }
+        return { it.copy(language = language, deckId = null, filter = null, sort = null, query = "") }
     }
 
     fun selectDeck(id: String) {
@@ -409,7 +421,7 @@ class WordsViewModel internal constructor(
     }
 
     fun sortBy(sort: WordSort) = _state.update { it.copy(sort = sort) }
-    fun filter(filter: WordFilter) = _state.update { it.copy(filter = filter) }
+    fun filter(filter: WordFilter) = _state.update { it.copy(filter = filter, sort = null) }
     fun search(query: String) = _state.update { it.copy(query = query) }
 
     private fun invalidateExport() {

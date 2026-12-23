@@ -249,4 +249,27 @@ class PatternAnalyserTest {
         assertNull(report.firstAt)
         assertFalse(report.worthShowing)
     }
+
+    @Test
+    fun fixesPer100WordsCountEveryFixButNoRewording() {
+        val words = List(60) { "palabra" }.joinToString(" ")
+        val report = PatternAnalyser.analyse(listOf(
+            check("a", 100, Fix("esta", "está"), Fix("mas", "más", decision = Decision.Ignored), Fix("bus", "autobús", kind = EditKind.Natural), text = words),
+            check("again", 99, Fix("esta", "está"), text = words),
+        ))
+        assertEquals(listOf(CheckedText(100 * DAY, 60, 2)), report.written)
+    }
+
+    @Test
+    fun aRateNeedsEnoughWordsAndComparesWithTheFirstThatHasOne() {
+        val now = 1_000 * DAY
+        val period = FixRate.PERIOD_MS
+        fun text(periodsAgo: Int, words: Int, fixes: Int) = CheckedText(now - periodsAgo * period, words, fixes)
+        val rate = FixRate.of(listOf(text(4, 100, 12), text(2, 49, 5), text(1, 100, 8), text(0, 200, 6), text(9, 100, 50)), now)
+        assertEquals(listOf(null, 12, null, null, 8, 3), rate.rates)
+        assertEquals(3, rate.now)
+        assertEquals(12, rate.before)
+        assertEquals("One with a rate is nothing to compare with", null, FixRate.of(listOf(text(0, 60, 3)), now).before)
+        assertEquals(listOf<Int?>(null, null, null, null, null, null), FixRate.of(emptyList(), now).rates)
+    }
 }

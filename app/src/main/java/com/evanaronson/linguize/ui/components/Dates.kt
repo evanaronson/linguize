@@ -2,7 +2,11 @@ package com.evanaronson.linguize.ui.components
 
 import android.content.res.Resources
 import android.text.format.DateFormat
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalResources
+import com.evanaronson.linguize.ui.components.uiLocale
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DecimalStyle
@@ -24,3 +28,8 @@ internal fun shortDate(
     val pattern = DateFormat.getBestDateTimePattern(locale, if (thisYear) "MMMd" else "yMMMd")
     return DateTimeFormatter.ofPattern(pattern, locale).withDecimalStyle(DecimalStyle.of(locale)).format(moment)
 }
+
+/** [day] as every other date of the app: "Nov 3". */
+@Composable
+fun dayLabel(day: LocalDate): String =
+    shortDate(day.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli(), locale = LocalResources.current.uiLocale)

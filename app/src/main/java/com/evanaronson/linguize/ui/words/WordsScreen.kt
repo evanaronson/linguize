@@ -6,22 +6,19 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,75 +28,83 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.evanaronson.linguize.R
-import com.evanaronson.linguize.core.Language
-import com.evanaronson.linguize.core.corpus.Pos
-import com.evanaronson.linguize.core.vocab.NextWords
 import com.evanaronson.linguize.core.vocab.VocabSuggestions
 import com.evanaronson.linguize.core.words.CoveragePoint
 import com.evanaronson.linguize.core.words.DeckCoverage
 import com.evanaronson.linguize.core.words.LanguageWords
-import com.evanaronson.linguize.core.words.LemmaEntry
-import com.evanaronson.linguize.core.words.LexemeEntry
-import com.evanaronson.linguize.core.words.WordEntry
 import com.evanaronson.linguize.core.words.WordFilter
 import com.evanaronson.linguize.core.words.WordLevel
 import com.evanaronson.linguize.core.words.WordList
 import com.evanaronson.linguize.core.words.WordRow
 import com.evanaronson.linguize.core.words.WordSort
 import com.evanaronson.linguize.data.vocabgaps.BundledDecks
-import com.evanaronson.linguize.ui.components.ButtonKind
+import com.evanaronson.linguize.ui.components.CardLabel
 import com.evanaronson.linguize.ui.components.CardNote
-import com.evanaronson.linguize.ui.components.ChartLegend
+import com.evanaronson.linguize.ui.components.CardTextPadding
+import com.evanaronson.linguize.ui.components.ColumnName
 import com.evanaronson.linguize.ui.components.CountedPageMenu
+import com.evanaronson.linguize.ui.components.DayCount
 import com.evanaronson.linguize.ui.components.EmptyCard
+import com.evanaronson.linguize.ui.components.EmptyMessage
 import com.evanaronson.linguize.ui.components.EvidenceFailureNotice
 import com.evanaronson.linguize.ui.components.FilterDropdown
-import com.evanaronson.linguize.ui.components.LinguizeButton
 import com.evanaronson.linguize.ui.components.LinguizeTextField
+import com.evanaronson.linguize.ui.components.MoreStats
+import com.evanaronson.linguize.ui.components.MoreStatsCardPadding
+import com.evanaronson.linguize.ui.components.NumberChart
+import com.evanaronson.linguize.ui.components.NumberRow
+import com.evanaronson.linguize.ui.components.PageAction
 import com.evanaronson.linguize.ui.components.PageLoading
 import com.evanaronson.linguize.ui.components.Quiet
 import com.evanaronson.linguize.ui.components.RowDivider
+import com.evanaronson.linguize.ui.components.ScreenColumn
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
-import com.evanaronson.linguize.ui.components.StatTile
+import com.evanaronson.linguize.ui.components.ShowAll
+import com.evanaronson.linguize.ui.components.Stat
+import com.evanaronson.linguize.ui.components.Stats
+import com.evanaronson.linguize.ui.components.StepLine
+import com.evanaronson.linguize.ui.components.StepLines
 import com.evanaronson.linguize.ui.components.cardSegment
+import com.evanaronson.linguize.ui.components.dayLabel
+import com.evanaronson.linguize.ui.components.grouped
 import com.evanaronson.linguize.ui.components.rememberMyLanguages
-import com.evanaronson.linguize.ui.components.shortDate
 import com.evanaronson.linguize.ui.components.uiLocale
-import com.evanaronson.linguize.ui.copyToClipboard
 import com.evanaronson.linguize.ui.openExternal
-import com.evanaronson.linguize.ui.text.displayName
+import com.evanaronson.linguize.ui.progress.languageColor
 import com.evanaronson.linguize.ui.text.labelResource
 import com.evanaronson.linguize.ui.theme.Linguize
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.temporal.TemporalAdjusters
 import java.util.Locale
+import kotlinx.coroutines.launch
+
+private const val FIRST_ROWS = 20
+private const val WRONG_ROWS = 3
+
+/** The groups of the most common words that show before More stats. */
+private val MAIN_GROUPS = setOf(100, 1_000)
+
+/** What the page's menu has open. */
+private enum class WordsDialog { Decks, CountBy }
 
 /**
- * Words: in one language, every word of a frequency deck and every word the writer typed, in
- * one list. The header shows coverage of the deck and the writer's totals, with one chart of
- * both over time. Filters: All, Used, Not yet (topped by Words to try next) and Used wrong.
- * Each row says how often the word was used right and wrong, and the share right. Tap a word
- * you've used for the sentences you used it in.
+ * Words, in one language: how many the writer uses, this week and in all, with the rest of the numbers behind More
+ * stats. Then the words that go wrong, common words not used yet, and one list that starts on the words used,
+ * newest first. A word opens its page. Decks, what counts as a word, Export and how it's counted are in the
+ * page's menu.
  */
 @Composable
 fun WordsScreen(words: WordsViewModel, historyOn: Boolean?, language: String?, onOpenWord: (language: String?, key: String, level: WordLevel) -> Unit) {
@@ -111,12 +116,27 @@ fun WordsScreen(words: WordsViewModel, historyOn: Boolean?, language: String?, o
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) words.pick(context.contentResolver, uri, defaultName)
     }
+    var dialog by rememberSaveable { mutableStateOf<WordsDialog?>(null) }
     var deleting by rememberSaveable { mutableStateOf<String?>(null) }
     val mine = com.evanaronson.linguize.ui.components.rememberMyLanguages().map { it.code }
-
     val shown = state.shown
+
+    CountedPageMenu(
+        listOf(
+            stringResource(R.string.progress_how_words_yours),
+            stringResource(R.string.progress_how_words_wrong),
+            stringResource(R.string.progress_how_words_two),
+            stringResource(R.string.progress_how_words_delete),
+            stringResource(R.string.progress_how_words_source),
+        ),
+        if (shown == null) emptyList() else listOfNotNull(
+            PageAction(stringResource(R.string.progress_decks)) { dialog = WordsDialog.Decks },
+            if (shown.morphology) PageAction(stringResource(R.string.lab_words_levels)) { dialog = WordsDialog.CountBy } else null,
+            PageAction(stringResource(R.string.lab_words_export), enabled = state.exportReady && shown.words.isNotEmpty(), onClick = words::exportCsv),
+        ),
+    )
     if (state.index == null || shown == null) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        ScreenColumn {
             if (state.evidenceFailed) EvidenceFailureNotice(state.index != null, words::refresh)
             else if (state.index == null) PageLoading(stringResource(R.string.lab_vocab_gaps_loading))
             else EmptyCard(stringResource(R.string.lab_words_empty_title), stringResource(R.string.lab_words_empty))
@@ -125,70 +145,12 @@ fun WordsScreen(words: WordsViewModel, historyOn: Boolean?, language: String?, o
         }
         return
     }
-    val level = state.shownLevel
-    val coverage = state.coverage
-    val sort = state.shownSort
-    val locale = LocalResources.current.uiLocale
-    val rows = remember(shown, coverage, level) { WordList.rows(shown, coverage, level) }
-    val counts = remember(rows) { WordList.counts(rows) }
-    val arranged = remember(rows, state.filter, sort, state.query) {
-        WordList.arrange(rows, state.filter, sort, state.query, Locale.forLanguageTag(shown.language ?: locale.toLanguageTag()))
-    }
-    val growth = remember(shown, coverage, level) { WordList.growth(shown.rows(level), coverage) }
+    WordsPage(state, shown, words, historyOn) { row -> onOpenWord(shown.language, row.key, state.shownLevel) }
 
-    LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
-        if (state.evidenceFailed) item(key = "evidence_failure") { EvidenceFailureNotice(true, words::refresh) }
-        item(key = "header") { Header(shown, coverage, state.deckFailed, level) }
-        state.storageFailure?.let { failure ->
-            item(key = "storage_failure") { StorageFailureNotice(failure, words::retryStorage) }
-        }
-        item(key = "decks") { DeckPicker(state.decks, state.deckId, words::selectDeck) }
-        if (growth.size > 1 || growth.singleOrNull()?.day?.isBefore(LocalDate.now()) == true) item(key = "growth") {
-            Growth(growth, coverage)
-        }
-        item(key = "controls") {
-            Controls(state, level, shown.morphology, coverage != null, counts, sort, words)
-            if (level != WordLevel.Forms && shown.ambiguousForms > 0) {
-                Quiet(stringResource(R.string.lab_words_ambiguous_note), Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp))
-            }
-        }
-        if (state.filter == WordFilter.NotYet && coverage != null && state.query.isBlank()) item(key = "next") {
-            TryNext(coverage) { text -> context.copyToClipboard(text) }
-        }
-        if (arranged.isEmpty()) {
-            item(key = "none") {
-                SectionCard(contentPadding = cardPadding) { Quiet(stringResource(R.string.lab_words_no_match)) }
-            }
-        }
-        itemsIndexed(arranged, key = { _, row -> row.key }, contentType = { _, _ -> "word" }) { position, row ->
-            Column(Modifier.cardSegment(first = position == 0, last = position == arranged.lastIndex).padding(horizontal = 20.dp)) {
-                if (position > 0) RowDivider()
-                WordRowItem(row, coverage != null, shown.morphology) { onOpenWord(shown.language, row.key, level) }
-            }
-        }
-        item(key = "footer") {
-            Column {
-                if (shown.names.isNotEmpty()) {
-                    val listed = shown.names.take(MAX_NAMES).joinToString(", ") { it.written }
-                    CardNote(pluralStringResource(R.plurals.lab_words_names, shown.names.size, shown.names.size, listed))
-                }
-                if (shown.words.isNotEmpty()) {
-                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
-                        LinguizeButton(stringResource(R.string.lab_words_export), words::exportCsv, ButtonKind.Text,
-                            enabled = state.exportReady)
-                    }
-                }
-                YourDecks(state, onImport = { picker.launch(DECK_MIME_TYPES) }, onDelete = { deleting = it })
-                HowItWorks(shown.morphology)
-                SectionHeader(stringResource(R.string.lab_vocab_gaps_about_lists))
-                SectionCard(contentPadding = cardPadding) { Quiet(stringResource(R.string.lab_vocab_gaps_attribution)) }
-                if (historyOn == false) CardNote(stringResource(R.string.history_off))
-            }
-        }
-    }
-
-    state.pendingImport?.let { pending ->
-        ImportDialog(
+    val pending = state.pendingImport
+    val delete = deleting
+    when {
+        pending != null -> ImportDialog(
             pending = pending,
             // Lab, language-generic: the writer's languages too, so a deck can be imported for any of them.
             languages = (listOfNotNull(shown.language) + mine + BundledDecks.languages + state.languages).distinct(),
@@ -197,209 +159,208 @@ fun WordsScreen(words: WordsViewModel, historyOn: Boolean?, language: String?, o
             saving = state.importing,
             saveFailed = state.importMessage == ImportMessage.SaveFailed,
         )
+        delete != null -> DeleteDeckDialog(onDelete = { deleting = null; words.deleteDeck(delete) }, onCancel = { deleting = null })
+        dialog == WordsDialog.Decks -> DecksDialog(state, onChoose = { dialog = null; words.selectDeck(it) }, onDelete = { deleting = it },
+            onImport = { picker.launch(DECK_MIME_TYPES) }, onClose = { dialog = null })
+        dialog == WordsDialog.CountBy -> CountByDialog(state.shownLevel, onChoose = { dialog = null; words.countBy(it) }, onClose = { dialog = null })
     }
-    deleting?.let { id -> DeleteDeckDialog(onDelete = { deleting = null; words.deleteDeck(id) }, onCancel = { deleting = null }) }
 }
 
-private const val MAX_NAMES = 8
-
-/** A language's name for the switch: Catalan, Spanish, or another the corpus holds. */
 @Composable
-internal fun languageLabel(code: String?): String {
+private fun WordsPage(state: WordsState, shown: LanguageWords, words: WordsViewModel, historyOn: Boolean?, onOpen: (WordRow) -> Unit) {
+    val level = state.shownLevel
+    val coverage = state.coverage
+    val filter = state.shownFilter
+    val sort = state.shownSort
+    val searching = state.query.isNotBlank()
     val locale = LocalResources.current.uiLocale
-    return Language.forCode(code)?.displayName()
-        ?: code?.let { Locale.forLanguageTag(it).getDisplayLanguage(locale) }?.takeIf { it.isNotBlank() && it != code }
-            ?.replaceFirstChar { it.titlecase(locale) }
-        ?: stringResource(R.string.lab_words_other_language)
-}
+    val rows = remember(shown, coverage, level) { WordList.rows(shown, coverage, level) }
+    val arranged = remember(rows, filter, sort, state.query) {
+        val collation = Locale.forLanguageTag(shown.language ?: locale.toLanguageTag())
+        // A search is for one word, so it looks through every one.
+        if (searching) WordList.arrange(rows, WordFilter.All, if (coverage != null) WordSort.Rank else WordSort.MostUsed, state.query, collation)
+        else WordList.arrange(if (filter == WordFilter.Used) WordList.usedRows(shown, coverage, level) else rows, filter, sort, "", collation)
+    }
+    var all by rememberSaveable(shown.language, filter, sort, state.query) { mutableStateOf(false) }
+    val listed = if (all) arranged else arranged.take(FIRST_ROWS)
+    val list = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    fun show(only: WordFilter) {
+        words.search("")
+        words.filter(only)
+        scope.launch { list.animateScrollToItem(LIST_ITEM) }
+    }
 
-/** Coverage of the deck, then the writer's totals. */
-@Composable
-private fun Header(words: LanguageWords, coverage: DeckCoverage?, deckFailed: Boolean, level: WordLevel) {
-    // Lab, Progress IA: the language, then a summary, as on every page Progress opens.
-    if (words.language == null) SectionHeader(languageLabel(null))
-    SectionCard(contentPadding = cardPadding) {
-        if (words.words.isEmpty()) {
-            Text(stringResource(R.string.lab_vocab_gaps_empty_title, languageLabel(words.language)), style = MaterialTheme.typography.titleSmall)
-            Quiet(stringResource(R.string.lab_vocab_gaps_empty))
-            Spacer(Modifier.height(16.dp))
+    LazyColumn(state = list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
+        item(key = "numbers") {
+            Column {
+                if (state.evidenceFailed) EvidenceFailureNotice(true, words::refresh)
+                Numbers(shown, coverage, state.deckFailed, level)
+                state.storageFailure?.let { StorageFailureNotice(it, words::retryStorage) }
+                WrongWords(rows, onOpen) { show(WordFilter.Tried) }
+                if (coverage != null && shown.known(level) > 0) UnusedWords(coverage, rows) { show(WordFilter.NotYet) }
+            }
         }
-        if (coverage != null) {
-            val headline = coverage.headline
-            if (headline != null && words.words.isNotEmpty()) {
-                Text(
-                    stringResource(
-                        if (coverage.deck.bundled) R.string.lab_vocab_gaps_level_common else R.string.lab_vocab_gaps_level_deck,
-                        headline.percent, headline.top,
-                    ),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Spacer(Modifier.height(4.dp))
-                Quiet(stringResource(R.string.lab_vocab_gaps_level_caveat))
-                Spacer(Modifier.height(16.dp))
-            }
-            coverage.milestones.forEachIndexed { index, milestone ->
-                if (index > 0) Spacer(Modifier.height(12.dp))
-                MilestoneBar(milestone, isAll = index == coverage.milestones.lastIndex && milestone.top == coverage.deck.size)
-            }
-            if (coverage.bySpelling > 0) {
-                Spacer(Modifier.height(8.dp))
-                Quiet(pluralStringResource(R.plurals.lab_vocab_gaps_by_spelling, coverage.bySpelling, coverage.bySpelling))
-            }
-            if (words.words.isNotEmpty()) {
-                Spacer(Modifier.height(16.dp))
-                RowDivider()
-                Spacer(Modifier.height(16.dp))
-            }
-        } else if (deckFailed) {
-            Quiet(stringResource(R.string.lab_vocab_gaps_failed))
-            Spacer(Modifier.height(16.dp))
+        item(key = "controls") { Controls(state.query, searching, filter, sort, coverage != null, words) }
+        if (arranged.isEmpty()) {
+            item(key = "none") { SectionCard(contentPadding = CardTextPadding) { Quiet(stringResource(R.string.lab_words_no_match)) } }
         }
-        if (words.words.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth()) {
-                Stat(words.distinctWords, stringResource(R.string.lab_words_stat_distinct), Modifier.weight(1f))
-                if (words.morphology) {
-                    Stat(words.distinctLexemes, stringResource(R.string.lab_words_stat_lexemes), Modifier.weight(1f))
-                    Stat(words.distinctLemmas, stringResource(R.string.lab_words_stat_lemmas), Modifier.weight(1f))
-                }
+        itemsIndexed(listed, key = { _, row -> row.key }, contentType = { _, _ -> "word" }) { position, row ->
+            Column(Modifier.cardSegment(first = position == 0, last = position == listed.lastIndex)) {
+                if (position > 0) RowDivider()
+                WordRowItem(row, wrongly = !searching && filter == WordFilter.Tried, onOpen)
             }
-            Spacer(Modifier.height(16.dp))
-            Row(Modifier.fillMaxWidth()) {
-                Stat(words.totalWords, stringResource(R.string.lab_words_stat_total), Modifier.weight(1f))
-                Stat(words.wordsThisMonth, stringResource(R.string.lab_words_stat_month), Modifier.weight(1f))
-            }
-            if (words.newThisMonth > 0) {
-                Spacer(Modifier.height(12.dp))
-                Quiet(pluralStringResource(R.plurals.lab_words_new_this_month, words.newThisMonth, words.newThisMonth))
+        }
+        item(key = "footer") {
+            Column {
+                if (listed.size < arranged.size) ShowAll(arranged.size, stringResource(R.string.progress_spoken_words)) { all = true }
+                if (historyOn == false) CardNote(stringResource(R.string.history_off))
             }
         }
     }
 }
 
-@Composable
-private fun Stat(value: Int, label: String, modifier: Modifier) {
-    val locale = LocalResources.current.uiLocale
-    StatTile(String.format(locale, "%,d", value), label, modifier)
-}
+/** Where the list's controls are among the page's items. */
+private const val LIST_ITEM = 1
 
-/**
- * One chart: the writer's distinct words by day (at the level shown), and how many of the
- * deck's top group they had used by then. The second is a subset of the first, so both
- * share one axis.
- */
+/** The words this week, then all of them: how many, how that grew, and how many of the most common ones. */
 @Composable
-private fun Growth(points: List<CoveragePoint>, coverage: DeckCoverage?) {
-    val locale = LocalResources.current.uiLocale
+private fun Numbers(words: LanguageWords, coverage: DeckCoverage?, deckFailed: Boolean, level: WordLevel) {
     val zone = ZoneId.systemDefault()
     val today = LocalDate.now(zone)
-    fun dayLabel(day: LocalDate) = shortDate(day.atStartOfDay(zone).toInstant().toEpochMilli(), locale = locale)
-    val first = points.first()
-    val last = points.last()
-    val wordsColor = Linguize.colors.proof
-    val topColor = MaterialTheme.colorScheme.onSurface
-    SectionHeader(stringResource(R.string.lab_words_growth))
-    SectionCard(contentPadding = cardPadding) {
-        val description = if (coverage != null) {
-            stringResource(R.string.lab_words_growth_both_description, first.words, dayLabel(first.day), last.words, dayLabel(last.day),
-                coverage.trendTop, last.top)
+    fun since(day: LocalDate) = day.atStartOfDay(zone).toInstant().toEpochMilli()
+    val total = remember(words, level) { words.known(level) }
+    if (words.words.isNotEmpty()) {
+        val monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+        val fresh = remember(words, monday) { words.newSince(since(monday)) }
+        SectionHeader(stringResource(R.string.progress_this_week))
+        SectionCard(contentPadding = CardTextPadding) { Stats(listOf(Stat(fresh.grouped(), stringResource(R.string.progress_new_words)))) }
+        SectionHeader(stringResource(R.string.progress_all_time))
+    } else Spacer(Modifier.height(8.dp))
+
+    var more by rememberSaveable { mutableStateOf(false) }
+    SectionCard(contentPadding = if (words.words.isEmpty()) CardTextPadding else MoreStatsCardPadding) {
+        if (words.words.isEmpty()) {
+            EmptyMessage(stringResource(R.string.progress_no_words, languageLabel(words.language)), stringResource(R.string.lab_vocab_gaps_empty))
         } else {
-            stringResource(R.string.lab_words_growth_description, first.words, dayLabel(first.day), last.words, dayLabel(last.day))
+            val growth = remember(words, coverage, level) { WordList.growth(words.rows(level), coverage) }
+            Growth(Stat(total.grouped(), stringResource(R.string.progress_total_words)), growth, words.language, coverage.takeIf { more }, today)
         }
-        GrowthChart(points, today, coverage != null, wordsColor, topColor,
-            Modifier.fillMaxWidth().height(120.dp).semantics { contentDescription = description })
-        Row(Modifier.fillMaxWidth().padding(top = 4.dp).clearAndSetSemantics { }) {
-            Text(dayLabel(first.day), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f))
-            Text(dayLabel(today), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Spacer(Modifier.height(12.dp))
-        ChartLegend(wordsColor, stringResource(R.string.lab_words_growth_words_legend, last.words))
-        if (coverage != null) ChartLegend(topColor, stringResource(R.string.lab_words_growth_top_legend, last.top, coverage.trendTop))
-    }
-}
-
-@Composable
-private fun GrowthChart(points: List<CoveragePoint>, today: LocalDate, showTop: Boolean, wordsColor: Color, topColor: Color, modifier: Modifier) {
-    val grid = Linguize.colors.rowDivider
-    Canvas(modifier) {
-        val startDay = points.first().day.toEpochDay()
-        val endDay = maxOf(today.toEpochDay(), points.last().day.toEpochDay(), startDay + 1)
-        val max = points.maxOf { it.words }.coerceAtLeast(points.maxOf { it.top }).coerceAtLeast(1)
-        fun x(day: Long) = (day - startDay).toFloat() / (endDay - startDay) * size.width
-        fun y(value: Int) = size.height - value.toFloat() / max * (size.height - 4.dp.toPx())
-        drawLine(grid, Offset(0f, size.height), Offset(size.width, size.height), strokeWidth = 1.dp.toPx())
-        fun line(value: (CoveragePoint) -> Int): Path {
-            val path = Path()
-            var previous = 0
-            path.moveTo(0f, y(0))
-            points.forEach { point ->
-                val px = x(point.day.toEpochDay())
-                path.lineTo(px, y(previous))
-                path.lineTo(px, y(value(point)))
-                previous = value(point)
+        if (deckFailed) Quiet(stringResource(R.string.lab_vocab_gaps_failed), Modifier.padding(top = 16.dp))
+        if (words.words.isEmpty()) return@SectionCard
+        if (coverage != null) {
+            CardLabel(
+                if (coverage.deck.bundled) stringResource(R.string.progress_of_common) else stringResource(R.string.progress_of_deck, coverage.deck.name),
+                Modifier.padding(top = 16.dp),
+            )
+            coverage.milestones.filter { more || !coverage.deck.bundled || it.top in MAIN_GROUPS }.forEach {
+                Box(Modifier.padding(top = 12.dp)) { MilestoneBar(it, isAll = it.top == coverage.deck.size) }
             }
-            path.lineTo(size.width, y(previous))
-            return path
         }
-        val words = line { it.words }
-        val area = Path().apply {
-            addPath(words)
-            lineTo(size.width, size.height)
-            lineTo(0f, size.height)
-            close()
-        }
-        drawPath(area, wordsColor.copy(alpha = 0.12f))
-        drawPath(words, wordsColor, style = Stroke(width = 2.dp.toPx()))
-        if (showTop) drawPath(line { it.top }, topColor, style = Stroke(width = 2.dp.toPx()))
+        val month = today.withDayOfMonth(1)
+        MoreStats(
+            buildList {
+                add(Stat(words.newSince(since(month), level).grouped(), stringResource(R.string.progress_new_words_month)))
+                add(Stat(words.totalWords.grouped(), stringResource(R.string.lab_words_stat_total)))
+                add(Stat(words.wordsThisMonth.grouped(), stringResource(R.string.progress_written_month)))
+                if (words.morphology) {
+                    listOf(WordLevel.Lexemes, WordLevel.Forms, WordLevel.Lemmas).filter { it != level }.forEach {
+                        add(Stat(words.known(it).grouped(), if (it == WordLevel.Lexemes) stringResource(R.string.progress_forms_once) else levelLabel(it)))
+                    }
+                }
+                if (coverage != null && coverage.bySpelling > 0) add(Stat(coverage.bySpelling.grouped(), stringResource(R.string.progress_by_spelling)))
+            },
+            more, { more = it },
+        )
     }
 }
 
+/** [total] and how it grew, with the most common words among them ([top]) once More stats is open. */
 @Composable
-private fun Controls(
-    state: WordsState,
-    level: WordLevel,
-    morphology: Boolean,
-    hasDeck: Boolean,
-    counts: Map<WordFilter, Int>,
-    sort: WordSort,
-    words: WordsViewModel,
-) {
-    SectionHeader(stringResource(R.string.lab_words_list))
-    LinguizeTextField(
-        value = state.query,
-        onValueChange = words::search,
-        modifier = Modifier.fillMaxWidth(),
-        placeholder = stringResource(R.string.lab_words_search),
-        accessibleLabel = stringResource(R.string.lab_words_search),
-        singleLine = true,
+private fun Growth(total: Stat, points: List<CoveragePoint>, language: String?, top: DeckCoverage?, today: LocalDate) {
+    // A line needs two days.
+    if (points.isEmpty() || points.first().day >= maxOf(today, points.last().day)) {
+        Stats(listOf(total))
+        return
+    }
+    val color = languageColor(language)
+    val topColor = if (color == MaterialTheme.colorScheme.onSurface) Linguize.colors.proof else MaterialTheme.colorScheme.onSurface
+    val lines = listOfNotNull(
+        StepLine(color, points.map { DayCount(it.day, it.words) }),
+        top?.let { StepLine(topColor, points.map { DayCount(it.day, it.top) }) },
     )
-    // Filters are dropdowns, never buttons: they choose what the list shows.
-    FlowRow(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        FilterDropdown(
-            selected = state.filter,
-            options = WordFilter.entries.filter { hasDeck || it != WordFilter.NotYet },
-            label = { stringResource(R.string.lab_vocab_gaps_filter_count, filterLabel(it), counts[it] ?: 0) },
-            description = stringResource(R.string.lab_words_filter),
-            onSelect = words::filter,
-            labelled = true,
-        )
-        FilterDropdown(
-            selected = sort,
-            options = WordSort.entries.filter { hasDeck || it != WordSort.Rank },
-            label = { sortLabel(it) },
-            description = stringResource(R.string.lab_words_sort),
-            onSelect = words::sortBy,
-            labelled = true,
-        )
-        // Lexemes and lemmas only mean something once the lemmatizer knows morphology.
-        if (morphology) FilterDropdown(
-            selected = level,
-            options = WordLevel.entries,
-            label = { levelLabel(it) },
-            description = stringResource(R.string.lab_words_levels),
-            onSelect = words::countBy,
-            labelled = true,
-        )
+    val legend = if (top == null) emptyList() else listOf(
+        color to stringResource(R.string.progress_all_your_words),
+        topColor to if (top.deck.bundled || top.trendTop < top.deck.size) stringResource(R.string.progress_of_top, top.trendTop.grouped())
+            else stringResource(R.string.progress_of_deck, top.deck.name),
+    )
+    val end = maxOf(today, points.last().day)
+    val from = dayLabel(points.first().day)
+    val description = stringResource(R.string.progress_growth_description, from, total.value)
+    NumberChart(listOf(total), from, dayLabel(end), legend) { StepLines(lines, end, description) }
+}
+
+/** The few words that go wrong most. */
+@Composable
+private fun WrongWords(rows: List<WordRow>, onOpen: (WordRow) -> Unit, onShowAll: () -> Unit) {
+    val often = remember(rows) { WordList.oftenWrong(rows) }
+    if (often.isEmpty()) return
+    SectionHeader(stringResource(R.string.progress_wrong_words), stringResource(R.string.progress_times_wrong))
+    SectionCard {
+        often.take(WRONG_ROWS).forEachIndexed { index, row ->
+            if (index > 0) RowDivider()
+            WordRowItem(row, wrongly = true, onOpen)
+        }
+    }
+    ShowAll(rows.count { it.wrong }, stringResource(R.string.progress_spoken_wrong), onShowAll)
+}
+
+/** The next few common words that the writer hasn't used. */
+@Composable
+private fun UnusedWords(coverage: DeckCoverage, rows: List<WordRow>, onShowAll: () -> Unit) {
+    val next = remember(coverage) { VocabSuggestions.targets(coverage.deck, coverage.used) }
+    if (next.isEmpty()) return
+    val title = if (coverage.deck.bundled) stringResource(R.string.progress_unused_words) else stringResource(R.string.progress_unused_in_deck, coverage.deck.name)
+    SectionHeader(title)
+    SectionCard(contentPadding = CardTextPadding) { Text(next.joinToString(", ") { it.lemma }, style = MaterialTheme.typography.bodyLarge) }
+    ShowAll(rows.count { WordList.matches(it, WordFilter.NotYet) }, title, onShowAll)
+}
+
+/** Search, then what the list shows and in which order, with what its numbers are at the end. */
+@Composable
+private fun Controls(query: String, searching: Boolean, filter: WordFilter, sort: WordSort, hasDeck: Boolean, words: WordsViewModel) {
+    Column {
+        SectionHeader(stringResource(R.string.progress_word_list))
+        LinguizeTextField(query, words::search, placeholder = stringResource(R.string.lab_words_search), singleLine = true)
+        if (searching) {
+            Spacer(Modifier.height(12.dp))
+            return@Column
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+            FlowRow(Modifier.weight(1f)) {
+                FilterDropdown(
+                    selected = filter,
+                    options = listOf(WordFilter.Used, WordFilter.Tried, WordFilter.NotYet, WordFilter.All).filter { hasDeck || it != WordFilter.NotYet },
+                    label = { filterLabel(it) },
+                    description = stringResource(R.string.lab_words_filter),
+                    onSelect = words::filter,
+                    labelled = true,
+                )
+                // Words not used yet have only how common they are.
+                if (filter != WordFilter.NotYet) FilterDropdown(
+                    selected = sort,
+                    options = listOf(WordSort.Newest, WordSort.MostUsed, WordSort.MostMisused, WordSort.Rank, WordSort.Alphabetical)
+                        .filter { hasDeck || it != WordSort.Rank },
+                    label = { sortLabel(it) },
+                    description = stringResource(R.string.lab_words_sort),
+                    onSelect = words::sortBy,
+                    labelled = true,
+                )
+            }
+            if (filter != WordFilter.NotYet) ColumnName(
+                stringResource(if (filter == WordFilter.Tried) R.string.progress_times_wrong else R.string.progress_uses), Modifier.padding(end = 20.dp, bottom = 16.dp),
+            )
+        }
     }
 }
 
@@ -416,7 +377,7 @@ private fun filterLabel(filter: WordFilter): String = stringResource(
 @Composable
 private fun sortLabel(sort: WordSort): String = stringResource(
     when (sort) {
-        WordSort.Rank -> R.string.lab_words_sort_rank
+        WordSort.Rank -> R.string.progress_sort_common
         WordSort.MostUsed -> R.string.lab_words_sort_most_used
         WordSort.MostMisused -> R.string.lab_words_sort_most_misused
         WordSort.Newest -> R.string.lab_words_sort_newest
@@ -424,116 +385,16 @@ private fun sortLabel(sort: WordSort): String = stringResource(
     },
 )
 
-/** The highest-ranked rows not yet used, by part of speech, and Copy 5 words. */
+/** A word, what it is, and how often it was used, or with [wrongly] how often of those it was wrong. */
 @Composable
-private fun TryNext(coverage: DeckCoverage, onCopy: (String) -> Unit) {
-    val used = coverage.used
-    val groups = remember(coverage) { VocabSuggestions.next(coverage.deck, used) }
-    val targets = remember(coverage) { VocabSuggestions.targets(coverage.deck, used) }
-    SectionCard(Modifier.padding(bottom = 12.dp), contentPadding = cardPadding) {
-        Text(stringResource(R.string.lab_vocab_gaps_try_next), style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(8.dp))
-        if (groups.isEmpty()) {
-            Quiet(stringResource(R.string.lab_vocab_gaps_all_used))
-            return@SectionCard
-        }
-        groups.forEachIndexed { index, group ->
-            if (index > 0) Spacer(Modifier.height(12.dp))
-            Text(stringResource(groupLabel(group.group)), style = MaterialTheme.typography.titleSmall)
-            Text(group.entries.joinToString(", ") { it.lemma }, style = MaterialTheme.typography.bodyLarge)
-        }
-        if (targets.isNotEmpty()) {
-            Spacer(Modifier.height(12.dp))
-            val text = stringResource(R.string.lab_vocab_gaps_copy_text, targets.joinToString(", ") { it.lemma })
-            LinguizeButton(stringResource(R.string.lab_vocab_gaps_copy_targets), { onCopy(text) }, ButtonKind.Tonal)
-            Quiet(stringResource(R.string.lab_vocab_gaps_copy_caption), Modifier.padding(top = 4.dp))
-        }
-    }
-}
-
-private fun groupLabel(group: String): Int = when (group) {
-    Pos.Verb.token -> R.string.lab_vocab_gaps_group_verb
-    Pos.Noun.token -> R.string.lab_vocab_gaps_group_noun
-    Pos.Adjective.token -> R.string.lab_vocab_gaps_group_adj
-    Pos.Adverb.token -> R.string.lab_vocab_gaps_group_adv
-    NextWords.ALL -> R.string.lab_vocab_gaps_group_all
-    else -> R.string.lab_vocab_gaps_group_other
-}
-
-/** A row: deck rank, the word with its part of speech and what it is, and the writer's use or Not yet. */
-@Composable
-private fun WordRowItem(row: WordRow, hasDeck: Boolean, morphology: Boolean, onOpen: () -> Unit) {
-    val locale = LocalResources.current.uiLocale
+private fun WordRowItem(row: WordRow, wrongly: Boolean, onOpen: (WordRow) -> Unit) {
     val counts = row.counts
-    val details = buildList {
-        row.pos?.labelResource?.let { add(stringResource(it)) }
-        row.gloss?.let { add(it) }
-        when (counts) {
-            is WordEntry -> if (morphology && counts.ambiguous) {
-                add(stringResource(R.string.lab_words_row_could_be, counts.lexemes.map { lexemeTitle(it) }.joinToString(", ")))
-            }
-            is LexemeEntry -> add(formsLine(counts.forms, counts.ambiguousForms))
-            is LemmaEntry -> add(stringResource(R.string.lab_words_row_forms, counts.forms.joinToString(", ")))
-            else -> Unit
-        }
-        if (row.notInList) add(stringResource(R.string.lab_words_not_in_list))
-    }.joinToString(", ")
-    val resources = LocalResources.current
-    val (status, last) = remember(counts, resources, locale) { rowUse(resources, counts) { shortDate(it, locale = locale) } }
-    val openLabel = stringResource(R.string.lab_words_open_word)
-    Row(
-        Modifier.fillMaxWidth()
-            .then(if (counts != null) Modifier.clickable(onClickLabel = openLabel, onClick = onOpen) else Modifier.semantics(mergeDescendants = true) { })
-            .heightIn(min = 56.dp)
-            .padding(vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        if (hasDeck) {
-            Text(
-                row.rank?.toString().orEmpty(),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.width(40.dp),
-            )
-        }
-        Column(Modifier.weight(1f)) {
-            Text(row.label, style = MaterialTheme.typography.bodyLarge)
-            if (details.isNotEmpty()) Quiet(details)
-        }
-        Column(horizontalAlignment = Alignment.End) {
-            Text(
-                status,
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (counts?.known == true) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.End,
-            )
-            last?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        }
-    }
-}
-
-/** "Forms: el, la (ambiguous: la)". */
-@Composable
-internal fun formsLine(forms: List<String>, ambiguous: Set<String>): String {
-    val list = forms.joinToString(", ")
-    val marked = forms.filter { it in ambiguous }
-    return if (marked.isEmpty()) stringResource(R.string.lab_words_row_forms, list)
-    else stringResource(R.string.lab_words_row_forms_ambiguous, list, marked.joinToString(", "))
-}
-
-@Composable
-private fun HowItWorks(morphology: Boolean) {
-    CountedPageMenu(
-        listOfNotNull(
-            stringResource(R.string.lab_words_how),
-            stringResource(R.string.lab_words_how_tried),
-            stringResource(R.string.lab_words_how_accuracy),
-            stringResource(R.string.lab_vocab_gaps_how_text),
-            if (morphology) stringResource(R.string.lab_words_how_levels) else null,
-            stringResource(R.string.lab_words_how_ambiguous),
-            stringResource(R.string.lab_words_how_delete),
-        ),
+    NumberRow(
+        row.label,
+        about = listOfNotNull(row.pos?.labelResource?.let { stringResource(it) }, row.gloss).joinToString(", ").ifEmpty { null },
+        value = counts?.let { if (wrongly) stringResource(R.string.progress_of, it.wrong.grouped(), it.uses.grouped()) else it.uses.grouped() },
+        onOpenLabel = stringResource(R.string.lab_words_open_word),
+        onOpen = counts?.let { { onOpen(row) } },
     )
 }
 

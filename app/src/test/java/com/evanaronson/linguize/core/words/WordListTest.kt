@@ -162,4 +162,25 @@ class WordListTest {
         assertTrue(lines.toString(), "la,ella,pron,5,1,0,100,2026-10-01,2026-10-01" in lines)
         assertTrue(lines.toString(), "bonita,bonita,,,1,0,100,2026-10-01,2026-10-01" in lines)
     }
+
+    @Test
+    fun theListOfUsedWordsAddsUpToTheTotal() {
+        val words = words()
+        for (level in WordLevel.entries) assertEquals(words.known(level), WordList.usedRows(words, coverage(), level).size)
+        val used = WordList.usedRows(words, coverage(), WordLevel.Lexemes).associateBy { it.label }
+        assertEquals("w:casa/n", used.getValue("casa").key)
+        assertEquals("The best rank of its forms", 4, used.getValue("casa").rank)
+        assertNull(used.getValue("bonita").rank)
+        assertFalse("Only ever wrong", "ver" in used)
+    }
+
+    @Test
+    fun aWordIsOftenWrongWhenItIsMoreThanNowAndThen() {
+        fun times(word: String, right: Int, wrong: Int) = List(right) { utterance("$word-r$it", word, day("2026-10-01")) } +
+            List(wrong) { utterance("$word-w$it", word, day("2026-10-02"), listOf(Span(0, word.length))) }
+        val corpus = times("casa", 94, 5) + times("bonita", 0, 1) + times("veo", 8, 2) + times("es", 1, 3)
+        val words = WordIndex.build(corpus, lexicon, now = day("2026-11-08"), zone = utc).language("es")!!
+        val often = WordList.oftenWrong(WordList.rows(words, null, WordLevel.Lexemes))
+        assertEquals(listOf("ser", "ver"), often.map { it.label })
+    }
 }

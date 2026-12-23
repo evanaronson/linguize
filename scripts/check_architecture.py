@@ -83,15 +83,8 @@ UNCONVERTED = frozenset((
     "ui/language/LanguageSwitch.kt",
     "ui/language/LanguagesScreen.kt",
     "ui/language/catalog/LanguageIcon.kt",
-    "ui/patterns/PatternDetailScreen.kt",
-    "ui/patterns/PatternsScreen.kt",
-    "ui/words/WordDecks.kt",
-    "ui/words/WordDetailScreen.kt",
-    "ui/words/WordsScreen.kt",
     # Progress, time, conjugations, translations and per-app voice.
     "ui/appvoice/AppVoiceChip.kt",
-    "ui/conjugations/ConjugationsScreen.kt",
-    "ui/reliance/TranslationRelianceScreen.kt",
     # Notes.
     "ui/home/NotesScreen.kt",
 ))

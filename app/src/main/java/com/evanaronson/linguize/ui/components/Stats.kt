@@ -8,12 +8,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -22,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.evanaronson.linguize.R
+import com.evanaronson.linguize.ui.components.uiLocale
 import com.evanaronson.linguize.ui.motion.Motion
 import com.evanaronson.linguize.ui.theme.Sizes
 
@@ -62,11 +65,24 @@ private fun StatText(stat: Stat, small: Boolean, modifier: Modifier) {
 /** The space at the end of a card whose last part is [MoreStats], in place of `CardTextPadding`'s. */
 val MoreStatsCardPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 8.dp)
 
-/** The rest of a page's numbers, at the end of its first card, which has [MoreStatsCardPadding]. Closed until pressed. */
+/** Numbers of one kind under a [title]: "Different forms used each month". */
+@Immutable
+data class StatGroup(val title: String, val stats: List<Stat>)
+
+/**
+ * The rest of a page's numbers, at the end of its first card, which has [MoreStatsCardPadding]. Closed until
+ * pressed. [groups] come after [stats], each under its title.
+ */
 @Composable
-fun MoreStats(stats: List<Stat>, open: Boolean, onOpenChange: (Boolean) -> Unit) {
+fun MoreStats(stats: List<Stat>, open: Boolean, onOpenChange: (Boolean) -> Unit, groups: List<StatGroup> = emptyList()) {
     AnimatedVisibility(visible = open, enter = Motion.expandIn(), exit = Motion.collapseOut()) {
-        Stats(stats, Modifier.padding(top = 20.dp), small = true)
+        Column {
+            Stats(stats, Modifier.padding(top = 20.dp), small = true)
+            groups.forEach { group ->
+                CardLabel(group.title, Modifier.padding(top = 20.dp, bottom = 12.dp))
+                Stats(group.stats, small = true)
+            }
+        }
     }
     Row(
         Modifier

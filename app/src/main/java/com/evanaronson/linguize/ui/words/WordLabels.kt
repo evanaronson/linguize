@@ -1,16 +1,20 @@
 package com.evanaronson.linguize.ui.words
 
-import android.content.res.Resources
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import com.evanaronson.linguize.R
+import com.evanaronson.linguize.core.Language
 import com.evanaronson.linguize.core.corpus.Lexeme
 import com.evanaronson.linguize.core.corpus.Pos
-import com.evanaronson.linguize.core.words.WordCounts
 import com.evanaronson.linguize.core.words.WordLevel
+import com.evanaronson.linguize.ui.components.uiLocale
+import com.evanaronson.linguize.ui.text.displayName
+import com.evanaronson.linguize.ui.text.labelResource
+import java.util.Locale
 
-/** The short, localized part-of-speech label: noun, verb, adj, art…; null when it isn't known. */
+/** The part of speech: noun, verb, adjective…; null when it isn't known. */
 @get:StringRes
 internal val Pos.labelResource: Int?
     get() = when (this) {
@@ -29,7 +33,7 @@ internal val Pos.labelResource: Int?
         Pos.Unknown -> null
     }
 
-/** "el (art)"; just the lemma when nothing is known about its part of speech. */
+/** "el (article)"; just the lemma when nothing is known about its part of speech. */
 @Composable
 internal fun lexemeTitle(lexeme: Lexeme): String =
     lexeme.pos.labelResource?.let { stringResource(R.string.lab_words_lexeme, lexeme.lemma, stringResource(it)) } ?: lexeme.lemma
@@ -37,20 +41,28 @@ internal fun lexemeTitle(lexeme: Lexeme): String =
 @Composable
 internal fun levelLabel(level: WordLevel): String = stringResource(
     when (level) {
-        WordLevel.Forms -> R.string.lab_words_by_form
-        WordLevel.Lexemes -> R.string.lab_words_by_lexeme
-        WordLevel.Lemmas -> R.string.lab_words_by_lemma
+        WordLevel.Forms -> R.string.progress_level_forms
+        WordLevel.Lexemes -> R.string.progress_level_words
+        WordLevel.Lemmas -> R.string.progress_level_entries
     },
 )
 
-/**
- * A list row's use, in two lines: "12 right, 3 wrong" and "80% right, last Nov 3"; "Not yet"
- * and no second line for a deck row never reached. Right and wrong never overlap, so either
- * can be the larger, and the share right says which way it leans.
- */
-internal fun rowUse(resources: Resources, counts: WordCounts?, day: (Long) -> String): Pair<String, String?> {
-    if (counts == null) return resources.getString(R.string.lab_vocab_gaps_not_yet) to null
-    val status = resources.getString(R.string.lab_words_row_right_wrong, counts.right, counts.wrong)
-    val last = counts.accuracy?.let { resources.getString(R.string.lab_words_row_accuracy_last, it, day(counts.lastAt)) }
-    return status to last
+/** What counts as one word at [level], by example. */
+@Composable
+internal fun levelAbout(level: WordLevel): String = stringResource(
+    when (level) {
+        WordLevel.Forms -> R.string.progress_level_forms_about
+        WordLevel.Lexemes -> R.string.progress_level_words_about
+        WordLevel.Lemmas -> R.string.progress_level_entries_about
+    },
+)
+
+/** A language's name: Catalan, Spanish, or another the corpus holds. */
+@Composable
+internal fun languageLabel(code: String?): String {
+    val locale = LocalResources.current.uiLocale
+    return Language.forCode(code)?.displayName()
+        ?: code?.let { Locale.forLanguageTag(it).getDisplayLanguage(locale) }?.takeIf { it.isNotBlank() && it != code }
+            ?.replaceFirstChar { it.titlecase(locale) }
+        ?: stringResource(R.string.lab_words_other_language)
 }

@@ -1,20 +1,22 @@
 package com.evanaronson.linguize.ui.patterns
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
@@ -32,16 +34,26 @@ import com.evanaronson.linguize.history.patterns.PatternExample
 import com.evanaronson.linguize.history.patterns.PatternKind
 import com.evanaronson.linguize.history.patterns.PatternReport
 import com.evanaronson.linguize.ui.components.CardNote
-import com.evanaronson.linguize.ui.components.Quiet
+import com.evanaronson.linguize.ui.components.CardTextPadding
+import com.evanaronson.linguize.ui.components.Chevron
+import com.evanaronson.linguize.ui.components.ListCard
+import com.evanaronson.linguize.ui.components.NumberChart
+import com.evanaronson.linguize.ui.components.NumberRow
 import com.evanaronson.linguize.ui.components.RowDivider
 import com.evanaronson.linguize.ui.components.ScreenColumn
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
-import com.evanaronson.linguize.ui.components.Sparkline
+import com.evanaronson.linguize.ui.components.Stat
+import com.evanaronson.linguize.ui.components.Stats
+import com.evanaronson.linguize.ui.components.TimeBars
+import com.evanaronson.linguize.ui.components.grouped
 import com.evanaronson.linguize.ui.components.shortDate
 import com.evanaronson.linguize.ui.components.uiLocale
+import com.evanaronson.linguize.ui.progress.languageColor
+import com.evanaronson.linguize.ui.text.labelResource
+import com.evanaronson.linguize.ui.theme.Sizes
 
-/** One group: how often, over time, how it was grouped, and every example with its saved check. */
+/** One group: how often, over time, its most common changes, and every example with its saved check. */
 @Composable
 fun PatternDetailScreen(patterns: PatternsViewModel, kind: PatternKind, language: String?, onOpenCheck: (String) -> Unit) {
     val state by patterns.state.collectAsState()
@@ -57,7 +69,7 @@ fun PatternDetailScreen(patterns: PatternsViewModel, kind: PatternKind, language
                 if (pattern == null) {
                     CardNote(stringResource(R.string.lab_patterns_missing))
                 } else {
-                    Summary(pattern, report)
+                    Numbers(pattern, report, language)
                     if (pattern.pairs.any { it.count > 1 }) MostCommon(pattern.pairs.filter { it.count > 1 })
                     SectionHeader(stringResource(R.string.lab_patterns_examples))
                     Examples(pattern.examples, showBasis = pattern.bases.size > 1, onOpenCheck)
@@ -67,59 +79,43 @@ fun PatternDetailScreen(patterns: PatternsViewModel, kind: PatternKind, language
     }
 }
 
-private val padding = PaddingValues(horizontal = 20.dp, vertical = 16.dp)
-
 @Composable
-private fun Summary(pattern: Pattern, report: PatternReport) {
-    val resources = LocalResources.current
-    Spacer(Modifier.height(8.dp))
-    SectionCard(contentPadding = padding) {
-        Text(countLine(pattern), style = MaterialTheme.typography.titleMedium)
-        Quiet(stringResource(pattern.kind.aboutResource))
-        val first = report.firstAt
-        val last = report.lastAt
-        if (first != null && last != null && last > first) {
-            val from = shortDate(first, locale = resources.uiLocale)
-            val to = shortDate(last, locale = resources.uiLocale)
-            val description = stringResource(R.string.lab_patterns_chart_description, from, to, pattern.buckets.joinToString(", "))
-            Spacer(Modifier.height(16.dp))
-            Sparkline(
-                pattern.buckets,
-                Modifier.fillMaxWidth().height(56.dp).semantics { contentDescription = description },
-                barGap = 6.dp,
+private fun Numbers(pattern: Pattern, report: PatternReport, language: String?) {
+    val locale = LocalResources.current.uiLocale
+    val first = report.firstAt ?: return
+    val last = report.lastAt ?: return
+    val from = shortDate(first, locale = locale)
+    val to = shortDate(last, locale = locale)
+    val stats = listOfNotNull(
+        Stat(pattern.occurrences.grouped(), pluralStringResource(R.plurals.progress_times_fixed, pattern.occurrences)),
+        pattern.trend.labelResource?.let { Stat(stringResource(it), stringResource(R.string.progress_lately)) },
+    )
+    SectionHeader(stringResource(R.string.progress_since, from))
+    SectionCard(contentPadding = CardTextPadding) {
+        if (last > first) NumberChart(stats, from, to) {
+            val most = (pattern.buckets.maxOrNull() ?: 0).coerceAtLeast(1)
+            TimeBars(
+                pattern.buckets.map { count -> if (count == 0) null else count.toFloat() / most }, languageColor(language),
+                stringResource(R.string.lab_patterns_chart_description, from, to, pattern.buckets.joinToString(", ")),
             )
-            Row(Modifier.fillMaxWidth().padding(top = 4.dp).clearAndSetSemantics { }) {
-                Text(from, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f))
-                Text(to, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        Text(stringResource(pattern.trend.labelResource).replaceFirstChar { it.uppercase(resources.uiLocale) },
-            style = MaterialTheme.typography.bodyMedium)
-        Quiet(stringResource(if (pattern.inferred) R.string.lab_patterns_grouped_inferred else R.string.lab_patterns_grouped_exact))
+        } else Stats(stats)
     }
-    CardNote(stringResource(R.string.lab_patterns_trend_caveat))
+    CardNote(stringResource(pattern.kind.aboutResource))
 }
 
 @Composable
 private fun MostCommon(pairs: List<PairCount>) {
-    SectionHeader(stringResource(R.string.lab_patterns_most_common))
-    SectionCard {
-        pairs.take(5).forEachIndexed { index, pair ->
-            if (index > 0) RowDivider()
+    SectionHeader(stringResource(R.string.lab_patterns_most_common), stringResource(R.string.progress_times))
+    ListCard(*pairs.take(5).map { pair ->
+        @Composable {
             val spoken = stringResource(R.string.lab_patterns_change_spoken, pair.from.orDeleted(), pair.to.orDeleted())
-            val times = pluralStringResource(R.plurals.lab_patterns_times, pair.count, pair.count)
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(vertical = 12.dp)
-                    .clearAndSetSemantics { contentDescription = "$spoken, $times" },
-            ) {
-                Text(stringResource(R.string.lab_patterns_change, pair.from.orDeleted(), pair.to.orDeleted()),
-                    style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                Text(times, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            NumberRow(
+                stringResource(R.string.lab_patterns_change, pair.from.orDeleted(), pair.to.orDeleted()),
+                Modifier.clearAndSetSemantics { contentDescription = "$spoken, ${pair.count}" },
+                value = pair.count.grouped(),
+            )
         }
-    }
+    }.toTypedArray())
 }
 
 @Composable
@@ -137,24 +133,29 @@ private fun Examples(examples: List<PatternExample>, showBasis: Boolean, onOpenC
             val date = shortDate(example.at, locale = resources.uiLocale)
             val basis = if (showBasis) stringResource(example.basis.labelResource) else null
             val group = if (showKind && example.kind != PatternKind.Other) stringResource(example.kind.labelResource) else null
-            Column(
+            Row(
                 Modifier.fillMaxWidth()
                     .clickable(onClickLabel = openLabel) { onOpenCheck(example.sessionId) }
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = Sizes.touchTarget)
                     .padding(vertical = 12.dp)
                     .semantics(mergeDescendants = true) { },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                val from = stringResource(
-                    if (example.origin == Origin.Chat.token) R.string.lab_chat_origin_chat else R.string.lab_chat_origin_app,
-                )
-                Text(listOfNotNull(date, from, group, basis).joinToString(stringResource(R.string.status_separator)),
-                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(change, style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.semantics { contentDescription = spoken })
-                example.why?.takeIf { it.isNotBlank() }?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Column(Modifier.weight(1f)) {
+                    val from = stringResource(
+                        if (example.origin == Origin.Chat.token) R.string.lab_chat_origin_chat else R.string.lab_chat_origin_app,
+                    )
+                    Text(listOfNotNull(date, from, group, basis).joinToString(stringResource(R.string.status_separator)),
+                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(change, style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.semantics { contentDescription = spoken })
+                    example.why?.takeIf { it.isNotBlank() }?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    }
                 }
+                Chevron()
             }
         }
     }

@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import com.evanaronson.linguize.R
 import com.evanaronson.linguize.core.conjugations.Cell
 import com.evanaronson.linguize.core.corpus.Utterance
 import com.evanaronson.linguize.core.morphology.Person
@@ -92,6 +93,8 @@ class ConjugationsShotsTest {
 
     @Test fun oneMessage() = page("conjugations-one-message", height = 2100) { { all.take(1) } }
 
+    @Test fun moreStats() = page("conjugations-more-stats", height = 1600, after = { compose, _ -> compose.press(R.string.progress_more_stats) }) { { all } }
+
     @Test fun formUsed() = cell("conjugations-cell-used", Cell(Tense.Present, Person.S1), 1400)
 
     @Test fun formShared() = cell("conjugations-cell-shared", Cell(Tense.Present, Person.P1), 1000)
@@ -122,6 +125,11 @@ class ConjugationsShotsTest {
     @Test fun verbsByName() = verbs("conjugations-verbs-az", after = {
         it.pressStarting("Sort: ")
         it.press("A–Z")
+    })
+
+    @Test fun verbsByForms() = verbs("conjugations-verbs-forms", after = {
+        it.pressStarting("Sort: ")
+        it.press("Most forms")
     })
 
     @Test fun verbsSearch() = verbs("conjugations-verbs-search", after = { it.type("com") })

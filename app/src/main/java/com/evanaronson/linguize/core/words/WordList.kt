@@ -100,6 +100,30 @@ object WordList {
         }
     }
 
+    /**
+     * The words the writer has used right, a row for each one "Total unique words" counts. The deck's rows don't add
+     * up to that: two of its words can match one of the writer's, and one of its words two.
+     */
+    fun usedRows(words: LanguageWords, coverage: DeckCoverage?, level: WordLevel): List<WordRow> =
+        words.rows(level).filter { it.known }.map { entry ->
+            val forms = when (entry) {
+                is LexemeEntry -> entry.forms
+                is LemmaEntry -> entry.forms
+                is WordEntry -> listOf(entry.form)
+                else -> emptyList()
+            }
+            own(entry, forms.mapNotNull { coverage?.rankOfForm(it) }.minOrNull(), notInList = false)
+        }
+
+    /**
+     * Words used wrong more than now and then, most often first: more than once, and at least a fifth of the time.
+     * One used right 94 times and wrong 5 isn't a word to work on.
+     */
+    fun oftenWrong(rows: List<WordRow>): List<WordRow> =
+        arrange(rows.filter { (it.counts?.wrong ?: 0) > 1 && (it.counts?.accuracy ?: 100) <= OFTEN_WRONG_ACCURACY }, WordFilter.Tried, WordSort.MostMisused)
+
+    private const val OFTEN_WRONG_ACCURACY = 80
+
     private fun own(entry: WordCounts, rank: Int?, notInList: Boolean) = WordRow(
         key = "w:${entry.key}",
         label = entry.label,

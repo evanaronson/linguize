@@ -5,6 +5,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.evanaronson.linguize.R
 import com.evanaronson.linguize.history.patterns.PatternReport
+import com.evanaronson.linguize.ui.text.labelResource
 
 /** Progress's summary of Your patterns: the top groups by name ("Accents and ser and estar"). */
 @Composable

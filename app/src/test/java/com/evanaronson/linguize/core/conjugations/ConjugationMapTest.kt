@@ -39,6 +39,14 @@ class ConjugationMapTest {
     }
 
     @Test
+    fun formsUsedSinceADayAreThoseWithAUseThen() {
+        val report = build("es", say("Ayer hablé con mi madre.", at = 1_000), say("Hoy trabajo.", at = 5_000), say("Quiero comer.", at = 6_000))
+        assertEquals(2, report.gridCellsUsedSince(1_000))
+        assertEquals("The infinitive isn't in the grid, and yo is one form", 1, report.gridCellsUsedSince(5_000))
+        assertEquals(0, report.gridCellsUsedSince(6_001))
+    }
+
+    @Test
     fun ambiguousFormsShareOneUse() {
         val report = build("es", say("Ojalá cante bien."))
         assertEquals(0.5, report.stats(cell(Tense.PresentSubjunctive, Person.S1))!!.weight, 1e-9)

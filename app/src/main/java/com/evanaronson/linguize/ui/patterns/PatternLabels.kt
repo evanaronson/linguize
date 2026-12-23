@@ -5,6 +5,7 @@ import com.evanaronson.linguize.R
 import com.evanaronson.linguize.history.patterns.Basis
 import com.evanaronson.linguize.history.patterns.PatternKind
 import com.evanaronson.linguize.history.patterns.Trend
+import com.evanaronson.linguize.ui.text.labelResource
 
 /** Display names stay here; the analyser keeps only stable tokens. */
 @get:StringRes
@@ -51,13 +52,14 @@ internal val PatternKind.aboutResource: Int
         PatternKind.Other -> R.string.lab_patterns_about_other
     }
 
+/** How often it's seen lately, against before; null when it's too early to tell. */
 @get:StringRes
-internal val Trend.labelResource: Int
+internal val Trend.labelResource: Int?
     get() = when (this) {
-        Trend.Fewer -> R.string.lab_patterns_trend_fewer
-        Trend.Steady -> R.string.lab_patterns_trend_steady
-        Trend.More -> R.string.lab_patterns_trend_more
-        Trend.Unknown -> R.string.lab_patterns_trend_unknown
+        Trend.Fewer -> R.string.progress_lately_fewer
+        Trend.Steady -> R.string.progress_lately_same
+        Trend.More -> R.string.progress_lately_more
+        Trend.Unknown -> null
     }
 
 @get:StringRes

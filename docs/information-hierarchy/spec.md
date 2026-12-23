@@ -2,7 +2,7 @@
 
 This is the app's full information hierarchy: every screen, every part of it, every text, button, menu, message and state, in the order it shows. It says what is there now, not what should change.
 
-It covers 54 screens and places, 223 parts and 1539 things on them, as the code stood on 23 December 2026 (commit 7b1178a).
+It covers 54 screens and places, 223 parts and 1539 things on them, as the code stood on 23 December 2026 (commit cffb8d4).
 
 ## How to read it
 

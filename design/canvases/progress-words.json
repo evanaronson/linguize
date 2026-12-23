@@ -71,7 +71,7 @@
  },
  "files": {
   "Round1WordsSpanish.dc.html": "89267e57d97998b416cc04b814f01fa43dac5a4f7477656fcbd2fe8e502e4cf8",
-  "after.js": "6305f134563847b15105c598abbe287d917ce656c1f2d18f702d7278cdafea5e",
+  "after.js": "d7358f4dcc7b78e15ee118141222bef2f1eb6a5994b4cd6c0de23ffef83eef41",
   "data-progress.js": "c86f49678335c141da324949ec89575ffc02e38088ab44e393d308381c3743ce",
   "data-conjugations.js": "7e1feae6df989b6fe82adab261e72df601560f32d25c3d7e3eb5e022ec2548e6",
   "data-history.js": "8687edaf4a7021bd81b12ec0fbd12d38eca4357be0825943915637145a40cc15",
@@ -81,7 +81,7 @@
   "generated/motion.js": "ae7141082e0634f33cc94a6035052111b3b9a90b0989dcd60de094350d9d76ed",
   "generated/languages.js": "d008f0b1438d9c80a2d514291556b75f70ec06ab8b3287e2566b5848834fa128",
   "generated/strings.js": "5ab4248bae83ceaa5266311c97a9eb8ccda0612b75651defe566d51675d4c596",
-  "after.css": "797bcad526ded4b048a8b188fdb161ced0eb5800530a121c9259fccc9e22040d",
+  "after.css": "e874b9f7604b852f998c85762cc6bfc0264d390e25369230a716fe3d293c9cf5",
   "progress.css": "424adab9971758bb87a36968089ba99ef7f45f9e63f2be7bf24e9bd0e545ca4e",
   "kit.css": "154f1ff0550a7ca1d32d0299f97986a536ec2e42cd88858a38a2eae1ad731038",
   "generated/icons.css": "ff537fb80e63304983fc2d9535f0ccfd8705829feca9e4a5c2af1d5227edfca4",
@@ -128,7 +128,7 @@
   "ProgressHowItsCounted.dc.html": "42c680ef0dd75f219cac2d3946718ab03f778ffab48a1e2a0ce05daabef78a60",
   "WordsYourDecks.dc.html": "d7b525fa5e28d4acf19ac0c95618ebc4c1b9216376b278bace8f6c8229c73a32",
   "AfterProgressEmpty.dc.html": "73f44db9b10410b81e86b03003952e04874e96bc95fa608eebccc5683b8dc764",
-  "AfterProgressScreen.dc.html": "f11a837cf87880cb9cb18a9ec8354ee549acf5ecf45f45f3b2a0289f074a6dc5",
+  "AfterProgressScreen.dc.html": "c553142e481a8aeffdaf4f18f46f3b21989c96474d72bb1bdcb561ce0ee56d16",
   "WordLines.dc.html": "c133a304259f477a487b24e847d8df1dae652b335892793d14aa5a7a04f480cd",
   "TimeFrames.dc.html": "da376ffd9749d6a592cea4a6e0763f315a0e1d258f6e836b85d6aafcc39cf13f",
   "ProgressEmpty.dc.html": "75f01ebe083341426a9e30deaad3e41eb6e186c129fb9aba0c0d1258f952da20",
@@ -185,7 +185,7 @@
   "AfterPhrasebookSpanish.dc.html": "fef15bb6d544b9c169a6bfb705fcecc5c9b75a2ff58b70f3ffb88201d047c989",
   "AfterPhrasebookScreen.dc.html": "0fef1326f440d6a0f4bec1fc63bcf4cd1f4e16376340c87503998c870c70a55a",
   "PhrasebookScreen.dc.html": "e08cddf38834c9b0dd36d6ee8a48542af4a4207fce64ca535921e4041631e31b",
-  "AfterProgressSpanish.dc.html": "1eb6fb421faa9550281d467430b6bce0c4ab8c4e37eb57c6812ece978800a316",
+  "AfterProgressSpanish.dc.html": "b9b1139df2bacc0b65accd2e9f451c4dbcb73a073208d949c08cdf2fbed0467d",
   "ProgressSpanish.dc.html": "af56f1a4ff97fcdcbab90822f35484ba383c19a8a3fa33e70efe479421aaa186",
   "OverviewSwitch.dc.html": "de99877b376346aaeb3a97f6819a36dec0fff3042a2d8329e63b7dc38924f537",
   "OverviewCalendar.dc.html": "dcc75bcae80370a99b029154f73aedbec1b67c914a0e63f9a0c0dcde0a69b1a3",
@@ -231,10 +231,10 @@
   "Main.dc.html": "33586dce1a8d1813e2b3370b73fc0937cb2d5a8e3a9fda5c0ffcb7732697bdab",
   "ConjugationVerbsScreen.dc.html": "dfddfc882eddee2342a3972f7e6efcfc39a5bafad621ff604b3c5577aefd76ec",
   "ds/linguize/tokens.json": "d9744ffe95b60e35af068da195833cff083014c32c50348162df840f9647deb0",
-  "canvas.json": "e70b7645e7aa0e8c9bf48303ea457a4e8866c085f31000fcea06dbf12e3ac18b"
+  "canvas.json": "cba915f04e76bd16efa9536a7f6e54340e3f4ca6540f660c0d1c21dc670831e5"
  },
  "url": "https://claude.ai/artifact/9QfDJBiw2sKtuBrQjcBizn",
  "createdAt": "2026-12-23T13:22:41Z",
  "draft": "progress-words",
- "commit": "20251d6b95151ee7cb42a1f02fc28b082c7f4c98"
+ "commit": "d9e8403ae335577cb6ad1da983b57efee95adc5d"
 }

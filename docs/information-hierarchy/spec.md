@@ -1135,6 +1135,9 @@ The [3.3 Bottom bar](#33-bottom-bar) stays, except while the keyboard is up.
 
 ## 6 Progress
 
+> This section describes Progress before its redesign of December 2026. What the pages hold now is in `design/boards/`
+> (progress, words, conjugations, patterns and pieces) and in the app's own screens.
+
 ### 6.1 Progress overview
 
 How your writing is going, all counted from what you have already written, with a way into each page of detail.

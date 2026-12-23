@@ -37,10 +37,11 @@ class AutoDetectLabelTest {
     @Test fun noStringUsesTheOldSpellings() {
         File("src/main/res").walk().filter { it.isFile && it.name.startsWith("strings") && it.extension == "xml" }
             .forEach { file ->
-                val strings = Regex("""<string[^>]*>(.*?)</string>""").findAll(file.readText()).map { it.groupValues[1] }
-                strings.forEach { text ->
+                val strings = Regex("""<string name="(\w+)"[^>]*>(.*?)</string>""").findAll(file.readText()).map { it.groupValues[1] to it.groupValues[2] }
+                strings.forEach { (name, text) ->
                     assertFalse("${file.path}: $text", "Auto Detect" in text)
-                    assertFalse("${file.path}: $text", "All languages" in text)
+                    // Progress counts every language together, where nothing is detected.
+                    assertFalse("${file.path}: $text", "All languages" in text && !name.startsWith("progress_"))
                 }
             }
     }

@@ -68,7 +68,7 @@ module.exports = [
   progress('empty'),
   progress('empty-french', { language: 'fr' }),
   progress('empty-all-languages', { language: null }),
-  progress('loading', { state: 'loading' }),
+  { ...progress('loading', { state: 'loading' }), after: spinner(1250) },
   progress('spanish', { more: EVERYTHING }),
   progress('all-languages', { language: null, more: EVERYTHING }),
   progress('catalan-page', { more: `${EVERYTHING} LZ.reliance.reads = () => [];`, query: '&route=scoped:ca:progress' }),

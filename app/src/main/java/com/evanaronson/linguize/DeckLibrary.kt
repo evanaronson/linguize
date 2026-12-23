@@ -91,6 +91,9 @@ class DeckLibrary(
 
     suspend fun selection(): VocabSelection = withContext(io) { store.selection() }
 
+    /** The deck shown last in [language]. */
+    suspend fun lastDeck(language: String): String? = withContext(io) { store.lastDeck(language) }
+
     suspend fun select(selection: VocabSelection, current: () -> Boolean = { true }): Boolean = withContext(io) {
         store.saveSelection(selection, current)
     }

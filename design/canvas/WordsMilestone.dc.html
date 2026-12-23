@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coverage of a deck</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="milestone-bar" role="img" aria-label="{{spoken}}">
+  <div class="milestone-bar__label t-body-medium"><span>{{name}}</span><span class="muted">{{share}}</span></div>
+  <div class="milestone-bar__track"><div class="milestone-bar__used" style="width: {{width}}"></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"top":{"editor":"number","default":100},"used":{"editor":"number","default":50},"all":{"editor":"boolean","default":false},"$preview":{"width":328,"height":40}}'>
+// MilestoneBar in ui/words/WordDecks.kt: how many of a deck's first words (top) are used. all: they are the whole deck.
+class Component extends DCLogic {
+  renderVals() {
+    const { top = 100, used = 50, all } = this.props;
+    const name = LZ.s(all === true || all === 'true' ? 'lab_vocab_gaps_all' : 'lab_vocab_gaps_top', top);
+    return { name, share: LZ.s('lab_vocab_gaps_used_of', used, top), width: `${top ? (used / top) * 100 : 0}%`, spoken: LZ.s('lab_vocab_gaps_bar_description', name, used, top) };
+  }
+}
+</script>
+</body>
+</html>

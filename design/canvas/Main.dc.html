@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Linguize</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="settings.css">
+<link rel="stylesheet" href="chat.css">
+<link rel="stylesheet" href="card.css">
+<link rel="stylesheet" href="history.css">
+<link rel="stylesheet" href="conjugations.css">
+<link rel="stylesheet" href="progress.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-chat.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+<script src="data-new.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="device" data-theme="{{theme}}" data-keyboard="{{keyboard}}" ref="{{device}}" onMouseDown="{{keepTyping}}">
+  <div class="phone" data-theme="{{theme}}">
+    <sc-if value="{{lab_chat}}" hint-placeholder-val="{{ true }}"><dc-import name="ChatListScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{lab_chat_thread}}" hint-placeholder-val="{{ false }}"><dc-import name="ChatThreadScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{notes}}" hint-placeholder-val="{{ false }}"><dc-import name="NotesScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{lab_notes_note}}" hint-placeholder-val="{{ false }}"><dc-import name="NoteScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{progress}}" hint-placeholder-val="{{ false }}"><dc-import name="ProgressScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{words}}" hint-placeholder-val="{{ false }}"><dc-import name="WordsScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{word}}" hint-placeholder-val="{{ false }}"><dc-import name="WordDetailScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{conjugations}}" hint-placeholder-val="{{ false }}"><dc-import name="ConjugationsScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{conjugation}}" hint-placeholder-val="{{ false }}"><dc-import name="ConjugationCellScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{conjugation_verbs}}" hint-placeholder-val="{{ false }}"><dc-import name="ConjugationVerbsScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{patterns}}" hint-placeholder-val="{{ false }}"><dc-import name="PatternsScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{pattern}}" hint-placeholder-val="{{ false }}"><dc-import name="PatternDetailScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{phrasebook}}" hint-placeholder-val="{{ false }}"><dc-import name="PhrasebookScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{lab_time_spent}}" hint-placeholder-val="{{ false }}"><dc-import name="TimeSpentScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{lab_translation_reliance}}" hint-placeholder-val="{{ false }}"><dc-import name="TranslationsScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{history}}" hint-placeholder-val="{{ false }}"><dc-import name="HistoryScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{detail}}" hint-placeholder-val="{{ false }}"><dc-import name="SessionScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{settings}}" hint-placeholder-val="{{ false }}"><dc-import name="SettingsScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{settings_choice}}" hint-placeholder-val="{{ false }}"><dc-import name="SettingsChoiceScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{accessibility}}" hint-placeholder-val="{{ false }}"><dc-import name="AccessibilitySetupScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{appvoice}}" hint-placeholder-val="{{ false }}"><dc-import name="AppVoiceListScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{appvoice_rule}}" hint-placeholder-val="{{ false }}"><dc-import name="AppVoiceRuleScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{lab_memory}}" hint-placeholder-val="{{ false }}"><dc-import name="MemoryScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{lab_lang_selector}}" hint-placeholder-val="{{ false }}"><dc-import name="LanguagesScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{lab_lang_selector_notices}}" hint-placeholder-val="{{ false }}"><dc-import name="NoticesScreen" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{phone_home}}" hint-placeholder-val="{{ false }}"><dc-import name="PhoneHome" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{phone_messages}}" hint-placeholder-val="{{ false }}"><dc-import name="PhoneMessages" key="{{key}}" route="{{route}}" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
+    <sc-if value="{{snackbar}}" hint-placeholder-val="{{ false }}">
+      <div class="snackbar" role="status" style="bottom: {{snackbarBottom}}"><span class="grow">{{snackbar.text}}</span>
+        <sc-if value="{{snackbar.action}}" hint-placeholder-val="{{ false }}"><button class="button button--text" onClick="{{snackbarAct}}">{{snackbar.action}}</button></sc-if>
+      </div>
+    </sc-if>
+  </div>
+  <div class="keyboard" aria-hidden="true" onMouseDown="{{press}}">
+    <div class="keyboard__keys">
+      <sc-for list="{{rows}}" as="row" hint-placeholder-count="4">
+        <div class="keyboard__row"><sc-for list="{{row}}" as="key" hint-placeholder-count="10"><span class="keyboard__key {{key.look}}" data-key="{{key.id}}">{{key.name}}</span></sc-for></div>
+      </sc-for>
+    </div>
+  </div>
+  <div class="device__bar">
+    <sc-if value="{{keyboard}}" hint-placeholder-val="{{ false }}"><button class="device__hide" aria-label="Close the keyboard" onClick="{{hideKeyboard}}"><span class="disclosure__chevron"></span></button></sc-if>
+    <button class="device__home" aria-label="Leave the app: the phone's home screen" onClick="{{goHome}}"></button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"newUser":{"editor":"boolean","default":false},"$preview":{"width":360,"height":824}}'>
+// The whole app in one phone. Each route of ui/home/Navigation.kt draws its screen's own board; LZ.nav keeps the back
+// stack, and LZ.store what the writer changed. The bar under the app leaves it for the phone's home screen, where the
+// card over another app starts. Escape is the phone's Back. A field being typed in brings up a keyboard: a plain drawing of
+// one, which types; a phone looking at this shows its own instead.
+const LETTERS = ['qwertyuiop', 'asdfghjkl', '⇧zxcvbnm⌫', '≡,_.⏎'];
+const SYMBOLS = ['1234567890', '@#€&-+()/', '¿¡"\':;!?⌫', '≡,_.⏎'];
+const LOOKS = { '⇧': 'keyboard__key--wide', '⌫': 'keyboard__key--wide', '≡': 'keyboard__key--wide', '⏎': 'keyboard__key--wide keyboard__key--enter', _: 'keyboard__key--space' };
+const isField = (node) => Boolean(node?.matches?.('textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="button"])')) && !node.readOnly && !node.disabled;
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    if (props.newUser === true || props.newUser === 'true') LZ.newUser();
+    LZ.nav.startApp();
+    this.node = null;
+    this.state = { keyboard: false, upper: false, symbols: false };
+    this.device = (node) => { this.node = node; };
+  }
+  componentDidMount() {
+    this.off = LZ.watch(this);
+    // A field that goes away with its screen takes the keyboard along, and says nothing.
+    this.isTyped = window.matchMedia('(pointer: fine)').matches;
+    this.follow = () => {
+      const keyboard = this.isTyped && Boolean(this.node?.contains(document.activeElement)) && isField(document.activeElement);
+      if (keyboard !== this.state.keyboard) this.setState({ keyboard, symbols: false, upper: false }, () => keyboard && setTimeout(() => document.activeElement?.scrollIntoView?.({ block: 'nearest' }), 260));
+    };
+    this.later = () => { cancelAnimationFrame(this.next); this.next = requestAnimationFrame(this.follow); };
+    this.changes = new MutationObserver(this.later);
+    this.changes.observe(this.node, { childList: true, subtree: true });
+    document.addEventListener('focusin', this.later);
+    document.addEventListener('focusout', this.later);
+    this.escape = (event) => { if (event.key === 'Escape' && !event.defaultPrevented) this.back(); };
+    document.addEventListener('keydown', this.escape);
+    // Back finds a page where it was left, as the app does.
+    LZ.nav.remember = () => {
+      const scroller = this.node?.querySelector('.phone .scroll');
+      if (scroller) LZ.nav.scroll[LZ.nav.stack.join('>')] = scroller.scrollTop;
+    };
+  }
+  componentWillUnmount() {
+    this.off();
+    this.changes.disconnect();
+    document.removeEventListener('focusin', this.later);
+    document.removeEventListener('focusout', this.later);
+    document.removeEventListener('keydown', this.escape);
+  }
+  /** Android's Back: the keyboard first, then what is open over the page, then the page. */
+  back() {
+    const over = [...this.node.querySelectorAll('.menu-catcher, .scrim')].filter((node) => node.checkVisibility()).at(-1);
+    if (isField(document.activeElement)) document.activeElement.blur();
+    else if (over) over.click();
+    else LZ.nav.back();
+  }
+  press(event) {
+    event.preventDefault();
+    const key = event.target.closest('[data-key]')?.dataset.key;
+    const { upper, symbols } = this.state;
+    if (!key) return;
+    if (key === '⇧') { this.setState({ upper: !upper }); return; }
+    if (key === '≡') { this.setState({ symbols: !symbols }); return; }
+    if (key === '⌫') document.execCommand('delete');
+    else if (key !== '⏎') document.execCommand('insertText', false, key === '_' ? ' ' : upper ? key.toUpperCase() : key);
+    else {
+      const field = document.activeElement;
+      const isFree = field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      if (isFree && field.matches('textarea')) document.execCommand('insertText', false, '\n');
+      else if (isFree) field.blur();
+    }
+    if (upper) this.setState({ upper: false });
+  }
+  componentDidUpdate() {
+    const key = LZ.nav.stack.join('>');
+    if (key === this.shown) return;
+    this.shown = key;
+    const top = LZ.nav.scroll[key] ?? 0;
+    requestAnimationFrame(() => {
+      const scroller = this.node?.querySelector('.phone .scroll');
+      if (scroller && top) scroller.scrollTop = top;
+    });
+  }
+  renderVals() {
+    const page = LZ.nav.page;
+    const [first, ...rest] = page.split(':');
+    const detail = rest.length > 0;
+    const screen = { settings: detail ? 'settings_choice' : 'settings', appvoice: detail ? 'appvoice_rule' : 'appvoice',
+      phone: `phone_${rest[0]}`, lab_notes_current: 'lab_notes_note' }[first] ?? first;
+    const snackbar = LZ.store.get('snackbar', null);
+    const { keyboard, upper, symbols } = this.state;
+    const name = (key) => ({ _: ' ', '≡': symbols ? 'ABC' : '?123' }[key] ?? (upper ? key.toUpperCase() : key));
+    return {
+      [screen]: true, key: LZ.nav.stack.join('>'), route: LZ.nav.route, device: this.device,
+      dark: LZ.theme(this) === 'dark', theme: LZ.theme(this), snackbar,
+      keyboard: keyboard || undefined, press: (event) => this.press(event), hideKeyboard: () => document.activeElement?.blur(),
+      // On a phone, a tap beside the field leaves the keyboard up.
+      keepTyping: (event) => { if (keyboard && !event.target.closest('input, textarea, label')) event.preventDefault(); },
+      rows: (symbols ? SYMBOLS : LETTERS).map((row) => [...row].map((key) => ({ id: key, name: name(key), look: LOOKS[key] ?? '' }))),
+      snackbarBottom: !keyboard && (LZ.nav.TABS.includes(page) || /^lab_(chat_thread|notes_)/.test(page)) ? '92px' : '12px',
+      snackbarAct: () => { LZ.store.set({ snackbar: null }); snackbar?.onAction?.(); },
+      goHome: () => LZ.nav.leave('phone:home'),
+    };
+  }
+}
+</script>
+</body>
+</html>

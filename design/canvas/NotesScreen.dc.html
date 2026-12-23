@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notes</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<link rel="stylesheet" href="card.css">
+<link rel="stylesheet" href="history.css">
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}">
+  <dc-import name="AppBar" root="true" hint-size="360px,64px"></dc-import>
+  <div class="notes-page">
+    <div class="scroll">
+      <div class="screen-column">
+        <sc-if value="{{problem}}" hint-placeholder-val="{{ false }}"><div class="section-card"><p class="error">{{problem}}</p><button class="button button--text" data-str="retry" onClick="{{retry}}">Retry</button></div></sc-if>
+        <sc-if value="{{deleted}}" hint-placeholder-val="{{ false }}"><div class="note-deleted" role="status"><p class="quiet grow" data-str="lab_notes_deleted">Note deleted</p><button class="button button--text" data-str="undo" onClick="{{undo}}">Undo</button></div></sc-if>
+        <sc-if value="{{hasNotes}}" hint-placeholder-val="{{ true }}">
+          <div class="section-card" style="margin-top: 8px">
+            <sc-for list="{{notes}}" as="note" hint-placeholder-count="6">
+              <sc-if value="{{note.divided}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"></sc-if>
+              <div class="list-row" key="{{note.id}}">
+                <button class="list-row__text note-open" onClick="{{note.open}}"><span class="t-body-large">{{note.label}}</span><span class="t-body-medium muted">{{note.date}}</span></button>
+                <button class="icon-button" data-str-label="lab_notes_delete" aria-label="Delete note" onClick="{{note.delete}}"><i class="ic ic-delete"></i></button>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div class="notes-empty"><h2 class="t-title-medium" data-str="lab_notes_nav_empty">No notes yet</h2><p class="quiet" data-str="lab_notes_nav_empty_hint">Write a message here, check it, then copy or share it. Notes stay on this phone.</p></div></sc-if>
+        <div style="flex: none; height: 80px"></div>
+      </div>
+    </div>
+    <button class="new-note t-label-large" onClick="{{create}}"><i class="ic ic-add"></i><span data-str="lab_notes_new">New note</span></button>
+  </div>
+  <dc-import name="AppTabs" tab="notes" hint-size="360px,80px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["list","empty","deleted","deleted-last","read-failed","delete-failed","restore-failed"],"default":"list"},"$preview":{"width":360,"height":870}}'>
+// NotesScreen in ui/home/NotesScreen.kt, with NoteList, NoteDeletedRow and NotesEmpty (ui/notes/NoteEditor.kt): the notes,
+// newest first; a note opens on its own page; delete, with Undo above the list. The language selector doesn't filter it.
+class Component extends DCLogic {
+  state = { failed: { 'read-failed': 'read', 'delete-failed': 'delete', 'restore-failed': 'restore' }[this.props.state] ?? null, deleted: /^(deleted|restore)/.test(this.props.state) };
+  componentDidMount() { this.off = LZ.watch(this); }
+  componentWillUnmount() { this.off(); }
+  renderVals() {
+    const { failed, deleted } = this.state;
+    const gone = deleted ? LZ.data.notes[0] : LZ.store.get('noteDeleted', null);
+    const none = failed === 'read' || this.props.state === 'empty' || (deleted && this.props.state === 'deleted-last');
+    const notes = none ? [] : LZ.notes.all().filter((note) => note.text.trim() && !(deleted && note.id === gone.id));
+    const undo = () => { if (deleted) this.setState({ deleted: false, failed: null }); else { LZ.store.set({ noteDeleted: null }); LZ.notes.add(gone); } };
+    return {
+      theme: LZ.theme(this), hasNotes: notes.length > 0, empty: notes.length === 0 && !failed && !gone,
+      problem: failed ? LZ.s(`lab_notes_${failed}_failed`) : null,
+      retry: () => {
+        this.setState({ failed: null });
+        if (failed === 'delete') LZ.store.set({ noteDeleted: LZ.notes.remove(LZ.data.notes[0].id) });
+        if (failed === 'restore') undo();
+      },
+      deleted: Boolean(gone), undo,
+      notes: notes.map((note, index) => ({
+        id: note.id, divided: index > 0, label: LZ.notes.label(note), date: LZ.dates.shortDate(note.at),
+        open: () => LZ.nav.open(`lab_notes_note:${note.id}`),
+        delete: () => { this.setState({ deleted: false }); LZ.store.set({ noteDeleted: LZ.notes.remove(note.id) }); },
+      })),
+      create: () => LZ.nav.open(`lab_notes_note:${LZ.notes.newId()}`),
+    };
+  }
+}
+</script>
+</body>
+</html>

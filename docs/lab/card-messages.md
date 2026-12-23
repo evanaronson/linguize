@@ -99,26 +99,25 @@ them too. Each of those has its own Retry or Test button, so dropping "Try again
 
 | Where | Before | After |
 |---|---|---|
-| History, a failed check | Couldn't check · No connection | Couldn't check: No connection |
+| History, checked again without an answer | Couldn't check · No connection | Couldn't check: No connection |
 | Notes, empty text (under the field) | No text to check. | same |
 | Accessibility button, empty field (toast) | No text to check. Tap the field you wrote in, then try again. | same |
 | Success and partial results | Looks good / Nothing to fix, sounds natural; Some suggestions are unavailable / Linguize couldn't prepare all the suggestions. Check again for a new result. | same |
 
 History saving has no card message: a check is saved after Replace, silently, and the card never
-reports a saving error. History's own labels ("End not saved", "History is off. New checks aren't
+reports a saving error. History's own labels ("History is off. New checks aren't
 saved.") already follow the pattern and are unchanged.
 
 ## What changed in code
 
 Only strings and which string is shown. No behaviour, layout or recorded data changed.
 
-- `strings.xml`: the strings above. `check_full_sentence` became `unclear_hint` and
-  `unclear_hint_read_only`; `say_what_you_meant` and `not_what_you_mean` became
+- `strings.xml`: the strings above. `check_full_sentence` became `unclear_hint`;
+  `say_what_you_meant` and `not_what_you_mean` became
   `clarify_what_you_mean`; new `hint_wait_moment` for Timeout and Server.
 - `strings_lab_consistency.xml`: the Notes and Chat wrong-language hints.
 - `ui/text/Labels.kt`: Timeout and Server get `hint_wait_moment`.
-- `ui/card/ResultCard.kt`: the unclear card picks its hint by whether it can clarify, and uses
-  the default link text.
+- `ui/card/ResultCard.kt`: the unclear card uses the default link text.
 - `ui/card/Understanding.kt`: the clarify link's default is `clarify_what_you_mean`.
 
 ## Limits

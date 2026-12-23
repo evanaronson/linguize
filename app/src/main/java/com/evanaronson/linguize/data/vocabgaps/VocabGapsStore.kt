@@ -24,8 +24,19 @@ import java.util.UUID
 data class ImportedDeck(val id: String, val name: String, val language: String, val size: Int, val importedAt: Long)
 
 /** The language and deck the screen showed last. */
-@Serializable
 data class VocabSelection(val language: String? = null, val deckId: String? = null, val level: VocabLevel = VocabLevel.Lexeme)
+
+/** [VocabSelection] as it is kept, with the deck shown last in each language. */
+@Serializable
+private data class SelectionFile(
+    val language: String? = null,
+    val deckId: String? = null,
+    val level: VocabLevel = VocabLevel.Lexeme,
+    val decks: Map<String, String> = emptyMap(),
+) {
+    /** Every language's deck; a file from before [decks] knows only the last one. */
+    val remembered get() = if (language != null && deckId != null) decks + (language to deckId) else decks
+}
 
 /**
  * Imported decks and Words' last selection, in the existing `lab_vocab_gaps` folder under
@@ -76,16 +87,23 @@ class VocabGapsStore(private val dir: File) {
     }
 
     fun selection(): VocabSelection = synchronized(lock) {
-        read(selectionFile) { json.decodeFromString(VocabSelection.serializer(), it) } ?: VocabSelection()
+        selectionFile().let { VocabSelection(it.language, it.deckId, it.level) }
     }
+
+    /** The deck shown last in [language], which may have been deleted since. */
+    fun lastDeck(language: String): String? = synchronized(lock) { selectionFile().remembered[language] }
+
+    private fun selectionFile() = read(selectionFile) { json.decodeFromString(SelectionFile.serializer(), it) } ?: SelectionFile()
 
     fun saveSelection(selection: VocabSelection, current: () -> Boolean = { true }): Boolean = synchronized(lock) {
         if (!current()) return@synchronized false
         // Automatic selection writes must not replace an existing file that could not be read.
-        val before = selection()
+        val before = selectionFile()
         if (!current()) return@synchronized false
-        if (before == selection) return@synchronized true
-        writeAtomically(selectionFile, json.encodeToString(VocabSelection.serializer(), selection))
+        val next = SelectionFile(selection.language, selection.deckId, selection.level, before.remembered)
+            .let { it.copy(decks = it.remembered) }
+        if (before == next) return@synchronized true
+        writeAtomically(selectionFile, json.encodeToString(SelectionFile.serializer(), next))
         true
     }
 

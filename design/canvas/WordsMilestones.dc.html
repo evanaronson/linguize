@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coverage, from none to all</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}"><div class="scroll"><div class="screen-column">
+  <div class="section-card">
+    <sc-for list="{{bars}}" as="bar" hint-placeholder-count="5"><dc-import name="WordsMilestone" top="{{bar.top}}" used="{{bar.used}}" all="{{bar.all}}"></dc-import></sc-for>
+  </div>
+</div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":320}}'>
+// The bars of a deck, from no words used to all of them.
+class Component extends DCLogic {
+  renderVals() {
+    return { theme: LZ.theme(this), bars: [...[0, 1, 50, 99, 100].map((used) => ({ top: 100, used })), { top: 1250, used: 312, all: true }, { top: 0, used: 0, all: true }] };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,20 +1,8 @@
 package com.evanaronson.linguize.ui.card
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -22,13 +10,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.evanaronson.linguize.R
@@ -36,15 +19,17 @@ import com.evanaronson.linguize.core.CheckResult
 import com.evanaronson.linguize.llm.CheckFailure
 import com.evanaronson.linguize.llm.CheckFailure.Reason
 import com.evanaronson.linguize.ui.components.ButtonKind
+import com.evanaronson.linguize.ui.components.CardMessage
 import com.evanaronson.linguize.ui.components.FooterRow
 import com.evanaronson.linguize.ui.components.LinguizeButton
+import com.evanaronson.linguize.ui.components.ProgressBar
+import com.evanaronson.linguize.ui.components.ResultSurface
 import com.evanaronson.linguize.ui.components.TextBlock
 import com.evanaronson.linguize.ui.text.hintResource
 import com.evanaronson.linguize.ui.text.languageDisplayName
 import com.evanaronson.linguize.ui.phrasebook.ProvidePhraseOrigin
 import com.evanaronson.linguize.ui.text.localizedText
 import com.evanaronson.linguize.ui.text.titleResource
-import com.evanaronson.linguize.ui.theme.Linguize
 
 /**
  * The check result: loading, what was found, or why it failed. A reviewed result is one
@@ -106,7 +91,7 @@ fun ResultCard(
             when (state) {
                 is CardState.Loading -> {
                     if (state.retainedRevision?.canUndo == true) {
-                        Progress(stringResource(R.string.checking))
+                        ProgressBar(stringResource(R.string.checking))
                         RetainedChanges(state.retainedRevision, actions.review)
                     } else {
                         Loading(state.text)
@@ -121,9 +106,9 @@ fun ResultCard(
                         Suggestions(result, state.settled, actions)
                     }
                     CheckResult.Unclear -> {
-                        Outcome(
+                        CardMessage(
                             stringResource(R.string.ai_could_not_understand),
-                            stringResource(if (actions.onClarify != null) R.string.unclear_hint else R.string.unclear_hint_read_only),
+                            stringResource(R.string.unclear_hint),
                         )
                         state.sourceText?.let { text ->
                             Spacer(Modifier.height(16.dp))
@@ -146,7 +131,7 @@ fun ResultCard(
                         RetainedChanges(state.retainedRevision, actions.review, canApply = true)
                     }
                     is CheckResult.WrongLanguage -> {
-                        Outcome(
+                        CardMessage(
                             stringResource(R.string.wrong_language, languageDisplayName(result.expected)),
                             wrongLanguageHint(LocalLanguageHint.current, result.found?.let { languageDisplayName(it) }),
                         )
@@ -156,63 +141,6 @@ fun ResultCard(
             }
         }
     }
-}
-
-/**
- * The card itself: paper with a hairline, content padded inside, and an optional [footer]
- * that runs edge to edge at the bottom. Long content scrolls, with the bottom edge faded
- * while there is more.
- */
-@Composable
-internal fun ResultSurface(
-    modifier: Modifier = Modifier,
-    scrollable: Boolean = true,
-    footer: (@Composable () -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val container = Linguize.colors.popup
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(24.dp),
-        color = container,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        // Floating over another app it casts a shadow; inside a screen it sits flat.
-        shadowElevation = if (scrollable) 8.dp else 0.dp,
-    ) {
-        val scroll = rememberScrollState()
-        Box {
-            Column(Modifier.then(if (scrollable) Modifier.verticalScroll(scroll) else Modifier)) {
-                Column(
-                    Modifier
-                        .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = if (footer != null) 14.dp else 18.dp),
-                    content = content,
-                )
-                footer?.invoke()
-            }
-            // Fades out the bottom edge while there's more to scroll to.
-            if (scrollable && scroll.canScrollForward) {
-                Box(
-                    Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .height(32.dp)
-                        .background(Brush.verticalGradient(listOf(container.copy(alpha = 0f), container))),
-                )
-            }
-        }
-    }
-}
-
-/** An ink bar on a light track. */
-@Composable
-internal fun Progress(label: String) {
-    LinearProgressIndicator(
-        Modifier.fillMaxWidth().semantics { contentDescription = label },
-        color = MaterialTheme.colorScheme.onSurface,
-        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        strokeCap = StrokeCap.Round,
-        gapSize = 0.dp,
-    )
 }
 
 @Composable
@@ -225,12 +153,12 @@ internal fun Loading(text: String, label: String = stringResource(R.string.check
         overflow = TextOverflow.Ellipsis,
     )
     Spacer(Modifier.height(14.dp))
-    Progress(label)
+    ProgressBar(label)
 }
 
 @Composable
 internal fun Failure(reason: Reason, userMessage: CheckFailure.Message?, providerMessage: String?, onRetry: () -> Unit, onOpenSettings: (() -> Unit)?) {
-    Outcome(stringResource(reason.titleResource), reason.hintResource?.let { stringResource(it) })
+    CardMessage(stringResource(reason.titleResource), reason.hintResource?.let { stringResource(it) })
     userMessage?.let { message ->
         Spacer(Modifier.height(8.dp))
         Text(message.localizedText(), style = MaterialTheme.typography.bodySmall,

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your decks</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="col fill">
+  <h2 class="section-header t-label-large"><span data-str="lab_vocab_gaps_your_decks">Your decks</span></h2>
+  <div class="section-card">
+    <sc-if value="{{none}}" hint-placeholder-val="{{ true }}"><div class="list-row"><span class="list-row__text"><span class="t-body-large" data-str="lab_vocab_gaps_no_decks">No imported decks</span><span class="t-body-medium muted" data-str="lab_vocab_gaps_import_caption">A CSV or tab-separated file with a word column. Anki exports work too.</span></span></div></sc-if>
+    <sc-for list="{{decks}}" as="deck" hint-placeholder-count="1">
+      <sc-if value="{{deck.divided}}" hint-placeholder-val="{{ false }}"><hr class="row-divider"></sc-if>
+      <div class="list-row"><span class="list-row__text"><span class="t-body-large">{{deck.name}}</span><span class="t-body-medium muted">{{deck.summary}}</span></span><button class="button button--destructive" data-str="lab_vocab_gaps_delete_deck" aria-label="{{deck.spoken}}" onClick="{{deck.remove}}">Delete</button></div>
+    </sc-for>
+    <hr class="row-divider">
+    <div class="col" style="padding: 12px 0">
+      <button class="button button--tonal" data-str="lab_vocab_gaps_import" onClick="{{startImport}}">Import a deck</button>
+      <sc-if value="{{message}}" hint-placeholder-val="{{ false }}"><p class="quiet" style="padding-top: 8px" role="status">{{message}}</p></sc-if>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"decks":{"editor":null},"message":{"editor":"text","default":""},"onImport":{"editor":null},"onDelete":{"editor":null},"$preview":{"width":328,"height":200}}'>
+// YourDecks in ui/words/WordDecks.kt: the decks the writer imported. message: what came of the last import.
+class Component extends DCLogic {
+  renderVals() {
+    const { decks = [], message, onImport, onDelete } = this.props;
+    return {
+      none: !decks.length, message, startImport: () => onImport?.(),
+      decks: decks.map((deck, index) => { const size = LZ.words.size(deck); return { divided: index > 0, name: deck.name,
+        summary: LZ.s('lab_vocab_gaps_deck_summary', LZ.words.languageLabel(deck.language), LZ.plural('lab_vocab_gaps_deck_size', size, size)),
+        spoken: LZ.s('lab_vocab_gaps_delete_deck_description', deck.name), remove: () => onDelete?.(deck.id) }; }),
+    };
+  }
+}
+</script>
+</body>
+</html>

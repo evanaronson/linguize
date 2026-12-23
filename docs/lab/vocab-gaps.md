@@ -115,7 +115,7 @@ Chat's practice targets compute only used deck keys with their existing tokenize
 and matching rules. The former full report remains a test-only differential oracle.
 
 **Storage** (Lab-local, `filesDir/lab_vocab_gaps/`): `decks/index.json` and one CSV per
-imported deck, and `selection.json` (last language, deck and level). Reports saved by
+imported deck, and `selection.json` (last language and level, and the last deck in each language). Reports saved by
 earlier builds in `reports/` are no longer read.
 
 File replacements report failure. An unreadable index or selection cannot be

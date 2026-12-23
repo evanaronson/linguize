@@ -140,7 +140,6 @@ class WithheldReviewTest {
         // Finished: the final text once, one summary, no section restating it.
         val summary = activity.resources.getQuantityString(R.plurals.changes_accepted_count, 1, 1)
         assertTrue(nodes().any { it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == summary } == true })
-        assertFalse(hasText(R.string.all_accepted))
         assertFalse(hasText(R.string.accept_all))
         assertFalse(hasText(R.string.looks_good))
         clickText(R.string.undo)

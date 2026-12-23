@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A note</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<link rel="stylesheet" href="card.css">
+<link rel="stylesheet" href="history.css">
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}">
+  <dc-import name="AppBar" title="{{title}}" selector="true" hint-size="360px,64px"></dc-import>
+  <div class="scroll">
+    <div class="screen-column">
+      <sc-if value="{{problem}}" hint-placeholder-val="{{ false }}"><div class="section-card"><p class="error">{{problem}}</p><button class="button button--text" data-str="retry" onClick="{{retrySave}}">Retry</button></div></sc-if>
+      <sc-if value="{{needsKey}}" hint-placeholder-val="{{ false }}"><div class="add-key"><div class="grow"><p class="t-title-small" data-str="add_key_title">Add an API key to start</p><p class="t-body-small" data-str="add_key_description">Linguize checks with Gemini or OpenAI, using your own key.</p></div><button class="button button--text" data-str="add_key" onClick="{{addKey}}">Add key</button></div></sc-if>
+      <h2 class="section-header t-label-large"><span data-str="lab_notes_header">Write and check</span></h2>
+      <div class="section-card saved-block">
+        <div class="field note-editor {{fieldMod}}"><span class="field__box t-body-large"><textarea ref="{{field}}" rows="4" maxlength="20000" lang="{{language}}" data-str-label="your_text" aria-label="Your text" aria-invalid="{{blank}}" data-str-placeholder="lab_notes_placeholder" placeholder="Write or paste a message" value="{{text}}" onInput="{{type}}"></textarea></span><sc-if value="{{supporting}}" hint-placeholder-val="{{ false }}"><span class="field__supporting t-body-small" role="status">{{supporting}}</span></sc-if></div>
+        <div class="note-actions"><button class="button button--filled" data-str="check" onClick="{{check}}">Check</button><button class="button button--text" data-str="lab_notes_copy" disabled="{{empty}}" onClick="{{copy}}">Copy</button><button class="button button--text" data-str="lab_notes_share" disabled="{{empty}}" onClick="{{share}}">Share</button></div>
+      </div>
+      <sc-if value="{{checked}}" hint-placeholder-val="{{ false }}"><div class="fill" style="padding-top: 12px"><dc-import name="CheckCard" text="{{checked}}" language="{{language}}" host="note" session="{{session}}" state="{{cardState}}" on-apply="{{apply}}" on-leave="{{close}}" on-change="{{changed}}" on-settings="{{addKey}}" hint-size="328px,320px"></dc-import></div></sc-if>
+      <p class="quiet" style="padding: 16px 20px 0" data-str="lab_notes_kept">Notes stay on this phone. Checks here aren't saved in History.</p>
+      <p class="quiet" style="padding: 8px 20px 0" data-str="lab_notes_other_apps">In other apps, select text and choose Linguize in the menu.</p>
+    </div>
+  </div>
+  <dc-import name="AppTabs" tab="notes" hint-size="360px,80px"></dc-import>
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status" style="bottom: 112px">{{toast}}</div></sc-if>
+  <sc-if value="{{sharing}}" hint-placeholder-val="{{ false }}"><dc-import name="HistoryShareSheet" heading="{{shareHeading}}" text="{{text}}" on-close="{{closeShare}}" hint-size="360px,800px"></dc-import></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"note":{"editor":"text","default":"pis"},"state":{"editor":"enum","options":["editing","new","sample","blank","no-key","checking","checked","clean","check-failed","save-failed","open-failed"],"default":"editing"},"$preview":{"width":360,"height":800}}'>
+// NotePage in ui/home/NotesScreen.kt with NoteEditor (ui/notes/NoteEditor.kt): one note, saved as it is typed, checked
+// with the same card as everywhere (CheckCard) in the language chosen at the top. Replace, Copy and Share take what was
+// accepted into the note. note: its id, or the one in the route; without either, the note opened last.
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    LZ.notes.prepareChecks();
+    const { route, note = 'pis', state = 'editing' } = props;
+    this.live = Boolean(route);
+    const asked = this.live ? route.split(':').slice(1).join(':') || null : ['new', 'blank', 'open-failed'].includes(state) ? 'new' : state === 'sample' ? null : state === 'clean' ? 'hora' : note;
+    this.id = asked ?? (state === 'sample' ? null : LZ.notes.current());
+    const text = this.id ? LZ.notes.get(this.id)?.text ?? '' : LZ.notes.SAMPLE;
+    const kept = LZ.notes.checking?.id === this.id && LZ.notes.checking.text === text.trim() ? LZ.notes.checking.text : null;
+    const cardState = { checking: 'loading', checked: 'done', clean: 'done', 'check-failed': 'offline' }[state] ?? null;
+    this.isNew = Boolean(this.id) && text === '';
+    this.state = { text, checked: cardState ? text.trim() : this.live ? kept : null, cardState, blank: state === 'blank', failed: { 'save-failed': 'save', 'open-failed': 'open' }[state] ?? null, toast: null, sharing: false };
+    this.field = (node) => { this.node = node; };
+  }
+  componentDidMount() {
+    this.off = LZ.watch(this);
+    // A new note is for writing.
+    if (this.isNew && !this.state.blank && !this.state.failed) this.node?.focus({ preventScroll: true });
+    if (this.live && (LZ.store.get('noteDeleted', null) || LZ.store.get('noteOpen', null) !== this.id)) LZ.store.set({ noteDeleted: null, noteOpen: this.id });
+  }
+  componentWillUnmount() { this.off(); clearTimeout(this.timer); }
+  get session() { return `note:${this.id ?? 'sample'}`; }
+  /** Saves as it is typed. A blank note, or the untouched sample, isn't kept. */
+  write(text) {
+    this.setState({ text });
+    if (text.trim()) {
+      this.id ??= LZ.notes.newId();
+      LZ.notes.add({ id: this.id, text, at: LZ.now });
+      if (this.live) LZ.store.set({ noteOpen: this.id });
+    } else if (this.id) LZ.notes.remove(this.id);
+  }
+  dismiss() {
+    LZ.card.forget(this.session);
+    LZ.notes.checking = null;
+    this.outcome = null;
+    this.setState({ checked: null, cardState: null });
+  }
+  /** The accepted changes go in the note, and the card closes. The space around the text stays. */
+  take(outcome = this.outcome) {
+    const { text, checked } = this.state;
+    const result = checked && outcome?.text ? text.replace(text.trim(), () => outcome.text) : text;
+    if (checked) this.dismiss();
+    if (result !== text) this.write(result);
+    return result;
+  }
+  check() {
+    const text = this.state.text.trim();
+    this.outcome = null;
+    LZ.card.forget(this.session);
+    if (!text) { this.setState({ blank: true, checked: null }); return; }
+    LZ.notes.checking = { id: this.id, text };
+    // The same text again is another check: the card goes and comes back.
+    this.setState({ blank: false, checked: null, cardState: null }, () => this.setState({ checked: text }));
+  }
+  renderVals() {
+    const { text, checked, cardState, blank, failed, toast, sharing } = this.state;
+    const noKey = this.props.state === 'no-key' || !LZ.settings.get().hasKey;
+    return {
+      theme: LZ.theme(this), title: LZ.s('lab_notes_nav_title'), text, empty: !text.trim(), field: this.field,
+      problem: failed ? LZ.s(`lab_notes_${failed}_failed`) : null,
+      retrySave: () => {
+        this.setState({ failed: null });
+        if (failed === 'save') this.write(text);
+        else { this.id = LZ.notes.current(); this.setState({ text: LZ.notes.get(this.id)?.text ?? '' }); }
+      },
+      needsKey: noKey, addKey: () => LZ.nav.open('settings'),
+      blank, fieldMod: blank ? 'field--error' : '', supporting: blank ? LZ.s('no_text_to_check') : text === LZ.notes.SAMPLE ? LZ.s('lab_notes_sample_hint') : null,
+      language: LZ.store.get('language', null) ?? '',
+      type: (event) => { this.setState({ blank: false }); if (checked) this.dismiss(); this.write(event.target.value); },
+      check: () => this.check(), checked, session: this.session, cardState: noKey && checked ? 'no_key' : cardState,
+      apply: (outcome) => this.take(outcome), close: (outcome) => this.take(outcome), changed: (outcome) => { this.outcome = outcome; },
+      copy: () => {
+        LZ.card.copy(this.take());
+        this.setState({ toast: LZ.s('clipboard_copied') });
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => this.setState({ toast: null }), 2000);
+      },
+      toast, share: () => { this.take(); this.setState({ sharing: true }); }, sharing, closeShare: () => this.setState({ sharing: false }), shareHeading: LZ.s('lab_notes_share'),
+    };
+  }
+}
+</script>
+</body>
+</html>

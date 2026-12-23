@@ -1,0 +1,284 @@
+/* The app's shared components as classes, one block per composable in ui/components.
+   Values are the composable's own: 1 dp is 1 px. Colours only through the generated tokens. */
+*, *::before, *::after { box-sizing: border-box; }
+/* The canvas puts a wrapper around every imported part. Only the part itself may take room. */
+.sc-host { display: contents; }
+
+/* Shadows and scrims are the same black in both themes. */
+:root {
+  --shadow-fab: 0 4px 8px 3px rgb(0 0 0 / 0.15), 0 1px 3px rgb(0 0 0 / 0.3);
+  --shadow-toast: 0 2px 6px 2px rgb(0 0 0 / 0.15), 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-card: 0 5px 13px rgb(0 0 0 / 0.24);
+  --shadow-menu: 0 4px 9px rgb(0 0 0 / 0.26);
+  --shadow-phone: 0 2px 10px rgb(0 0 0 / 0.28);
+  --scrim-sheet: rgb(0 0 0 / 0.32);
+}
+
+/* ---- A screen ----
+   On its own board a screen is as tall as its frame, so a long page shows whole; in the app it is the phone's height. */
+.phone {
+  position: relative; width: 360px; height: 100vh; overflow: hidden; display: flex; flex-direction: column;
+  background: var(--ground); color: var(--on-surface); font-family: var(--font-16);
+  font-size: 16px; line-height: 24px; letter-spacing: 0.5px; -webkit-font-smoothing: antialiased;
+}
+:where(.phone :is(p, h1, h2, h3)) { margin: 0; font: inherit; letter-spacing: inherit; }
+:where(.phone :is(button, input, textarea)) { font: inherit; letter-spacing: inherit; color: inherit; }
+:where(.phone button) { appearance: none; border: 0; background: none; padding: 0; margin: 0; text-align: start; cursor: pointer; }
+:where(.phone a) { color: inherit; text-decoration: none; }
+:where(.phone) button:focus-visible, .phone a:focus-visible, .phone [tabindex]:focus-visible { outline: 2px solid var(--on-surface); outline-offset: 2px; }
+:where(.phone) button:disabled { cursor: default; }
+.scroll { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: none; overflow-anchor: none; }
+/* Only a lazy list keeps its place when something above it changes height. */
+.scroll--list { overflow-anchor: auto; }
+.scroll::-webkit-scrollbar { display: none; }
+
+/* Compose's Column and Row: children keep their own width; .fill is fillMaxWidth, .grow is weight(1f). */
+.col { display: flex; flex-direction: column; align-items: flex-start; }
+.row { display: flex; align-items: center; }
+.fill { width: 100%; }
+.grow { flex: 1; min-width: 0; }
+.one-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.muted { color: var(--on-surface-variant); }
+.proof { color: var(--proof); }
+
+/* ---- AppNavigation ---- */
+.app-bar { flex: none; height: 64px; display: flex; align-items: center; padding: 0 4px; background: var(--ground); }
+.app-bar__title { flex: 1; min-width: 0; padding-inline: 4px; }
+.app-bar__title--root { padding-inline-start: 12px; }
+.app-bar .ic-wordmark { display: block; }
+.icon-button { flex: none; width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; border-radius: 24px; color: var(--on-surface-variant); }
+.icon-button--ink { color: var(--on-surface); }
+.icon-button:disabled { opacity: 0.38; }
+
+/* ---- AppTabs ---- */
+.app-tabs { flex: none; height: 80px; display: flex; gap: 8px; background: var(--ground); }
+.app-tabs__item { flex: 1; padding-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--on-surface-variant); }
+.app-tabs__icon { width: 56px; height: 32px; border-radius: 16px; display: grid; place-items: center; }
+.app-tabs__item[aria-current="page"] { color: var(--on-surface); }
+.app-tabs__item[aria-current="page"] .app-tabs__icon { background: var(--secondary-container); color: var(--on-secondary-container); }
+
+/* ---- Sections ---- */
+.screen-column { display: flex; flex-direction: column; align-items: flex-start; padding: 0 16px 16px; }
+.section-header { width: 100%; min-height: 40px; display: flex; align-items: center; padding-block: 14px 6px; padding-inline-start: 20px; color: var(--on-surface-variant); }
+.section-header > :first-child { flex: 1; }
+.section-header--action { padding-block: 4px 0; }
+.section-card { width: 100%; display: flex; flex-direction: column; align-items: flex-start; padding: 4px 20px; border-radius: 24px; background: var(--card); overflow: hidden; }
+/* CardTextPadding: a card that holds text rather than rows. */
+.text-card { padding: 16px 20px; }
+.row-divider { width: 100%; height: 1px; flex: none; border: 0; margin: 0; background: var(--row-divider); }
+.divider { width: 100%; height: 1px; flex: none; border: 0; margin: 0; background: var(--outline-variant); }
+/* ListRow, SwitchRow, ChoiceRow: a title over an optional .muted summary, then what trails it. */
+.list-row { width: 100%; min-height: 56px; padding: 12px 0; display: flex; align-items: center; gap: 16px; }
+.list-row--top { align-items: flex-start; }
+.list-row__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.list-row--destructive { color: var(--error); }
+.swipe-row { width: 100%; padding: 12px 0; display: flex; flex-direction: column; align-items: flex-start; }
+.card-note--error.card-note { color: var(--error); }
+.card-note { padding: 12px 20px 0; color: var(--on-surface-variant); }
+/* cardSegment: one item of a card drawn across a long list. */
+.card-segment { width: 100%; padding: 0 20px; background: var(--card); }
+.card-segment:first-child, .card-segment--first { border-radius: 24px 24px 0 0; padding-top: 4px; }
+.card-segment:last-child, .card-segment--last { border-radius: 0 0 24px 24px; padding-bottom: 4px; }
+.card-segment:only-child, .card-segment--first.card-segment--last { border-radius: 24px; }
+
+/* ---- Material's switch, radio and checkbox, in the app's colours ---- */
+.switch { flex: none; width: 52px; height: 32px; border-radius: 16px; border: 2px solid var(--outline); background: var(--surface-variant); position: relative; transition: background 100ms, border-color 100ms; }
+.switch::after { content: ""; position: absolute; top: 6px; left: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--on-surface-variant); transition: all 100ms var(--ease); }
+[aria-checked="true"] > .switch, .switch--on { background: var(--proof); border-color: var(--proof); }
+[aria-checked="true"] > .switch::after, .switch--on::after { top: 2px; left: 22px; width: 24px; height: 24px; background: var(--on-proof); }
+.radio { flex: none; width: 24px; height: 24px; position: relative; }
+.radio::before { content: ""; position: absolute; inset: 2px; border-radius: 50%; border: 2px solid var(--on-surface-variant); }
+[aria-checked="true"] > .radio::before { border-color: var(--primary); }
+[aria-checked="true"] > .radio::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--primary); }
+.checkbox { flex: none; width: 24px; height: 24px; position: relative; }
+.checkbox::before { content: ""; position: absolute; inset: 2px; border-radius: 2px; border: 2px solid var(--on-surface-variant); }
+[aria-checked="true"] > .checkbox::before { border-color: var(--primary); background: var(--primary); }
+[aria-checked="true"] > .checkbox::after { content: ""; position: absolute; left: 5.4px; top: 6px; width: 13.2px; height: 8.2px; border: solid var(--on-primary); border-width: 0 0 2px 2px; transform: rotate(-45deg) scale(0.93); }
+
+/* ---- LinguizeButton: a 40 px pill in a 48 px row, a whole number of the phone's pixels wide ---- */
+.button { flex: none; position: relative; min-height: 40px; min-width: 58px; width: calc-size(auto, round(up, size - 0.02px, 1px / 3)); margin-block: 4px; padding: 8px 24px; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-14); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0.1px; text-align: center; }
+.button--filled { background: var(--primary); color: var(--on-primary); }
+.button--tonal { background: var(--secondary-container); color: var(--on-secondary-container); }
+.button--outlined { box-shadow: inset 0 0 0 1px var(--outline); color: var(--on-surface); }
+.button--text { padding-inline: 12px; color: var(--on-surface); }
+.button--destructive { padding-inline: 12px; color: var(--error); }
+/* FormActions: Cancel and Save at the end of a form. */
+.form-actions { width: 100%; display: flex; justify-content: flex-end; gap: 8px; }
+.button:disabled { opacity: 0.38; }
+
+/* ---- LinguizeTextField ---- */
+.field { width: 100%; display: flex; flex-direction: column; }
+.field__label { margin-bottom: 6px; color: var(--on-surface-variant); }
+.field__box { display: flex; align-items: center; min-height: 44px; padding: 11px 12px; border-radius: 12px; background: var(--popup); box-shadow: inset 0 0 0 1px var(--outline); }
+.field__box:focus-within { box-shadow: inset 0 0 0 2px var(--on-surface); }
+.field__box input, .field__box textarea { flex: 1; min-width: 0; width: 100%; display: block; border: 0; outline: 0; background: none; padding: 0; margin: 0; resize: none; caret-color: var(--on-surface); field-sizing: content; }
+.field__box input { height: 1lh; }
+.field__box ::placeholder { color: var(--on-surface-variant); opacity: 1; }
+.field--error .field__box { box-shadow: inset 0 0 0 2px var(--error); }
+.field--success .field__box { box-shadow: inset 0 0 0 2px var(--on-surface); font-weight: 700; }
+.field__supporting { margin-top: 4px; padding-inline: 16px; color: var(--on-surface-variant); }
+.field--error .field__supporting { color: var(--error); }
+
+/* ---- Content ---- */
+.text-block { width: 100%; padding: 12px; border-radius: 12px; background: var(--panel); user-select: text; }
+.chevron { flex: none; font-family: var(--font-22); font-size: 22px; line-height: 26px; color: var(--on-surface-variant); }
+/* As the app draws it: pointing right in a right-to-left language too. */
+.chevron, .disclosure__chevron { direction: ltr; unicode-bidi: isolate; }
+.chevron::before { content: "›"; }
+.clarify-link { width: 100%; min-height: 48px; padding: 12px 0; display: flex; align-items: center; gap: 12px; border-radius: 8px; }
+.footer-row { width: 100%; padding: 12px 20px 14px; display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--outline-variant); }
+/* Android leaves out the letter spacing after a line's last letter, so a line fits a little more. */
+.quiet { margin-right: -0.35px; font-family: var(--font-14); font-size: 14px; line-height: 20px; letter-spacing: 0.2px; color: var(--on-surface-variant); }
+
+/* ---- Disclosure: <div class="disclosure" data-open="true"> header button, then .disclosure__content > div ---- */
+.disclosure { width: 100%; }
+.disclosure__header { width: 100%; min-height: 48px; padding: 12px 0; display: flex; align-items: center; gap: 12px; }
+.disclosure__chevron { flex: none; font-family: var(--font-22); font-size: 22px; line-height: 26px; color: var(--on-surface-variant); transform: rotate(90deg); transition: transform var(--m-expand, 220ms) var(--ease); }
+.disclosure__chevron::before { content: "›"; }
+.disclosure[data-open="true"] > .disclosure__header .disclosure__chevron, .disclosure__chevron--open { transform: rotate(-90deg); }
+.disclosure__content { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows var(--m-collapse, 160ms) var(--ease), opacity var(--m-collapse, 160ms) var(--ease), visibility 0s var(--m-collapse, 160ms); }
+.disclosure__content > div { min-height: 0; overflow: hidden; }
+.disclosure[data-open="true"] > .disclosure__content { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition: grid-template-rows var(--m-expand, 220ms) var(--ease), opacity var(--m-expand, 220ms) var(--ease); }
+
+/* ---- FilterDropdown and menus ---- */
+.dropdown { position: relative; display: inline-block; }
+.dropdown__closed { min-height: 48px; padding-inline: 8px; border-radius: 20px; display: flex; align-items: center; gap: 4px; color: var(--on-surface-variant); }
+/* The app's ▾ and ▴, drawn, because each computer's own font has them in another size. Goes in a button with aria-expanded. */
+.dropdown__arrow { flex: none; width: 4.67px; height: 16px; padding-top: 1.67px; display: grid; place-items: center; }
+.dropdown__arrow::before { content: ""; width: 3.67px; height: 3.67px; background: currentColor; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+/* MenuButton: the arrow stands 8 dp after what is in the button. */
+.menu-button { gap: 8px; }
+.menu-button > .dropdown__arrow::before { width: 4px; height: 4px; }
+[aria-expanded="true"] > .dropdown__arrow::before { transform: scaleY(-1); }
+.menu { position: absolute; z-index: 20; top: 100%; width: max-content; min-width: 112px; max-width: 280px; padding-block: 8px; border-radius: 4px; background: var(--surface-container); box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15); color: var(--on-surface); }
+.menu--end { right: 0; }
+.menu__item { width: 100%; min-height: 48px; padding-inline: 12px 12.4px; display: flex; align-items: center; gap: 12px; font-family: var(--font-14); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0.1px; }
+.menu__item > :nth-child(1):not(.ic, .language-icon), .menu__item > .grow { flex: 1; }
+.menu__item small { display: block; font-family: var(--font-12); font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: 0.4px; color: var(--on-surface-variant); }
+.menu__item .ic { color: var(--on-surface-variant); }
+.menu-catcher { position: absolute; inset: 0; z-index: 10; width: 100%; height: 100%; }
+.menu-catcher { cursor: default; }
+
+/* ---- LanguageIcon ---- */
+.language-icon { flex: none; width: 24px; height: 24px; border-radius: 50%; position: relative; overflow: hidden; display: inline-block; }
+.language-icon__flag, .language-icon__emblem { width: 100%; height: 100%; display: block; opacity: 0.8; }
+.language-icon__flag { background-size: 1400% auto; }
+/* Half a dp, which Android rounds up to two pixels of a phone's three; a border is never thinner than 1px here. */
+.language-icon::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 0.67px var(--outline-variant); }
+.language-icon--auto { border-radius: 0; color: var(--on-surface-variant); opacity: 0.8; }
+.language-icon--auto::after { display: none; }
+.language-icon--auto .ic { width: 100%; height: 100%; display: block; }
+
+/* ---- Material's dialog and snackbar ---- */
+/* Android makes a dialog 320 dp wide on a phone; the app's pictures are drawn without that and show it as wide as the screen. */
+.scrim { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px; background: rgb(0 0 0 / 0.6); }
+.dialog { width: 100%; max-width: 320px; max-height: 100%; overflow: auto; padding: 24px; border-radius: 28px; background: var(--surface-container-high); display: flex; flex-direction: column; }
+.dialog__title { font-family: var(--font-24); font-size: 24px; line-height: 32px; letter-spacing: 0; padding-bottom: 16px; }
+.dialog__text { font-family: var(--font-14); font-size: 14px; line-height: 20px; letter-spacing: 0.2px; color: var(--on-surface-variant); padding-bottom: 24px; }
+.dialog__buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.snackbar { position: absolute; z-index: 25; inset-inline: 12px; bottom: 12px; min-height: 48px; padding: 0 8px 0 16px; border-radius: 4px; background: var(--inverse-surface); color: var(--inverse-on-surface); display: flex; align-items: center; gap: 8px; font-family: var(--font-14); font-size: 14px; line-height: 20px; letter-spacing: 0.2px; box-shadow: var(--shadow-fab); }
+.snackbar > .grow { padding-block: 6px; }
+.phone .snackbar .button { color: var(--inverse-primary); }
+/* Android's own toast, for "Copied" and the like. */
+.toast { position: absolute; z-index: 60; left: 50%; bottom: 64px; transform: translateX(-50%); width: max-content; max-width: 312px; min-height: 48px; padding: 12px 20px; display: flex; align-items: center; border-radius: 24px; background: var(--surface-container-highest); color: var(--on-surface); font-family: var(--font-14); font-size: 14px; line-height: 20px; letter-spacing: 0.2px; box-shadow: var(--shadow-toast); }
+
+/* ---- What a screen says about itself (Status.kt) ---- */
+.page-loading { width: 100%; padding: 24px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.page-loading .spinner { --stroke: 2px; width: 20px; height: 20px; color: var(--on-surface); }
+/* Material's linear progress: two bars chase each other along a round track. */
+.progress { width: 100%; height: 4px; border-radius: 2px; background: var(--surface-container-highest); overflow: hidden; position: relative; }
+.progress::before, .progress::after { content: ""; position: absolute; inset-block: 0; border-radius: 2px; background: var(--on-surface); box-shadow: 0 0 0 4px var(--popup); }
+.progress::before { animation: progress-first 1.75s linear infinite; }
+.progress::after { animation: progress-second 1.75s linear infinite; }
+@keyframes progress-first {
+  0% { left: 0; right: 100%; animation-timing-function: cubic-bezier(0.3, 0, 0.8, 0.15); }
+  14.3% { left: 0; animation-timing-function: cubic-bezier(0.3, 0, 0.8, 0.15); }
+  57% { right: 0; }
+  71.4%, 100% { left: 100%; right: 0; }
+}
+@keyframes progress-second {
+  0%, 37% { left: 0; right: 100%; animation-timing-function: cubic-bezier(0.05, 0.7, 0.1, 1); }
+  51.4% { left: 0; animation-timing-function: cubic-bezier(0.05, 0.7, 0.1, 1); }
+  85.7% { right: 0; }
+  100% { left: 100%; right: 0; }
+}
+.success-line { display: flex; align-items: center; gap: 8px; }
+.success-line .ic { width: 18px; height: 18px; }
+.success-line--quiet { color: var(--on-surface-variant); }
+.notice-strip { width: 100%; padding: 12px 8px 12px 16px; display: flex; align-items: center; border-radius: 16px; background: var(--surface-container-high); }
+.notice-strip > :first-child { flex: 1; min-width: 0; }
+.empty-card { margin-top: 8px; }
+.empty-hint { padding-top: 2px; color: var(--on-surface-variant); }
+
+/* ---- ResultSurface: the card itself ---- */
+.card { position: relative; width: 100%; display: flex; flex-direction: column; border-radius: 24px; background: var(--popup); color: var(--on-surface); font-family: var(--font-16); font-size: 16px; line-height: 24px; letter-spacing: 0.5px; }
+.card::after { content: ""; position: absolute; inset: 0; z-index: 2; border: 1px solid var(--outline-variant); border-radius: 24px; pointer-events: none; }
+/* 8 dp of elevation, as Android draws it over the lower half of a screen. */
+.card--floating { box-shadow: var(--shadow-card); }
+.card__scroll { min-height: 0; overflow: hidden auto; scrollbar-width: none; overflow-anchor: none; border-radius: 24px; }
+.card__scroll::-webkit-scrollbar { display: none; }
+.card--flat .card__scroll { overflow: hidden; }
+.card__body { display: flex; flex-direction: column; align-items: flex-start; padding: 18px 20px; }
+.card__body--footed { padding-bottom: 14px; }
+/* While there is more below, the bottom edge fades. */
+.card__more { position: absolute; z-index: 1; inset: auto 0 0; height: 32px; border-radius: 0 0 24px 24px; background: linear-gradient(transparent, var(--popup)); pointer-events: none; }
+.card .text-block { white-space: pre-wrap; }
+.card__divider { width: 100%; height: 1px; flex: none; margin: 14px 0; border: 0; background: var(--outline-variant); }
+.card__edge { width: 100%; height: 1px; flex: none; margin: 0; border: 0; background: var(--outline-variant); }
+
+/* ---- Figures and charts (Charts.kt) ---- */
+.stat-row { width: 100%; display: flex; }
+.stat-tile { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.stat-value { font-weight: 500; }
+.chart-legend { padding: 2px 0; display: flex; align-items: center; gap: 8px; }
+.chart-legend__dot { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.chart-dates { width: 100%; padding-top: 4px; display: flex; justify-content: space-between; color: var(--on-surface-variant); }
+.sparkline { width: 56px; height: 24px; display: flex; align-items: flex-end; gap: 3px; }
+.sparkline > * { flex: 1; min-height: 2px; border-radius: 2px; background: var(--proof); }
+.sparkline > .sparkline__none { height: 2px; border-radius: 0; background: var(--row-divider); }
+
+/* ---- Material's progress spinner ---- */
+/* A round-ended arc that grows and shrinks while it turns, with a push every 1.5 s. */
+@property --arc { syntax: "<angle>"; inherits: true; initial-value: 36deg; }
+.spinner {
+  --stroke: 4px; position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; color: var(--primary);
+  background: conic-gradient(from 90deg, currentcolor var(--arc), transparent 0);
+  mask: radial-gradient(farthest-side, transparent calc(99% - var(--stroke)), #000 calc(100% - var(--stroke)));
+  animation: spinner-turn 6s linear infinite, spinner-arc 6s linear infinite;
+}
+.spinner::before, .spinner::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle at calc(100% - var(--stroke) / 2), currentcolor calc(var(--stroke) / 2 - 0.2px), transparent calc(var(--stroke) / 2 + 0.2px));
+}
+.spinner::after { transform: rotate(var(--arc)); }
+@keyframes spinner-arc { 50% { --arc: 313.2deg; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); } }
+@keyframes spinner-turn {
+  5% { transform: rotate(144deg); } 25% { transform: rotate(1turn); }
+  30% { transform: rotate(504deg); } 50% { transform: rotate(2turn); }
+  55% { transform: rotate(864deg); } 75% { transform: rotate(3turn); }
+  80% { transform: rotate(1224deg); } to { transform: rotate(4turn); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone *, .phone *::before, .phone *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}
+
+/* ---- Outside the app: the phone's own edges (Main.dc.html) and the other app the card floats over ---- */
+.device { position: relative; width: 360px; height: 824px; overflow: hidden; display: flex; flex-direction: column; background: var(--ground); }
+.device .phone { flex: 1; height: auto; min-height: 0; }
+/* The keyboard takes its room from the app, and the tabs give theirs to it. */
+.keyboard { flex: none; height: 0; overflow: hidden; background: var(--surface-container-high); transition: height 250ms var(--ease); user-select: none; }
+.device[data-keyboard] .keyboard { height: 264px; }
+.device[data-keyboard] .app-tabs { display: none; }
+.keyboard__keys { height: 264px; padding: 44px 4px 8px; display: flex; flex-direction: column; }
+.keyboard__row { flex: 1; display: flex; justify-content: center; }
+.keyboard__key { flex: 0 1 35.2px; margin: 5px 2.5px; display: grid; place-items: center; border-radius: 6px; background: var(--card); font-family: var(--font-22); font-size: 22px; line-height: 26px; cursor: default; }
+.keyboard__key:active { background: var(--outline-variant); }
+.keyboard__key--wide { flex-basis: 52px; background: var(--surface-container-highest); font-family: var(--font-16); font-size: 16px; }
+.keyboard__key--space { flex: 1; }
+.keyboard__key--enter { background: var(--primary); color: var(--on-primary); }
+.device__bar { flex: none; position: relative; height: 24px; }
+.device__hide { position: absolute; left: 12px; top: 0; width: 40px; height: 24px; padding: 0; border: 0; display: grid; place-items: center; background: none; cursor: pointer; }
+.device__home { width: 100%; height: 24px; padding: 0; border: 0; display: grid; place-items: center; background: var(--ground); cursor: pointer; }
+.device[data-keyboard] .device__bar, .device[data-keyboard] .device__home { background: var(--surface-container-high); }
+.device__home::after { content: ""; width: 108px; height: 4px; border-radius: 2px; background: var(--on-surface); }

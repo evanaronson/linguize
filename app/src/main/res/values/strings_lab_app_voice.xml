@@ -35,4 +35,6 @@
     <string name="lab_app_voice_same_as_settings">Same as settings</string>
     <string name="lab_app_voice_language_note">A language entry in the selection menu, or the card\'s language picker, still wins.</string>
     <string name="lab_app_voice_reset_rule">Reset rule</string>
+    <!-- After Reset rule, with Undo. -->
+    <string name="lab_app_voice_rule_reset">Rule reset</string>
 </resources>

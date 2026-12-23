@@ -58,7 +58,7 @@ class SavedSuggestionsTest {
             val rows = savedSuggestions(detail)
             assertEquals(revision.edits.map { it.why }, rows.map { it.why })
             assertEquals(listOf(R.string.history_applied, R.string.history_applied),
-                rows.map { savedSuggestionState(it.decision, detail.session.finalText != null) })
+                rows.map { savedSuggestionState(it.decision) })
         }
     }
 
@@ -67,7 +67,7 @@ class SavedSuggestionsTest {
         val detail = closed(revision.accept(0))
         assertEquals("Com estàs?", detail.session.finalText)
         assertEquals(listOf(R.string.history_applied, R.string.history_not_applied),
-            savedSuggestions(detail).map { savedSuggestionState(it.decision, true) })
+            savedSuggestions(detail).map { savedSuggestionState(it.decision) })
     }
 
     @Test
@@ -75,14 +75,12 @@ class SavedSuggestionsTest {
         val copied = recording().let { it.copied(EditKind.Fix); it.close(3, null) }
         assertNull(copied.session.finalText)
         assertEquals(Outcome.Copied, copied.session.outcome)
-        assertTrue(savedSuggestions(copied).all { savedSuggestionState(it.decision, false) == R.string.history_copied })
+        assertTrue(savedSuggestions(copied).all { savedSuggestionState(it.decision) == R.string.history_copied })
         val failedHandoff = recording().let { it.changed(revision.acceptAll(EditKind.Fix)); it.close(3, null) }
         assertNull(failedHandoff.session.finalText)
-        assertTrue(savedSuggestions(failedHandoff).all { savedSuggestionState(it.decision, false) == R.string.history_not_applied })
-        assertEquals(R.string.history_application_not_recorded, savedSuggestionState(Decision.Accepted, false))
+        assertTrue(savedSuggestions(failedHandoff).all { savedSuggestionState(it.decision) == R.string.history_not_applied })
         // Retired never implies that this fix was applied independently or identifies a parent.
-        assertEquals(R.string.history_covered, savedSuggestionState(Decision.Retired, false))
-        assertEquals(R.string.history_covered, savedSuggestionState(Decision.Retired, true))
+        assertEquals(R.string.history_covered, savedSuggestionState(Decision.Retired))
     }
 
     @Test

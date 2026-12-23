@@ -8,6 +8,8 @@ on:
     paths-ignore:
       - README.md
       - brand/**
+      - design/**
+      - scripts/design/**
       - eval/**
       - scripts/releases.py
       - scripts/test_releases.py
@@ -45,6 +47,8 @@ jobs:
           python3 -m unittest discover -s scripts -p 'test_*.py'
           python3 -m unittest discover -s eval -p 'test_*.py'
           python3 scripts/check_architecture.py
+          python3 scripts/design/generate.py --check
+          python3 scripts/design/check_boards.py
 
       # Fails the build if gradle-wrapper.jar isn't one Gradle published.
       - uses: gradle/actions/wrapper-validation@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0

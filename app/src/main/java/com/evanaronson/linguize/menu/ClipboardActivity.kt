@@ -228,16 +228,20 @@ class ClipboardActivity : ComponentActivity() {
     }
 
     /**
-     * When the check closes through Apply, Back or a tap outside, accepted changes replace
-     * the copied text on the clipboard, with a confirmation. Understanding changes nothing.
+     * When the card closes through Apply, Back or a tap outside, accepted changes replace
+     * the copied text on the clipboard, with a confirmation. The same from an explanation
+     * opened from the check, which keeps them.
      */
     override fun finish() {
         if (::job.isInitialized) {
             val current = step
             val accepted = check.workingText
-            if (current is ClipboardStep.Check && accepted != null) {
-                putBackOnClipboard(current.selection.with(accepted))
+            val checked = when (current) {
+                is ClipboardStep.Check -> current.selection
+                is ClipboardStep.Understand -> current.selection
+                else -> null
             }
+            if (checked != null && accepted != null) putBackOnClipboard(checked.with(accepted))
             understand.cancel()
             if (leftAsWritten && current is ClipboardStep.Check && accepted == null) check.leaveAsWritten(waitMs = CLOSE_WAIT_MS)
             else check.dismiss(applied = false)

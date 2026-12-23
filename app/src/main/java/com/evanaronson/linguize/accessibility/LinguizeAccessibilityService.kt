@@ -27,7 +27,6 @@ import androidx.compose.ui.res.stringResource
 import com.evanaronson.linguize.ui.ClipboardText
 import com.evanaronson.linguize.ui.readCopiedText
 import com.evanaronson.linguize.ui.copyToClipboard
-import com.evanaronson.linguize.ui.card.ResultSurface
 import com.evanaronson.linguize.ui.components.ButtonKind
 import com.evanaronson.linguize.ui.components.LinguizeButton
 import com.evanaronson.linguize.data.PopupPosition
@@ -49,6 +48,7 @@ import com.evanaronson.linguize.ui.card.CheckViewModel
 import com.evanaronson.linguize.ui.card.ReplyContextActions
 import com.evanaronson.linguize.ui.components.LanguagePicker
 import com.evanaronson.linguize.ui.components.MenuState
+import com.evanaronson.linguize.ui.components.ResultSurface
 import com.evanaronson.linguize.ui.popup.PopupAppActivity
 import com.evanaronson.linguize.ui.popup.PopupReturn
 import com.evanaronson.linguize.ui.theme.AppTheme
@@ -237,7 +237,7 @@ class LinguizeAccessibilityService : AccessibilityService() {
             var putBack = false
             window.remove {
                 understand.cancel()
-                putBack = !understanding && applied()
+                putBack = applied()
                 // Lab, Leave as written: nothing goes back; the check is saved as written.
                 if (asWritten && !understanding && !putBack) check.leaveAsWritten()
                 else check.dismiss(applied = putBack)
@@ -250,7 +250,8 @@ class LinguizeAccessibilityService : AccessibilityService() {
             // text or records a Copy decision.
             // Freeze the exact accepted text before dismiss clears the revision. A kind's
             // preview could include additional changes the writer never accepted.
-            val replacement = if (!understanding && field != null && selection != null) check.workingText else null
+            // An explanation opened from the check keeps its accepted changes: they go back too.
+            val replacement = if (field != null && selection != null) check.workingText else null
             val applied = end { replacement != null && field != null && selection != null && writeBack(field, selection, replacement) }
             if (applied == false && replacement != null) showRecovery(replacement, popupPosition)
         }

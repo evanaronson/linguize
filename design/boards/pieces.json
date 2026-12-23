@@ -1,0 +1,50 @@
+[
+  {"section": "Bars and controls", "row": "On every screen", "boards": [
+    {"file": "AppBar", "title": "Top bar", "sources": ["ui/components/AppNavigation.kt"]},
+    {"file": "AppTabs", "title": "Bottom bar", "sources": ["ui/home/AppTabs.kt"]},
+    {"file": "LanguageSwitch", "title": "Language selector", "sources": ["ui/language/LanguageSwitch.kt", "ui/components/FilterDropdown.kt"]},
+    {"file": "LanguageIcon", "title": "Language icon", "sources": ["ui/language/catalog/LanguageIcon.kt"]}]},
+  {"row": "The kit", "boards": [
+    {"file": "Components", "title": "Components", "sources": ["ui/components/Buttons.kt", "ui/components/Charts.kt", "ui/components/Content.kt", "ui/components/Dialogs.kt", "ui/components/Disclosure.kt", "ui/components/Field.kt", "ui/components/ResultSurface.kt", "ui/components/Sections.kt", "ui/components/Status.kt", "ui/components/Swipe.kt", "ui/components/Text.kt", "ui/theme/Theme.kt", "ui/theme/Dimensions.kt"]},
+    {"file": "ComponentParts", "title": "More components", "sources": ["ui/components/Sections.kt", "ui/components/Content.kt", "ui/components/Status.kt", "ui/components/FilterDropdown.kt"]}]},
+  {"section": "Of the check card", "row": "The text and its changes", "boards": [
+    {"file": "CardSurface", "title": "Surface", "sources": ["ui/card/ResultCard.kt", "ui/card/FloatingCard.kt"]},
+    {"file": "CardText", "title": "A text and its changes", "sources": ["ui/card/HighlightedText.kt", "ui/card/ReviewContent.kt", "ui/card/ReviewFlowCard.kt"]},
+    {"file": "CardExplanation", "title": "An explanation", "sources": ["ui/card/Explanation.kt", "ui/card/AssessmentDetails.kt"]},
+    {"file": "CardRecord", "title": "A past check’s changes", "sources": ["ui/card/ChangeRecord.kt"]},
+    {"file": "TeachMe", "title": "A lesson", "sources": ["ui/teachme/TeachMe.kt"]}]},
+  {"row": "Meaning", "boards": [
+    {"file": "CardMeaning", "title": "Meaning", "sources": ["ui/card/MeaningLands.kt", "ui/card/Understanding.kt"]},
+    {"file": "CardLanding", "title": "How it lands", "sources": ["ui/tonecheck/LandingDetails.kt"]},
+    {"file": "CardLandings", "title": "Ways a text can land", "app": "card-tone-details"},
+    {"file": "CardClarify", "title": "Clarify", "sources": ["ui/card/Clarify.kt"]},
+    {"file": "CardClarification", "title": "A clarification", "sources": ["ui/card/Understanding.kt"]},
+    {"file": "CardReplyingTo", "title": "Replying to", "sources": ["ui/card/ReplyingTo.kt"]}]},
+  {"row": "Around the card", "boards": [
+    {"file": "LanguagePicker", "title": "Language picker", "sources": ["ui/components/LanguagePicker.kt"]},
+    {"file": "CardVoice", "title": "App voice", "sources": ["ui/appvoice/AppVoiceChip.kt", "ui/appvoice/CardVoiceViewModel.kt"]},
+    {"file": "CardClipboard", "title": "Copied text", "app": "clipboard-popup", "sources": ["menu/ClipboardCards.kt"]},
+    {"file": "CardShared", "title": "Shared text", "sources": ["menu/ShareActivity.kt"]},
+    {"file": "CardRecovery", "title": "Accepted text to copy", "sources": ["accessibility/LinguizeAccessibilityService.kt"]},
+    {"file": "CardFailure", "title": "A failure", "sources": ["ui/components/Status.kt"]}]},
+  {"section": "Of Chat and Settings", "row": "In lists", "boards": [
+    {"file": "ChatCorrections", "title": "A message’s corrections", "sources": ["ui/chat/ChatCorrections.kt", "ui/time/MessageTimeLine.kt", "ui/card/ChangeRecord.kt"]},
+    {"file": "MemoryEditor", "title": "A note being written", "sources": ["ui/memory/MemoryScreen.kt"]}]},
+  {"section": "Of Progress", "row": "Charts and figures", "boards": [
+    {"file": "ProgressBars", "title": "Bars of a week", "sources": ["ui/patterns/PatternsScreen.kt"]},
+    {"file": "TimeSpentTotals", "title": "Time of a period", "sources": ["ui/time/TimeSpentScreen.kt"]},
+    {"file": "TimeSpentSpeed", "title": "Speed over time", "sources": ["ui/time/SpeedOverTime.kt"]},
+    {"file": "TimeSpentSeries", "title": "Speed, one figure", "sources": ["ui/time/SpeedOverTime.kt"]},
+    {"file": "WordsGrowth", "title": "Words over time", "sources": ["ui/words/WordsScreen.kt"]},
+    {"file": "WordsMilestone", "title": "Coverage of a deck", "sources": ["ui/words/WordDecks.kt"]},
+    {"file": "WordsMilestones", "title": "Coverage, from none to all", "app": "words-milestones"}]},
+  {"row": "Word decks", "boards": [
+    {"file": "WordsDropdown", "title": "A list filter", "sources": ["ui/components/FilterDropdown.kt"]},
+    {"file": "WordsYourDecks", "title": "Your decks", "sources": ["ui/words/WordDecks.kt"]},
+    {"file": "WordsImportDialog", "title": "Import dialog", "sources": ["ui/words/WordDecks.kt"]},
+    {"file": "WordsImportResults", "title": "What an import says", "app": "words-import-results"},
+    {"file": "WordsStorageNotice", "title": "Couldn’t read or save", "sources": ["ui/words/WordDecks.kt"]},
+    {"file": "WordsStorageNotices", "title": "Couldn’t read, save or delete", "app": "words-storage-notices"}]},
+  {"row": "Messages", "boards": [
+    {"file": "ProgressHowItsCounted", "title": "How it’s counted", "sources": ["ui/progress/ProgressKit.kt"]},
+    {"file": "ProgressEvidenceFailure", "title": "Couldn’t read your writing", "sources": ["ui/components/Status.kt"]}]}]

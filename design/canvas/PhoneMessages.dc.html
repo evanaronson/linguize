@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone, another app</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}">
+  <sc-if value="{{list}}" hint-placeholder-val="{{ false }}">
+    <div class="chat-app">
+      <div class="chat-app__bar"><h1 class="t-title-large" style="padding-left: 12px">Messages</h1></div>
+      <div class="scroll">
+        <sc-for list="{{list}}" as="chat" hint-placeholder-count="4"><button class="chat-app__row" onClick="{{chat.open}}"><span class="chat-app__face t-title-medium" aria-hidden="true">{{chat.letter}}</span><span class="grow col"><span class="t-body-large">{{chat.name}}</span><span class="t-body-medium muted fill one-line">{{chat.last}}</span></span><span class="t-body-small muted">{{chat.time}}</span></button></sc-for>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{thread}}" hint-placeholder-val="{{ true }}">
+    <div class="chat-app" onClick="{{letGo}}">
+      <div class="chat-app__bar"><button class="icon-button icon-button--ink" aria-label="Back" onClick="{{back}}"><i class="ic ic-back"></i></button><span class="chat-app__face t-title-medium" aria-hidden="true">{{thread.letter}}</span><h1 class="t-title-medium">{{thread.name}}</h1></div>
+      <div class="chat-app__messages">
+        <sc-for list="{{messages}}" as="message" hint-placeholder-count="2">
+          <div class="chat-app__message {{message.look}}">
+            <sc-if value="{{message.picked}}" hint-placeholder-val="{{ false }}"><dc-import name="PhoneSelection" items="{{message.items}}"></dc-import></sc-if>
+            <button class="chat-app__bubble t-body-large" aria-pressed="{{message.isPicked}}" onClick="{{message.pick}}"><span>{{message.text}}</span></button>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{locked}}" hint-placeholder-val="{{ false }}"><p class="chat-app__locked t-body-small">Other apps can’t change this text box</p></sc-if>
+      <div class="chat-app__composer">
+        <sc-if value="{{selected}}" hint-placeholder-val="{{ false }}"><div style="display: contents" onClick="{{stay}}"><dc-import name="PhoneSelection" items="{{selected}}"></dc-import></div></sc-if>
+        <label class="chat-app__field" onClick="{{stay}}"><textarea class="t-body-large" rows="1" aria-label="Message" placeholder="Message" value="{{draft}}" ref="{{field}}" onPointerDown="{{fieldPressed}}" onClick="{{fieldClicked}}" onInput="{{type}}" onSelect="{{select}}" onKeyUp="{{select}}"></textarea></label>
+        <button class="chat-app__send" aria-label="Send" disabled="{{cannotSend}}" onClick="{{send}}"><i class="ic ic-send"></i></button>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{service}}" hint-placeholder-val="{{ false }}"><button class="service-button" aria-label="Linguize" onClick="{{service}}"><dc-import name="PhoneIcon" size="48"></dc-import></button></sc-if>
+  <sc-if value="{{sharing}}" hint-placeholder-val="{{ false }}">
+    <div class="phone-share"><button class="phone-share__scrim" aria-label="Close" onClick="{{sharing.close}}"></button>
+      <div class="phone-share__sheet" role="dialog" aria-label="Share"><h2 class="t-title-medium">Share</h2><p class="text-block t-body-medium">{{sharing.text}}</p><button class="phone-home__app t-body-small" onClick="{{sharing.open}}"><dc-import name="PhoneIcon"></dc-import><span data-str="app_name">Linguize</span></button></div>
+    </div>
+  </sc-if>
+  <sc-if value="{{card}}" hint-placeholder-val="{{ false }}"><dc-import name="FloatingCard" from="{{card.from}}" job="{{card.job}}" text="{{card.text}}" language="{{card.language}}" app="{{app}}" read-only="{{card.readOnly}}" messages="{{received}}" session="{{cardSession}}" on-close="{{closeCard}}"></dc-import></sc-if>
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status" style="bottom: 72px">{{toast}}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"thread":{"editor":"enum","options":["julia","diego","ana","pau","nil","sofia"],"default":"julia"},"state":{"editor":"enum","options":["thread","list","selected","message","share"],"default":"thread"},"route":{"editor":null},"$preview":{"width":360,"height":800}}'>
+// Not the app: a plain messaging app for the card to float over. Selecting text here shows the phone's own toolbar with
+// Linguize's entries (Settings, Selection menu); Share offers Linguize (menu/ShareActivity.kt), and the round button is
+// its accessibility service, once that is on. The first tap on the draft selects all of it. Samples: LZ.data.threads.
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const { state } = props;
+    this.state = { range: null, picked: state === 'message' || state === 'share' ? 1 : null, sharing: null };
+    this.field = (node) => { this.node = node; };
+  }
+  componentDidMount() {
+    this.off = LZ.watch(this);
+    const { state } = this.props;
+    if (state === 'selected') { this.node.focus({ preventScroll: true }); this.node.select(); this.readSelection(); }
+    if (state === 'share') this.setState({ sharing: this.thread().messages[1].text, picked: null });
+  }
+  componentWillUnmount() { this.off(); }
+  /** On a board, the tweaks' own conversation; in the app, the one left open. */
+  thread() { const id = this.props.thread ?? LZ.phone.get().thread; return LZ.data.threads.find((it) => it.id === id); }
+  draft() { const { id, draft } = this.thread(); return LZ.phone.get().drafts[id] ?? draft; }
+  setDraft(text) { const { drafts } = LZ.phone.get(); LZ.phone.set({ drafts: { ...drafts, [this.thread().id]: text } }); }
+  /** What is selected in the draft: the toolbar shows while there is something. */
+  readSelection() {
+    const { selectionStart: start, selectionEnd: end } = this.node;
+    this.setState({ picked: null, range: end > start && this.draft().slice(start, end).trim() ? [start, end] : null });
+  }
+  selectAll() { this.node.focus(); this.node.select(); this.readSelection(); }
+  letGo() { this.setState({ range: null, picked: null }); }
+  /** The card, over this conversation. range: where in the draft its text goes back. */
+  openCard(card) { LZ.phone.set({ messagesCard: card }); this.letGo(); }
+  entries(open) { return LZ.settings.menuEntries.filter(({ id }) => LZ.settings.get().menu.includes(id)).map(({ label, language }) => ({ name: LZ.s(label), act: () => open(language ?? '') })); }
+  copy(text) { LZ.card.copy(text); LZ.card.toast(LZ.s('clipboard_copied')); this.letGo(); }
+  renderVals() {
+    const { listed, sent, messagesCard } = LZ.phone.get();
+    const isListed = this.props.state === 'list' || (listed && !this.props.thread);
+    const thread = this.thread();
+    const draft = this.draft();
+    const { range, picked, sharing } = this.state;
+    const messages = [...thread.messages, ...(sent[thread.id] ?? []).map((text) => ({ text, mine: true }))];
+    const replace = ([start, end], text) => this.setDraft(draft.slice(0, start) + text + draft.slice(end));
+    const selected = range && draft.slice(...range);
+    const { accessibility } = LZ.settings.get();
+    return {
+      theme: LZ.theme(this), app: 'com.google.android.apps.messaging', toast: LZ.store.get('toast', null), field: this.field,
+      list: isListed ? LZ.data.threads.map(({ id, name, time, messages: all, draft: first }) => {
+        const mine = sent[id]?.at(-1);
+        const left = LZ.phone.get().drafts[id] ?? first;
+        return { name, letter: name[0], time: mine ? '14:20' : time, last: left ? `Draft: ${left}` : mine ? `You: ${mine}` : all.at(-1).text, open: () => LZ.phone.set({ thread: id, listed: false }) };
+      }) : null,
+      thread: isListed ? null : { name: thread.name, letter: thread.name[0] }, back: () => { this.letGo(); if (this.props.thread) LZ.nav.open('phone:messages'); else LZ.phone.set({ listed: true }); },
+      received: messages.filter((message) => !message.mine).map((message) => message.text),
+      messages: messages.map(({ text, mine }, index) => ({
+        text, look: mine ? 'chat-app__message--mine' : '', isPicked: picked === index ? 'true' : 'false', picked: picked === index,
+        pick: (event) => { event.stopPropagation(); this.node?.blur(); this.setState({ range: null, picked: picked === index ? null : index }); },
+        items: [...this.entries((language) => this.openCard({ from: 'menu', text, language, readOnly: true })), { name: 'Copy', act: () => this.copy(text) }, { name: 'Share', act: () => this.setState({ sharing: text, picked: null }) }],
+      })),
+      draft, cannotSend: !draft.trim(), letGo: () => this.letGo(), stay: (event) => event.stopPropagation(),
+      fieldPressed: () => { this.isFirstTap = document.activeElement !== this.node; },
+      fieldClicked: () => { if (this.isFirstTap && this.node.selectionStart === this.node.selectionEnd) this.selectAll(); this.isFirstTap = false; },
+      type: (event) => { this.setDraft(event.target.value); this.setState({ range: null }); },
+      select: () => this.readSelection(),
+      selected: selected ? [
+        ...this.entries((language) => this.openCard({ from: 'menu', text: selected, language, range })),
+        { name: 'Cut', act: () => { this.copy(selected); replace(range, ''); } }, { name: 'Copy', act: () => this.copy(selected) },
+        { name: 'Paste', act: () => { replace(range, LZ.store.get('clipboard', '')); this.letGo(); } },
+        { name: 'Select all', act: () => this.selectAll() }] : null,
+      send: () => { LZ.phone.set({ sent: { ...sent, [thread.id]: [...(sent[thread.id] ?? []), draft.trim()] } }); this.setDraft(''); this.letGo(); },
+      service: accessibility.on && accessibility.shortcut && !messagesCard && !isListed ? () => { const at = range ?? [0, draft.length]; this.openCard({ from: 'button', text: draft.slice(...at), language: '', range: at }); } : null,
+      sharing: sharing ? { text: sharing, close: () => this.setState({ sharing: null }), open: () => { this.setState({ sharing: null }); this.openCard({ from: 'share', text: sharing, language: '' }); } } : null,
+      card: messagesCard, cardSession: messagesCard?.from === 'recovery' ? 'messages-recovery' : 'messages-card',
+      locked: !isListed && thread.locked,
+      closeCard: (text) => {
+        const refused = text !== null && thread.locked && messagesCard.from === 'button';
+        if (text !== null && messagesCard.range && !refused) replace(messagesCard.range, text);
+        LZ.phone.set({ messagesCard: refused ? { from: 'recovery', text } : null });
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

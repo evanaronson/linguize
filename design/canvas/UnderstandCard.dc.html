@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Understand card</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<dc-import name="CardSurface" flat="{{flat}}" max-height="{{maxHeight}}">
+  <div class="card__body">
+    <sc-if value="{{back}}" hint-placeholder-val="{{ false }}"><div class="card__header"><button class="icon-button icon-button--ink" aria-label="Back" onClick="{{back}}"><i class="ic ic-back"></i></button><h2 class="t-title-medium" data-str="understand_copied_text">Understand copied text</h2></div></sc-if>
+    <sc-if value="{{reading}}" hint-placeholder-val="{{ false }}"><div class="progress" style="margin-top: 38px" role="progressbar" aria-label="{{readingLabel}}"></div></sc-if>
+    <sc-if value="{{message}}" hint-placeholder-val="{{ false }}"><p class="t-title-medium" role="status">{{message}}</p><button class="button button--filled" style="margin-top: 16px" data-str="retry" onClick="{{retry}}">Retry</button></sc-if>
+    <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><h3 class="t-label-large" style="padding-bottom: 6px" data-str="copied_text">Copied text</h3><p class="card__checked t-body-large">{{loading}}</p><div class="progress" role="progressbar" aria-label="{{understanding}}"></div></sc-if>
+    <sc-if value="{{done}}" hint-placeholder-val="{{ true }}">
+      <h3 class="t-title-medium" style="padding-bottom: 8px" data-str="translation">Translation</h3>
+      <p class="text-block t-body-large">{{done.translation}}</p>
+      <h3 class="t-label-large" style="padding: 16px 0 6px" data-str="copied_text">Copied text</h3>
+      <p class="t-body-large muted" style="white-space: pre-wrap">{{done.text}}</p>
+      <sc-if value="{{done.hasNotes}}" hint-placeholder-val="{{ true }}">
+        <h3 class="t-title-medium" style="padding-top: 20px" data-str="understanding_notes">Notes</h3>
+        <sc-for list="{{done.notes}}" as="note" hint-placeholder-count="2"><p class="t-label-large muted" style="padding-top: 12px">{{note.quote}}</p><p class="t-body-medium" style="padding-top: 4px">{{note.explanation}}</p></sc-for>
+      </sc-if>
+    </sc-if>
+    <sc-if value="{{failed}}" hint-placeholder-val="{{ false }}"><dc-import name="CardFailure" reason="{{failed}}" on-retry="{{retry}}" on-settings="{{openSettings}}"></dc-import></sc-if>
+  </div>
+</dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"text":{"editor":"text","default":"Nosaltres vam anar a buscar bolets, però no en vam trobar ni un. Quina ràbia!"},"state":{"editor":"enum","options":["live","reading","nothing","unavailable","loading","done","no_key","bad_key","bad_model","offline","timeout","rate_limited","server","bad_response","too_long","too_many"],"default":"done"},"back":{"editor":"boolean","default":false},"onBack":{"editor":null},"onRetry":{"editor":null},"$preview":{"width":328,"height":474}}'>
+// UnderstandCard.kt: a message someone else wrote, translated, with notes on what isn't literal. Nothing in it changes
+// anything. text: what was copied or shared (the samples' readings are LZ.data.readings). on-back: the check it came from.
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const held = props.state && props.state !== 'live' ? props.state : null;
+    const kept = props.session && LZ.card.sessions[props.session];
+    this.state = { phase: held ?? (kept?.text === props.text ? kept.phase : 'loading') };
+  }
+  componentDidMount() {
+    this.off = LZ.watch(this);
+    const { phase } = this.state;
+    if (this.props.state && this.props.state !== 'live') return;
+    if (!this.props.text) this.setState({ phase: 'nothing' });
+    else if (phase !== 'done') this.ask();
+  }
+  componentWillUnmount() { this.off(); clearTimeout(this.timer); }
+  componentDidUpdate(before) { if (before.text !== this.props.text && this.props.text) this.ask(); }
+  put(phase) {
+    if (this.props.session) LZ.card.sessions[this.props.session] = { text: this.props.text, phase };
+    this.setState({ phase });
+  }
+  ask() {
+    clearTimeout(this.timer);
+    if (this.props.text.length > LZ.card.MAX_CHARS) { this.put('too_long'); return; }
+    this.put('loading');
+    this.timer = setTimeout(() => this.put(LZ.card.settings().hasKey ? 'done' : 'no_key'), LZ.card.ANSWER_MILLIS);
+  }
+  /** Retry with nothing copied: the host reads the clipboard once more. New text starts by itself (componentDidUpdate). */
+  readAgain() {
+    clearTimeout(this.timer);
+    this.setState({ phase: 'reading' });
+    this.timer = setTimeout(() => { this.setState({ phase: 'nothing' }); this.props.onRetry?.(); }, 450);
+  }
+  renderVals() {
+    const { text = '', flat, maxHeight, back, onBack, onSettings } = this.props;
+    const { phase } = this.state;
+    const isKnown = ['reading', 'nothing', 'unavailable', 'loading', 'done'].includes(phase);
+    const { translation, notes = [] } = this.props.reading ?? LZ.card.reading(text);
+    return {
+      flat, maxHeight, readingLabel: LZ.s('reading_copied_text'), back: onBack ?? (back ? () => {} : null), understanding: LZ.s('understanding'),
+      reading: phase === 'reading', loading: phase === 'loading' ? text : null, failed: isKnown ? null : phase,
+      message: phase === 'nothing' ? LZ.s('shortcut_no_input') : phase === 'unavailable' ? LZ.s('clipboard_unavailable') : null,
+      done: phase === 'done' ? { text, translation, notes, hasNotes: notes.length > 0 } : null,
+      retry: () => (['nothing', 'unavailable'].includes(phase) ? this.readAgain() : text ? this.ask() : undefined),
+      openSettings: onSettings ?? (() => LZ.nav.open('settings')),
+    };
+  }
+}
+</script>
+</body>
+</html>

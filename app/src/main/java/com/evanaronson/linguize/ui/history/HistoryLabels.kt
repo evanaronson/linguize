@@ -3,7 +3,6 @@ package com.evanaronson.linguize.ui.history
 import android.content.res.Resources
 import com.evanaronson.linguize.R
 import com.evanaronson.linguize.core.Verdict
-import com.evanaronson.linguize.history.Outcome
 import com.evanaronson.linguize.history.SessionSummary
 import com.evanaronson.linguize.ui.components.shortDate
 import com.evanaronson.linguize.ui.components.uiLocale
@@ -36,8 +35,6 @@ internal fun firstLine(text: String): String = text.lineSequence().map { it.trim
 
 /** What came of a check, formatted at display time so saved history follows the UI language. */
 internal fun SessionSummary.statusLine(resources: Resources): String = when {
-    outcome == Outcome.Failed -> resources.getString(R.string.check_failed)
-    outcome == Outcome.Abandoned -> resources.getString(R.string.end_not_saved)
     status == Verdict.Status.Unclear -> resources.getString(R.string.meaning_unclear)
     status == Verdict.Status.WrongLanguage -> resources.getString(R.string.wrong_language_status)
     // Summary rows have counts, not the reasons proposed changes were withheld.
@@ -45,11 +42,7 @@ internal fun SessionSummary.statusLine(resources: Resources): String = when {
     else -> listOfNotNull(
         fixes.takeIf { it > 0 }?.let { resources.getQuantityString(R.plurals.fix_count, it, it) },
         rewordings.takeIf { it > 0 }?.let { resources.getQuantityString(R.plurals.rewording_count, it, it) },
-        when {
-            taken > 0 -> resources.getQuantityString(R.plurals.accepted_count, taken, taken)
-            outcome == Outcome.Copied -> resources.getString(R.string.copied_status)
-            else -> null
-        },
+        taken.takeIf { it > 0 }?.let { resources.getQuantityString(R.plurals.accepted_count, it, it) },
     ).joinToString(resources.getString(R.string.status_separator))
 }
 

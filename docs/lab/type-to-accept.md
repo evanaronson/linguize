@@ -90,12 +90,12 @@ finger, which "feels like a bug". Now an exact match first shows that it's right
   old words struck through, then the new ones ([one change view](review-flow.md#one-change-view));
   on a match the struck old words fade out and the underline lets go, over the expand time,
   while the new words alone get a brief soft highlight in the mark's colour, which rises,
-  holds and fades (`SETTLE_MILLIS`, 600 ms: twice the expand time plus the collapse time of
+  holds and fades (`Motion.SETTLE_MILLIS`, 600 ms: twice the expand time plus the collapse time of
   the [expand pattern](expand-pattern.md)). The writer sees their sentence fixed: by the
   accept, only the new words are left, which is how an accepted change looks. (The faded
   old words still take their room until the accept, so the line closes up then.) Deletions
   keep Accept.
-- **The hold.** `CORRECT_HOLD_MILLIS` is 700 ms from the match: under about 400 ms the
+- **The hold.** `Motion.CORRECT_HOLD_MILLIS` is 700 ms from the match: under about 400 ms the
   success isn't registered before it's gone; over a second it feels sluggish across many
   changes. Then the change is accepted through the same `onAccept`, exactly once, and the
   card moves on with the existing motion. After the last change it's the same beat, then
@@ -147,7 +147,7 @@ and the space comes from what can give it up.
   shares animate, not the heights, so the review still follows the keyboard as it moves.
 - **How it's known.** The field's real focus and the keyboard's real IME insets
   (`imeVisible()`, the signal Back already uses), held for 250 ms when they drop
-  (`TYPING_HANDOFF_MILLIS`) so moving from one change to the next doesn't make the layout
+  (`Motion.TYPING_HANDOFF_MILLIS`) so moving from one change to the next doesn't make the layout
   jump. With the switch off there is no field, so nothing changes.
 
 ## Decisions
@@ -235,7 +235,7 @@ autocorrect and capitals off and adds the hint.
   change only when `autoFocus` is true, once per change (`LaunchedEffect(key, autoFocus)`).
 - Correct: `TypeToAcceptField` is one field per explanation (its state is keyed on the
   change, the field isn't, so focus and the keyboard stay between changes). It locks on a
-  match, waits `CORRECT_HOLD_MILLIS` by the frame clock (`frameDelay`) and accepts once,
+  match, waits `Motion.CORRECT_HOLD_MILLIS` by the frame clock (`Motion.frameDelay`) and accepts once,
   also from its dispose. `LinguizeTextField` gained `success` (ink outline, check,
   "Correct") and `spokenSupporting`. `CorrectFeedback.kt`: `CorrectFeedback` reads the two
   switches and calls a `FeedbackOutput` (the device, or `LocalFeedbackOutput` in tests).

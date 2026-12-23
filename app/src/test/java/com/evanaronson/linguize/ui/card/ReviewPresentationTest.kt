@@ -5,7 +5,6 @@ import com.evanaronson.linguize.core.Assumption
 import com.evanaronson.linguize.core.Settled
 import com.evanaronson.linguize.core.SuggestionAssessment
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -31,13 +30,7 @@ class ReviewPresentationTest {
     }
 
     @Test
-    fun missingAssessmentIsUnassessedWhileZeroIsAnActualRating() {
-        val missing = assessmentPresentation(null)
-        assertNull(missing.confidence.level)
-        assertNull(missing.impact.level)
-        assertEquals(R.string.assessment_unassessed, missing.confidence.label)
-        assertEquals(R.string.assessment_unassessed, missing.impact.label)
-
+    fun zeroIsAnActualRating() {
         val zero = assessmentPresentation(SuggestionAssessment(0, 0))
         assertEquals(1, zero.confidence.level)
         assertEquals(1, zero.impact.level)

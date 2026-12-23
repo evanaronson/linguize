@@ -57,7 +57,7 @@
         <item quantity="one">About the same speed as %1$d week ago</item>
         <item quantity="other">About the same speed as %1$d weeks ago</item>
     </plurals>
-    <string name="lab_time_spent_speed_dominant">%1$s, the language you write most in the chat. Choose a language at the top to see another.</string>
+    <string name="lab_time_spent_speed_dominant">%1$s, the language you write most in the chat. To see another, choose it at the top of Progress.</string>
     <string name="lab_time_spent_speed_writing">Writing: seconds per word, lower is faster</string>
     <string name="lab_time_spent_speed_review">Reviewing: seconds per change, lower is faster</string>
     <string name="lab_time_spent_speed_writing_weeks">Writing, seconds per word by week, lower is faster: %1$s</string>
@@ -85,7 +85,6 @@
     <string name="lab_time_spent_message_estimated">Writing about %1$s (estimated), reviewing %2$s</string>
     <!-- An older check, saved before Time spent: its review wasn't timed. -->
     <string name="lab_time_spent_message_estimated_untimed">Writing about %1$s (estimated), review not timed</string>
-    <string name="lab_time_spent_message_untimed">Writing %1$s, review not timed</string>
 
     <string name="lab_time_spent_empty_title">Nothing timed yet</string>
     <string name="lab_time_spent_empty">Send a message in the chat, or put a checked message back in another app, and the time shows here.</string>

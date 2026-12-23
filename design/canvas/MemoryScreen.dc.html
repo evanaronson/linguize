@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What Linguize knows</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="history.css">
+<link rel="stylesheet" href="settings.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}">
+  <dc-import name="AppBar" title="What Linguize knows"></dc-import>
+  <div class="scroll"><div class="screen-column">
+    <sc-if value="{{failure}}" hint-placeholder-val="{{ false }}">
+      <div class="section-card" role="alert"><p class="card-note t-body-medium">{{failure}}</p>
+        <sc-if value="{{canRetry}}" hint-placeholder-val="{{ true }}"><button class="button button--text" data-str="retry" onClick="{{retry}}">Retry</button></sc-if></div>
+    </sc-if>
+    <sc-if value="{{undoFailed}}" hint-placeholder-val="{{ false }}">
+      <div class="section-card" role="alert"><p class="card-note t-body-medium" data-str="lab_memory_restore_failed">Couldn't restore your notes. Try again.</p>
+        <button class="button button--text" data-str="retry" onClick="{{retryUndo}}">Retry</button></div>
+    </sc-if>
+    <sc-if value="{{loaded}}" hint-placeholder-val="{{ true }}">
+    <div class="section-card settings-card--first">
+      <button class="list-row" role="switch" aria-checked="{{enabled}}" onClick="{{toggleEnabled}}"><span class="list-row__text"><span class="t-body-large" data-str="lab_memory_switch">Remember things about me</span><span class="t-body-medium muted">{{enabledSummary}}</span></span><span class="switch"></span></button>
+    </div>
+    <h2 class="section-header section-header--action t-label-large"><span>{{count}}</span>
+      <sc-if value="{{canAdd}}" hint-placeholder-val="{{ true }}"><button class="button button--text" data-str="lab_memory_add" onClick="{{add}}">Add note</button></sc-if></h2>
+    <sc-if value="{{adding}}" hint-placeholder-val="{{ false }}"><div class="section-card settings-card--text settings-card--spaced-after"><dc-import name="MemoryEditor" on-save="{{saveNew}}" on-cancel="{{cancelNew}}"></dc-import></div></sc-if>
+    <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div class="section-card"><p class="quiet" style="padding: 14px 0" data-str="lab_memory_empty">Notes about you from chats appear here. You can also add your own.</p></div></sc-if>
+    <sc-for list="{{groups}}" as="group" hint-placeholder-count="2">
+      <h2 class="section-header t-label-large"><span>{{group.title}}</span></h2>
+      <div class="section-card">
+        <sc-for list="{{group.facts}}" as="fact" hint-placeholder-count="2">
+          <sc-if value="{{fact.divider}}" hint-placeholder-val="{{ false }}"><hr class="row-divider"></sc-if>
+          <sc-if value="{{fact.editing}}" hint-placeholder-val="{{ false }}"><div class="fill" style="padding: 12px 0"><dc-import name="MemoryEditor" text="{{fact.text}}" category="{{fact.category}}" on-save="{{fact.save}}" on-cancel="{{cancelEdit}}"></dc-import></div></sc-if>
+          <sc-if value="{{fact.reading}}" hint-placeholder-val="{{ true }}">
+            <div class="swipe"><div class="swipe__behind t-label-large" aria-hidden="true"><span data-str="delete">Delete</span></div>
+              <div class="swipe__row fact__row" onPointerDown="{{fact.swipe.down}}" onPointerMove="{{fact.swipe.move}}" onPointerUp="{{fact.swipe.release}}" onPointerCancel="{{fact.swipe.release}}" onClickCapture="{{fact.swipe.click}}">
+                <button class="fact__text" aria-expanded="{{fact.open}}" onClick="{{fact.toggle}}"><span class="t-body-large">{{fact.text}}</span><span class="fact__origin t-label-medium muted">{{fact.origin}}</span></button>
+                <sc-if value="{{fact.expanded}}" hint-placeholder-val="{{ false }}"><div class="editor-buttons">
+                  <button class="button button--text" data-str="lab_memory_edit" onClick="{{fact.edit}}">Edit</button>
+                  <button class="button button--destructive" data-str="lab_memory_delete" onClick="{{fact.remove}}">Delete</button></div></sc-if>
+              </div>
+            </div>
+          </sc-if>
+        </sc-for>
+      </div>
+    </sc-for>
+    <sc-if value="{{any}}" hint-placeholder-val="{{ true }}"><div class="section-card memory-forget">
+      <button class="list-row" onClick="{{ask}}"><span class="list-row__text"><span class="t-body-large error-text" data-str="lab_memory_forget_all">Forget everything</span><span class="t-body-medium muted" data-str="lab_memory_forget_all_summary">Delete every note</span></span></button>
+    </div></sc-if>
+    <p class="card-note t-body-medium" data-str="lab_memory_privacy">Notes stay on this phone. Chats send them to the service you set up.</p>
+    </sc-if>
+  </div></div>
+  <sc-if value="{{asking}}" hint-placeholder-val="{{ false }}">
+    <div class="scrim" onClick="{{cancelForget}}"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="forget-title" onClick="{{stay}}">
+      <h2 class="dialog__title" id="forget-title" data-str="lab_memory_forget_all_question">Forget everything?</h2>
+      <p class="dialog__text" data-str="lab_memory_forget_all_description">Every note about you is deleted. This can't be undone.</p>
+      <div class="dialog__buttons"><button class="button button--text" data-str="cancel" onClick="{{cancelForget}}">Cancel</button><button class="button button--destructive" data-str="lab_memory_forget_all_confirm" onClick="{{forget}}">Delete all</button></div>
+    </div></div>
+  </sc-if>
+  <sc-if value="{{snackbar}}" hint-placeholder-val="{{ false }}"><div class="snackbar" role="status"><span class="grow">{{snackbar.text}}</span><button class="button button--text" onClick="{{snackbar.act}}">{{snackbar.action}}</button></div></sc-if>
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><p class="toast" role="status">{{toast}}</p></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["default","empty","off","note open","adding","editing","deleted","forgetting","not saved","note not saved","not restored","load failed"],"default":"default"},"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":1054}}'>
+// MemoryScreen in ui/memory/MemoryScreen.kt: what LZ.store 'memory' holds (data-settings.js), by category, oldest first.
+// Deleting is at once, by its button or by swiping the row left, and Undo brings the note back.
+const STATES = {
+  'note open': { expanded: 'n2' }, adding: { adding: true }, editing: { editing: 'n1' }, forgetting: { asking: true }, 'not saved': { failed: 'lab_memory_save_failed' },
+  'note not saved': { failed: 'lab_memory_save_failed', adding: true }, 'not restored': { undoFailed: true }, 'load failed': { failed: 'lab_memory_load_failed' },
+};
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { adding: false, expanded: null, editing: null, asking: false, failed: null, undoFailed: null, toast: null, ...STATES[props.state] };
+    if (props.state === 'empty') LZ.memory.set({ facts: [] });
+    if (props.state === 'off') LZ.memory.set({ enabled: false });
+  }
+  componentDidMount() {
+    this.off = LZ.watch(this);
+    if (this.props.state === 'deleted') this.remove('n3');
+  }
+  componentWillUnmount() { this.off(); clearTimeout(this.toasting); }
+  origin(fact) {
+    const { sources, createdAt, updatedAt = createdAt, byWriter } = fact;
+    if (!sources.length) return LZ.s(updatedAt === createdAt ? 'lab_memory_from_you' : 'lab_memory_edited');
+    const latest = LZ.dates.shortDate(Math.max(...sources.map((source) => LZ.memory.chats[source] ?? createdAt)));
+    if (sources.length > 1) return LZ.plural(byWriter ? 'lab_memory_from_chats_edited' : 'lab_memory_from_chats', sources.length, sources.length, latest);
+    return LZ.s(byWriter ? 'lab_memory_from_chat_edited' : 'lab_memory_from_chat', latest);
+  }
+  /** Saves a new note (no id) or the writer's edit of one. An edit that changes nothing leaves it as it was. */
+  save(id, text, category) {
+    const { facts } = LZ.memory.get();
+    const tidy = text.trim().replace(/\s+/g, ' ').replace(/\.+$/, '').trim();
+    if (!tidy) return;
+    if (id) {
+      LZ.memory.set({ facts: facts.map((fact) => fact.id !== id || (fact.text === tidy && fact.category === category) ? fact
+        : { ...fact, text: tidy, category, updatedAt: LZ.now, byWriter: true }) });
+      return this.setState({ editing: null });
+    }
+    const latest = Math.max(LZ.now, ...facts.map(({ createdAt }) => createdAt + 1));
+    LZ.memory.set({ facts: [...facts, { id: `mine${latest}`, text: tidy, category, sources: [], createdAt: latest, byWriter: true }] });
+    this.setState({ adding: false, toast: LZ.s('lab_memory_added') });
+    clearTimeout(this.toasting);
+    this.toasting = setTimeout(() => this.setState({ toast: null }), 2000);
+  }
+  remove(id) {
+    const { facts } = LZ.memory.get();
+    const deleted = facts.find((fact) => fact.id === id);
+    LZ.memory.set({ facts: facts.filter((fact) => fact !== deleted) });
+    LZ.notify(LZ.s('lab_memory_deleted'), LZ.s('undo'), () => LZ.memory.set({ facts: [...LZ.memory.get().facts, deleted] }));
+  }
+  renderVals() {
+    const { adding, expanded, editing, asking, failed, undoFailed, toast } = this.state;
+    const { enabled, facts } = LZ.memory.get();
+    // In the app Main.dc.html draws the snackbar.
+    const notice = this.props.route ? null : LZ.store.get('snackbar', null);
+    return {
+      theme: LZ.theme(this), toast, failure: failed && LZ.s(failed), loaded: failed !== 'lab_memory_load_failed', retry: () => this.setState({ failed: null }),
+      canRetry: this.props.state !== 'note not saved', undoFailed, retryUndo: () => this.setState({ undoFailed: null }),
+      enabled: String(enabled), enabledSummary: LZ.s(enabled ? 'lab_memory_switch_on' : 'lab_memory_switch_off'), toggleEnabled: () => LZ.memory.set({ enabled: !enabled }),
+      count: LZ.plural('lab_memory_count', facts.length), canAdd: !adding && facts.length < LZ.memory.MAX_FACTS,
+      adding, add: () => this.setState({ adding: true }), cancelNew: () => this.setState({ adding: false }), saveNew: (text, category) => this.save(null, text, category),
+      any: facts.length > 0, empty: !facts.length && !adding, cancelEdit: () => this.setState({ editing: null }),
+      groups: LZ.memory.CATEGORIES.map((category) => ({
+        title: LZ.s(`lab_memory_category_${category}`),
+        facts: facts.filter((fact) => fact.category === category).sort((a, b) => a.createdAt - b.createdAt).map((fact, index) => ({
+          text: fact.text, category, origin: this.origin(fact), divider: index > 0, editing: editing === fact.id, reading: editing !== fact.id,
+          expanded: expanded === fact.id, open: String(expanded === fact.id), toggle: () => this.setState({ expanded: expanded === fact.id ? null : fact.id }),
+          edit: () => this.setState({ expanded: null, editing: fact.id }), remove: () => this.remove(fact.id),
+          save: (text, chosen) => this.save(fact.id, text, chosen), swipe: LZ.swipe(() => this.remove(fact.id)),
+        })),
+      })).filter((group) => group.facts.length),
+      asking, ask: () => this.setState({ asking: true }), cancelForget: () => this.setState({ asking: false }), stay: (event) => event.stopPropagation(),
+      forget: () => { this.setState({ asking: false, expanded: null, editing: null }); LZ.memory.set({ facts: [] }); LZ.store.set({ snackbar: null }); },
+      snackbar: notice && { ...notice, act: () => { LZ.store.set({ snackbar: null }); notice.onAction(); } },
+    };
+  }
+}
+</script>
+</body>
+</html>

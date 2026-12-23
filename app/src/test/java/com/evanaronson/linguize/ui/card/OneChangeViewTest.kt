@@ -191,7 +191,7 @@ class OneChangeViewTest {
             it.close(3, saved.accept(0).workingText)
         }
         val rows = savedSuggestions(detail)
-        show({ Column { SavedSuggestions("s", rows, hasFinalText = true, text = original) } }) { page ->
+        show({ Column { SavedSuggestions("s", rows, text = original) } }) { page ->
             assertTrue(page.nodes().any { it.config.getOrNull(SemanticsProperties.TestTag) == SAVED_CHANGES_TAG })
             val drawn = page.passages().single()
             assertEquals("Com estas estàs?!", drawn.text)
@@ -209,7 +209,7 @@ class OneChangeViewTest {
         }
         // A record whose spans no longer fit its text keeps the literal list.
         val damaged = rows.map { it.copy(start = 40, end = 45) }
-        show({ Column { SavedSuggestions("s", damaged, hasFinalText = true, text = original) } }) { page ->
+        show({ Column { SavedSuggestions("s", damaged, text = original) } }) { page ->
             assertTrue(page.nodes().none { it.config.getOrNull(SemanticsProperties.TestTag) == SAVED_CHANGES_TAG })
             assertEquals(2, page.nodes().count {
                 it.config.getOrNull(SemanticsActions.OnClick)?.label == page.string(R.string.history_show_explanation)

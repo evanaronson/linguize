@@ -2,12 +2,6 @@ package com.evanaronson.linguize.ui.chat
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -87,12 +81,13 @@ import com.evanaronson.linguize.ui.card.CardActions
 import com.evanaronson.linguize.ui.card.CardState
 import com.evanaronson.linguize.ui.card.CheckViewModel
 import com.evanaronson.linguize.ui.card.Failure
-import com.evanaronson.linguize.ui.card.Progress
 import com.evanaronson.linguize.ui.card.ResultCard
 import com.evanaronson.linguize.ui.components.ButtonKind
-import com.evanaronson.linguize.ui.components.DisclosureMotion
+import com.evanaronson.linguize.ui.motion.Motion
 import com.evanaronson.linguize.ui.components.LinguizeButton
+import com.evanaronson.linguize.ui.components.Quiet
 import com.evanaronson.linguize.ui.components.NavigationBackHandler
+import com.evanaronson.linguize.ui.components.ProgressBar
 import com.evanaronson.linguize.ui.components.tracksFieldFocus
 import com.evanaronson.linguize.ui.copyToClipboard
 import com.evanaronson.linguize.ui.text.titleResource
@@ -207,7 +202,7 @@ internal fun MessageBubble(
                     },
             ) {
                 Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                    Crossfade(flipped, Modifier.clearAndSetSemantics {}, animationSpec = tween(180), label = "translation") { side ->
+                    Crossfade(flipped, Modifier.clearAndSetSemantics {}, animationSpec = Motion.flip, label = "translation") { side ->
                         when (side) {
                             null -> SelectionContainer { Text(message.text, style = MaterialTheme.typography.bodyLarge) }
                             is Flipped.Text -> SelectionContainer {
@@ -254,9 +249,8 @@ internal fun MessageBubble(
             // The expand pattern's motion: grow from the top and fade in, shrink and fade out.
             AnimatedVisibility(
                 visible = open,
-                enter = expandVertically(tween(DisclosureMotion.EXPAND_MILLIS, easing = FastOutSlowInEasing), expandFrom = Alignment.Top) +
-                    fadeIn(tween(DisclosureMotion.EXPAND_MILLIS)),
-                exit = shrinkVertically(tween(DisclosureMotion.COLLAPSE_MILLIS)) + fadeOut(tween(DisclosureMotion.COLLAPSE_MILLIS)),
+                enter = Motion.expandIn(from = Alignment.Top),
+                exit = Motion.collapseOut(),
             ) {
                 ChatCorrections(message, language)
             }
@@ -367,10 +361,15 @@ internal fun Composer(chat: ChatViewModel) {
         onSend = chat::send,
         focusDraft = chat.focusDraft,
         onDraftFocused = chat::draftFocused,
+        onRestoreDraft = if (chat.holdsDraft) chat::restoreDraft else null,
     )
 }
 
-/** The composer itself, for a conversation in [language] (an ISO 639-1 code; null before one shows). */
+/**
+ * The composer itself, for a conversation in [language] (an ISO 639-1 code; null before one shows).
+ * [onRestoreDraft] is set while text typed before waits for a message being edited: a line says it
+ * comes back, or, with the composer empty, a button brings it back now.
+ */
 @Composable
 internal fun Composer(
     draft: TextFieldValue,
@@ -380,6 +379,7 @@ internal fun Composer(
     onSend: () -> Unit,
     focusDraft: Boolean = false,
     onDraftFocused: () -> Unit = {},
+    onRestoreDraft: (() -> Unit)? = null,
 ) {
     val tag = rememberKeyboardTag(language)
     val placeholder = composerPlaceholder(tag, stringResource(R.string.lab_chat_composer_placeholder))
@@ -392,6 +392,13 @@ internal fun Composer(
             runCatching { focus.requestFocus() }
             keyboard?.show()
             onDraftFocused()
+        }
+    }
+    if (onRestoreDraft != null) {
+        if (draft.text.isBlank()) {
+            LinguizeButton(stringResource(R.string.lab_chat_draft_restore), onRestoreDraft, ButtonKind.Text, Modifier.padding(horizontal = 16.dp))
+        } else {
+            Quiet(stringResource(R.string.lab_chat_draft_kept), Modifier.padding(start = 28.dp, end = 16.dp, top = 6.dp))
         }
     }
     Row(
@@ -472,7 +479,7 @@ internal fun ReviewPanel(chat: ChatViewModel, check: CheckViewModel, maxHeight: 
     )
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
         if (chat.savingMessage) {
-            Progress(stringResource(R.string.lab_chat_saving_message))
+            ProgressBar(stringResource(R.string.lab_chat_saving_message))
             return@Column
         }
         BackToDraft(chat::editDraft)
@@ -484,7 +491,7 @@ internal fun ReviewPanel(chat: ChatViewModel, check: CheckViewModel, maxHeight: 
             // Weighted, so Send as written below keeps its place when the card takes the room.
             ResultCard(state, actions, Modifier.fillMaxWidth().heightIn(max = maxHeight).weight(1f, fill = false), scrollable = true)
         } else {
-            Progress(stringResource(R.string.lab_chat_checking))
+            ProgressBar(stringResource(R.string.lab_chat_checking))
         }
         // With something accepted, the card's own row says "N changes accepted  Undo  Send".
         if (revision != null && !revision.canUndo) {

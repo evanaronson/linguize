@@ -98,8 +98,8 @@ fun answerLanguage(raw: String?): String? {
 }
 
 /**
- * A star that saves [draft] in the Phrasebook, and takes it out again. Shown filled while
- * the phrase is saved, wherever it was saved from.
+ * A star that saves [draft] in the Phrasebook, and takes it out again; one more tap brings the
+ * same phrase back as it was. Shown filled while the phrase is saved, wherever it was saved from.
  */
 @Composable
 fun SavePhraseButton(draft: PhraseDraft, modifier: Modifier = Modifier) {
@@ -131,7 +131,7 @@ fun SavePhraseButton(draft: PhraseDraft, modifier: Modifier = Modifier) {
                 saving = true
                 try {
                     withContext(Dispatchers.IO) {
-                        if (save) store.save(draft) else saved?.let { store.delete(it.id) }
+                        if (save) store.star(draft) else saved?.let { store.unstar(it.id) }
                     }
                     loadFailed = false
                 } catch (_: IOException) {

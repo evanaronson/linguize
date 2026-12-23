@@ -9,5 +9,9 @@
         <item quantity="other">Delete %1$d checks?</item>
     </plurals>
     <string name="lab_chat_edit_confirm_body">Editing this message deletes it and the messages after it from the chat. Their checks are deleted from History.</string>
+    <!-- Above the message box while a sent message is edited, when something typed before that waits. -->
+    <string name="lab_chat_draft_kept">Your unsent text comes back after you send this.</string>
+    <!-- In its place once the box is empty: puts that text back in the box. -->
+    <string name="lab_chat_draft_restore">Restore unsent text</string>
     <string name="lab_chat_edit_failed">Couldn\'t edit the message. Try again.</string>
 </resources>

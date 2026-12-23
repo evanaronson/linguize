@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Android's share sheet</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<link rel="stylesheet" href="card.css">
+<link rel="stylesheet" href="history.css">
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="share" data-theme="{{theme}}" onClick="{{close}}" onKeyDown="{{keys}}">
+  <div class="share__sheet" role="dialog" aria-modal="true" aria-label="{{heading}}" onClick="{{stay}}">
+    <span class="share__handle"></span>
+    <h2 class="t-title-medium">{{heading}}</h2>
+    <div class="share__content t-body-medium">{{content}}</div>
+    <div class="share__apps">
+      <sc-for list="{{apps}}" as="app" hint-placeholder-count="4">
+        <button class="share__app t-body-small" onClick="{{close}}"><span class="share__icon t-title-medium" aria-hidden="true">{{app.letter}}</span><span>{{app.name}}</span></button>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"heading":{"editor":"text","default":"Share"},"text":{"editor":"text","default":"Bon dia!"},"file":{"editor":"text","default":""},"onClose":{"editor":null},"$preview":{"width":360,"height":800}}'>
+// Android's own share sheet, simplified: what Share and Export open. heading is the app's name for it; what is shared is
+// a text or a file. Any app, or a tap outside, closes it.
+class Component extends DCLogic {
+  renderVals() {
+    const { heading, text, file, onClose } = this.props;
+    const close = () => onClose?.();
+    return {
+      // Inside a phone it takes the phone's theme.
+      theme: LZ.theme(this) === 'dark' ? 'dark' : undefined,
+      heading, content: file || text, close, stay: (event) => event.stopPropagation(),
+      keys: (event) => { if (event.key === 'Escape') close(); },
+      apps: ['WhatsApp', 'Gmail', 'Messages', 'Drive'].map((name) => ({ name, letter: name[0] })),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Check card</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<dc-import name="CardSurface" flat="{{flat}}" max-height="{{maxHeight}}">
+  <div class="card__body {{bodyLook}}">
+    <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><p class="card__checked t-body-large">{{loading}}</p></sc-if>
+    <sc-if value="{{busy}}" hint-placeholder-val="{{ false }}"><div class="progress" role="progressbar" aria-label="{{checking}}"></div></sc-if>
+    <sc-if value="{{failed}}" hint-placeholder-val="{{ false }}"><dc-import name="CardFailure" reason="{{failed.reason}}" message="{{failed.message}}" detail="{{failed.detail}}" on-retry="{{retry}}" on-settings="{{openSettings}}" no-settings="{{noSettings}}"></dc-import></sc-if>
+
+    <sc-if value="{{clean}}" hint-placeholder-val="{{ false }}">
+      <div role="status"><p class="success-line t-title-medium"><i class="ic ic-check"></i><span data-str="looks_good">Looks good</span></p><p class="t-body-medium muted">{{clean}}</p></div>
+      <sc-if value="{{leave}}" hint-placeholder-val="{{ true }}"><div class="card__end" style="padding-top: 12px"><button class="button button--filled" onClick="{{leave.act}}">{{leave.label}}</button></div></sc-if>
+    </sc-if>
+
+    <sc-if value="{{withheld}}" hint-placeholder-val="{{ false }}">
+      <div role="status"><p class="t-title-medium">{{withheld}}</p><p class="t-body-medium muted" data-str="withheld_detail">Linguize couldn't prepare all the suggestions. Check again for a new result.</p></div>
+      <button class="button button--text" data-str="check_again" onClick="{{retry}}">Check again</button>
+    </sc-if>
+
+    <sc-for list="{{sections}}" as="section" hint-placeholder-count="1">
+      <sc-if value="{{section.divided}}" hint-placeholder-val="{{ false }}"><hr class="card__divider"></sc-if>
+      <sc-if value="{{section.nothing}}" hint-placeholder-val="{{ false }}"><p class="success-line t-title-small"><i class="ic ic-check"></i><span>{{section.nothing}}</span></p></sc-if>
+      <sc-if value="{{section.resolved}}" hint-placeholder-val="{{ false }}"><p class="success-line success-line--quiet t-body-medium"><i class="ic ic-check"></i><span>{{section.resolved}}</span></p></sc-if>
+      <sc-if value="{{section.count}}" hint-placeholder-val="{{ true }}">
+        <p class="{{section.countLook}}" style="padding-bottom: 8px" aria-live="polite">{{section.count}}</p>
+        <dc-import name="CardText" text="{{section.text}}" changes="{{section.changes}}" selected="{{selected}}" skipped="{{skipped}}" position="{{position}}" type-to-accept="{{typeToAccept}}" auto-focus="{{engaged}}" typed="{{typed}}" origin="{{origin}}" lesson-state="{{lessonState}}" no-lesson="{{noLesson}}" copy-label="{{section.copyLabel}}" on-copy="{{section.copy}}" on-select="{{select}}" on-accept="{{accept}}" on-skip="{{skip}}" on-settle="{{settle}}" on-typing="{{typing}}"></dc-import>
+        <sc-if value="{{section.acceptAll}}" hint-placeholder-val="{{ true }}"><button class="button button--tonal" style="margin-top: 14px" data-str="accept_all" onClick="{{section.acceptAll}}">Accept all</button></sc-if>
+        <sc-if value="{{section.readOnly}}" hint-placeholder-val="{{ false }}"><div style="flex: none; height: 10px"></div></sc-if>
+      </sc-if>
+    </sc-for>
+
+    <sc-if value="{{unclear}}" hint-placeholder-val="{{ false }}">
+      <div role="status"><p class="t-title-medium" data-str="ai_could_not_understand">Linguize couldn't tell what this means</p><p class="t-body-medium muted">{{unclear.hint}}</p></div>
+      <h3 class="t-label-large" style="padding: 16px 0 6px" data-str="original_text">Original text</h3>
+      <p class="text-block t-body-large">{{unclear.text}}</p>
+      <sc-if value="{{canClarify}}" hint-placeholder-val="{{ true }}"><div class="fill" style="padding-top: 8px"><dc-import name="CardClarification" answer="{{unclear.answer}}" editor-title="{{unclear.title}}" kind="{{unclear.kind}}" on-clarify="{{clarify}}" on-remove="{{removeMeaning}}"></dc-import></div></sc-if>
+      <sc-if value="{{unclear.reply}}" hint-placeholder-val="{{ false }}"><div class="fill" style="padding-top: 16px"><dc-import name="CardReplyingTo" messages="{{messages}}" on-check-again="{{reply}}"></dc-import></div></sc-if>
+    </sc-if>
+
+    <sc-if value="{{wrongLanguage}}" hint-placeholder-val="{{ false }}"><div role="status"><p class="t-title-medium">{{wrongLanguage.title}}</p><p class="t-body-medium muted">{{wrongLanguage.hint}}</p></div></sc-if>
+
+    <sc-if value="{{kept}}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{kept.divided}}" hint-placeholder-val="{{ true }}"><hr class="card__divider"></sc-if>
+      <sc-if value="{{kept.plain}}" hint-placeholder-val="{{ true }}"><p class="t-body-large" style="white-space: pre-wrap">{{kept.plain}}</p></sc-if>
+      <sc-if value="{{kept.final}}" hint-placeholder-val="{{ false }}"><dc-import name="CardText" text="{{kept.final}}" copy-label="{{kept.copyLabel}}" on-copy="{{kept.copy}}"></dc-import></sc-if>
+    </sc-if>
+    <sc-if value="{{accepted}}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{accepted.divided}}" hint-placeholder-val="{{ true }}"><hr class="card__divider"></sc-if>
+      <div class="accepted-row" ref="{{last}}" style="{{accepted.style}}"><span class="t-label-large">{{accepted.count}}</span><button class="button button--text" data-str="undo" onClick="{{undo}}">Undo</button><sc-if value="{{accepted.apply}}" hint-placeholder-val="{{ true }}"><button class="button button--filled" onClick="{{accepted.apply}}">{{accepted.applyLabel}}</button></sc-if></div>
+    </sc-if>
+    <sc-if value="{{skippedAll}}" hint-placeholder-val="{{ false }}"><hr class="card__divider"><div class="card__end" ref="{{last}}"><button class="button button--filled" onClick="{{skippedAll.act}}">{{skippedAll.label}}</button></div></sc-if>
+  </div>
+  <sc-if value="{{meaning}}" hint-placeholder-val="{{ true }}"><dc-import name="CardMeaning" check="{{meaning.check}}" open="{{meaning.open}}" settled="{{meaning.settled}}" on-toggle="{{meaning.toggle}}" no-clarify="{{noClarify}}" on-settle="{{settle}}" on-remove="{{remove}}" on-clarify="{{clarify}}"></dc-import></sc-if>
+  <sc-if value="{{understand}}" hint-placeholder-val="{{ false }}"><button class="footer-row" onClick="{{understand}}"><span class="grow col"><span class="t-label-large" data-str="understand_copied_text">Understand copied text</span><span class="t-body-small muted" style="padding-top: 2px" data-str="understand_copied_text_subtitle">Translate and explain copied text</span></span><span class="chevron"></span></button></sc-if>
+</dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"check":{"editor":"enum","options":["ca-platja","es-boletos","ca-claus","ca-assaig","es-llaves","es-contrato","es-problema"],"default":"ca-platja"},"state":{"editor":"enum","options":["live","loading","done","no_key","bad_key","bad_model","offline","timeout","rate_limited","server","bad_response","too_long","too_many"],"default":"done"},"host":{"editor":"enum","options":["popup","note","chat"],"default":"popup"},"text":{"editor":"text","default":""},"language":{"editor":"text","default":""},"app":{"editor":"text","default":"WhatsApp"},"onApply":{"editor":null},"onLeave":{"editor":null},"onChange":{"editor":null},"$preview":{"width":328,"height":761}}'>
+// ResultCard in ui/card/ResultCard.kt with its CheckViewModel: a check from asking to the text it hands back. How to use
+// it, every prop and what the callbacks get: design/CHECK_CARD.md. The rules are in card.js, the samples in data-card.js.
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const kept = props.session && LZ.card.sessions[props.session];
+    this.state = { card: kept?.asked === this.asked(props) ? kept : this.fresh(props) };
+    this.last = (node) => { this.lastRow = node; };
+  }
+  /** What makes it another check: other text, or another language asked for. */
+  asked({ text, check, language }) { return JSON.stringify([text || check?.id || check, language || null]); }
+  fresh(props) {
+    const held = props.state && props.state !== 'live' ? props.state : null;
+    const { retained } = props;
+    const { text, edits } = retained ? this.first(props) : {};
+    const card = {
+      asked: this.asked(props), phase: 'loading', failure: null, check: null, steps: props.accepted ?? [], focus: null, engaged: false,
+      settled: props.settled ?? [], replying: null, retries: 0, retained: retained ? new LZ.card.Revision(text, edits, retained) : null, meaningOpen: props.meaningOpen === true,
+    };
+    if (held === 'loading' || !held) return card;
+    return held === 'done' ? this.answered(card, props) : { ...card, phase: 'failed', failure: { reason: held, message: props.message, detail: props.detail } };
+  }
+  /** The first answer to this text; what the writer said since leads to the samples it names next. */
+  first({ text, check, language }) {
+    if (!text && check) return LZ.data.checks[check] ?? (check.edits ? check : LZ.card.make(check));
+    return LZ.card.check(text ?? '', language || null);
+  }
+  answered(card, props) {
+    const step = (check, name) => LZ.data.checks[check.next?.[name]] ?? null;
+    let check = this.first(props);
+    for (let retry = 0; retry < card.retries; retry += 1) check = step(check, 'retry') ?? check;
+    if (card.replying) check = step(check, 'reply') ?? LZ.card.understood(check);
+    for (const { about, answer } of card.settled) {
+      check = about === '' ? step(check, 'meaning') ?? LZ.card.understood(check, answer) : step(check, answer) ?? check;
+    }
+    const kinds = this.kinds(props);
+    let revision = new LZ.card.Revision(check.text, check.edits.filter((edit) => kinds.includes(edit.kind)), card.steps);
+    const { retained } = card;
+    if (retained) revision = revision.with([]).acceptMatching(retained.acceptedEdits);
+    const open = props.open === undefined || props.open === null ? null : Number(props.open);
+    const focus = LZ.card.walk.start(revision, kinds);
+    return { ...card, phase: 'done', check, steps: revision.steps, focus: open === null ? focus : { ...focus, selected: open < 0 ? null : open }, retained: check.kind === 'reviewed' ? null : retained, ranWith: this.settingsNow(props) };
+  }
+  settingsNow(props) { return JSON.stringify([this.kinds(props), LZ.card.settings().hasKey]); }
+  kinds(props) { return props.kinds ?? LZ.card.kindsOf(LZ.card.settings().suggest); }
+  revisionOf(card) { return card.check ? new LZ.card.Revision(card.check.text, card.check.edits.filter((edit) => this.kinds(this.props).includes(edit.kind)), card.steps) : null; }
+
+  componentDidMount() {
+    this.off = LZ.watch(this);
+    const { card } = this.state;
+    if (this.props.state && this.props.state !== 'live') { this.tell(card); return; }
+    // Back from Settings: a check that failed, or ran with other settings, runs again.
+    if (card.phase === 'loading') this.ask(card);
+    else if (card.phase === 'failed' || card.ranWith !== this.settingsNow(this.props)) this.again({});
+    else this.tell(card);
+  }
+  componentWillUnmount() { this.off(); clearTimeout(this.timer); clearTimeout(this.scrollTimer); }
+  componentDidUpdate(before) {
+    if (this.asked(this.props) !== this.state.card.asked) {
+      const card = this.fresh(this.props);
+      this.put(card);
+      if (card.phase === 'loading' && this.props.state !== 'loading') this.ask(card);
+      return;
+    }
+    if (before.recheck !== this.props.recheck) this.again({});
+    // Every change decided: the last row comes into view once the last explanation has folded away.
+    if (this.isDone && !this.wasDone) {
+      clearTimeout(this.scrollTimer);
+      this.scrollTimer = setTimeout(() => LZ.card.intoView(this.lastRow), LZ.motion.PANEL_FOLDED_WAIT_MILLIS);
+    }
+    this.wasDone = this.isDone;
+  }
+
+  put(values) {
+    const card = { ...this.state.card, ...values };
+    this.state.card = card;
+    if (this.props.session) LZ.card.sessions[this.props.session] = card;
+    this.setState({ card });
+    this.tell(card);
+  }
+  tell(card) { this.props.onChange?.(this.outcome(card)); }
+  ask() {
+    clearTimeout(this.timer);
+    const { text = '', check } = this.props;
+    if (text.length > LZ.card.MAX_CHARS) return this.put({ phase: 'failed', failure: { reason: 'too_long', message: 'input_too_long' } });
+    this.timer = setTimeout(() => {
+      this.put(LZ.card.settings().hasKey ? this.answered(this.state.card, this.props) : { phase: 'failed', failure: { reason: 'no_key' } });
+    }, LZ.card.ANSWER_MILLIS);
+  }
+  /** Checks the same text again, keeping what was accepted until the new answer. */
+  again(values) {
+    const { card } = this.state;
+    const revision = card.phase === 'done' && card.check?.kind === 'reviewed' ? this.revisionOf(card) : card.retained;
+    this.put({ ...values, phase: 'loading', failure: null, check: null, steps: [], retained: revision?.canUndo ? revision : null });
+    this.ask();
+  }
+  /** What the host gets: the text with what was accepted, and what became of every change. */
+  outcome(card = this.state.card) {
+    const revision = card.phase === 'done' && card.check.kind === 'reviewed' ? this.revisionOf(card) : card.retained;
+    const check = card.check ?? {};
+    const accepted = revision?.acceptedCount ?? 0;
+    return {
+      phase: card.phase === 'done' ? check.kind : card.phase, accepted, text: accepted ? revision.workingText : null,
+      original: revision?.original ?? check.text ?? this.props.text ?? '', language: check.found ?? check.language ?? null, detected: !this.props.language,
+      changes: (revision?.edits ?? []).map(({ id, start, end, range, assumes, includes, ...edit }) => ({ ...edit, start, decision: revision.accepted.has(id) ? 'accepted' : revision.isRetired({ id, start, end, includes, ...edit }) ? 'covered' : 'ignored' })),
+      meaning: check.meaning || null, assumptions: check.assumptions ?? [], landing: check.landing ?? null, settled: card.settled,
+    };
+  }
+  /** One change to the review; the open change follows it. */
+  review(change) {
+    const { card } = this.state;
+    const [before, kinds] = [this.revisionOf(card), this.kinds(this.props)];
+    const after = change(before);
+    if (after === before) return;
+    this.put({ steps: after.steps, engaged: true, focus: LZ.card.walk.follow(card.focus, before, after, kinds) });
+  }
+
+  renderVals() {
+    const { props } = this;
+    const { host = 'popup', readOnly, app } = props;
+    const { card } = this.state;
+    const { phase, check, focus } = card;
+    const S = LZ.s;
+    const isReviewed = phase === 'done' && check.kind === 'reviewed';
+    const kinds = this.kinds(props);
+    const revision = isReviewed ? this.revisionOf(card) : null;
+    const result = { sections: [], loading: null, clean: null, withheld: null, kept: null, accepted: null, skippedAll: null, unclear: null, wrongLanguage: null };
+    const canApply = !readOnly;
+    const apply = () => props.onApply?.(this.outcome());
+    const leave = host === 'popup' && (!readOnly || props.canLeave) && !props.noLeave
+      ? { label: S(props.saves ?? LZ.card.settings().historyEnabled ? 'lab_leave_as_written' : 'lab_leave_as_written_close'), act: () => props.onLeave?.(this.outcome()) } : null;
+    const acceptedRow = (of, { divided, applies = true, style = '' }) => ({
+      count: LZ.plural('changes_accepted_count', of.acceptedCount), divided, style, apply: applies ? apply : null, applyLabel: S(host === 'chat' ? 'lab_chat_send' : 'apply'),
+    });
+    const { retained } = card;
+    if (!isReviewed && retained?.canUndo) {
+      result.kept = { divided: true, plain: retained.workingText };
+      result.accepted = acceptedRow(retained, { applies: phase === 'done', style: 'padding-top: 10px' });
+    }
+    this.isDone = false;
+
+    if (phase === 'loading' && !retained?.canUndo) result.loading = props.text || this.first(props).text;
+    if (phase === 'done' && check.kind === 'wrong_language') {
+      const found = LZ.language(check.found)?.english;
+      const [seen, unseen] = { popup: ['wrong_language_detected', 'choose_auto_language'], note: ['lab_consistency_wrong_language_app', 'lab_consistency_choose_auto_app'], chat: ['lab_consistency_wrong_language_chat', 'lab_consistency_conversation_language'] }[host];
+      result.wrongLanguage = { title: S('wrong_language', LZ.language(check.language).english), hint: found ? S(seen, found) : S(unseen) };
+    }
+    if (phase === 'done' && check.kind === 'unclear') {
+      result.unclear = { text: check.text, hint: S('unclear_hint'), answer: card.settled.find((it) => it.about === '')?.answer ?? '', title: S('meaning'), kind: retained?.canUndo ? 'tonal' : 'filled', reply: host === 'popup' && !props.noReply };
+    }
+
+    if (isReviewed && !revision.edits.length && !check.withheld.length) {
+      result.clean = S(kinds.length === 2 ? 'looks_good_both' : kinds[0] === 'fix' ? 'nothing_to_fix' : 'sounds_natural');
+    } else if (isReviewed) {
+      const { withheld } = check;
+      if (withheld.length) result.withheld = S(withheld.length > 1 ? 'changes_withheld' : withheld[0] === 'fix' ? 'fixes_withheld' : 'rewordings_withheld');
+      const order = LZ.card.walkOrder(kinds);
+      const skipped = focus.skipped.filter((id) => id !== focus.selected);
+      const isFinished = canApply && revision.canUndo && kinds.every((kind) => !revision.remaining(kind).length);
+      const walked = LZ.card.walk.isDone(focus, revision, kinds);
+      if (isFinished) {
+        result.kept = { divided: withheld.length > 0, final: revision.workingText, copyLabel: S('lab_review_copy_text'), copy: () => LZ.card.copy(revision.workingText) };
+        result.accepted = acceptedRow(revision, { style: 'padding-top: 10px' });
+      } else {
+        const listed = order.filter((kind) => revision.of(kind).length || !(withheld.includes(kind) || (kind === 'natural' && withheld.includes('fix'))));
+        result.sections = listed.map((kind, index) => {
+          const isFix = kind === 'fix';
+          const divided = withheld.length > 0 || index > 0;
+          const remaining = revision.remaining(kind);
+          if (!revision.of(kind).length) return { divided, nothing: S(isFix ? 'nothing_to_fix' : 'sounds_natural') };
+          if (!remaining.length) return { divided, resolved: this.resolvedLine(kind, revision) };
+          const { text, ranges } = revision.preview(kind, skipped);
+          const count = revision.of(kind).filter((edit) => !revision.isRetired(edit)).length;
+          const linked = (edit) => edit.assumes.map((at) => check.assumptions[at]).filter(Boolean);
+          const answerTo = ({ about }) => card.settled.findLast((it) => it.about === about)?.answer;
+          return {
+            divided, text, count: LZ.plural(isFix ? 'fix_count' : 'rewording_count', count), countLook: `t-label-large ${isFix ? 'proof' : 'muted'}`,
+            copyLabel: S(isFix ? 'copy_with_fixes' : 'copy_with_rewordings'), copy: () => LZ.card.copy(revision.preview(kind).text),
+            acceptAll: canApply ? () => this.review((it) => it.acceptAll(kind)) : null, readOnly: !canApply,
+            changes: remaining.filter((edit) => ranges[edit.id]).map((edit) => ({ ...edit, range: ranges[edit.id], readings: linked(edit).filter((it) => !answerTo(it)), answers: linked(edit).map(answerTo).filter(Boolean) })),
+          };
+        });
+        if (canApply && revision.canUndo) result.accepted = acceptedRow(revision, { divided: true });
+        else if (canApply && walked && focus.skipped.length) result.skippedAll = leave;
+      }
+      this.isDone = canApply && walked && (revision.canUndo || focus.skipped.length > 0);
+    }
+
+    const settledWithout = (about) => card.settled.filter((it) => it.about !== about);
+    const isFooted = isReviewed || Boolean(props.onUnderstand);
+    return {
+      ...result, busy: phase === 'loading', checking: S('checking'), failed: phase === 'failed' ? card.failure : null, leave,
+      flat: host === 'note', maxHeight: props.maxHeight, bodyLook: isFooted ? 'card__body--footed' : '', last: this.last,
+      retry: () => this.again({ retries: phase === 'done' ? card.retries + 1 : card.retries }), openSettings: props.onSettings ?? (() => LZ.nav.open('settings')), noSettings: props.noSettings,
+      selected: focus?.selected ?? null, skipped: canApply ? focus?.skipped ?? [] : [], position: revision ? LZ.card.walk.position(focus, revision, kinds) : null, engaged: card.engaged,
+      typeToAccept: props.typeToAccept ?? LZ.card.settings().typeToAccept, typed: props.typed, lessonState: props.lessonState, noLesson: props.noLesson,
+      origin: host === 'chat' || props.noStar || !check ? null : { language: check.language, app: app ?? null },
+      select: (selected) => this.put({ engaged: true, focus: { ...focus, selected } }),
+      accept: canApply ? (id) => this.review((it) => it.accept(id)) : null,
+      skip: canApply ? () => this.put({ engaged: true, focus: LZ.card.walk.skip(focus, revision, kinds) }) : null,
+      typing: ({ engaged }) => { if (engaged && !card.engaged) this.put({ engaged: true }); },
+      undo: () => (isReviewed ? this.review((it) => it.undo()) : this.put({ retained: retained.undo() })),
+      settle: (about, answer) => this.again({ settled: [...settledWithout(about), { about, answer }] }),
+      remove: (about) => this.again({ settled: settledWithout(about) }),
+      canClarify: !props.noClarify, noClarify: props.noClarify,
+      clarify: (answer) => this.again({ settled: [...settledWithout(''), { about: '', answer }] }), removeMeaning: () => this.again({ settled: settledWithout('') }),
+      messages: props.messages, reply: (message) => this.again({ replying: message }),
+      meaning: isReviewed ? { check, open: card.meaningOpen, settled: card.settled, toggle: (meaningOpen) => this.put({ meaningOpen }) } : null,
+      understand: props.onUnderstand ? () => props.onUnderstand() : null,
+    };
+  }
+  /** "2 fixes accepted, 1 covered by a rewording": a kind with nothing left to decide. */
+  resolvedLine(kind, revision) {
+    const accepted = revision.of(kind).filter((edit) => revision.accepted.has(edit.id) && !revision.isRetired(edit)).length;
+    const covered = revision.of(kind).filter((edit) => revision.isRetired(edit)).length;
+    if (kind === 'natural') return LZ.plural('lab_review_rewordings_accepted', accepted);
+    if (!covered) return LZ.plural('lab_review_fixes_accepted', accepted);
+    if (!accepted) return LZ.plural('lab_review_fixes_covered', covered);
+    return LZ.s('lab_review_fixes_summary', LZ.plural('lab_review_fixes_accepted', accepted), LZ.plural('lab_review_covered', covered));
+  }
+}
+</script>
+</body>
+</html>

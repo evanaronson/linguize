@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Copied text card</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<dc-import name="CardSurface" max-height="{{maxHeight}}">
+  <div class="card__body">
+    <sc-if value="{{reading}}" hint-placeholder-val="{{ false }}"><div class="progress" style="margin-top: 38px" role="progressbar" aria-label="{{readingLabel}}"></div></sc-if>
+    <sc-if value="{{choose}}" hint-placeholder-val="{{ true }}">
+      <h2 class="t-label-large" style="padding-bottom: 6px" data-str="copied_text">Copied text</h2>
+      <p class="card__six-lines t-body-large">{{choose}}</p>
+      <p class="t-body-medium muted" style="padding: 16px 0 12px" data-str="lab_quick_tile_choose_caption">Check your own writing, or understand a message you got.</p>
+      <div class="card__buttons"><button class="button button--filled" data-str="lab_quick_tile_check_mine" onClick="{{check}}">Check my text</button><button class="button button--tonal" data-str="lab_quick_tile_understand_it" onClick="{{understand}}">Understand it</button></div>
+    </sc-if>
+    <sc-if value="{{message}}" hint-placeholder-val="{{ false }}"><div role="status"><p class="t-title-medium">{{message.title}}</p><p class="t-body-medium muted">{{message.hint}}</p></div><button class="button button--filled" style="margin-top: 16px" data-str="retry" onClick="{{retry}}">Retry</button></sc-if>
+  </div>
+</dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["choose","reading","empty","not_text","unavailable"],"default":"choose"},"text":{"editor":"text","default":"Et va bé si quedem dissabte a les cinc a la plaça de la Vila? Porto el pastís."},"onCheck":{"editor":null},"onUnderstand":{"editor":null},"onRetry":{"editor":null},"$preview":{"width":328,"height":250}}'>
+// menu/ClipboardCards.kt: what the Quick Settings tile shows first. The phone doesn't say whose words were copied, so
+// the writer does.
+class Component extends DCLogic {
+  state = { isReading: false };
+  componentWillUnmount() { clearTimeout(this.timer); }
+  /** With no host, on a board: reads once more and finds the same. */
+  readAgain() {
+    clearTimeout(this.timer);
+    this.setState({ isReading: true });
+    this.timer = setTimeout(() => this.setState({ isReading: false }), 450);
+  }
+  renderVals() {
+    const { text = '', maxHeight, onCheck, onUnderstand, onRetry } = this.props;
+    const state = this.state.isReading ? 'reading' : this.props.state ?? 'choose';
+    const isChoice = state === 'choose';
+    return {
+      maxHeight, reading: state === 'reading', readingLabel: LZ.s('reading_copied_text'), choose: isChoice ? text : null,
+      message: isChoice || state === 'reading' ? null : { title: LZ.s(`lab_quick_tile_${state}`), hint: LZ.s(`lab_quick_tile_${state}_hint`) },
+      check: () => onCheck?.(), understand: () => onUnderstand?.(), retry: () => (onRetry ? onRetry() : this.readAgain()),
+    };
+  }
+}
+</script>
+</body>
+</html>

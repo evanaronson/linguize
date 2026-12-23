@@ -1,0 +1,47 @@
+/* Settings and the pages under it: only what kit.css hasn't got. */
+.error-text { color: var(--error); }
+
+/* ---- ui/settings ---- */
+.settings-card--first { margin-top: 8px; }
+.settings-card--spaced-before { margin-top: 8px; }
+.settings-card--spaced-after { margin-bottom: 8px; }
+.settings-refresh { margin: 8px 0 4px 8px; }
+/* KeyEntry: the key is dots, as on the phone, but no password for the browser to keep. */
+.key-entry { width: 100%; padding: 12px 0 8px; }
+.key-entry__input { -webkit-text-security: disc; }
+.connection { white-space: pre-line; }
+.key-entry__actions { padding-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 8px; }
+/* TypeToAcceptSwitch's nested switches: AnimatedVisibility with Compose's own spring. */
+.type-to-accept { width: 100%; padding-inline-start: 16px; display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows var(--m-reveal) var(--ease-reveal), opacity var(--m-reveal) var(--ease-reveal), visibility 0s var(--m-reveal); }
+.type-to-accept > div { min-height: 0; overflow: hidden; }
+.type-to-accept[data-open="true"] { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition: grid-template-rows var(--m-reveal) var(--ease-reveal), opacity var(--m-reveal) var(--ease-reveal); }
+
+/* ---- ui/home/AccessibilitySetup ---- */
+.settings-card--text { padding: 16px 20px; }
+/* The ⋮ of Android's font, drawn: each computer's own is another width. */
+.more-dots { display: inline-block; width: 3px; height: 11px; vertical-align: 0.8px; color: transparent; font-size: 0; background: radial-gradient(circle, var(--on-surface-variant) 0.75px, transparent 1px) -0.33px 0 / 4px 4.2px repeat-y; }
+/* The two buttons fill the row to the pixel here, and are a pixel too wide for it on a phone. */
+.accessibility-actions { width: 100%; padding: 4px 4px 16px 0; display: flex; flex-wrap: wrap; column-gap: 8px; }
+
+/* ---- ui/appvoice ---- */
+.settings-reset { margin-top: 20px; }
+
+/* ---- ui/language/LanguagesScreen ---- */
+.languages-search { padding-top: 8px; }
+.languages-note { padding: 0 20px 8px; }
+.language-row { flex: 1; min-width: 0; min-height: 64px; padding: 8px 0; display: flex; align-items: center; gap: 14px; }
+.languages-up .ic { width: 20px; height: 20px; }
+
+
+/* ---- ui/settings/OpenSourceNotices: a file's text, with its own line breaks ---- */
+.notice { width: 100%; padding-bottom: 8px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+/* Android breaks a path at its slashes, not its hyphens. */
+.unbroken { white-space: nowrap; }
+
+/* ---- ui/memory/MemoryScreen ---- */
+.memory-forget { margin-top: 16px; }
+/* FactRow, in history.css's swipe. */
+.fact__row { padding: 12px 0; }
+.fact__text { width: 100%; display: flex; flex-direction: column; }
+.fact__origin { padding-top: 4px; }
+.editor-buttons { width: 100%; padding-top: 8px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 8px; }

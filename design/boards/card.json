@@ -1,0 +1,53 @@
+[
+  {"section": "The popup", "row": "The screen", "boards": [
+    {"file": "FloatingCard", "title": "Over another app", "app": "popup-bottom", "sources": ["ui/card/FloatingCard.kt", "accessibility/OverlayWindow.kt", "menu/CheckActivity.kt", "ui/components/LanguagePicker.kt", "ui/components/MenuHost.kt", "ui/components/BackNavigation.kt", "ui/appvoice/AppVoiceChip.kt"]},
+    {"file": "FloatingCardTop", "title": "At the top"},
+    {"file": "FloatingCardVoice", "title": "In an app with its own voice"}]},
+  {"row": "Ways to open it", "boards": [
+    {"file": "FloatingCardButton", "title": "Accessibility button"},
+    {"file": "FloatingCardTile", "title": "Quick Settings tile", "sources": ["menu/ClipboardCards.kt", "menu/ClipboardActivity.kt", "menu/CopiedText.kt"]},
+    {"file": "CardClipboardMessages", "title": "The tile, with nothing to check"},
+    {"file": "FloatingCardShared", "title": "Share sheet", "sources": ["menu/ShareActivity.kt", "menu/SharedContent.kt"]}]},
+  {"row": "Menus and actions", "boards": [
+    {"file": "FloatingCardLanguage", "title": "Choosing the language"},
+    {"file": "FloatingCardVoiceMenu", "title": "Changing the voice"}]},
+  {"row": "Empty, loading and failed", "boards": [
+    {"file": "FloatingCardRecovery", "title": "The text can’t be put back", "app": "recovery", "sources": ["accessibility/LinguizeAccessibilityService.kt"]}]},
+  {"section": "A check", "row": "The screen", "boards": [
+    {"file": "CheckCard", "title": "A check", "app": "card-fixes-and-rewordings", "sources": ["ui/card/AssessmentDetails.kt", "ui/card/CardActions.kt", "ui/card/ChangeMarkers.kt", "ui/card/CheckViewModel.kt", "ui/card/Clarify.kt", "ui/card/CorrectFeedback.kt", "ui/card/Explanation.kt", "ui/card/HighlightedText.kt", "ui/card/LanguageHint.kt", "ui/card/MeaningLands.kt", "ui/card/ReplyingTo.kt", "ui/card/ResultCard.kt", "ui/card/ReviewContent.kt", "ui/card/ReviewFlowCard.kt", "ui/card/ReviewQueue.kt", "ui/components/Status.kt", "ui/card/TypeToAccept.kt", "ui/card/Understanding.kt", "ui/teachme/TeachMe.kt", "ui/teachme/LessonController.kt", "ui/teachme/LessonTopics.kt", "ui/tonecheck/LandingDetails.kt", "ui/components/KeyboardHint.kt", "ui/phrasebook/PhraseSave.kt", "ui/text/Labels.kt"]},
+    {"file": "CardSeveralFixes", "title": "Several fixes"},
+    {"file": "CardClean", "title": "Nothing to change", "sources": ["ui/components/Status.kt", "ui/card/LanguageHint.kt"]},
+    {"file": "CardReadOnly", "title": "Text that can’t be replaced"},
+    {"file": "CardWithheld", "title": "Some suggestions missing"},
+    {"file": "CardWrongLanguage", "title": "Another language"}]},
+  {"row": "Accepting changes", "boards": [
+    {"file": "CardFixOpen", "title": "A fix open"},
+    {"file": "CardAllClosed", "title": "Nothing open"},
+    {"file": "CardSomeAccepted", "title": "Some accepted"},
+    {"file": "CardAllAccepted", "title": "All accepted"},
+    {"file": "CardCheckingAgain", "title": "Checking again, changes kept"}]},
+  {"row": "Type to accept", "boards": [
+    {"file": "CardTyping", "title": "Half typed", "sources": ["ui/card/TypeToAccept.kt", "ui/card/CorrectFeedback.kt"]},
+    {"file": "CardTypingOff", "title": "A slip"}]},
+  {"row": "Empty, loading and failed", "boards": [
+    {"file": "CardLoading", "title": "Checking"},
+    {"file": "CardErrors", "title": "Every failure"}]},
+  {"section": "Meaning", "row": "The screen", "boards": [
+    {"file": "CardMeaningOpen", "title": "Meaning open"},
+    {"file": "CardAssumption", "title": "A change that rests on a guess"}]},
+  {"row": "When it isn’t clear", "boards": [
+    {"file": "CardUnclear", "title": "Couldn’t be understood", "sources": ["ui/card/Clarify.kt", "ui/card/Understanding.kt", "ui/card/ReplyingTo.kt", "ui/card/MeaningLands.kt", "ui/tonecheck/LandingDetails.kt"]},
+    {"file": "CardUnclearReplying", "title": "With their message"},
+    {"file": "CardReplyingSteps", "title": "Adding their message, step by step", "app": "card-replying-to-steps"}]},
+  {"section": "Teach me", "row": "The screen", "boards": [
+    {"file": "TeachMeOpen", "title": "A lesson", "sources": ["ui/teachme/TeachMe.kt", "ui/teachme/LessonController.kt", "ui/teachme/LessonTopics.kt"]}]},
+  {"row": "Empty, loading and failed", "boards": [
+    {"file": "TeachMeLoading", "title": "Loading"},
+    {"file": "TeachMeFailed", "title": "Failed"}]},
+  {"section": "Understand a message", "row": "The screen", "boards": [
+    {"file": "UnderstandCard", "title": "A message explained", "app": "understand-done", "sources": ["ui/card/UnderstandCard.kt"]},
+    {"file": "UnderstandCardFromCheck", "title": "From a check"},
+    {"file": "FloatingCardUnderstand", "title": "From the share sheet"}]},
+  {"row": "Empty, loading and failed", "boards": [
+    {"file": "UnderstandCardLoading", "title": "Loading"},
+    {"file": "UnderstandCardMessages", "title": "Nothing to read, and failed"}]}]

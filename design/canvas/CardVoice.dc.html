@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voice of the app</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="popup__choice" ref="{{anchor}}"><button class="button button--outlined" aria-label="{{description}}" aria-haspopup="menu" aria-expanded="{{open}}" onClick="{{toggle}}"><span class="name">{{text}}</span><span class="popup__arrow" data-open="{{open}}" aria-hidden="true"></span></button></div>
+<sc-if value="{{open}}" hint-placeholder-val="{{ false }}">
+  <button class="menu-catcher" aria-label="Close" tabindex="-1" onClick="{{toggle}}"></button>
+  <div class="card-menu card-menu--wide" role="menu" ref="{{menu}}">
+    <sc-for list="{{groups}}" as="group" hint-placeholder-count="2">
+      <h3 class="card-menu__heading t-label-large">{{group.title}}</h3>
+      <sc-for list="{{group.options}}" as="option" hint-placeholder-count="3">
+        <button class="card-menu__row card-menu__row--option" role="menuitemradio" aria-checked="{{option.checked}}" onClick="{{option.pick}}"><span class="grow t-body-large">{{option.name}}</span><span class="card-menu__check" aria-hidden="true">{{option.mark}}</span></button>
+      </sc-for>
+    </sc-for>
+    <sc-if value="{{save}}" hint-placeholder-val="{{ false }}"><hr class="divider" style="margin: 4px 0"><button class="card-menu__row card-menu__row--option t-body-large" role="menuitem" onClick="{{save.act}}">{{save.label}}</button></sc-if>
+  </div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":"text","default":"com.google.android.gm"},"open":{"editor":"boolean","default":false},"override":{"editor":null},"onChange":{"editor":null},"$preview":{"width":240,"height":48}}'>
+// AppVoiceChip.kt: "Formal, Gmail rule ▾". The app's rule, or what the writer chose for this check, and a menu to change
+// it or keep it as the app's rule. override: { register, judgments } for this check; on-change(override).
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { open: props.open === true, override: props.override ?? {} };
+    this.anchor = (node) => { this.trigger = node; };
+    this.menu = (node) => LZ.card.placeMenu(node, this.trigger);
+  }
+  renderVals() {
+    const { app } = this.props;
+    const override = this.props.onChange ? this.props.override ?? {} : this.state.override;
+    const { open } = this.state;
+    const rule = LZ.appVoice.rule(app) ?? {};
+    const S = LZ.s;
+    const registers = { casual: S('writing_register_casual'), everyday: S('writing_register_everyday'), formal: S('writing_register_formal') };
+    const judgments = { both: S('judgments_both'), fix: S('judgments_fix'), naturalize: S('judgments_rewording') };
+    const chosen = registers[override.register] ?? judgments[override.judgments];
+    const ruled = registers[rule.register] ?? judgments[rule.judgments] ?? LZ.language(rule.language)?.english ?? '';
+    const text = chosen ? S('lab_app_voice_chip_this_check', chosen) : S('lab_app_voice_chip_rule', ruled, LZ.appVoice.name(app));
+    const change = (next) => { this.setState({ open: false, override: next }); this.props.onChange?.(next); };
+    // What the rule already says isn't a choice for this check.
+    const group = (name, title, labels) => ({
+      title: S(title),
+      options: Object.entries(labels).map(([value, label]) => {
+        const isOn = (override[name] ?? rule[name]) === value;
+        return { name: label, checked: isOn ? 'true' : 'false', mark: isOn ? '✓' : ' ', pick: () => change({ ...override, [name]: value === rule[name] ? null : value }) };
+      }),
+    });
+    return {
+      text, description: S('lab_app_voice_chip_description', text), open, anchor: this.anchor, menu: this.menu, toggle: () => this.setState({ open: !open }),
+      groups: [group('register', 'writing_register', registers), group('judgments', 'what_to_suggest', judgments)],
+      save: override.register || override.judgments ? {
+        label: S('lab_app_voice_save', LZ.appVoice.name(app)),
+        act: () => { LZ.appVoice.set(app, Object.fromEntries(Object.entries(override).filter(([, value]) => value))); change({}); },
+      } : null,
+    };
+  }
+}
+</script>
+</body>
+</html>

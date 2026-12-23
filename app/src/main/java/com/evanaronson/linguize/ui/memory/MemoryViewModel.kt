@@ -49,8 +49,8 @@ sealed interface FactOrigin {
     /** Typed in by the writer, or edited by them after every source was deleted. */
     data class Writer(val edited: Boolean) : FactOrigin
 
-    /** Learned from one source; [chat] when it was a conversation. */
-    data class One(val chat: Boolean, val at: Long, val edited: Boolean) : FactOrigin
+    /** Learned from one chat. */
+    data class One(val at: Long, val edited: Boolean) : FactOrigin
 
     /** Learned from [count] chats, the latest on [latest]. */
     data class Many(val count: Int, val latest: Long, val edited: Boolean) : FactOrigin
@@ -61,13 +61,11 @@ fun originOf(fact: Fact, sources: Map<String, Long>): FactOrigin {
     if (fact.sources.isEmpty()) return FactOrigin.Writer(edited = fact.updatedAt != fact.createdAt)
     val dates = fact.sources.map { sources[it] ?: fact.createdAt }
     return if (fact.sources.size == 1) {
-        FactOrigin.One(fact.sources.single().startsWith(CHAT_PREFIX), dates.single(), fact.byWriter)
+        FactOrigin.One(dates.single(), fact.byWriter)
     } else {
         FactOrigin.Many(fact.sources.size, dates.max(), fact.byWriter)
     }
 }
-
-private const val CHAT_PREFIX = "chat:"
 
 enum class MemoryFailure { Load, Save, Editor }
 

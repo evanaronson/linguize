@@ -56,8 +56,10 @@ class PatternsViewModel internal constructor(
     private data class Query(val generation: Long, val language: String?)
     private var query = Query(0, null)
     private var rebuildJob: Job? = null
+    /** The explanation asked for last, for [language]: on its way, or why it failed. */
+    private class Ask(val language: String?, val failure: ExplainFailure? = null)
+    private var ask: Ask? = null
     private var explainJob: Job? = null
-    private var explanationGeneration = 0L
 
     init {
         requestRebuild(null)
@@ -86,12 +88,11 @@ class PatternsViewModel internal constructor(
         query = captured
         // Invalidate immediately, before the debounce can let an old result finish.
         rebuildJob?.cancel()
-        cancelExplanation()
         _state.update {
             it.copy(
                 snapshot = it.snapshot.takeIf { previous.language == language },
                 loading = true, failed = false, language = language,
-            )
+            ).withAsk()
         }
         rebuildJob = viewModelScope.launch {
             delay(REBUILD_DELAY_MS)
@@ -99,10 +100,15 @@ class PatternsViewModel internal constructor(
         }
     }
 
-    private fun cancelExplanation() {
-        explanationGeneration++
-        explainJob?.cancel()
-        _state.update { it.copy(explaining = false, explainFailure = null) }
+    /** The explanation being asked for, or its failure, shows only in the language it was asked for. */
+    private fun PatternsState.withAsk(): PatternsState {
+        val shown = ask?.takeIf { it.language == language }
+        return copy(explaining = shown != null && shown.failure == null, explainFailure = shown?.failure)
+    }
+
+    private fun asked(next: Ask?) {
+        ask = next
+        _state.update { it.withAsk() }
     }
 
     private suspend fun rebuild(captured: Query) {
@@ -127,38 +133,48 @@ class PatternsViewModel internal constructor(
         }
     }
 
-    /** Sends the current groups to the chosen service for a short explanation, and saves it. */
+    /**
+     * Sends the current groups to the chosen service for a short explanation, and saves it. It
+     * goes on while a pattern, another page or another language shows, and while checks are saved:
+     * the answer is held against the checks there are when it comes ([PatternsLab.explain]).
+     * Only a newer request, or Delete, ends it.
+     */
     fun explain() {
-        if (_state.value.loading || _state.value.failed) return
-        val report = _state.value.snapshot?.report ?: return
-        if (explainJob?.isActive == true) return
+        val shown = _state.value
+        if (shown.loading || shown.failed || shown.explaining) return
+        val report = shown.snapshot?.report ?: return
+        explainJob?.cancel()
         val captured = query
-        val generation = ++explanationGeneration
-        fun current() = query == captured && explanationGeneration == generation
-        _state.update { it.copy(explaining = true, explainFailure = null) }
+        val mine = Ask(captured.language)
+        asked(mine)
         explainJob = viewModelScope.launch {
+            var failure: ExplainFailure? = null
             try {
-                if (!current()) return@launch
                 val snapshot = lab.explain(report, captured.language)
-                if (current()) _state.update { it.copy(snapshot = snapshot) }
+                if (ask !== mine) return@launch
+                if (query.language == captured.language) _state.update { it.copy(snapshot = snapshot, failed = false) }
+                else requestRebuild(query.language)
             } catch (e: CheckFailure) {
-                if (current()) _state.update { it.copy(explainFailure = ExplainFailure(e.reason, e.userMessage)) }
+                failure = ExplainFailure(e.reason, e.userMessage)
             } catch (_: IOException) {
-                if (current()) _state.update { it.copy(failed = true) }
+                if (ask === mine) {
+                    if (query == captured) _state.update { it.copy(failed = true) } else requestRebuild(query.language)
+                }
             } finally {
-                if (current()) _state.update { it.copy(explaining = false) }
+                if (ask === mine) asked(failure?.let { Ask(captured.language, it) })
             }
         }
     }
 
     fun deleteExplanation() {
+        explainJob?.cancel()
+        asked(null)
         requestRebuild(query.language)
         val captured = query
-        val generation = explanationGeneration
         viewModelScope.launch {
             lab.deleteExplanation()
-            if (query == captured && explanationGeneration == generation) {
-                _state.update { it.copy(snapshot = it.snapshot?.copy(explanation = null, status = null), explainFailure = null) }
+            if (query == captured && ask == null) {
+                _state.update { it.copy(snapshot = it.snapshot?.copy(explanation = null, status = null)) }
             }
         }
     }

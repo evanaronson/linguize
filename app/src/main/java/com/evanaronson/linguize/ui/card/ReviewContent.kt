@@ -23,7 +23,9 @@ import com.evanaronson.linguize.core.EditKind
 import com.evanaronson.linguize.core.Revision
 import com.evanaronson.linguize.core.Settled
 import com.evanaronson.linguize.ui.components.ButtonKind
+import com.evanaronson.linguize.ui.components.CardMessage
 import com.evanaronson.linguize.ui.components.LinguizeButton
+import com.evanaronson.linguize.ui.components.SuccessLine
 import com.evanaronson.linguize.ui.theme.Linguize
 
 /**
@@ -35,7 +37,7 @@ import com.evanaronson.linguize.ui.theme.Linguize
 @Composable
 internal fun Suggestions(result: CheckResult.Reviewed, settled: List<Settled>, actions: CardActions) {
     if (result.looksGood) {
-        Outcome(stringResource(R.string.looks_good), stringResource(looksGoodDetail(result.kinds)), success = true)
+        CardMessage(stringResource(R.string.looks_good), stringResource(looksGoodDetail(result.kinds)), success = true)
         // Lab, Leave as written: the clean card's one action, which saves it as written.
         actions.onLeaveAsWritten?.let {
             Spacer(Modifier.height(12.dp))
@@ -56,7 +58,7 @@ internal fun Suggestions(result: CheckResult.Reviewed, settled: List<Settled>, a
             EditKind.Fix in result.withheld -> R.string.fixes_withheld
             else -> R.string.rewordings_withheld
         }
-        Outcome(stringResource(title), stringResource(R.string.withheld_detail))
+        CardMessage(stringResource(title), stringResource(R.string.withheld_detail))
         LinguizeButton(stringResource(R.string.check_again), actions.onRetry, ButtonKind.Text)
     }
 
@@ -145,7 +147,7 @@ private fun EditSection(kind: EditKind, result: CheckResult.Reviewed, settled: L
 
     // Partly done: a kind with nothing left to decide is one quiet line. Its accepted changes
     // already show, plain, in the other section's text, so its own would only repeat it.
-    if (remaining.isEmpty() && review != null) {
+    if (remaining.isEmpty()) {
         SuccessLine(resolvedSummary(kind, revision), quiet = true)
         return
     }
@@ -181,9 +183,7 @@ private fun EditSection(kind: EditKind, result: CheckResult.Reviewed, settled: L
         selection = selection,
     )
     Spacer(Modifier.height(10.dp))
-    if (remaining.isEmpty()) {
-        SuccessLine(stringResource(R.string.all_accepted), quiet = true)
-    } else if (review != null) {
+    if (review != null) {
         LinguizeButton(stringResource(R.string.accept_all), { review.onAcceptAll(kind) }, ButtonKind.Tonal)
     }
 }

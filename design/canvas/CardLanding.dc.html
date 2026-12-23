@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card: how it lands</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="landing">
+  <sc-if value="{{hasDrivers}}" hint-placeholder-val="{{ true }}"><p class="text-block t-body-large"><sc-for list="{{pieces}}" as="piece" hint-placeholder-count="1"><sc-if value="{{piece.plain}}" hint-placeholder-val="{{ true }}">{{piece.plain}}</sc-if><sc-if value="{{piece.driver}}" hint-placeholder-val="{{ false }}"><mark>{{piece.driver}}</mark></sc-if></sc-for></p><p class="t-body-small muted" style="padding: 4px 0 14px" role="img" aria-label="{{drivers}}" data-str="lab_tone_check_drivers">Highlighted words shape it most.</p></sc-if>
+  <sc-for list="{{scales}}" as="scale" hint-placeholder-count="3"><div class="scale" role="img" aria-label="{{scale.spoken}}"><div class="scale__row"><span class="t-label-large">{{scale.name}}</span><span class="scale__steps"><sc-for list="{{scale.steps}}" as="step" hint-placeholder-count="5"><i class="{{step.look}}"></i></sc-for></span></div><div class="scale__ends t-label-small"><span>{{scale.low}}</span><span>{{scale.high}}</span></div></div></sc-for>
+  <sc-if value="{{hasNotes}}" hint-placeholder-val="{{ true }}"><h3 class="t-label-large muted" style="padding-top: 14px" data-str="lab_tone_check_notes">Good to know</h3><sc-for list="{{notes}}" as="note" hint-placeholder-count="1"><p class="t-body-medium" style="padding-top: 4px">{{note}}</p></sc-for></sc-if>
+  <p class="t-body-small muted" style="padding-top: 12px" data-str="lab_tone_check_caveat">A likely reading. People and places vary.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"landing":{"editor":"json","default":{"text":"Diumenge vam anar a la platja. Hi tornaré dissabte, t’hi apuntes?","warmth":4,"directness":3,"formality":1,"drivers":["t’hi apuntes?"],"notes":["“T’hi apuntes?” is how friends ask."]}},"$preview":{"width":320,"height":290}}'>
+// LandingDetails in ui/tonecheck/LandingDetails.kt: the words that shape how a text comes across, three scales and the
+// notes. landing: { text, warmth, directness, formality (1 to 5), drivers, notes }.
+class Component extends DCLogic {
+  renderVals() {
+    const { landing } = this.props;
+    const { text, drivers = [], notes = [] } = landing;
+    const marked = Array.from({ length: text.length }, () => false);
+    for (const words of drivers.filter(Boolean)) {
+      for (let at = text.indexOf(words); at >= 0; at = text.indexOf(words, at + words.length)) marked.fill(true, at, at + words.length);
+    }
+    const pieces = [];
+    for (let from = 0, at = 1; from < text.length; at += 1) {
+      if (at < text.length && marked[at] === marked[from]) continue;
+      pieces.push({ [marked[from] ? 'driver' : 'plain']: text.slice(from, at) });
+      from = at;
+    }
+    const scale = (...names) => {
+      const [name, low, high] = names.map((it) => LZ.s(`lab_tone_check_${it}`));
+      const value = landing[names[0]];
+      return { name, low, high, spoken: LZ.s('lab_tone_check_scale_description', name, value, 5, low, high), steps: [1, 2, 3, 4, 5].map((step) => ({ look: step <= value ? 'on' : '' })) };
+    };
+    return {
+      pieces, hasDrivers: drivers.length > 0, drivers: LZ.s('lab_tone_check_drivers_description', drivers.map((it) => `“${it}”`).join(', ')), notes, hasNotes: notes.length > 0,
+      scales: [scale('warmth', 'cold', 'warm'), scale('directness', 'indirect', 'blunt'), scale('formality', 'casual', 'formal')],
+    };
+  }
+}
+</script>
+</body>
+</html>

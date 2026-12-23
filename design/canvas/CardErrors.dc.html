@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Every failure</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="card-board" data-theme="{{theme}}">
+  <sc-for list="{{cards}}" as="card" hint-placeholder-count="10"><dc-import name="CheckCard" check="{{card.check}}" text="{{card.text}}" language="{{card.language}}" host="{{card.host}}" state="{{card.state}}" detail="{{card.detail}}" message="{{card.message}}" retained="{{card.retained}}" settled="{{card.settled}}" kinds="{{card.kinds}}" messages="{{card.messages}}" open="{{card.open}}" typed="{{card.typed}}" type-to-accept="{{card.typeToAccept}}" meaning-open="{{card.meaningOpen}}" lesson-state="{{card.lessonState}}" max-height="{{card.maxHeight}}" read-only="{{card.readOnly}}" saves="{{card.saves}}" no-clarify="{{card.noClarify}}" no-leave="{{card.noLeave}}" no-lesson="{{card.noLesson}}" no-settings="{{card.noSettings}}" no-star="{{card.noStar}}" no-reply="{{card.noReply}}"></dc-import></sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"cards":{"editor":"json","default":[{"check":"ca-platja","state":"no_key"},{"check":"ca-platja","state":"bad_key"},{"check":"ca-platja","state":"bad_model"},{"check":"ca-platja","state":"offline"},{"check":"ca-platja","state":"timeout"},{"check":"ca-platja","state":"rate_limited"},{"check":"ca-platja","state":"server"},{"check":"ca-platja","state":"bad_response"},{"check":"ca-platja","state":"too_long"},{"check":"ca-platja","state":"too_many"}]},"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":1436}}'>
+// Every reason a check can fail (ai/CheckFailure.kt), each with its way out. cards: any cards, by CheckCard's own props.
+class Component extends DCLogic {
+  renderVals() { return { theme: LZ.theme(this), cards: this.props.cards }; }
+}
+</script>
+</body>
+</html>

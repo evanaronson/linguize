@@ -54,8 +54,8 @@ internal fun savedSuggestions(detail: SessionDetail): List<SuggestionRecord> {
 }
 
 @StringRes
-internal fun savedSuggestionState(decision: Decision, hasFinalText: Boolean): Int = when (decision) {
-    Decision.Accepted -> if (hasFinalText) R.string.history_applied else R.string.history_application_not_recorded
+internal fun savedSuggestionState(decision: Decision): Int = when (decision) {
+    Decision.Accepted -> R.string.history_applied
     Decision.Ignored, Decision.Undone -> R.string.history_not_applied
     Decision.Copied -> R.string.history_copied
     Decision.Retired -> R.string.history_covered
@@ -87,7 +87,6 @@ internal fun savedSuggestionAssumptions(
 internal fun SavedSuggestions(
     sessionId: String,
     rows: List<SuggestionRecord>,
-    hasFinalText: Boolean,
     reviewed: CheckResult.Reviewed? = null,
     settled: List<Settled> = emptyList(),
     text: String? = null,
@@ -98,7 +97,7 @@ internal fun SavedSuggestions(
         RecordedChange(row.kind, row.start, row.end, row.fromText, row.toText,
             row.why?.takeIf { it.isNotBlank() } ?: none, row.assessment,
             savedSuggestionAssumptions(row, reviewed, settled),
-            stringResource(savedSuggestionState(row.decision, hasFinalText)))
+            stringResource(savedSuggestionState(row.decision)))
     }
     val passages = remember(text, changes) { text?.let { recordPassages(it, changes) } }
     if (!passages.isNullOrEmpty()) {
@@ -114,7 +113,7 @@ internal fun SavedSuggestions(
         rows.forEachIndexed { index, row ->
             key(row.id) {
                 if (index > 0) RowDivider()
-                SavedSuggestion(sessionId, row, hasFinalText, savedSuggestionAssumptions(row, reviewed, settled))
+                SavedSuggestion(sessionId, row, savedSuggestionAssumptions(row, reviewed, settled))
             }
         }
     }
@@ -124,7 +123,6 @@ internal fun SavedSuggestions(
 private fun SavedSuggestion(
     sessionId: String,
     row: SuggestionRecord,
-    hasFinalText: Boolean,
     assumptions: List<Assumption>,
 ) {
     var expanded by rememberDisclosureState(sessionId, row.id)
@@ -154,7 +152,7 @@ private fun SavedSuggestion(
                     } else Modifier,
                     style = MaterialTheme.typography.bodyLarge,
                 )
-                Text(stringResource(savedSuggestionState(row.decision, hasFinalText)),
+                Text(stringResource(savedSuggestionState(row.decision)),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },

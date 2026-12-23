@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="settings.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}">
+  <dc-import name="AppBar" title="Settings"></dc-import>
+  <div class="scroll"><div class="screen-column">
+    <h2 class="section-header t-label-large"><span data-str="ai_service">Model</span></h2>
+    <div class="section-card">
+      <sc-if value="{{hasKey}}" hint-placeholder-val="{{ true }}">
+        <div class="list-row"><span class="list-row__text"><span class="t-body-large" data-str="api_key">API key</span><span class="t-body-medium muted">{{keySaved}}</span></span>
+          <button class="button button--destructive" data-str="delete_key" onClick="{{askDeleteKey}}">Delete key</button></div>
+        <hr class="row-divider">
+      </sc-if>
+      <button class="list-row" onClick="{{open.service}}"><span class="list-row__text"><span class="t-body-large" data-str="service">Service</span><span class="t-body-medium muted">{{service}}</span></span></button>
+      <hr class="row-divider">
+      <sc-if value="{{noKey}}" hint-placeholder-val="{{ false }}">
+        <form class="key-entry" onSubmit="{{saveKey}}">
+          <label class="field {{fieldError}}"><span class="field__label t-label-medium">{{keyLabel}}</span>
+            <span class="field__box t-body-medium"><input class="key-entry__input" name="demo" autocomplete="off" autocapitalize="off" spellcheck="false" data-str-placeholder="paste_key" placeholder="Paste key" value="{{draft}}" onInput="{{typeKey}}"></span>
+            <span class="field__supporting t-body-small">{{keySupporting}}</span></label>
+          <div class="key-entry__actions">
+            <button type="submit" class="button button--filled" data-str="save" disabled="{{draftEmpty}}">Save</button>
+            <a class="button button--text" data-str="get_key" href="{{keyUrl}}" target="_blank" rel="noopener">Get a key</a>
+            <sc-if value="{{unreadable}}" hint-placeholder-val="{{ false }}"><button type="button" class="button button--destructive" data-str="delete_key" onClick="{{askDeleteKey}}">Delete key</button></sc-if>
+          </div>
+        </form>
+      </sc-if>
+      <button class="list-row" onClick="{{open.model}}"><span class="list-row__text"><span class="t-body-large" data-str="model">Model</span><span class="t-body-medium muted">{{model}}</span></span></button>
+      <sc-if value="{{hasKey}}" hint-placeholder-val="{{ true }}">
+        <hr class="row-divider">
+        <div class="list-row"><span class="list-row__text"><span class="t-body-large" data-str="connection">Connection</span><span class="t-body-medium connection {{testColor}}" role="status">{{test}}</span></span>
+          <button class="button button--text" data-str="test" disabled="{{testing}}" onClick="{{testModel}}">Test</button></div>
+      </sc-if>
+    </div>
+
+    <h2 class="section-header t-label-large"><span data-str="checking">Checking</span></h2>
+    <div class="section-card">
+      <button class="list-row" onClick="{{open.suggest}}"><span class="list-row__text"><span class="t-body-large" data-str="what_to_suggest">What to suggest</span><span class="t-body-medium muted">{{suggest}}</span></span></button>
+      <hr class="row-divider">
+      <button class="list-row" role="switch" aria-checked="{{typeToAccept}}" onClick="{{toggle.typeToAccept}}"><span class="list-row__text"><span class="t-body-large" data-str="lab_type_to_accept_title">Type to accept</span><span class="t-body-medium muted" data-str="lab_type_to_accept_summary">Type each change yourself to accept it, so you learn it</span></span><span class="switch"></span></button>
+      <div class="type-to-accept" data-open="{{typeToAccept}}"><div>
+        <button class="list-row" role="switch" aria-checked="{{vibrate}}" onClick="{{toggle.vibrate}}"><span class="list-row__text"><span class="t-body-large" data-str="lab_type_to_accept_vibrate">Vibrate when correct</span></span><span class="switch"></span></button>
+        <button class="list-row" role="switch" aria-checked="{{sound}}" onClick="{{toggle.sound}}"><span class="list-row__text"><span class="t-body-large" data-str="lab_type_to_accept_sound">Sound when correct</span><span class="t-body-medium muted" data-str="lab_type_to_accept_sound_summary">Not when your phone is on silent or vibrate</span></span><span class="switch"></span></button>
+      </div></div>
+    </div>
+
+    <h2 class="section-header t-label-large"><span data-str="writing_preferences">Writing preferences</span></h2>
+    <div class="section-card settings-card--spaced-after">
+      <button class="list-row" onClick="{{open.languages}}"><span class="list-row__text"><span class="t-body-large" data-str="lab_lang_selector_title">Languages</span><span class="t-body-medium muted">{{languages}}</span></span></button>
+    </div>
+    <div class="section-card">
+      <button class="list-row" onClick="{{open.writing}}"><span class="list-row__text"><span class="t-body-large" data-str="writing_language">Writing in</span><span class="t-body-medium muted">{{writing}}</span></span></button>
+      <hr class="row-divider">
+      <button class="list-row" onClick="{{open.register}}"><span class="list-row__text"><span class="t-body-large" data-str="writing_register">Register</span><span class="t-body-medium muted">{{register}}</span></span></button>
+      <hr class="row-divider">
+      <button class="list-row" onClick="{{open.punctuation}}"><span class="list-row__text"><span class="t-body-large" data-str="punctuation">Punctuation</span><span class="t-body-medium muted">{{punctuation}}</span></span></button>
+    </div>
+    <div class="section-card settings-card--spaced-before">
+      <button class="list-row" onClick="{{open.appVoice}}"><span class="list-row__text"><span class="t-body-large" data-str="lab_app_voice_title">Per-app voice</span><span class="t-body-medium muted">{{appVoice}}</span></span></button>
+    </div>
+
+    <h2 class="section-header t-label-large"><span data-str="lab_memory_settings_header">About you</span></h2>
+    <div class="section-card">
+      <button class="list-row" onClick="{{open.memory}}"><span class="list-row__text"><span class="t-body-large" data-str="lab_memory_title">What Linguize knows</span><span class="t-body-medium muted">{{memory}}</span></span></button>
+    </div>
+
+    <h2 class="section-header t-label-large"><span data-str="lab_home_ia_in_other_apps">In other apps</span></h2>
+    <div class="section-card">
+      <button class="list-row" onClick="{{open.menu}}"><span class="list-row__text"><span class="t-body-large" data-str="selection_menu_label">Show in selection menu</span><span class="t-body-medium muted">{{menu}}</span></span></button>
+      <hr class="row-divider">
+      <button class="list-row" onClick="{{open.accessibility}}"><span class="list-row__text"><span class="t-body-large" data-str="accessibility_button">Accessibility button</span><span class="t-body-medium muted" data-str="accessibility_row_summary">For apps like Telegram that hide other apps' entries</span></span></button>
+      <hr class="row-divider">
+      <button class="list-row" onClick="{{open.position}}"><span class="list-row__text"><span class="t-body-large" data-str="popup_position">Position</span><span class="t-body-medium muted">{{position}}</span></span></button>
+    </div>
+
+    <h2 class="section-header t-label-large"><span data-str="lab_settings_start_header">App</span></h2>
+    <div class="section-card">
+      <button class="list-row" onClick="{{open.start}}"><span class="list-row__text"><span class="t-body-large" data-str="lab_settings_start_title">Start on</span><span class="t-body-medium muted">{{start}}</span></span></button>
+    </div>
+
+    <h2 class="section-header t-label-large"><span data-str="history">History</span></h2>
+    <div class="section-card">
+      <button class="list-row" role="switch" aria-checked="{{historyEnabled}}" onClick="{{toggle.historyEnabled}}"><span class="list-row__text"><span class="t-body-large" data-str="save_history">Save applied changes in History</span><span class="t-body-medium muted">{{historySummary}}</span></span><span class="switch"></span></button>
+    </div>
+
+    <h2 class="section-header t-label-large"><span data-str="lab_lang_selector_about">About</span></h2>
+    <div class="section-card">
+      <button class="list-row" onClick="{{open.notices}}"><span class="list-row__text"><span class="t-body-large" data-str="lab_lang_selector_notices">Open-source notices</span><span class="t-body-medium muted" data-str="lab_lang_selector_notices_summary">Language names, flags and word lists</span></span></button>
+    </div>
+  </div></div>
+  <sc-if value="{{deletingKey}}" hint-placeholder-val="{{ false }}">
+    <div class="scrim" onClick="{{keepKey}}">
+      <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-key" onClick="{{stay}}">
+        <h2 class="dialog__title" id="delete-key" data-str="delete_key_question">Delete this key?</h2>
+        <p class="dialog__text">{{deleteKeySays}}</p>
+        <div class="dialog__buttons"><button class="button button--text" data-str="cancel" onClick="{{keepKey}}">Cancel</button><button class="button button--destructive" data-str="delete" onClick="{{deleteKey}}">Delete</button></div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["default","no key","key unreadable","key not saved","connection failed","type to accept","deleting the key"],"default":"default"},"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":1820}}'>
+// SettingsScreen in ui/settings/SettingsScreen.kt, with the rows HomeActivity.kt gives it. Each row shows its current
+// choice, kept in LZ.store 'settings' (data-settings.js). Exporting and deleting history are on the History page.
+const STATES = {
+  'no key': { hasKey: false, keys: {} },
+  'key unreadable': { hasKey: false, keys: {}, keyProblem: 'unreadable' },
+  'key not saved': { hasKey: false, keys: {}, keyProblem: 'failed', drafts: { gemini: 'not a real key' } },
+  'connection failed': { test: { failed: 'failure_offline' } },
+  'type to accept': { typeToAccept: true },
+};
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { deletingKey: props.state === 'deleting the key' }; this.showState(); }
+  componentDidMount() {
+    this.off = LZ.watch(this);
+    LZ.settings.showModels();
+  }
+  componentDidUpdate() { this.showState(); }
+  componentWillUnmount() { this.off(); }
+  showState() {
+    const { state } = this.props;
+    if (state === this.shown || (!this.shown && !STATES[state])) return;
+    this.shown = state;
+    LZ.settings.set({ ...LZ.settings.defaults, ...STATES[state] });
+  }
+  renderVals() {
+    const settings = LZ.settings.get();
+    const service = LZ.settings.services[settings.service];
+    const name = LZ.s(service.name);
+    const model = settings.model ?? LZ.s('model_recommended', service.recommended);
+    const { test, keyProblem } = settings;
+    const profile = LZ.settings.profile();
+    const mine = LZ.languagesOf();
+    const separator = LZ.s('list_separator');
+    const memory = LZ.memory.get();
+    const rules = Object.keys(LZ.appVoice.rules()).length;
+    const draft = settings.drafts[settings.service] ?? '';
+    const open = (route) => () => LZ.nav.open(route);
+    const toggle = (key) => () => LZ.settings.set({ [key]: !LZ.settings.get()[key] });
+    return {
+      theme: LZ.theme(this), hasKey: settings.hasKey, noKey: !settings.hasKey,
+      keySaved: LZ.s('key_saved_summary', settings.keys[settings.service]), askDeleteKey: () => this.setState({ deletingKey: true }),
+      deletingKey: this.state.deletingKey, deleteKeySays: LZ.s('delete_key_description', name), stay: (event) => event.stopPropagation(),
+      keepKey: () => this.setState({ deletingKey: false }), deleteKey: () => { this.setState({ deletingKey: false }); LZ.settings.removeKey(); },
+      service: name, model: settings.hasKey ? model : LZ.s('model_more_with_key', model),
+      keyLabel: LZ.s('provider_api_key', name), keyUrl: service.keyUrl, draft, draftEmpty: !draft.trim(),
+      fieldError: keyProblem ? 'field--error' : '', unreadable: keyProblem === 'unreadable',
+      keySupporting: keyProblem ? LZ.s(keyProblem === 'failed' ? 'key_save_failed' : 'key_unreadable') : LZ.s('key_privacy', name),
+      typeKey: (event) => LZ.settings.set({ drafts: { ...settings.drafts, [settings.service]: event.target.value } }),
+      saveKey: (event) => { event.preventDefault(); if (draft.trim()) LZ.settings.saveKey(); },
+      test: !test ? LZ.s('model_not_tested') : test === 'testing' ? LZ.s('model_testing')
+        : test.failed ? [LZ.s('model_test_failed', LZ.s(test.failed)), test.message && LZ.s(test.message), test.detail].filter(Boolean).join('\n') : LZ.s('model_test_works', test.seconds),
+      testColor: test?.failed ? 'error-text' : 'muted', testing: test === 'testing', testModel: LZ.settings.testModel,
+      suggest: LZ.s({ both: 'judgments_both', fix: 'judgments_fix', naturalize: 'judgments_rewording' }[settings.suggest]),
+      typeToAccept: String(settings.typeToAccept), vibrate: String(settings.vibrate), sound: String(settings.sound),
+      languages: mine.map((code) => LZ.language(code).brand).join(separator), writing: LZ.language(profile.language).english,
+      register: LZ.s(`writing_register_${profile.register}`), punctuation: LZ.s(`punctuation_${profile.punctuation}`),
+      appVoice: rules ? LZ.plural('lab_app_voice_summary', rules) : LZ.s('lab_app_voice_summary_none'),
+      memory: !memory.enabled ? LZ.s('lab_memory_settings_off')
+        : memory.facts.length ? LZ.plural('lab_memory_count', memory.facts.length) : LZ.s('lab_memory_settings_empty'),
+      menu: LZ.settings.menuEntries.filter(({ id }) => settings.menu.includes(id)).map(({ label }) => LZ.s(label)).join(separator),
+      position: LZ.s(`popup_position_${settings.position}`),
+      start: LZ.s(LZ.settings.startTabs.find(({ id }) => id === settings.start).label),
+      historyEnabled: String(settings.historyEnabled), historySummary: LZ.s(settings.historyEnabled ? 'save_history_on' : 'save_history_off'),
+      toggle: { typeToAccept: toggle('typeToAccept'), vibrate: toggle('vibrate'), sound: toggle('sound'), historyEnabled: toggle('historyEnabled') },
+      open: {
+        service: open('settings:service'), model: open('settings:model'), menu: open('settings:menu'), suggest: open('settings:suggest'),
+        writing: open('settings:writing'), register: open('settings:register'), punctuation: open('settings:punctuation'),
+        position: open('settings:position'), start: open('settings:start'), languages: open('lab_lang_selector'), appVoice: open('appvoice'),
+        memory: open('lab_memory'), accessibility: open('accessibility'), notices: open('lab_lang_selector_notices'),
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

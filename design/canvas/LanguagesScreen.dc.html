@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Languages</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="history.css">
+<link rel="stylesheet" href="settings.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-history.js"></script>
+<script src="data-settings.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}">
+  <dc-import name="AppBar" title="Languages"></dc-import>
+  <div class="scroll scroll--list"><div class="screen-column">
+    <div class="field languages-search"><span class="field__box t-body-medium"><input data-str-label="lab_lang_selector_search" aria-label="Search languages" data-str-placeholder="lab_lang_selector_search" placeholder="Search languages" enterkeyhint="done" autocomplete="off" value="{{query}}" onInput="{{type}}"></span></div>
+    <sc-if value="{{browsing}}" hint-placeholder-val="{{ true }}"><p class="card-note t-body-medium" data-str="lab_lang_selector_note">Checked languages appear in the selector at the top. Unchecking one keeps everything saved in it.</p></sc-if>
+    <sc-for list="{{sections}}" as="section" hint-placeholder-count="2">
+      <sc-if value="{{section.title}}" hint-placeholder-val="{{ true }}"><h2 class="section-header t-label-large"><span>{{section.title}}</span></h2></sc-if>
+      <sc-if value="{{section.note}}" hint-placeholder-val="{{ false }}"><p class="languages-note t-body-medium muted">{{section.note}}</p></sc-if>
+      <sc-if value="{{section.results}}" hint-placeholder-val="{{ false }}"><div style="height: 12px"></div></sc-if>
+      <sc-if value="{{section.nothing}}" hint-placeholder-val="{{ false }}"><p class="card-note t-body-medium">{{section.nothing}}</p></sc-if>
+      <div class="fill">
+        <sc-for list="{{section.rows}}" as="row" hint-placeholder-count="2">
+          <div class="card-segment {{row.edge}}">
+            <sc-if value="{{row.divider}}" hint-placeholder-val="{{ false }}"><hr class="row-divider"></sc-if>
+            <div class="row fill">
+              <button class="language-row" role="checkbox" aria-checked="{{row.checked}}" aria-label="{{row.spoken}}" onClick="{{row.toggle}}">
+                <dc-import name="LanguageIcon" code="{{row.code}}" variety="{{row.variety}}" size="32" hint-size="32px,32px"></dc-import>
+                <span class="list-row__text"><span class="t-body-large">{{row.brand}}</span><sc-if value="{{row.meaning}}" hint-placeholder-val="{{ true }}"><span class="t-body-medium muted">{{row.meaning}}</span></sc-if></span>
+                <span class="checkbox"></span>
+              </button>
+              <sc-if value="{{row.moveUp}}" hint-placeholder-val="{{ false }}"><button class="icon-button icon-button--ink languages-up" aria-label="{{row.moveUpLabel}}" onClick="{{row.moveUp}}"><i class="ic ic-up"></i></button></sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div></div>
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><p class="toast" role="status">{{toast}}</p></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["default","searching","no match","suggested","last one","full"],"default":"default"},"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":1200}}'>
+// LanguagesScreen in ui/language/LanguagesScreen.kt, with the rules of AddLanguages.kt, MyLanguages.kt and
+// LanguageCatalog.search. The list is LZ.store 'languages', which the selector in the top bar shows.
+const MAX = 24;
+/** Languages in the writer's last 200 checks, most used first: suggested once they aren't in the list. */
+const written = () => {
+  const used = {};
+  for (const { language } of LZ.saved?.all().slice(0, 200) ?? []) if (language) used[language] = (used[language] ?? 0) + 1;
+  return Object.keys(used).sort((a, b) => used[b] - used[a] || a.localeCompare(b));
+};
+const STATES = {
+  searching: { query: 'fr' }, 'no match': { query: 'Klingon' },
+  suggested: { languages: ['ca'] }, 'last one': { languages: ['ca'], toggle: 'ca' }, full: { languages: 24, toggle: 'zu' },
+};
+/** Lower case, without accents: "catala" finds "català". */
+const fold = (text) => text.trim().normalize('NFD').replace(/\p{M}+/gu, '').toLowerCase();
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const { query = '', languages } = STATES[props.state] ?? {};
+    this.state = { query, toast: null };
+    if (languages) LZ.store.set({ languages: languages === 24 ? [...new Set(['ca', 'es', ...LZ.languages.map(({ code }) => code)])].slice(0, 24) : languages });
+  }
+  componentDidMount() {
+    this.off = LZ.watch(this);
+    const { toggle } = STATES[this.props.state] ?? {};
+    if (toggle) this.toggle(toggle);
+  }
+  componentWillUnmount() { this.off(); clearTimeout(this.toasting); }
+  /** Checking adds at the end, unchecking removes; the last one stays and a full list takes no more. */
+  toggle(code) {
+    const mine = LZ.languagesOf();
+    if (mine.includes(code)) {
+      if (mine.length > 1) LZ.store.set({ languages: mine.filter((it) => it !== code) });
+      else this.toast(LZ.s('lab_lang_selector_last', LZ.language(mine[0]).brand));
+    } else if (mine.length < MAX) LZ.store.set({ languages: [...mine, code] });
+    else this.toast(LZ.s('lab_lang_selector_full', MAX));
+  }
+  toast(text) {
+    clearTimeout(this.toasting);
+    this.setState({ toast: text });
+    this.toasting = setTimeout(() => this.setState({ toast: null }), 3500);
+  }
+  /** An exact code first, then names that start with it, then names with it inside; A to Z within each. */
+  search(query) {
+    const asked = fold(query);
+    return LZ.languages.map((language) => {
+      const names = [language.english, language.native, language.brand, ...(language.aliases ?? [])].map(fold);
+      const starts = (name) => name.startsWith(asked) || name.split(/[ -]/).some((word) => word.startsWith(asked));
+      const rank = language.code === asked ? 0 : names.some(starts) ? 1 : names.some((name) => name.includes(asked)) ? 2 : 3;
+      return { code: language.code, rank };
+    }).filter(({ rank }) => rank < 3).sort((a, b) => a.rank - b.rank).map(({ code }) => code);
+  }
+  renderVals() {
+    const { query, toast } = this.state;
+    const mine = LZ.languagesOf();
+    const varieties = LZ.store.get('varieties', LZ.data.varieties);
+    const rows = (codes, canMove = false) => codes.map((code, index) => {
+      const { brand, english, native: own } = LZ.language(code);
+      const native = own.replace(/^./u, (letter) => letter.toLocaleUpperCase(code));
+      return {
+        code, brand, variety: varieties[code], checked: String(mine.includes(code)), toggle: () => this.toggle(code), divider: index > 0,
+        edge: `${index ? '' : 'card-segment--first'} ${index === codes.length - 1 ? 'card-segment--last' : ''}`,
+        meaning: [english !== brand && english, native !== english && native !== brand && native].filter(Boolean).join(LZ.s('list_separator')),
+        spoken: LZ.s('lab_lang_selector_row', brand, english, native),
+        moveUpLabel: LZ.s('lab_lang_selector_move_up', brand),
+        moveUp: canMove && index > 0 && (() => {
+          const next = [...mine];
+          next.splice(index - 1, 2, code, mine[index - 1]);
+          LZ.store.set({ languages: next });
+        }),
+      };
+    });
+    const browsing = !query.trim();
+    const suggested = written().filter((code) => !mine.includes(code));
+    const found = browsing ? [] : this.search(query);
+    return {
+      theme: LZ.theme(this), query, browsing, toast, type: (event) => this.setState({ query: event.target.value }),
+      sections: browsing ? [
+        { title: LZ.s('lab_lang_selector_yours'), rows: rows(mine, true) },
+        ...(suggested.length ? [{ title: LZ.s('lab_lang_selector_suggested'), note: LZ.s('lab_lang_selector_suggested_note'), rows: rows(suggested) }] : []),
+        { title: LZ.s('lab_lang_selector_every'), rows: rows(LZ.languages.map(({ code }) => code)) },
+      ] : [{ results: true, rows: rows(found), nothing: found.length ? null : LZ.s('lab_lang_selector_no_results', query.trim()) }],
+    };
+  }
+}
+</script>
+</body>
+</html>

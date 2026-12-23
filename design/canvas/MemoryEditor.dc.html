@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A note, being written</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="history.css">
+<link rel="stylesheet" href="settings.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<form class="fill col" onSubmit="{{save}}">
+  <label class="field"><span class="field__label t-label-medium" data-str="lab_memory_field_note">Note</span><span class="field__box t-body-large"><textarea rows="1" autocapitalize="sentences" data-str-placeholder="lab_memory_field_note_hint" placeholder="Moved here for work last year" value="{{text}}" onInput="{{type}}"></textarea></span></label>
+  <p class="t-label-medium muted" style="padding-top: 12px" data-str="lab_memory_field_category">About</p>
+  <div class="fill" role="radiogroup" aria-label="{{about}}">
+    <sc-for list="{{categories}}" as="option" hint-placeholder-count="4"><button type="button" class="list-row" role="radio" aria-checked="{{option.chosen}}" onClick="{{option.choose}}"><span class="radio"></span><span class="list-row__text t-body-large">{{option.label}}</span></button></sc-for>
+  </div>
+  <div class="editor-buttons">
+    <button type="button" class="button button--text" data-str="cancel" onClick="{{cancel}}">Cancel</button>
+    <button type="submit" class="button button--filled" data-str="save" disabled="{{blank}}">Save</button>
+  </div>
+</form>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"text":{"editor":"text","default":""},"category":{"editor":"enum","options":["about","people","goals","preferences"],"default":"about"},"onSave":{"editor":null},"onCancel":{"editor":null},"$preview":{"width":280,"height":392}}'>
+// FactEditor in ui/memory/MemoryScreen.kt: a new note, or an edit of one in its place. onSave(text, category), onCancel().
+class Component extends DCLogic {
+  state = { text: this.props.text ?? '', category: this.props.category ?? 'about' };
+  renderVals() {
+    const { text, category } = this.state;
+    return {
+      text, about: LZ.s('lab_memory_field_category'), blank: !text.trim(),
+      type: (event) => this.setState({ text: event.target.value.replace(/\n/g, ' ').slice(0, LZ.memory.MAX_CHARS) }),
+      categories: LZ.memory.CATEGORIES.map((id) => ({
+        label: LZ.s(`lab_memory_category_${id}`), chosen: String(id === category), choose: () => this.setState({ category: id }),
+      })),
+      cancel: () => this.props.onCancel?.(), save: (event) => { event.preventDefault(); if (text.trim()) this.props.onSave?.(text, category); },
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,10 +1,16 @@
 package com.evanaronson.linguize.ui.appvoice
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -13,6 +19,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.evanaronson.linguize.ui.history.AppLabels
@@ -37,6 +45,7 @@ import com.evanaronson.linguize.ui.components.SectionHeader
 import com.evanaronson.linguize.ui.text.descriptionResource
 import com.evanaronson.linguize.ui.text.displayName
 import com.evanaronson.linguize.ui.text.labelResource
+import kotlinx.coroutines.launch
 
 /** The Settings row that opens Per-app voice, with how many apps have a rule. */
 @Composable
@@ -103,6 +112,26 @@ fun AppVoiceRuleScreen(voice: AppVoiceSettingsViewModel, app: String) {
     // Read through entries so edits recompose.
     val rule = voice.entries?.firstOrNull { it.app == app }?.rule ?: voice.rule(app)
     val same = stringResource(R.string.lab_app_voice_same_as_settings)
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val resetMessage = stringResource(R.string.lab_app_voice_rule_reset)
+    val undo = stringResource(R.string.undo)
+    fun reset() {
+        val removed = voice.reset(app) ?: return
+        scope.launch {
+            snackbar.currentSnackbarData?.dismiss()
+            val result = snackbar.showSnackbar(resetMessage, actionLabel = undo, duration = SnackbarDuration.Short)
+            if (result == SnackbarResult.ActionPerformed) voice.restore(removed)
+        }
+    }
+    Box(Modifier.fillMaxSize()) {
+        RuleChoices(voice, app, rule, same, onReset = ::reset)
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+@Composable
+private fun RuleChoices(voice: AppVoiceSettingsViewModel, app: String, rule: AppRule?, same: String, onReset: () -> Unit) {
     ScreenColumn {
         SectionHeader(stringResource(R.string.lab_app_voice_language))
         // Lab, language-generic: the writer's languages, and the rule's own if it's another.
@@ -124,7 +153,7 @@ fun AppVoiceRuleScreen(voice: AppVoiceSettingsViewModel, app: String) {
 
         if (rule != null) {
             LinguizeButton(
-                stringResource(R.string.lab_app_voice_reset_rule), { voice.reset(app) }, ButtonKind.Destructive,
+                stringResource(R.string.lab_app_voice_reset_rule), onReset, ButtonKind.Destructive,
                 Modifier.padding(top = 16.dp),
             )
         }

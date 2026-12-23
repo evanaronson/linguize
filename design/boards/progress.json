@@ -1,0 +1,41 @@
+[
+  {"section": "Progress", "row": "The screen", "boards": [
+    {"file": "ProgressScreen", "title": "Every language", "app": "progress-all-languages", "sources": ["ui/progress/ProgressScreen.kt"]},
+    {"file": "ProgressCatalan", "title": "Catalan"},
+    {"file": "ProgressSpanish", "title": "Spanish"}]},
+  {"row": "Empty, loading and failed", "boards": [
+    {"file": "ProgressEmpty", "title": "Nothing yet"},
+    {"file": "ProgressLoading", "title": "Loading"},
+    {"file": "ProgressFailed", "title": "Couldn’t load"},
+    {"file": "ProgressFailedKept", "title": "Couldn’t refresh"},
+    {"file": "ProgressPhrasebookUnread", "title": "Couldn’t read the Phrasebook"}]},
+  {"section": "Time spent", "row": "The screen", "boards": [
+    {"file": "TimeSpentScreen", "title": "Every language", "app": "time-all-languages", "sources": ["ui/time/TimeSpentScreen.kt", "ui/time/SpeedOverTime.kt"]},
+    {"file": "TimeSpentCatalan", "title": "Catalan"},
+    {"file": "TimeSpentSpanish", "title": "Spanish"},
+    {"file": "TimeSpentOlder", "title": "With checks from before it existed"}]},
+  {"row": "Empty, loading and failed", "boards": [
+    {"file": "TimeSpentEmpty", "title": "Nothing yet"},
+    {"file": "TimeSpentLoading", "title": "Loading"},
+    {"file": "TimeSpentHistoryOff", "title": "History off"}]},
+  {"section": "Translations", "row": "The screen", "boards": [
+    {"file": "TranslationsScreen", "title": "Every language", "app": "translations-weeks", "sources": ["ui/reliance/TranslationRelianceScreen.kt"]},
+    {"file": "TranslationsCatalan", "title": "Catalan"},
+    {"file": "TranslationsUp", "title": "More than before"},
+    {"file": "TranslationsSame", "title": "About the same"}]},
+  {"row": "Empty, loading and failed", "boards": [
+    {"file": "TranslationsFew", "title": "Too few to tell"},
+    {"file": "TranslationsEmpty", "title": "Nothing yet"},
+    {"file": "TranslationsLoading", "title": "Loading"}]},
+  {"section": "Phrasebook", "row": "The screen", "boards": [
+    {"file": "PhrasebookScreen", "title": "Phrasebook", "app": "phrasebook-list", "sources": ["ui/phrasebook/PhrasebookScreen.kt", "ui/phrasebook/PhrasebookViewModel.kt", "ui/progress/ProgressKit.kt"]}]},
+  {"row": "Menus and actions", "boards": [
+    {"file": "PhrasebookOpen", "title": "A phrase open"},
+    {"file": "PhrasebookAdding", "title": "Adding a phrase"},
+    {"file": "PhrasebookDeleted", "title": "A phrase deleted"}]},
+  {"row": "Empty, loading and failed", "boards": [
+    {"file": "PhrasebookEmpty", "title": "No phrases yet"},
+    {"file": "PhrasebookNoMatch", "title": "Nothing found"},
+    {"file": "PhrasebookLoadFailed", "title": "Couldn’t load"},
+    {"file": "PhrasebookSaveFailed", "title": "Couldn’t save"},
+    {"file": "PhrasebookDeleteFailed", "title": "Couldn’t delete"}]}]

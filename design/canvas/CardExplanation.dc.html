@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card: why a change</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="explanation" aria-live="polite">
+  <p class="explanation__line t-body-large" aria-label="{{spoken}}"><sc-if value="{{old}}" hint-placeholder-val="{{ true }}"><s>{{old}}</s><span style="white-space: pre-wrap">{{arrow}}</span><b>{{to}}</b></sc-if><sc-if value="{{description}}" hint-placeholder-val="{{ false }}">{{description}}</sc-if></p>
+  <sc-if value="{{status}}" hint-placeholder-val="{{ false }}"><p class="t-body-small muted">{{status}}</p></sc-if>
+  <sc-if value="{{context}}" hint-placeholder-val="{{ false }}"><p class="explanation__context t-body-medium muted">{{context}}</p></sc-if>
+  <sc-if value="{{why}}" hint-placeholder-val="{{ true }}"><p class="t-body-medium muted" style="padding-top: 2px">{{why}}</p></sc-if>
+  <sc-if value="{{typing}}" hint-placeholder-val="{{ false }}">
+    <div class="explanation__typing">
+      <div class="field {{fieldMod}}"><span class="field__box t-body-large"><textarea ref="{{field}}" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off" lang="{{language}}" aria-label="{{fieldLabel}}" data-str-placeholder="lab_type_to_accept_placeholder" placeholder="Type the change" value="{{typed}}" onInput="{{type}}" onKeyDown="{{keys}}" onFocus="{{engage}}"></textarea><sc-if value="{{matched}}" hint-placeholder-val="{{ false }}"><i class="ic ic-check" role="img" aria-label="Correct"></i></sc-if></span><sc-if value="{{off}}" hint-placeholder-val="{{ false }}"><span class="field__supporting t-body-small" data-str="lab_type_to_accept_off">Not quite</span></sc-if></div>
+      <sc-if value="{{star}}" hint-placeholder-val="{{ false }}"><button class="star" aria-pressed="{{star.saved}}" aria-label="{{star.label}}" onClick="{{star.toggle}}"><i class="{{star.icon}}"></i></button></sc-if>
+      <sc-if value="{{skip}}" hint-placeholder-val="{{ true }}"><button class="button button--text" data-str="lab_review_flow_skip" onClick="{{skip}}">Skip</button></sc-if>
+    </div>
+  </sc-if>
+  <sc-if value="{{actions}}" hint-placeholder-val="{{ true }}">
+    <div class="explanation__actions">
+      <sc-if value="{{star}}" hint-placeholder-val="{{ false }}"><button class="star" aria-pressed="{{star.saved}}" aria-label="{{star.label}}" onClick="{{star.toggle}}"><i class="{{star.icon}}"></i></button></sc-if>
+      <sc-if value="{{skip}}" hint-placeholder-val="{{ true }}"><button class="button button--text" data-str="lab_review_flow_skip" onClick="{{skip}}">Skip</button></sc-if>
+      <sc-if value="{{accept}}" hint-placeholder-val="{{ true }}"><button class="button {{acceptKind}}" data-str="accept" onClick="{{accept}}">Accept</button></sc-if>
+    </div>
+  </sc-if>
+  <sc-if value="{{meters}}" hint-placeholder-val="{{ true }}">
+    <div class="meters t-body-small" role="img" aria-label="{{meters.spoken}}"><span class="meter" data-level="{{meters.impact}}"><span data-str="assessment_impact">Impact</span><span class="meter__bars"><i></i><i></i><i></i></span></span><span class="meter" data-level="{{meters.confidence}}"><span data-str="assessment_confidence">Confidence</span><span class="meter__bars"><i></i><i></i><i></i></span></span></div>
+  </sc-if>
+  <sc-if value="{{topic}}" hint-placeholder-val="{{ true }}"><dc-import name="TeachMe" change="{{topic}}" state="{{lessonState}}" on-open="{{leaveField}}"></dc-import></sc-if>
+  <sc-if value="{{hasReadings}}" hint-placeholder-val="{{ false }}">
+    <hr class="explanation__line-between">
+    <div class="col fill" style="padding-top: 4px">
+      <sc-for list="{{readings}}" as="reading" hint-placeholder-count="1">
+        <sc-if value="{{reading.isOpen}}" hint-placeholder-val="{{ false }}"><div class="fill" style="padding-top: 4px"><dc-import name="CardClarify" choices="{{reading.choices}}" about="{{reading.about}}" kind="tonal" on-submit="{{reading.submit}}" on-cancel="{{reading.close}}"></dc-import></div></sc-if>
+        <sc-if value="{{reading.link}}" hint-placeholder-val="{{ true }}"><button class="clarify-link t-label-large" aria-label="{{reading.spoken}}" onClick="{{reading.open}}"><span class="grow">{{reading.text}}</span><span class="chevron"></span></button></sc-if>
+        <sc-if value="{{reading.note}}" hint-placeholder-val="{{ false }}"><p class="explanation__reading t-body-medium muted">{{reading.note}}</p></sc-if>
+      </sc-for>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"change":{"editor":"json","default":{"id":0,"kind":"fix","from":"molt gent","to":"molta gent","why":"“Gent” is feminine, so “molt” becomes “molta”.","impact":6,"confidence":10,"lesson":"ca-molta"}},"typeToAccept":{"editor":"boolean","default":false},"origin":{"editor":"json","default":{"language":"ca","app":"WhatsApp"}},"onAccept":{"editor":null},"onSkip":{"editor":null},"onSettle":{"editor":null},"onTyping":{"editor":null},"$preview":{"width":318,"height":229}}'>
+// ExplanationPanel in ui/card/Explanation.kt, with TypeToAcceptField: why one change, and what to do about it. Read only
+// without onAccept. change: { id, kind, from, to, why, impact, confidence, lesson, status, context, sentence, readings,
+// answers }. origin: { language, app } where a starred phrase comes from; none shows no star.
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { typed: props.typed ?? '', matched: false, clarifying: null };
+    this.field = (node) => { this.node = node; };
+    this.focused = new Set();
+  }
+  componentDidMount() { this.off = LZ.watch(this); this.focusField(); }
+  componentWillUnmount() { this.off(); this.acceptOnce(); }
+  componentDidUpdate({ change }) {
+    if (change?.id !== this.props.change?.id) {
+      // Moving on mid-hold still accepts the change typed correctly.
+      this.acceptOnce();
+      this.setState({ typed: '', matched: false, clarifying: null });
+    }
+    this.focusField();
+  }
+  /** Each change's field once, and only after the writer engaged: the card first shows whole. */
+  focusField() {
+    const { autoFocus, shown = true, change } = this.props;
+    if (!autoFocus || !shown || !this.node || this.focused.has(change.id)) return;
+    this.focused.add(change.id);
+    this.node.focus({ preventScroll: true });
+  }
+  acceptOnce() {
+    clearTimeout(this.hold);
+    const accept = this.pending;
+    this.pending = null;
+    if (!accept) return;
+    this.props.onTyping?.({ resolving: null });
+    accept();
+  }
+  type(value) {
+    if (this.state.matched) return;
+    const { change, onAccept, onTyping } = this.props;
+    const typed = value.replace(/[\r\n]/g, '');
+    const matched = LZ.card.typing.progress(typed, LZ.card.typing.target(change.to)) === 'match';
+    this.setState({ typed, matched });
+    onTyping?.({ engaged: true, resolving: matched ? change.id : null });
+    if (!matched) return;
+    this.pending = () => onAccept(change.id);
+    this.hold = setTimeout(() => this.acceptOnce(), LZ.motion.CORRECT_HOLD_MILLIS);
+    LZ.card.correctFeedback();
+  }
+  renderVals() {
+    const { change = {}, typeToAccept, origin, onAccept, onSkip, onSettle, onTyping, position } = this.props;
+    const { typed, matched, clarifying } = this.state;
+    const { from = '', to = '', why } = change;
+    const [was, becomes] = [LZ.card.visibleValue(from), LZ.card.visibleValue(to)];
+    const isPair = from !== '' && to !== '';
+    const target = LZ.card.typing.target(to);
+    const typing = Boolean(typeToAccept && onAccept && target);
+    const description = from === '' ? LZ.s('change_add', becomes) : to === '' ? LZ.s('change_remove', was) : LZ.s('change_becomes', was, becomes);
+    const phrase = origin && LZ.card.phraseOf(change, origin);
+    const star = phrase && {
+      saved: LZ.phrases.has(phrase), label: LZ.s('lab_phrasebook_save_phrase', phrase.phrase), toggle: () => LZ.phrases.toggle(phrase),
+      icon: `ic ic-${LZ.phrases.has(phrase) ? 'star-filled' : 'star'}`,
+    };
+    const off = typing && LZ.card.typing.progress(typed, target) === 'off';
+    const level = (score) => (score <= 5 ? 1 : score <= 8 ? 2 : 3);
+    const named = (label, score) => LZ.s('assessment_dimension', LZ.s(label), LZ.s(['assessment_low', 'assessment_medium', 'assessment_high'][level(score) - 1]));
+    const { impact, confidence } = change;
+    const readings = [
+      ...(change.readings ?? []).map((reading) => {
+        const isOpen = Boolean(onSettle) && clarifying === reading.about;
+        const text = LZ.s('assumes', reading.assumed);
+        return {
+          about: reading.about, choices: LZ.card.choicesOf(reading), isOpen, text, link: Boolean(onSettle) && !isOpen, note: onSettle ? null : text,
+          spoken: `${text}. ${LZ.s('clarify_about', reading.about)}`,
+          open: () => this.setState({ clarifying: reading.about }), close: () => this.setState({ clarifying: null }),
+          submit: (answer) => { this.setState({ clarifying: null }); onSettle(reading.about, answer); },
+        };
+      }),
+      ...(change.answers ?? []).map((answer) => ({ isOpen: false, link: false, note: LZ.s('you_said', answer) })),
+    ];
+    return {
+      old: isPair ? was : null, to: becomes, arrow: LZ.s('change_replacement', '|', '|').split('|')[1], description: isPair ? null : description,
+      spoken: position ? LZ.s('lab_review_flow_spoken', LZ.s('lab_review_flow_position', ...position), description) : description,
+      status: change.status ?? null, context: change.context || null, why: why?.trim() || null,
+      typing, field: this.field, typed, matched, off, fieldMod: off ? 'field--error' : matched ? 'field--success' : '',
+      fieldLabel: target ? LZ.s('lab_type_to_accept_label', target) : '', language: origin?.language ?? '',
+      type: (event) => this.type(event.target.value), engage: () => onTyping?.({ engaged: true }),
+      // Return is the keyboard's Done, never a line break.
+      keys: (event) => { if (event.key === 'Enter') event.preventDefault(); },
+      star: star || null, skip: onAccept && onSkip ? () => onSkip() : null, accept: onAccept ? () => onAccept(change.id) : null,
+      acceptKind: clarifying === null ? 'button--tonal' : 'button--outlined',
+      actions: !typing && Boolean(star || onAccept),
+      meters: impact === undefined || impact === null ? null
+        : { impact: level(impact), confidence: level(confidence), spoken: [named('assessment_impact', impact), named('assessment_confidence', confidence)].join(LZ.s('list_separator')) },
+      topic: why && !this.props.noLesson && from.trim() + to.trim() ? { from, to, why, lesson: change.lesson, sentence: change.sentence } : null, lessonState: this.props.lessonState,
+      leaveField: () => this.node?.blur(), readings, hasReadings: readings.length > 0,
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -11,9 +11,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -41,10 +39,10 @@ import com.evanaronson.linguize.ui.card.CardTyping
 import com.evanaronson.linguize.ui.card.CheckViewModel
 import com.evanaronson.linguize.ui.card.LocalCardTyping
 import com.evanaronson.linguize.ui.card.rememberCardTyping
-import com.evanaronson.linguize.ui.components.DisclosureMotion
-import com.evanaronson.linguize.ui.card.Progress
+import com.evanaronson.linguize.ui.motion.Motion
 import androidx.compose.ui.res.stringResource
 import com.evanaronson.linguize.R
+import com.evanaronson.linguize.ui.components.ProgressBar
 
 /**
  * Lab Chat, the Chat tab's top level: the conversations in the app's current [language]
@@ -151,7 +149,7 @@ fun ChatThreadScreen(
         if (chat.loadFailed) ChatSaveFailure(com.evanaronson.linguize.R.string.lab_chat_load_failed, chat::retryLoad)
         ConversationSaveFailure(chat, id ?: thread?.conversation?.id)
         if (chat.creatingConversationId == id && id != null) {
-            Progress(stringResource(R.string.lab_chat_saving_conversation))
+            ProgressBar(stringResource(R.string.lab_chat_saving_conversation))
         }
         // Lab, Consistency: the card's wrong-language hint can't point at a selector here.
         androidx.compose.runtime.CompositionLocalProvider(
@@ -259,7 +257,7 @@ internal fun ConversationAndReview(
         // The share animates, not the height, so the review follows the keyboard as it moves.
         val share by animateFloatAsState(
             if (typing.active) 1f else REVIEW_SHARE,
-            tween(if (typing.active) DisclosureMotion.EXPAND_MILLIS else DisclosureMotion.COLLAPSE_MILLIS, easing = FastOutSlowInEasing),
+            Motion.typingRoom(typing.active),
             label = "reviewShare",
         )
         val reviewMax = maxHeight * share

@@ -1,11 +1,14 @@
 package com.evanaronson.linguize.data.vocabgaps
 
+import com.evanaronson.linguize.core.vocab.VocabLevel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit.SECONDS
@@ -17,6 +20,30 @@ class VocabSelectionOrderingTest {
     @get:Rule val folder = TemporaryFolder()
     private val olderChoice = VocabSelection("es", "bundled-es")
     private val newerChoice = VocabSelection("ca", "bundled-ca")
+
+    @Test fun eachLanguageKeepsTheDeckShownLastInIt() {
+        val store = VocabGapsStore(folder.root)
+        assertNull(store.lastDeck("es"))
+        store.saveSelection(VocabSelection("es", "mine"))
+        store.saveSelection(newerChoice)
+        store.saveSelection(VocabSelection("fr", null))
+        val reopened = VocabGapsStore(folder.root)
+        assertEquals(VocabSelection("fr", null), reopened.selection())
+        assertEquals("mine", reopened.lastDeck("es"))
+        assertEquals("bundled-ca", reopened.lastDeck("ca"))
+        assertNull(reopened.lastDeck("fr"))
+        store.saveSelection(olderChoice)
+        assertEquals("bundled-es", reopened.lastDeck("es"))
+    }
+
+    @Test fun aFileFromBeforeDecksWerePerLanguageKeepsItsOne() {
+        File(folder.root, "selection.json").writeText("""{"language":"es","deckId":"mine","level":"Lemma"}""")
+        val store = VocabGapsStore(folder.root)
+        assertEquals(VocabSelection("es", "mine", VocabLevel.Lemma), store.selection())
+        assertEquals("mine", store.lastDeck("es"))
+        store.saveSelection(newerChoice)
+        assertEquals("mine", store.lastDeck("es"))
+    }
 
     @Test fun anAuthorizedOlderWriteFinishesBeforeTheNewerChoiceAcrossStoreInstances() {
         val olderStore = VocabGapsStore(folder.root)

@@ -56,8 +56,10 @@ point forces the check, because there is no selection menu to choose it from.
   check. Editing the last message you sent (only replies after it) happens straight away.
   When later messages of yours would go too, a dialog asks first: "Delete 3 checks?",
   "Editing this message deletes it and the messages after it from the chat. Their checks are
-  deleted from History.", Delete or Cancel. Cancel changes nothing. Partner replies have no
-  Edit. While a message is being checked or reviewed, or the partner is writing, Edit
+  deleted from History.", Delete or Cancel. Cancel changes nothing. Text
+  typed and not sent is kept: a line under the messages says it comes back after the edit is
+  sent, and with the composer emptied, **Restore unsent text** brings it back at once. Partner
+  replies have no Edit. While a message is being checked or reviewed, or the partner is writing, Edit
   message is dimmed in the menu (and not offered to screen readers) until the turn ends.
 - **Translations.** Every reply comes with its translation into your own language, in the
   same answer. Tap a reply to flip it to the translation (tinted, with a short crossfade);

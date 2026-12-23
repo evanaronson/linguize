@@ -17,7 +17,7 @@ the check gave, in their own language.
 ## How to use it
 
 - **Save from a check.** Tap a fix or a rewording on the card to open its explanation.
-  The star beside Accept saves the phrase. Tap it again to remove it. This works on every
+  The star beside Accept saves the phrase. Tap it again to remove it, and once more to put the same phrase back. This works on every
   card: the editor on Notes, the selection-menu popup and the accessibility button.
 - **Save from History.** Open a saved check, expand a suggestion, and tap its star.
 - **Add one by hand.** On the Phrasebook screen, tap **Add phrase**. Type the phrase and,

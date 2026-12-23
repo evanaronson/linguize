@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Speed, one figure</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="row fill"><p class="quiet grow">{{title}}</p><span class="t-title-small stat-value">{{latest}}</span></div>
+<sc-if value="{{drawn}}" hint-placeholder-val="{{ true }}">
+  <svg class="chart {{series}}" style="{{size}}" role="img" aria-label="{{description}}">
+    <path class="chart__base" ref="{{base}}"></path>
+    <path class="chart__fill series-none" ref="{{thin}}"></path>
+    <path class="chart__line chart__line--round" ref="{{line}}"></path>
+    <path class="chart__fill" ref="{{dots}}"></path>
+  </svg>
+  <div class="chart-dates t-label-medium" aria-hidden="true"><span>{{from}}</span><span data-str="lab_time_spent_this_week">This week</span></div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"points":{"editor":null},"figure":{"editor":"enum","options":["writing","review"],"default":"writing"},"every":{"editor":"text","default":"1"},"$preview":{"width":288,"height":180}}'>
+// Series and SpeedChart in ui/time/SpeedOverTime.kt: a figure's latest value, and a line from zero with one place per week
+// (or two weeks). A dot for each with enough messages, joined only to a neighbour that has one too; a grey dot on the
+// baseline for the rest. points: [{ start, value (milliseconds, or null), text }]. figure: 'writing' or 'review'.
+const SAMPLE = [3700, 3400, 3500, 3100, null, 2700, 2600].map((value, week) => ({ start: LZ.now - (6 - week) * 7 * 86_400_000, value, text: value && LZ.time.perWord(value) }));
+class Component extends DCLogic {
+  renderVals() {
+    const { points = SAMPLE, figure = 'writing', every = 1 } = this.props;
+    const height = figure === 'review' ? 64 : 96;
+    const values = points.map((point) => point.value);
+    const max = Math.max(1, ...values.filter((value) => value !== null)) * 1.15;
+    const step = 288 / points.length;
+    const n = (value) => Number(value.toFixed(2));
+    const x = (index) => n(step * (index + 0.5));
+    const y = (value) => n(height - (value / max) * height);
+    const dot = (index, middle) => `M${n(x(index) - 3)} ${middle}a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z`;
+    const draw = (shapes) => (path) => path?.setAttribute('d', shapes.join(''));
+    const latest = points.findLast((point) => point.value !== null);
+    const said = points.map((point) => LZ.s('lab_time_spent_speed_point', LZ.dates.shortDate(point.start), point.text ?? LZ.s('lab_time_spent_speed_thin')));
+    return {
+      title: LZ.s(`lab_time_spent_speed_${figure}`), latest: latest?.text ?? LZ.s('lab_time_spent_not_yet'), drawn: Boolean(latest),
+      series: `series-${figure}`, size: { width: '288px', height: `${height}px`, marginTop: '8px' }, base: draw([`M0 ${height}H288`]),
+      line: draw(values.map((value, index) => (value !== null && values[index + 1] != null ? `M${x(index)} ${y(value)}L${x(index + 1)} ${y(values[index + 1])}` : ''))),
+      dots: draw(values.map((value, index) => (value === null ? '' : dot(index, y(value))))),
+      thin: draw(values.map((value, index) => (value === null ? dot(index, height - 3) : ''))),
+      from: LZ.dates.shortDate(points[0].start),
+      description: LZ.s(`lab_time_spent_speed_${figure}_${Number(every) === 2 ? 'two_weeks' : 'weeks'}`, said.join(', ')),
+    };
+  }
+}
+</script>
+</body>
+</html>

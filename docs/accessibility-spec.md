@@ -120,8 +120,9 @@ editor focus after a message is copied. Switching discards an untouched in-memor
 Check and cancels its request. If the writer
 already accepted a change (even if undone), copied a result, or clarified an
 assumption, the same Check remains available through the standard back arrow, including its
-accepted changes and Undo stack. Closing while Understand is showing never applies
-that retained Check; its unapplied review is not saved to History. No return
+accepted changes and Undo stack. Closing while Understand is showing puts its accepted
+changes back, exactly as closing the Check does; with none accepted nothing is written or
+saved to History. No return
 action appears when there was no reviewed Check. A request already sent to the
 provider cannot be retracted.
 

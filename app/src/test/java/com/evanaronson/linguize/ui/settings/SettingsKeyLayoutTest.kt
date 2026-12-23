@@ -21,6 +21,7 @@ import com.evanaronson.linguize.App
 import com.evanaronson.linguize.R
 import com.evanaronson.linguize.data.KeyStatus
 import com.evanaronson.linguize.llm.Provider
+import com.evanaronson.linguize.design.windows
 import com.evanaronson.linguize.testing.OwnComposition
 import com.evanaronson.linguize.ui.theme.LinguizeTheme
 import org.junit.After
@@ -53,6 +54,18 @@ class SettingsKeyLayoutTest {
         store.clear()
         controller.pause().stop().destroy()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+    }
+
+    @Test fun deletingTheKeyAsksFirst() {
+        compose.show { LinguizeTheme(dark = false) { ModelCard(SettingsState(keys = mapOf(Provider.Gemini to KeyStatus.Saved("a1b2"))), settings, onOpen = {}) } }
+        assertEquals(0, compose.windows().size)
+        val delete = compose.nodes().single {
+            it.config.getOrNull(SemanticsActions.OnClick) != null &&
+                it.config.getOrNull(SemanticsProperties.Text).orEmpty().any { text -> text.text == activity.getString(R.string.delete_key) }
+        }
+        assertTrue(delete.config[SemanticsActions.OnClick].action!!.invoke())
+        compose.settle()
+        assertEquals("Delete this key?", 1, compose.windows().size)
     }
 
     @Test fun allKeyActionsKeepVisibleTextInsideANarrowCardAtDoubleFontSize() {

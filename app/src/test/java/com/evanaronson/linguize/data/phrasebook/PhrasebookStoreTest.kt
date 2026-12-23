@@ -104,6 +104,25 @@ class PhrasebookStoreTest {
         assertEquals(listOf(c, b, a), store().load())
     }
 
+    @Test fun theStarTappedOffAndOnPutsTheSamePhraseBack() {
+        val store = store()
+        val saved = store.save(meVaBien.copy(meaning = "My own note."))!!
+        val later = store.save(PhraseDraft("b"))!!
+        store.unstar(saved.id)
+        assertEquals(listOf(later), store.load())
+
+        // Its place, date and meaning, not a new phrase from the card.
+        store.star(meVaBien)
+        assertEquals(listOf(later, saved), store.load())
+        assertEquals(listOf(later, saved), store().load())
+    }
+
+    @Test fun theStarSavesAPhraseNotStarredBefore() {
+        val store = store()
+        store.star(meVaBien)
+        assertEquals("me va bien", store.load().single().phrase)
+    }
+
     @Test fun findMatchesWhatSaveWouldDuplicate() {
         val store = store()
         val saved = store.save(meVaBien)!!

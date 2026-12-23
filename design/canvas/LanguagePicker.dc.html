@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Language picker</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="popup__choice" ref="{{anchor}}"><button class="button button--tonal" aria-label="{{description}}" aria-haspopup="menu" aria-expanded="{{open}}" onClick="{{toggle}}"><dc-import name="LanguageIcon" code="{{code}}" variety="{{variety}}" size="20"></dc-import><span class="name">{{name}}</span><span class="popup__arrow" data-open="{{open}}" aria-hidden="true"></span></button></div>
+<sc-if value="{{open}}" hint-placeholder-val="{{ false }}">
+  <button class="menu-catcher" aria-label="Close" tabindex="-1" onClick="{{toggle}}"></button>
+  <div class="card-menu card-menu--wide" role="menu" ref="{{menu}}">
+    <sc-for list="{{entries}}" as="entry" hint-placeholder-count="3">
+      <button class="card-menu__row" role="menuitemradio" aria-checked="{{entry.checked}}" onClick="{{entry.pick}}"><dc-import name="LanguageIcon" code="{{entry.code}}" variety="{{entry.variety}}" size="20"></dc-import><span class="grow" style="margin-left: 12px"><span class="t-body-large">{{entry.name}}</span><span class="t-body-small muted">{{entry.detail}}</span></span><span class="card-menu__check" aria-hidden="true">{{entry.mark}}</span></button>
+    </sc-for>
+  </div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"selected":{"editor":"text","default":""},"open":{"editor":"boolean","default":false},"onSelect":{"editor":null},"$preview":{"width":200,"height":48}}'>
+// LanguagePicker.kt: the language to check as, from Auto-detect ('') and the writer's own. on-select(code).
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { open: props.open === true, selected: props.selected ?? '' };
+    this.anchor = (node) => { this.trigger = node; };
+    this.menu = (node) => LZ.card.placeMenu(node, this.trigger);
+  }
+  renderVals() {
+    const selected = this.props.onSelect ? this.props.selected ?? '' : this.state.selected;
+    const { open } = this.state;
+    const varieties = LZ.store.get('varieties', LZ.data?.varieties ?? {});
+    const nameOf = (code) => (code ? LZ.language(code)?.brand ?? LZ.language(code)?.native ?? code : LZ.s('auto_detect'));
+    const detailOf = (code) => (code ? LZ.language(code)?.english ?? code : LZ.s('detect_language'));
+    const pick = (code) => { this.setState({ open: false, selected: code }); this.props.onSelect?.(code); };
+    return {
+      code: selected, variety: varieties[selected] ?? '', name: nameOf(selected), open,
+      description: LZ.s('language_accessibility', nameOf(selected), detailOf(selected)),
+      anchor: this.anchor, menu: this.menu, toggle: () => this.setState({ open: !open }),
+      entries: [...new Set(['', ...LZ.languagesOf(), selected])].map((code) => ({
+        code, variety: varieties[code] ?? '', name: nameOf(code), detail: detailOf(code), checked: code === selected ? 'true' : 'false', mark: code === selected ? '✓' : ' ', pick: () => pick(code),
+      })),
+    };
+  }
+}
+</script>
+</body>
+</html>

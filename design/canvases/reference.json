@@ -1,0 +1,873 @@
+{
+ "assets": {
+  "fonts/Roboto-Regular.woff2": {
+   "id": "1ab6cbd726e7d005e156b3b11936b5be",
+   "sha256": "b326dbde5d827d026794d96a3fc2531d646abd1ae0457c7655991d20d5354aeb"
+  },
+  "fonts/Roboto-Medium.woff2": {
+   "id": "66f28cdab2e54f4a4f4f8f56c6fca6ea",
+   "sha256": "ea7c7ce0f772deba8e8c50ffb513bb39455dfb305aabe64dba819299f2acd50e"
+  },
+  "fonts/Roboto-Bold.woff2": {
+   "id": "2126c89afdb143b70e11bb022e0f70a8",
+   "sha256": "871460b5b557d000a3403682cff06e2eb9f1301ab9c25db0f1f19852c96ba324"
+  },
+  "fonts/Roboto-Italic.woff2": {
+   "id": "ceaf7028cdffd4c16fdbdfb0bb5bbae9",
+   "sha256": "fc5d2320d43b31f3e7bc184f36e7821cd3888b6ffd9a22944d288bd0f855678e"
+  },
+  "flags.webp": {
+   "id": "630e88ecf6276e8bab0de73568bb6abc",
+   "sha256": "83cbf6939ef48c4179532a85624dc079dc8cc88d30adcb479604310579ff0593"
+  },
+  "app/card-fixes-and-rewordings-light.png": {
+   "id": "696921fb1cb65e4e074e81bef33ce393",
+   "sha256": "2c49d10ef2c82b30752d91cf181e7354cb0cb24a1d7dd491a504b7b86e209bdd",
+   "size": [
+    360,
+    1000
+   ]
+  },
+  "app/understand-done-light.png": {
+   "id": "18a6f1bba9d5795d1afe9a81061f90b1",
+   "sha256": "cdedbbe80825e9b3002a8e1214fcbe28abbe47d577f77f16924abbd511aa418e",
+   "size": [
+    360,
+    1100
+   ]
+  },
+  "app/popup-bottom-light.png": {
+   "id": "5946020766812a92c027f37bac0946ee",
+   "sha256": "45411587207a9548f37c23f883c56bfe1757f313cda9233b6ae0feb9ab2d901b",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/clipboard-popup-light.png": {
+   "id": "aca4b4dbfc5ef51961fd4245701f0eba",
+   "sha256": "221f6ac94377162165cfe4552c1bbf480e8648858ccc045d3cc93b35f9569379",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/chat-tab-light.png": {
+   "id": "1e6647043f6c9680d61fb96256c404ad",
+   "sha256": "9eaabb543791c9791ef534d03a69fe4f644fb92e64b677d8022daa9a4425d4d5",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/chat-new-light.png": {
+   "id": "a9e5e053db96b9663ceec6ffb0889cb4",
+   "sha256": "6615da0df1ba215578f91a22cf0668dcc034bb8dfec8e688541fc32727fe3049",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/chat-thread-light.png": {
+   "id": "6069ab0b3568f8e022de664f456d77cc",
+   "sha256": "60b2106c7e94dfe304c9682e506246e11bd2a0d5eaa3a2fbe09cc5cb32a84f62",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/chat-thread-review-light.png": {
+   "id": "b05d75d0b0f0046e952b14847e30d865",
+   "sha256": "caf5380494295013fe7975d706738cb58f5419c6f0c2b5effde303b728113db3",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/notes-list-light.png": {
+   "id": "b7767ff18155784959d45c550f291a43",
+   "sha256": "4ba3be604d1f342ee70e92bc8904b2d614e602f0ddf470d58244cc6e12c8dc5a",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/note-saved-light.png": {
+   "id": "7b32e5fb6b93d4cabddb31c65acca4f9",
+   "sha256": "d1992ad6953c1edaadf975f5487577cc06e5559aee209fb76831e18d5ef1b643",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/note-checked-light.png": {
+   "id": "2cb03a9bd457f94b1287c142100b1e19",
+   "sha256": "764b5b9cdcb89e4fa9257de2a168730345d1075b1e2b9ae13f070610079214ec",
+   "size": [
+    360,
+    1100
+   ]
+  },
+  "app/history-list-light.png": {
+   "id": "874cf77ee767f069a3eaddee43903ed5",
+   "sha256": "b2f5bf58740253c50b56b6864e9ce7c80549ea15533a7ccb3c1cdd7a55092dbe",
+   "size": [
+    360,
+    1500
+   ]
+  },
+  "app/history-check-accepted-light.png": {
+   "id": "ee0364b8c9eccd0126c9f8a6f63cc7e5",
+   "sha256": "b2190af79b42751ef9141d3dacdb97a9188e21d65b3858985aad06fed308428e",
+   "size": [
+    360,
+    1100
+   ]
+  },
+  "app/phrasebook-list-light.png": {
+   "id": "8a30e12f2fdfa9695b0775f59d19f327",
+   "sha256": "ccab53e4d3fc4e891db210753c47f853a96479866fc2930fa2adc178328e49d7",
+   "size": [
+    360,
+    1100
+   ]
+  },
+  "app/progress-all-languages-light.png": {
+   "id": "badc1406c28d8116993f40fceb5d62e2",
+   "sha256": "29e1edb7538ab0efd964d05d7af615701d504a9e3d2fe24f57284935b3f12c4d",
+   "size": [
+    360,
+    1300
+   ]
+  },
+  "app/words-catalan-light.png": {
+   "id": "10e3b1da9988e92cc50a5d6e991b0a48",
+   "sha256": "cee50368dcfd5de15d9e9e74b105bb0e9f69a6874c3f00f93cfc2348a7c7a1f3",
+   "size": [
+    360,
+    2000
+   ]
+  },
+  "app/word-lexeme-light.png": {
+   "id": "e9682ee2ae4a0b9af61518b0f2e0b408",
+   "sha256": "5df42eb086efaad19afc00f422e84ef1a7817617cd34b53e113ac8b0892cfb9b",
+   "size": [
+    360,
+    1200
+   ]
+  },
+  "app/time-all-languages-light.png": {
+   "id": "5d78bae96ddefbac92e3619ed702b697",
+   "sha256": "3c1431732d655e1db4777e7de47b8e51405a711e89697266da17ecf4b0afb145",
+   "size": [
+    360,
+    3000
+   ]
+  },
+  "app/translations-weeks-light.png": {
+   "id": "fa11f79ccc126e30c5bb459e2f53c547",
+   "sha256": "605549f660db416700a369ea603089e89a99e02d582a7453b523c03d6a6679af",
+   "size": [
+    360,
+    1100
+   ]
+  },
+  "app/conjugations-catalan-light.png": {
+   "id": "c03f795320e732d621d7326fc5bdc28a",
+   "sha256": "f2c5e0e8567124898c7129d642997b1ef9bdac4580b1a40194e69f7bedbfa7e9",
+   "size": [
+    360,
+    2400
+   ]
+  },
+  "app/conjugations-cell-used-light.png": {
+   "id": "c9d29de67a8d60f2a4fdfe14558fc40a",
+   "sha256": "574b990a88762cfaeceae4254cbe939bbbb7871a0082edfca6c8c555d438447d",
+   "size": [
+    360,
+    1400
+   ]
+  },
+  "app/conjugations-verbs-light.png": {
+   "id": "f0f869d7176ba440abd65b131e415230",
+   "sha256": "69ce0787ad334371c5677dfba173bc7f5284df270f1c874edd80f864ed1baab9",
+   "size": [
+    360,
+    2600
+   ]
+  },
+  "app/patterns-all-languages-light.png": {
+   "id": "aaf9c61640e7170b0db65a88c95e1d93",
+   "sha256": "5823799ef22e9f3542d273acd2af8dddc079cedd74226d1b8fa9cd888e426a47",
+   "size": [
+    360,
+    1900
+   ]
+  },
+  "app/pattern-exact-light.png": {
+   "id": "003dceb2e12895f1728fbf2d2cb2ded4",
+   "sha256": "fee750a56764bc868f33a7b149276178d0dd38206dab81829e2abe4da255dab8",
+   "size": [
+    360,
+    1700
+   ]
+  },
+  "app/settings-set-up-light.png": {
+   "id": "8f7c514cf4ff43336a89e2be8a0a1980",
+   "sha256": "5bcd5a2c99f7edb75a1fe55eed50ec054302efeca7d74029328b4bc6a1324af2",
+   "size": [
+    360,
+    2000
+   ]
+  },
+  "app/settings-page-service-light.png": {
+   "id": "4d74e08d28445e90ea59a2aa79eaf2c2",
+   "sha256": "c7429da42df485631d7a8e307ed5d8b13ba48bd951e445c0776204bd204c5d46",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/languages-light.png": {
+   "id": "690f8d96a51478d67f6e8bafdf310262",
+   "sha256": "c524371fca2bc5175ce399b684e85874bcc84250543389f27c1bfb650a952ebd",
+   "size": [
+    360,
+    1600
+   ]
+  },
+  "app/app-voice-list-light.png": {
+   "id": "acb0382436ba84082b9e8aec0cdeedb6",
+   "sha256": "2147bb52709d083383221f66b62264f9a2bc50770d0a87f2efffe7d227657674",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/app-voice-page-rule-light.png": {
+   "id": "7614634625a1384a17cfb543824c42a7",
+   "sha256": "b21859ddfef74086caeab6b25e252e31607cc9461bf55a8d1813696b5a697433",
+   "size": [
+    360,
+    1200
+   ]
+  },
+  "app/memory-list-light.png": {
+   "id": "f25286c7594f3f1c3fba2c4dbe22d9f0",
+   "sha256": "6f7e35d39e7a4a81380beeb0bbd8ae5619a16f403daadefe038b132c561c5d0e",
+   "size": [
+    360,
+    1400
+   ]
+  },
+  "app/home-accessibility-setup-light.png": {
+   "id": "ab1071690fc2d912f1b5680e02406cd5",
+   "sha256": "cea8f428d67f522745e7e9a6bff46d58c3365a768e3901a4c9406e7af561b11d",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/settings-notices-light.png": {
+   "id": "5373cef204e8c26380a91df83ad85529",
+   "sha256": "e0cb016639fc7c67e7e56d93ea3a378bff34390c4552752db5b7a78a671a14e0",
+   "size": [
+    360,
+    1600
+   ]
+  },
+  "fonts/Roboto-Bold-12.woff2": {
+   "id": "87c4e51ef82cd1d4d1770e55e1c1d501",
+   "sha256": "36001ed0c58877118ad0d8671c55d4bf8b1e21f8f6b10203d5acfc739f20cfc8"
+  },
+  "fonts/Roboto-Bold-14.woff2": {
+   "id": "8f572d1be07dad74a4ad33ac3b711b29",
+   "sha256": "7a9330e186b262a73cfbd9f307a556f8a1d6e934f6c652c53fae4a44e4d0b50d"
+  },
+  "fonts/Roboto-Bold-16.woff2": {
+   "id": "936cccf27405109412a262c20ebfceb7",
+   "sha256": "86b416eb4f4d5e6a6aa96e76147b8d61f2de3feace7454ad55ceeb653d96da29"
+  },
+  "fonts/Roboto-Medium-11.woff2": {
+   "id": "1eea4c230c11547b3c2a2fc02a533f80",
+   "sha256": "394639ccb69363f777cf213477513434b624632ac718adf7ee99e19fc1bea4d2"
+  },
+  "fonts/Roboto-Medium-12.woff2": {
+   "id": "c55f7d7bf6c39d31b2d6baa3473756c0",
+   "sha256": "32c30f0a6c12a0c50e6fbd50515257a49017a6dde45492b6df2181f2386ec138"
+  },
+  "fonts/Roboto-Medium-14.woff2": {
+   "id": "431be663f65643fc2c0b62c2f0ecfbb7",
+   "sha256": "4aa4d8ea71b1ebec43551caadccf93f6286b25f4b5426d640aa3a71d8b389536"
+  },
+  "fonts/Roboto-Medium-16.woff2": {
+   "id": "315e355a06f880711e7d3665351b66f8",
+   "sha256": "95267bb51e42d8cd2b8e22e939f6ae8ef5f091aa334cbe1250c7685ba18ef6a4"
+  },
+  "fonts/Roboto-Medium-24.woff2": {
+   "id": "1065a6a412cd125ea5943679d1d28bab",
+   "sha256": "e50b6890f3e752d9b75c84c5a003231e3520168390d373489ecae9e27f663c14"
+  },
+  "fonts/Roboto-Regular-12.woff2": {
+   "id": "9c89a72c49811073631c3281d2df0c4b",
+   "sha256": "b3b396513445f54b03351fbeef134a5680703bae0ad7324a2557a9688c89277d"
+  },
+  "fonts/Roboto-Regular-14.woff2": {
+   "id": "3f6b773463bffb44798349bdea47ba4b",
+   "sha256": "7421acf73d8cc1989b4263bd840d174313fd1e9e5d78453767bffd8b601ead9a"
+  },
+  "fonts/Roboto-Regular-16.woff2": {
+   "id": "e041f2a166ce1c42c2ff228b2ab4980d",
+   "sha256": "413f65d93d0061ad2a2ab7e5e8742f234c12b31839ac9d587a259771bf61c6b3"
+  },
+  "fonts/Roboto-Regular-22.woff2": {
+   "id": "4239368117c34e311c8b4217c6d924ed",
+   "sha256": "7a53c46eccedf0e5ff75da53a39a5ecad8a8a73c1f35737fe55091f3eec6770f"
+  },
+  "fonts/Roboto-Regular-24.woff2": {
+   "id": "2ef2778d59e8c60f4d1af715176761ac",
+   "sha256": "25c2969b998473d710ea6e9fa8685fd085fe522d8a33da9b8bc3e1ef38a0b190"
+  },
+  "app/card-replying-to-steps-light.png": {
+   "id": "53c983b9c49c7b1d3e79f6eaefeae0b5",
+   "sha256": "749a78885f9360d882ca383ad32111864764d3e1aec65298c64a5b093be67bb0",
+   "size": [
+    360,
+    1000
+   ]
+  },
+  "app/recovery-light.png": {
+   "id": "b4fbff10c643847a311e73b69807790f",
+   "sha256": "f30a72d9d22b221ac54a5f58bec2168ad2e10f7ab9419a0c22dbd485bb2fda4f",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/card-tone-details-light.png": {
+   "id": "2e8bfe603541b0bc166ca524effb605e",
+   "sha256": "16c9f73f1a2b4d2a9bbf4ef070dbf9c4a74903c28196844c9cbc18057c7ba394",
+   "size": [
+    360,
+    1500
+   ]
+  },
+  "app/chat-tab-not-loaded-light.png": {
+   "id": "8a9cf162d10f3e775658856699e9dffb",
+   "sha256": "6d2cee67cdfbbc8398454f0ac427293e27101440ae09a3fb201c5ec72b410721",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/chat-tab-not-deleted-light.png": {
+   "id": "903e945f154353b4076c3afe7e391511",
+   "sha256": "3c5a5b52caaaceedad889b4a657840ade2bc1bcc871407c04e26423b25da1c11",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/chat-thread-making-light.png": {
+   "id": "517a605e6ca88242c73239c9716e95ee",
+   "sha256": "5685b0569596875ba246583b4bbed1da004f267c5f347df6472ca06eb4cd7fad",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/chat-thread-not-made-light.png": {
+   "id": "5e9ee222bb1ebf5aa1fb8b07a8e80659",
+   "sha256": "5ff9878d9d7a2c5fd69d54488751c0f146f6c03f2b876788776de21e89514dc1",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/chat-thread-not-loaded-light.png": {
+   "id": "55e9429fa053d52c5d81bb85e625ef2b",
+   "sha256": "3d7e2893d3e6aa5be8056795a350fecb24ad78cda3008a869510981da1beaa4e",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/chat-thread-edit-failed-light.png": {
+   "id": "db5e89270edcf925ad2e3b6876ae4662",
+   "sha256": "f1d5798daefb7aad27e2b446fc87c221d4ca102041a64595d89a778c59ed972e",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/chat-thread-review-failed-light.png": {
+   "id": "ff592e53b9a3357882003d520b888a9d",
+   "sha256": "72807969e34c198074fbfddcd1fb9135b888315692956456157eb7d1bdfb8bee",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/chat-thread-review-unclear-light.png": {
+   "id": "6010e0fc440526d8d8f69b4c928f13ae",
+   "sha256": "c69b1ed708b7eb2ab0ec0a0741f5d5c98cea2cbaf214f045938e847d0082aca1",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/chat-thread-saving-light.png": {
+   "id": "02d3422794c5b7d2065fffe5d7ac7f21",
+   "sha256": "820b72eb28ba782a83a281f1c71d156e548ec04e5a204c814d45d09b1fe51de5",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/chat-thread-reply-not-saved-light.png": {
+   "id": "d4dc9a6d6415fb68b63ce5bf3da68cf1",
+   "sha256": "41bf90743077c00eabaa9ae8c3ef7799a290f0219b6f0541c7a4199ecf616193",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/words-import-results-light.png": {
+   "id": "b557f2a057696b46419ee0583b3f4141",
+   "sha256": "a5b91561893e9a6af64772118215bc4d3d456faa02316eb40c4b3451b64ec8d1",
+   "size": [
+    360,
+    1800
+   ]
+  },
+  "app/words-milestones-light.png": {
+   "id": "5464a6fe1fd136cd5feca4ada98fc3b1",
+   "sha256": "469bf67a117409f14cf1a0639ffdfc3de45477b229b28be723ad038ffa6522b1",
+   "size": [
+    360,
+    800
+   ]
+  },
+  "app/words-storage-notices-light.png": {
+   "id": "6dc2e5453df31327ce9a3d3eb4279676",
+   "sha256": "d86a84c081dea8010f383c25f1e3529d0465004657d0a3d6b24c3f25f7fd9850",
+   "size": [
+    360,
+    800
+   ]
+  }
+ },
+ "files": {
+  "AccessibilityAppInfo.dc.html": "78a3b71ece4c1e37e3876d2cb5e359fb4d707d6e1f0ee968f4ff868967cb0443",
+  "AccessibilityPhone.dc.html": "533ab3f96c76bb01262282f1ce2bccf404f50d6204149394e54b9573e1ad7005",
+  "AccessibilitySetupScreen.dc.html": "86163e0048f1b78c5c6af2ab891fca18c908c3675e6fcac18753ea276db6a1cc",
+  "AppBar.dc.html": "3caa8e54ec35334ac305e818f88e462da85296f513ee717d061ae6e305f7044e",
+  "AppTabs.dc.html": "dac6e2c666f25417bb83e6386a8a276fe4574e0d27fbbe935720384b4504229c",
+  "AppVoiceEmpty.dc.html": "5c69c3e460fdb6691441f8f631de4a6600f4b0102e47c48699a59bac74f5828f",
+  "AppVoiceListScreen.dc.html": "8bcc15cf479b25f0f9fa39f3268256a6c115d108419367b54164efae5a56aaae",
+  "AppVoiceNoRule.dc.html": "9c981f99fbe12419bfd370d2eeaa427368d0ae8a436186be2288915d2dbc0e3a",
+  "AppVoiceNoRules.dc.html": "afd1bc1be155b7af51cdb2bba89afd3e20b72f137e4498c3b73f1468f9715878",
+  "AppVoiceResetting.dc.html": "14dc76acb55badde53416631db277ba803af8ca7ee7ff79e8e8f8e5925a8ab2a",
+  "AppVoiceRuleReset.dc.html": "306e8a196fb09bb1ae78bcbb99becbe883e8081ee697ff3e4291b5ec1ae89fdb",
+  "AppVoiceRuleScreen.dc.html": "a3d1ad7fde83f7af984e180875868b3d16669b4155da1f5b916001faf824350d",
+  "CardAllAccepted.dc.html": "49da3dd99f661af0cb357418444d5a493f3014df872157e303b0c447629a749f",
+  "CardAllClosed.dc.html": "b2afe54a0c9cb36413a14ca92be0e78e894fb2bddde7ee9c853de05e49b6a6ba",
+  "CardAssumption.dc.html": "072607c6d68ed8e7e2da59f9bf9b1bda2bfada260755d4abb1f35578d7b2ce72",
+  "CardCheckingAgain.dc.html": "9f3a61092c85d494d8d96fa209d04d74a4b7118dd3bb25f2d30e9dedf439f2fc",
+  "CardClarification.dc.html": "59d0062943bdeb894e27d4a6cca7b3353216257e3f77d8be9cd67a7778f80b3d",
+  "CardClarify.dc.html": "65506e07f987fd159e7508bc54440a9ba61020de2d03b00f03ab18ac8da8192f",
+  "CardClean.dc.html": "c31be39c40607266a36089db97db55f9a9af6a54f4fe60937f4d22331d655ba1",
+  "CardClipboard.dc.html": "c62fa58148eb950ab874a7dfc85cf250b11f7ee1ca0d767decb48663471e00b8",
+  "CardClipboardMessages.dc.html": "469557e374fa568f12f82820150bffac5fd5a508603a74d416c0613d3839db9a",
+  "CardErrors.dc.html": "445ceaea2afff8f0f1326a1608c919f3cadaa0e742a730b8bae32a806230fa8e",
+  "CardExplanation.dc.html": "b927475e789d5109e8d5bfe985cea717ba15d4d0c0e337361390c273d2e68baa",
+  "CardFailure.dc.html": "489d6094a2f430116c4fa5f3c80c0a98660d0675b16de4958c2037277b784cdf",
+  "CardFixOpen.dc.html": "10a1c82a51c3eeacd6e91bd0aced29ce30ca9bb81e4d657b209a78f4c7e0b191",
+  "CardLanding.dc.html": "859399d1b9fd937c99467c2a43ba40dca9173220465f665a0971bfd388d28bf1",
+  "CardLandings.dc.html": "ecaf9eb3c985108c1164222c2131636e4568fac5df9b9e8f5799a075cc25b99c",
+  "CardLoading.dc.html": "f88530e71041ec2304f200aee2de9e36d5fd6ff930216c5448a608a90114e21f",
+  "CardMeaning.dc.html": "14b35dcd701eacce1cc381ec3b1e7533d09825d0bc3db42d54120155bb86783d",
+  "CardMeaningOpen.dc.html": "1c99e983ce71686b05c442a101a6dbebec12d19be36addadaea3535eb24e41fa",
+  "CardReadOnly.dc.html": "a1c10b8a579a7ec6319553ebdd6b517524d93412904f329ca81705ef4f2b7af9",
+  "CardRecord.dc.html": "5eeece8b511069be6d3d597f9ddba7b18fcfa65c5e41c2f57ec4fb82c6a8acaa",
+  "CardRecovery.dc.html": "6c6eeb895e4c08277fea1b5ee64cb0cb0dcf1d22351a35b7a613e13a083cb096",
+  "CardReplyingSteps.dc.html": "cb1c42940dcf96cd76cd4b3f2ce611bf0c847234b5ef829ed7bbbac817028802",
+  "CardReplyingTo.dc.html": "00d9424efb6b46cfd1bb2dc567dce7d5b59a716fcf711589840967be45389cc9",
+  "CardSeveralFixes.dc.html": "cd1da816508a315227f2455b394aff309116372c65bec30f39031a38faf8f2f1",
+  "CardShared.dc.html": "55894779809357a08e47fab6f222670ef58d7f34700624852d864a1514bfe268",
+  "CardSomeAccepted.dc.html": "4478fd921254147792b7fb2809dc9d096d5898e7e853829ddea4dde528ad0bb1",
+  "CardSurface.dc.html": "56ae379f37bbe5865cc67a0cb1bbec171e39c562f75762197d556dec3a172ca7",
+  "CardText.dc.html": "2d45bbfd6513ba8a54cc8f3235dbc8115d8e9bbd3e5f543dd3ae18eadace0777",
+  "CardTyping.dc.html": "39b4141a9ab17d393bf08198df94866be7364e47ee623af006e70592a75a7f35",
+  "CardTypingOff.dc.html": "12f19c47153e19e5d096a699980284cb830b21542614a5bfd701dd95dcd45da3",
+  "CardUnclear.dc.html": "57ab8b11666c2d0cd959dea025d0f19bfe0c04009d5c1a0c225c2381dc438cfd",
+  "CardUnclearReplying.dc.html": "3168afd1f3c8130978efc7b29bc7230ee429120a16d2461fb1e22013f5fe8c0e",
+  "CardVoice.dc.html": "8dbf7de3f3e5ba07128abb81cbe5a94442827932d020ee08ebc1135e7e0b7200",
+  "CardWithheld.dc.html": "55c7fbb5789f8124a8e6e323d3f85edea5d4d0f6e1037e70f53a074ebb76228f",
+  "CardWrongLanguage.dc.html": "726d828146cdb78f162287fc6ceeb00c2fb19ce96a7bf27ecf3c8752c7988cc4",
+  "ChatCheckFailed.dc.html": "68a5f4a757c1595c3ee49e13cc67d50ed3d29ca8ff5de19568450cee33dd3c87",
+  "ChatCheckFixes.dc.html": "323db49b86085e777ab2de2651998eee01c0a54967924e1da066465c3b90b5cb",
+  "ChatChecking.dc.html": "20ce2f8df3acb06524fa9f21fdc4ca5809a462839a462c908368070d2e1ed90c",
+  "ChatCorrected.dc.html": "9cdcac72ebcba8f9227db3cd1852468426c2191800ce1024051212526c15b9af",
+  "ChatCorrections.dc.html": "6c4e19a1b7d82b0b0fe6cf4eda8344518e8a0ae71f89dd2a469f929368961074",
+  "ChatDelete.dc.html": "0b1da3d023d2bbcb448a08c4c2ef1ab0589d9df769ec8ce3468ce65c926ae7e7",
+  "ChatEditConfirm.dc.html": "09d23d8a08cd4e9876328413cf300be7645f0bc5a38b8f3716e3b9228f71c4a0",
+  "ChatEditFailed.dc.html": "848518c674207dbb8aa8fa7bec3c0667421600a57fd4be004c11db86e32b5b39",
+  "ChatEditing.dc.html": "fbc6098868fe5889ce305922a0fb803bcee9f2e857f99cd9d4b057a34e3b59fd",
+  "ChatEditingCleared.dc.html": "f63f1c62002bded5f29a48f164648d2390c089f56781ba7aabeeab456ae52362",
+  "ChatEditingKept.dc.html": "9b705c94923899d11d435cb91cae63d8582ca2096802d30e288aa32909adbe9f",
+  "ChatFlipped.dc.html": "568448a6e81feaea95762fac5d6013cb1829c2320ee482a298683aa5172beb43",
+  "ChatListEmpty.dc.html": "8949cbe017ec9c25faf18b414537930e6fab1bf04411acb81c58ea18a2a9dc1a",
+  "ChatListMenu.dc.html": "ddac7f9997b7e58bf66fa9e7dd34939f81f31617dd7ec465f03198c537624e6b",
+  "ChatListNoKey.dc.html": "b8f76c1bd995abf4de581e64fd8013b1666abbeaffee674171cb1233d02d17e0",
+  "ChatListNotDeleted.dc.html": "5b0360bb6227812219ac25d48e2297a93c811a31fa6ee0f79859fc1caae9495c",
+  "ChatListNotLoaded.dc.html": "dd0f666d2a2a96b03da1f782efbc9be3a8b419e2f17539fb0fb9802025bc81d8",
+  "ChatListNotRenamed.dc.html": "af37ba2d012739492a18d961125f7fbb048cb5af588c633b467b80259665ee00",
+  "ChatListScreen.dc.html": "ee33779c353f05658315ded1d6dab9a771e2f859fe78a49978ba906344af57d9",
+  "ChatMaking.dc.html": "29801b7b6b89dbef25e8b126c738fff72bcb9ad495401d4cae5a30788cbaedec",
+  "ChatMessageMenu.dc.html": "37a50587f2b563032c158292a2f246d1ba484268befcab3da78fd8405e915415",
+  "ChatNewConversation.dc.html": "4f91207cedb9ce1db4879d6197e41a010f31071e2a4ed043dd4f22f672004fbe",
+  "ChatNewConversationFull.dc.html": "80800152f98fdf0156e817d09f04c32a038b18697ad92c33425b46442001b88e",
+  "ChatNoConnection.dc.html": "86c0b594e506fc9ea04a5be78ddae193a9ecbf32b8e4bb88841e7d00615581c8",
+  "ChatNoKey.dc.html": "69517a3b08fead61ae9f36afc9ecb1f8f11a7c1997f103fd1dec68067abed11d",
+  "ChatNoReply.dc.html": "d160eb19aebd79c442c74ff859060d1f234ffa9ce6a69f46a35d077f61202f3c",
+  "ChatNotLoaded.dc.html": "7bdbd3442873410e9733fe729770fab126438123f6fdb7b5e66b829f24d6c9fa",
+  "ChatNotMade.dc.html": "aa262e411da0a56072ffade017f82e2578b7140069b7198e544a2e2249dbe37b",
+  "ChatOpener.dc.html": "56b13570befa17249411371810f1235740d8c942adbd7397cf56a6f2d03f540c",
+  "ChatRename.dc.html": "f87d9b0ce58d690f3c20aa853359ead711a84cf02b3b7a08761866494d1c118e",
+  "ChatReplyNotSaved.dc.html": "ca68aee407f3c57b1f42fd27a3323c67b7b7a47ba03a671e81d353bd13a7df85",
+  "ChatSaveFailed.dc.html": "8df19a53c5c2da68165c7ee54aa99562fca671f8bbcca37e8858728f12b6faa7",
+  "ChatSaving.dc.html": "62952b12865844cfd13a8a82a047ce850acc2c125afbe86f29a6f75f1ce4ba25",
+  "ChatThreadScreen.dc.html": "754e0344b2c1012f1bea9e9d80e156e3613fcc008d4a3cfdc79e57d2e08b33ef",
+  "ChatTranslating.dc.html": "d37bbe88f8e0cb9f4cbec2649ba06da134b5e3a738e4c9eed1c800422db75c7c",
+  "ChatTypeToAccept.dc.html": "f0fd2bbfab703eed18c60394d061ab84cbff0097f3e6231c9919296a5daee72a",
+  "ChatTyping.dc.html": "8747376703af7af930404e132699eb912e721d03d6e583a69d618a3a76f996ac",
+  "ChatUnclear.dc.html": "adb64c741b453b0e17de387905b913546d08e7f0870dd426a5c1f1cb8b041261",
+  "CheckCard.dc.html": "f8ac23a5e3c69d0d9c9efa56d20ed1e7bbe539193abe00787343eea7f92abd9e",
+  "ComponentParts.dc.html": "be7e8d6c80460e6b26a44ace8569cd3bea8810823a4953eb7ed41a9090dab9b2",
+  "Components.dc.html": "67fbceba904a1b1e0571fe66eabce821026b45d4b7d56324bc5e8b54da592b19",
+  "ConjugationCellFailed.dc.html": "c06fcbeb2e58d1aa285254bebe3c559eb19ac3df1551b045cb08125097c618ff",
+  "ConjugationCellLoading.dc.html": "efe3ee4920490d1a03e06aa9ca3d0f809fc6cf03f0620a7395f782cab8c696f0",
+  "ConjugationCellScreen.dc.html": "b8a309c7e9378c335a04bc2daee9a786d68851a61e063ab1f50e5ff70ab5c470",
+  "ConjugationInfinitive.dc.html": "af931d0dc5ffa5076f3a709f97268342a9d44f9d75bc2dc5a5919ed28f54f261",
+  "ConjugationShared.dc.html": "2f91429c393d117e17fd04c65ed7666599c7c8e3381a98b67b7f5de0274d2a24",
+  "ConjugationUnused.dc.html": "96dd52df5b16473551d02e81f2a5ba424165dd0398ec4d301af5423b6f36deb4",
+  "ConjugationVerbsAlphabetical.dc.html": "579fdb95396afdcf824326f73768222a9398c72664e678d0e55b73a1b86c698e",
+  "ConjugationVerbsFailed.dc.html": "e7e6a539c19f02c18bfd307391622401abdee7bc72093f2e583ffe9baebfaf4e",
+  "ConjugationVerbsLoading.dc.html": "d923cb37b54d55091ebfaf5eaa9b7e64ea92b552fdafedd40b086a413d3ca5e3",
+  "ConjugationVerbsMenu.dc.html": "cf1623ca14d313afb4f7fabf73a2a8ce765a06e321706397b87e7e351ccfa092",
+  "ConjugationVerbsNoMatch.dc.html": "ada1b9dabec240130db57482c3617445e84cb5bba724230f974eda34f1c718a1",
+  "ConjugationVerbsOfForm.dc.html": "f3fbeede69c1ed2e98efaa82e15292799f68e137d99bda065d56fc0bb99e687a",
+  "ConjugationVerbsScreen.dc.html": "dfddfc882eddee2342a3972f7e6efcfc39a5bafad621ff604b3c5577aefd76ec",
+  "ConjugationVerbsSearch.dc.html": "329fa27df928aca5ad2393f6876d1cf1a115b030dddbb6b9c9212506da3ea985",
+  "ConjugationsEmpty.dc.html": "6eadbbb6ac903f011ead3732a3480a0a7f1fa0062c4543d565abcef593251031",
+  "ConjugationsFailed.dc.html": "a4a2a1c61f4805b04f810d711b3ea7508c18bc5c4bcfb302db6e9c1426345bbd",
+  "ConjugationsFailedKept.dc.html": "1695c54209cd9ada0a82c5f3b414b82d313825fa45083c78bc2028580260436d",
+  "ConjugationsLoading.dc.html": "8af0b2cde3c7e28dcad9611372443bd06b1ed465b7c324df08a507b4d2099b3c",
+  "ConjugationsScreen.dc.html": "489f35a023e26199e6c223a94087dc67b4f6c886b70551060bf811e2c0e94525",
+  "ConjugationsSpanish.dc.html": "7b666a26cc06a6e7864c538be37024f24c2a75e740d1794ffa178bb828297fd4",
+  "ConjugationsUnavailable.dc.html": "f44df7fc30ecc5517d20360346b0f164e8eecbc873dcd39bfe22bd320797bd51",
+  "FirstRun.dc.html": "50e47cda64864d4f76127fde0717c45f5aea9a212a64f1bc637ac139926076a8",
+  "FloatingCard.dc.html": "7aa504de39c210c89cc84034df967d5df25c9fbdd78847fb22587f9200664f50",
+  "FloatingCardButton.dc.html": "ad9c0b8ef17c9a7acc5a40cd050edb2484994e535eb1d5a391423f251862c25e",
+  "FloatingCardLanguage.dc.html": "6b28190c158a172d3ae1df201ae16d7b46924a4ab67aebe2fc32d193bc1a83e7",
+  "FloatingCardRecovery.dc.html": "4b130c82e640f7a4eaa6df8c9933ed2a3fc06894d2d7c0c23dbd07b4f8fd01d4",
+  "FloatingCardShared.dc.html": "43ed39c8120a496391a6c30acbcdcd65fe0cc5be4a1c4ad78c3cb724e88cf86c",
+  "FloatingCardTile.dc.html": "80b9136e01924141cf9c5561ed8d6c1ef3a26f6682f48f08050f8f746e4be227",
+  "FloatingCardTop.dc.html": "aab2917b1b0134ae25b0a3b3127b6691f3fdfcfc25e9e24ac45ceae15305b425",
+  "FloatingCardUnderstand.dc.html": "dd1320deb2fc93647128a3048dce69526588e9434a4c16d1d980ee14aaaad5c2",
+  "FloatingCardVoice.dc.html": "6c94f9c428bc94692f33db532f81ccdd83a845ba30cc5583d923b2d1ebdd4bdc",
+  "FloatingCardVoiceMenu.dc.html": "5104572550e331fee890f2e357738093ee9f32b1d1610d78e0d4502f48dcbd5c",
+  "HistoryDeleteAll.dc.html": "145e0660e233d60903cf9c47761ed8228d4ee66dfe86551439b442e771ddc877",
+  "HistoryDeleteIncomplete.dc.html": "0c8ba9193257241a7da9798d69a66b7bd69307e001b67ccc1d281e232bb8b38b",
+  "HistoryDeleted.dc.html": "34d3134601c250837b944a4ebbdfacc534e22372a76dff045c275f7a79168bff",
+  "HistoryEmpty.dc.html": "5b96c7eb7256f2c8d3ab5b5989bf22d095e707f315aba7e7924e0458485f42ae",
+  "HistoryEmptyOff.dc.html": "b166efa370d4621030b49608caab0260d8173af2268d90148843b230713dbedd",
+  "HistoryExporting.dc.html": "a6c4753779d7d08fa1642c4c931184abbe9166346dafc7d9976c9100adba6908",
+  "HistoryLanguage.dc.html": "6e141dec281cd5faaf962ff6054209a3ab04f152b3c098d1227969cbbc517b16",
+  "HistoryLoadFailed.dc.html": "a50b4e3090a215ed333035bb89cc1a786e7d61a539871d290885a9ebe28f16ac",
+  "HistoryLoading.dc.html": "321fe4837db1bff2e3d4ada1c06f105759f11871da0cf5ca51ce8d372191d5b2",
+  "HistoryLoadingMore.dc.html": "c9d55a6022ab98d06de68d3be555b1769bf1252f21b510c4a9de04d291e0503e",
+  "HistoryMore.dc.html": "48777fd23fff1e90e4adb504928b223ce9f742532b8ee607f1af8da56dd3e2ec",
+  "HistoryMoreFailed.dc.html": "ee9d6707b2119d700b49233f98eebe478269b1f79af8c499ff474678647bb11e",
+  "HistoryNothingFound.dc.html": "0cf30da97796f3f6fbf81647336663ac67b5a76882cb21507f88da28b9bbabf9",
+  "HistoryOff.dc.html": "aa87b25b75f524a9b2706b83dcaf7ae5425ccaec929c94f861b7247e5d27f064",
+  "HistoryScreen.dc.html": "9458ab7ff2d523d706cbf6636ac78640085cc8c90ca15e6c98d7e253202e2d8e",
+  "HistoryShareSheet.dc.html": "f6bb55c973b05d1625432157249a16ce8fda82601745f60b96956e83fe7af1fe",
+  "HistorySource.dc.html": "eac96409249ed6b2d39ff0dcf50329825e3b5fa9d65d18e2c5b11351521733fa",
+  "HistorySourceMenu.dc.html": "38c101e1e3db2f8831b8d06b555ecba502e0305e261ec149c6717d8b4c98a7de",
+  "HistorySwipe.dc.html": "56b64b60ec628c4c2ec53d46a8b50ef357919fd7eb633657d77ddc515aabfc39",
+  "LanguageIcon.dc.html": "933e321b91150e89435d3374f47c66e610d7f9cb9228de482618d00a6aaf5d66",
+  "LanguagePicker.dc.html": "ca804521b1eaab3e7ea54246efc288b0d01df3eb836748b9d49c2ff39389f189",
+  "LanguageSwitch.dc.html": "9380bcb31e0cb4ea33acc3990831032a9a2ab2c1d0bc25e2cc8f876f5c09c722",
+  "LanguagesFull.dc.html": "769ca0f1a47b28c3d34152b5563e006eba6553312de1e3ca8a42e8b22b4ddbc3",
+  "LanguagesLastOne.dc.html": "0ad4ef0fc0e2e0a7f0afd8a805eda6b5bf2e72772fbdc3fa2f36de233d761496",
+  "LanguagesNoMatch.dc.html": "75e842776219ee56f883657a97e0f0a31ede01a36fdb72ef0ff1a67077dfbba2",
+  "LanguagesScreen.dc.html": "3643eaab90990b9eefa51b7b4fdae0be340221036af0dfc7a3d1a8b9034ec261",
+  "LanguagesSearching.dc.html": "eb81a99f86910646c768a4b1709d32aa331fec4fb0a00869deaa0c95a4043321",
+  "LanguagesSuggested.dc.html": "258c4216671111128f08b3d59366489f5b7972a38851e5d3a7ac13f5fdc7ba37",
+  "Main.dc.html": "99645fcba026555428bbe2dbc7fb7cf4d9bb6cbf20d45dfa14b6e7346915718b",
+  "MemoryAdding.dc.html": "71d4c72b3ac946c6c23a7e3688cb6c3b650288ed11c46d1acc28cb41cd12b609",
+  "MemoryDeleted.dc.html": "0b95cb54adac7d9d629937086a73176401132343c135896735d14c79a753289f",
+  "MemoryEditing.dc.html": "0f4a2b30f552a712cceabfeb70bafba37df208cd83fd7b253fa0795a92cf447f",
+  "MemoryEditor.dc.html": "d1ea0b606fb1fc2b2dfd8f6481217c8a4e0b886155c62d076b46b5fb295d144f",
+  "MemoryEmpty.dc.html": "78fdfad44c723b1d1032b18b9e617b7c9238c148bb95738722d1696e01dced15",
+  "MemoryForgetting.dc.html": "8cba33c4f973112020cadd2dedaf42685f958e07264a0dd83776f3b1af3af035",
+  "MemoryLoadFailed.dc.html": "a870da092ed8265d28dd1f65f4a49d1cb4dba029cf194a188692557a1a55f8b7",
+  "MemoryNotRestored.dc.html": "7da6ee924494ad575f5413003348752bb4f130f27e54185d0d07fdcdfd971225",
+  "MemoryNotSaved.dc.html": "a5ed95f45af482fa2f3b88598e567253728727555f843eee003fa27542057121",
+  "MemoryNoteNotSaved.dc.html": "9f2731d3d54489393e56cc03d0814822af325e1b0dc4fb8cf3a6307427d398a7",
+  "MemoryNoteOpen.dc.html": "1866b1f58a67db5364bcfd87e162a5daf7a07b503130ac173c1bce00f6ac90b3",
+  "MemoryOff.dc.html": "431a2f900342f2e42d6fa6b096e4e53956bd7b656bdfa919aca58d30698403a1",
+  "MemoryScreen.dc.html": "20cb196b69cb91cef6384851d2957e55a9683dfff88869dc300a33058e665056",
+  "NoteBlank.dc.html": "f303143d611307e1818e8563c9846a77dd8f21a01ad5c3f34d2dcd110b21af78",
+  "NoteCheckFailed.dc.html": "45532775c948181c6d0f12eaa508591c46c3c3b253d45f2580d63b95a1ef6058",
+  "NoteChecked.dc.html": "958f4ec48dda9fd9ba7bbd5e210902cfc2cb3a5a9ff2dc6cd9e30d66f22251db",
+  "NoteChecking.dc.html": "056f6a4e1ab30a3d4e5f0ac2add5a01c1df0f3ca9c6ccfb25c3325e83a80c5d2",
+  "NoteClean.dc.html": "47fd831eb124dd8d48562329d5e8e29f1e2d70c87778c4366152616cd7a81c15",
+  "NoteNew.dc.html": "02b509d1bd01049e281ce688cc8f35459ebd292ee71c02ced331ca6383f63cd8",
+  "NoteNoKey.dc.html": "a208ec898ac9d46323f7acd5ae178d8e97cb173145873fb1ffbf0ced82acdcb9",
+  "NoteOpenFailed.dc.html": "f58ae171c048f569812ee1a597df14cbf2a89efd7000aca2c0307397f31a9369",
+  "NoteSample.dc.html": "9bef930f8c2e24424db1486cbb2dfaf4aaf6787d2069f71beb9ca52fffe83c94",
+  "NoteSaveFailed.dc.html": "d72f3f968588fc99ec10e454c99a97cf3eab717812efe58ba4396c8ab230969d",
+  "NoteScreen.dc.html": "25d43505c8aa5a66f8cf087771cdc3e0cdf8e818593cb0b9c593f8013cb0b4ed",
+  "NotesDeleteFailed.dc.html": "9b0df13987038d67ba2045227b841cfcc7ae55e5d11c31badf56fa088e75572b",
+  "NotesDeleted.dc.html": "6a175d19eee53d9be409dd4c6533dedc950849094240d457fbc2489ae4d4c914",
+  "NotesDeletedLast.dc.html": "99ba3d3bf205ec0d38bebe965b7b9e74d20fe51fb305853c9844f707ebb3cdb8",
+  "NotesEmpty.dc.html": "47defcff708a34946d252550faa923788ccdf8ee98d45f330f0f8b2f94c9c1cc",
+  "NotesReadFailed.dc.html": "d261845c0f5644960bb6b3d98c3fd763fbc64fa6005252c96fc165ebe8c58a1c",
+  "NotesRestoreFailed.dc.html": "6c023d087bed2432b359108edbfc62011fb257d411cef5d74069a1bd59ae8e0a",
+  "NotesScreen.dc.html": "7a3aff2705455f5de00ec53aade9a729b70956455a7eee76ccbda47864896ead",
+  "NoticesScreen.dc.html": "f24be2b91d9db61a58d15b5a5cb172e06fd1e35d86fc14219504fd701c9d0841",
+  "PatternDetailScreen.dc.html": "8fca3baef46ed50c1fdbf198b1f912048832785dc268e96ad9a0755043c78748",
+  "PatternFailed.dc.html": "e291bdc500dbed65cc6689ebac661ce36588885e9bd6623627751ae26531d9de",
+  "PatternInferred.dc.html": "0b6e3ce8a6c5cdc1f14ad77f57691260cf554403f5a5a2be9784384118b9df2e",
+  "PatternLoading.dc.html": "20dc57905f080b60cb7c72c2eeb9f514a2ebd1f0128116dc665e27f20ab32f95",
+  "PatternMissing.dc.html": "2efc778b4ec166547940d7ea8d12051234e2098fc83913c9bb9a2abd70341942",
+  "PatternOther.dc.html": "c24da810532be51e0b932f0653a74f3ebb133507cbdc0a1fad74bec8927345ff",
+  "PatternOtherEmpty.dc.html": "505090d26fe1f974c19cf2b5d137cb8177fc014e22544265a7478a03f54e52e1",
+  "PatternSeveralBases.dc.html": "29872eedded9af9e3176903d04aaf770f6f9af61d4b8c009326c2219166cf704",
+  "PatternsCatalan.dc.html": "3497ab501b73e4af719ca27e4f11a0a4e5c776e790d1572549c4d0b17f4b7834",
+  "PatternsEmpty.dc.html": "9296d208fd0c1e410f71a71118779d7818125222f06f6e3909283a81c3899a5c",
+  "PatternsExplainFailed.dc.html": "93769d62c5994d2df7c07b5081a5271d544055bf156aeefaeafa73205e28663e",
+  "PatternsExplained.dc.html": "31c40c3ef29be0b290f4f26fc0ff77138cacc677cbcc23ff01e5f3709f266dcd",
+  "PatternsExplainedOutdated.dc.html": "4134691ec709753ac3a43608946a9f336d61ba6aa8ab09e60a89ee4bef547dfb",
+  "PatternsExplaining.dc.html": "e967de8e85219a092d9208edb15a66f21ced1928e83b8a8f1d2f1e11190b4705",
+  "PatternsFailed.dc.html": "1b13ea4f467e2d562a044458e7f1f215d11f90932abba06db6699c2c2d0a9c22",
+  "PatternsFailedKept.dc.html": "c2cee9718ff67e24763597d5c25d85c1f02626e20529d3608b6908e7d903beff",
+  "PatternsHistoryOff.dc.html": "7454e700a2fa3305a4f15e71ad86b676691948b7b3e99edd6cc89652dbe48b3f",
+  "PatternsLoading.dc.html": "60cb86b984aac97b5c6209606e8a824fdc0dbcc5007c1ec63d37e3f92262d257",
+  "PatternsNoKey.dc.html": "924f809559981e85db2cc8047a6768f5b5c6b9d7adb6e97a65aebea2272fbd3d",
+  "PatternsNoneRecurring.dc.html": "7fadedeab6c503c238251a19e9353474c608257b18ad4c3362c9a754c755e130",
+  "PatternsScreen.dc.html": "b4595f20d0929f3cff7e8d620560ce1cbdb58bdd7adc9ceb9a37cf1df7fd5e24",
+  "PatternsSpanish.dc.html": "67be9dbc0c124ef21a31d26ace4d04a088bd7a19dad557049bf7fbe164b9c407",
+  "PhoneHome.dc.html": "ca7e1036a68f88efa0b04d404e99da5ab556dad077c194a4d20ef10418f3a8e7",
+  "PhoneHomeShortcuts.dc.html": "ba08d2be65f07e922b4de5a73b73e421e6177ad937a45e7f7a12caf2403129f8",
+  "PhoneIcon.dc.html": "4ebe8cfd72ae30e1870949deb18aa0a0a1169af569f1611e2df3a6fed62f8de2",
+  "PhoneMessages.dc.html": "5dc1c0f678df87329ca02ad627aa3e5ba7fa82920ba1a9d61f7e9037f887505a",
+  "PhoneMessagesList.dc.html": "2ba94e250bdda36a81269ab1f80fee4fd8ec99b7490b360b1fb8561a4d7d54e6",
+  "PhoneMessagesMessage.dc.html": "e86b78646c00661048b5a658c5c3910baf923e9f69f25a6711db6f157bbcfc73",
+  "PhoneMessagesSelected.dc.html": "13c3474cf6553809fa3491e610dd69a88d342ad7bae879fca70034c2f5f22058",
+  "PhoneMessagesShare.dc.html": "f4d398cfb140ae7ecfa257dae2b06479206572547bd7940165a88b5131c4196b",
+  "PhoneSelection.dc.html": "4eec005fd2520175a0946b598d957b0deba7be81431b02a3cfaeb5a82d060425",
+  "PhrasebookAdding.dc.html": "64b1736e22da1460f56c31cef5b46616941b080d991c4b7af4113e3d4bd0ea2a",
+  "PhrasebookDeleteFailed.dc.html": "1abb9f509a4a773b110c3574f4ebd393acfca71fe36b6b4d06873d1b038a1665",
+  "PhrasebookDeleted.dc.html": "791599855527fe60aa45d6a33628b3118b42921b0c671bac1cbcaf5a51eee7c3",
+  "PhrasebookEmpty.dc.html": "c6879eb0f1b567a151248ebe507364303f17a0a38fb624582b3ff0649ee32301",
+  "PhrasebookLoadFailed.dc.html": "62e069e7f080fe9318a8a64a1a685e506df1bf15f9da10cd7c299ab8ae4cc0ce",
+  "PhrasebookNoMatch.dc.html": "dab4d68e2939864119f1945d89eff76529c4caa67bf2387db5e18fac8cad694e",
+  "PhrasebookOpen.dc.html": "8c8e696830a99659e15470814b2aebf614d77e5ef348dce6088cd6c1fbff009b",
+  "PhrasebookSaveFailed.dc.html": "414072297f6a5ec19bfae450a60771a585b60e04e38eb83a15204deb81daf0d1",
+  "PhrasebookScreen.dc.html": "e08cddf38834c9b0dd36d6ee8a48542af4a4207fce64ca535921e4041631e31b",
+  "ProgressBars.dc.html": "2c180685f4c2cb3cb89046ea6dafff80d0491ff09978d178866a6278662a9443",
+  "ProgressCatalan.dc.html": "0ed37ccdad1c5f8c79c76a24f4c64b43125cfc60e574fb5887c1eb6872739a1d",
+  "ProgressEmpty.dc.html": "75f01ebe083341426a9e30deaad3e41eb6e186c129fb9aba0c0d1258f952da20",
+  "ProgressEvidenceFailure.dc.html": "c6a0a63247bd597c2223881f7df2887fb32072733e7556424d230e1f220a2a98",
+  "ProgressFailed.dc.html": "55c7b51a7d59a2ebd2b1bc927078e15b23e00129bdf494eea07475fb945a41b1",
+  "ProgressFailedKept.dc.html": "26308e9376c30190c0f89692ee945ddbcd71434ba594e1df756a54a07bd11887",
+  "ProgressHowItsCounted.dc.html": "42c680ef0dd75f219cac2d3946718ab03f778ffab48a1e2a0ce05daabef78a60",
+  "ProgressLoading.dc.html": "8e44adfe12409b5934484cfa268b450e291ecf680a033e508d5feb4c3a62790d",
+  "ProgressPhrasebookUnread.dc.html": "528a373cc24e043c882a5665ad4cc502bdc190524d7f99647ccef646e4c81c26",
+  "ProgressScreen.dc.html": "3399b4f42ad157b89590c45440ee0fa68c2afaaad3eeb7e9af6bbc09bd1b0aa5",
+  "ProgressSpanish.dc.html": "af56f1a4ff97fcdcbab90822f35484ba383c19a8a3fa33e70efe479421aaa186",
+  "SessionAsWritten.dc.html": "a30fbcc920940c7f9a42c6b590108b63f68c8f97762f4020ea65cae01d9058be",
+  "SessionAttemptFailed.dc.html": "b7f61695a799b2968c7c171c8989071fc336f4823f57f374eb938f5a435d1fe7",
+  "SessionChat.dc.html": "9f3e3064d153661c7fdb0b691c86f98685ce7448732a30adb78b25c5c75d7385",
+  "SessionDelete.dc.html": "df089ec775a79beab8a584a339424297c3af77a61f53ed05d178bc5e5853f85c",
+  "SessionDeleteFailed.dc.html": "a29aba5b5c527a168d5b91dfecb79eead41079689c69e0a18fd7e2a1f2eef963",
+  "SessionDeleted.dc.html": "82ad8c4ff8ceda5e653894d788d55dd72d76b7a9d89c863c5a642d83dfda7377",
+  "SessionFix.dc.html": "2a8aa02a4b6715fc1ceaf0a83099031e6e25ea7c13f7465857d5d180f06ae0a7",
+  "SessionListed.dc.html": "a412e07a06e4d6359e79e4639c6e3435688589434fa2f43dd15e4f3f3f19ec85",
+  "SessionLoadFailed.dc.html": "048fc81aaede9f28e774bcf32b9ca8ef11b5dde50a60a1238c13fc6d3d72e2e1",
+  "SessionLoading.dc.html": "33315100a4643f20bd85e85ff9f0dbe85969432f40437f38ab85a2a686c9ff09",
+  "SessionMeaning.dc.html": "d019a8276c3049fcf8137fc1e860fb3b396a3261b9d9576cad152017362b6f3a",
+  "SessionScreen.dc.html": "4169ee978f8e9d77de1b053b8e6672ca4686c62f86299c3c0bbe40f923c34695",
+  "SessionUnclear.dc.html": "c56e2137c20e8be963e302e77ca7ee413e10cc009ace79bb85663707c8762701",
+  "SessionWrongLanguage.dc.html": "f9e66038c70008cc13b13968e435f8cd34f46a516bf8c2cc2c242412bf99c71d",
+  "SettingsChoiceScreen.dc.html": "eb9935dd79bf880f8868b62cb9dab373e1076570de88103081b605fedbaf7df3",
+  "SettingsConnectionFailed.dc.html": "3597a9e425ce4a5be391b30cd285e4e43095a1231d6eccbe7633804ed7dc0cd8",
+  "SettingsDeleteKey.dc.html": "1928a4f4c0b1aa1af49be4b986486f4ee6fb75388db8abcb12d181bb7791a8af",
+  "SettingsKeyNotSaved.dc.html": "fb8a91fbf93b29dbd9e2fa8ad62b1eed4bac2a1e9a0e617c4515ead895ec3ce8",
+  "SettingsKeyUnreadable.dc.html": "65a8c9df4140fc00399853810fa9d94572065b019a2fdbc08503082928e25871",
+  "SettingsMenu.dc.html": "fc08d7bd89d3d6c05dc780835717ebb33407f1f492762477c8396850fe1d0338",
+  "SettingsModel.dc.html": "bb5ca871f136459b22f7c36627bc2787793b9bc2b03752d082f6e803e60071c9",
+  "SettingsModelFailed.dc.html": "3dea8bb6dd2c4e9a9f5aa6e9c975f2f9c4413aaca85b686dd0b8fba6e413e833",
+  "SettingsModelLoading.dc.html": "51e2f26f6396ce5a466baa7de64e41a62927a8f846b595d345b24e0ad1d4b84c",
+  "SettingsModelNoKey.dc.html": "c33f6f808c4a20fef93d83ddc923980dee5742b70d3d35db11a60798e09c4ea8",
+  "SettingsNoKey.dc.html": "6cfaf32ed39bf775595ef885305ed15c29d3bf87d74291cf1ce172fcfb02486c",
+  "SettingsPosition.dc.html": "5fb8351c76d95c10901baf914602b92d6fcf9399f9f9aa497aee5bc55fa5a450",
+  "SettingsPunctuation.dc.html": "f5f9783644c92a8c733d439b68e4a895d5e8a31a5ebaeaa94c8d1b44c191d308",
+  "SettingsRegister.dc.html": "58367f9d8201a13bbc332ab7535d5af90a56527502b79e2b7141a4ba9383c089",
+  "SettingsScreen.dc.html": "8b9fe0cf7ceed4ea426096310acbef9758a90dd9d10acba81c6bf808aa475e3c",
+  "SettingsStart.dc.html": "845732500b95c38096701aaa79f49cc06a9e16872859e03cd4ab8e36674be570",
+  "SettingsSuggest.dc.html": "7d4d1fe6a7e5edc5726b3c4483c602afd523fc4738ce528718d1610cb70ea042",
+  "SettingsTypeToAccept.dc.html": "ce33463b24814c7e73548f4e870e24eed033a31aaa9e8c5c76a378be6e896338",
+  "SettingsWriting.dc.html": "13e5468d490087877f04e875d8533380d0a3c560c3539adb4c4dba26c0d837fb",
+  "TeachMe.dc.html": "f35d7e80e47223b030bdc13c2d9a417dba5a81521569b05322ab0707f0922fd5",
+  "TeachMeFailed.dc.html": "e9e7a6d7c1e9ca16de0e63efbadc0cd22f45ec7b21769ae14529a005dd5f9795",
+  "TeachMeLoading.dc.html": "90b697d1fb5b261d495502cc57a3398d0fd404f5f9c0215acd554c73ebfd775a",
+  "TeachMeOpen.dc.html": "4345f41b03ce1a6d7f20fba8fc7259ef3930ee250f7d5fb197488ad56fab68aa",
+  "TimeSpentCatalan.dc.html": "0dd2628cfd57e88bc0acc48fbc6345437f5b76551e412817483adb22dad7f6eb",
+  "TimeSpentEmpty.dc.html": "f70c9f7573edc93eb3088479b3ff6a2add7a16080d09540b7db383f3c72851b9",
+  "TimeSpentHistoryOff.dc.html": "49ba9b943802ac43f0e0af6e8c5b10feb013afe659834be4bd4d07725d724860",
+  "TimeSpentLoading.dc.html": "26a67323209a8d4c833be96169d2e3319cc2ec0a13c9f532ef26594481ad71f4",
+  "TimeSpentOlder.dc.html": "69964f914708908f714af4f7679284ae552099718d981b9d7147da185cd75aeb",
+  "TimeSpentScreen.dc.html": "0bc4193f0b80b39707b71c36372a023f8eb5f21a1086f5b6cd6a350b47f3a67d",
+  "TimeSpentSeries.dc.html": "72132c26153d0101132f09dd45793f34f23a1f791158890a3a5a7fe2a4f39380",
+  "TimeSpentSpanish.dc.html": "3afcbbe2171e6e7b3e652a738e31467d8b5ad4f62ab42dc92aa47b9585e7eec7",
+  "TimeSpentSpeed.dc.html": "01b0f8f53a72abf20595ba9f03b43ea66a8782767124f54275ff576dc2809422",
+  "TimeSpentTotals.dc.html": "1e8022a529dc7ff6411fbb0aee2594a06def9eb3ff091a0c1059d5d21195e233",
+  "TranslationsCatalan.dc.html": "b612deb1cd664074ebf162b5000b3901746545b45370ecc5d713fbf1f70484f5",
+  "TranslationsEmpty.dc.html": "3ab3b56843e7bea5d811ac118f40a1f161ff1dc0b574e7ee1497c57054bd9c3a",
+  "TranslationsFew.dc.html": "300fcee9bc868fc5485d71ce66a18754324ccb31939500eaabf76dc491d61c9c",
+  "TranslationsLoading.dc.html": "854c6fcc004651d5ca18ae80afdf335fe85a1a792e9b51b0d79f1a5d063c9841",
+  "TranslationsSame.dc.html": "0a9504eb555e7ec0f546af1cf1c3b6b1358057bc6c31a391abf892b002cb7678",
+  "TranslationsScreen.dc.html": "139f89ab5ae68d7cd74773e223c2188ac09bc1b24b5fe89207b755f9c064bdc2",
+  "TranslationsUp.dc.html": "c36e74b3ce59abd58d9eafb6b8e888a00308e92771c4735a69ef47da585b7c5a",
+  "UnderstandCard.dc.html": "b4553ccbc8574fa9c6250656da11b7a1dfa59e4b27e56ee77874862151e60a0f",
+  "UnderstandCardFromCheck.dc.html": "bee1c49470e3150913ba1c2104c37723162b02b5701fd0a568dd0dedfd6eef8a",
+  "UnderstandCardLoading.dc.html": "7047ebee14994130508ee3f4f7ad136cba904fdc75df65d13ef52640d294558e",
+  "UnderstandCardMessages.dc.html": "7c00497a7dcc8ffb5b7d9642b8d1b70288c6b664deada6ae5330c2039972f428",
+  "WordDetailScreen.dc.html": "0dd2e6bad681cb14ba6fd6b2e3e9cc1b63bd825083d17607ce1d886745ebb870",
+  "WordFailed.dc.html": "c6335a9f507407c8148ec1984b0e213b79b8115c44be4a399a1f6aee973bef1e",
+  "WordForm.dc.html": "a83cdbfb64547c4fbc8225c520ec2f638ebd16f1ee119f027f4de340074fd285",
+  "WordGone.dc.html": "36a735b93937c82ea5a531f985e1326e825985df6f3f14dc3ce811b51b649ff5",
+  "WordLemma.dc.html": "89d6a93a90f63d955f6d9335861e55347d5781343d9a3ffadfc8955a0d1224ce",
+  "WordUnused.dc.html": "8c203bc4ee966c71225280006e5486494e49a4af43022bdf63e330049613268d",
+  "WordWrong.dc.html": "8d0f81e7dd9e8c55ef3c2da19acaaab1ba78cfc2ab071cb8cb7fc6448ddcea1c",
+  "WordsDeckMenu.dc.html": "7a4ca3b51ae5ddbae96ddbf048f695bb4e3194791e5b6dc44e28b6b9694ebbe9",
+  "WordsDeckUnread.dc.html": "16c236aec53b3b97eebdb6a8734a811b1b01fedbd97346d4141ecb7ab0e4b8db",
+  "WordsDecksUnread.dc.html": "70c888f00114a05a9ff7df65c50343f582c9e8ecc8b20a97cf1585c7ea650d0d",
+  "WordsDeleteDeck.dc.html": "b0cfc15eb62b75b160c31cdf3dd8cdbd96e0e7e1c0c470f35d2a2bb20b5c69b9",
+  "WordsDropdown.dc.html": "295f18610f0986c35d82d627ae098f87c4c95cee7ecc162906231f14126badb4",
+  "WordsEmpty.dc.html": "0d354676784ba0f8d6aa206097f96b9972f306fd60ee630de8c53b462897c58d",
+  "WordsFailed.dc.html": "a95accd6208392b9edf019fda02255fb55a39c98ba37d6a59148009f8b8bacde",
+  "WordsFailedKept.dc.html": "100cf24b6db1240e6938c50616e24d6a7849d224823432e875b503378ff414dc",
+  "WordsForms.dc.html": "3f9bb5e7797d7c3dcd41bf5c83f585f3168a0aff6b17c3198a4d9483b0ffa29f",
+  "WordsGrowth.dc.html": "9329f883e13e86390d04ca2dd043e6e86e19ef0739661e4727cab5206d028af9",
+  "WordsHistoryOff.dc.html": "63c70285d6cc4b69b801f87d030845552eb56eb0e18323ca8fc371be66366173",
+  "WordsImport.dc.html": "31610566bdac5ec28b71f4c4ff0022cc94c53133c71a0fb5c4c6e21805f78b8b",
+  "WordsImportDialog.dc.html": "7cc42085d99341a296fd08995f3fc173ff8dda855477e8064b3da9af806016b5",
+  "WordsImportFailed.dc.html": "584cdd59aaf4cd0b875dd258f85d50eec565185c3644dea82785ecdb56d11dfd",
+  "WordsImportResults.dc.html": "a461c823cb80346dd2bb2e35f43996ab524cc1f25a8f022eac2a038ce757d80c",
+  "WordsImported.dc.html": "3029329cdc8d4e81263b5f83114ffe7293ae4e10e8f5f22612c935b5c5fc9be9",
+  "WordsLemmas.dc.html": "fc4f6848bec18704b7c10bbd5cb0d11256e176320c9751f2f217392ca915011b",
+  "WordsLevelMenu.dc.html": "f6adbdfc01a011b0e6b8e3438b678e90917bff8a3820fceb0630187a3444b359",
+  "WordsLoading.dc.html": "525492cd00074a812353785fa9dc20c25c7779a84e705f39e3af92b6e1972d16",
+  "WordsMilestone.dc.html": "d04908aba29e2a873f6c458417df163653ae494888a246f2e1ddd4e16896964a",
+  "WordsMilestones.dc.html": "4b50ad2e2a5d4b6d027b84137b85daf8e24637ef80b29ab729ee60e253eb1da8",
+  "WordsNewest.dc.html": "3690fa5d3ace33b2ee91a04120ee2718d73ce8802e7977f34a30b832d50032e7",
+  "WordsNoMatch.dc.html": "5dff719190fcbd3397b3be5f6c84fbee2028d907329307bea57e3b005964d72e",
+  "WordsNotYet.dc.html": "8629b711332de29ce7a78efd9d0108a45f07af1e42c43816a90534d5d0e5fc1e",
+  "WordsNothingWritten.dc.html": "5550c7aabaaf52ca1b9e523fccf30321f9ac13ddd1188fcc1e3f23cadfb8664f",
+  "WordsOwnDeck.dc.html": "14e43db92e5a3ae4d0890eaa705eebee1148f9fbd3aed8b9ff6c4d63a4680ff2",
+  "WordsScreen.dc.html": "5d36ac2fe185383460c6a3c31f8a452f74f1007df5c030d08d329b40b01e4b42",
+  "WordsSearch.dc.html": "274f1dbfe690649eb2694e6c882a790438f8f70b89c48db39de30edc329f4e9d",
+  "WordsShowMenu.dc.html": "e9ef65a6f87878e32222a1a471e24953b9263fbf35ce6304eb59cf00203d9930",
+  "WordsSortMenu.dc.html": "b807acec2a9e2474455de2430b3f4b514ba10375623a03aa32453ec86e7913c4",
+  "WordsSpanish.dc.html": "7e7ff9a1437d50fa50d4457fc3edbe2c6782bce62eeb95e01b83bc397bbad2c5",
+  "WordsStorageNotice.dc.html": "969cd80440090d1e2b617551e6b392e586b0ef15fef50e742c99fd272b92b1d5",
+  "WordsStorageNotices.dc.html": "d805c9aee5e0e52d1b8315f33d82b79e43a67f44e6efaaebb37368fd8901f402",
+  "WordsUsedWrong.dc.html": "30587018938dd48635af2a18b7a2273594d07f14ead3c1219cb27b0829b53865",
+  "WordsYourDecks.dc.html": "d7b525fa5e28d4acf19ac0c95618ebc4c1b9216376b278bace8f6c8229c73a32",
+  "card.css": "29c7cd6c470e9af96e21caa49e8dc0209275e3e1def42bb3d07bcc16a039e9fa",
+  "card.js": "082342e782f6de842480985ccc9225217825762931cf68b2be94d500d0111c55",
+  "chat.css": "c08d914b31c215c8cf78bfaeebf720cb16d246b9a066bb90a2160ef331b5fbc8",
+  "conjugations.css": "958df307c39d27392fb2df2d4cbcdabc175564f7e2f76d4e5f9e20e5ecfd8bc1",
+  "data-card.js": "b71f88d954f668de7cfb5802c9db5726758fe4d03faadc048e5f7ca30b94f7d6",
+  "data-chat.js": "87260100388df62a3588dae912467eb74b1d3381693d4c270524b858eb6bfc64",
+  "data-conjugations.js": "7e1feae6df989b6fe82adab261e72df601560f32d25c3d7e3eb5e022ec2548e6",
+  "data-history.js": "8687edaf4a7021bd81b12ec0fbd12d38eca4357be0825943915637145a40cc15",
+  "data-new.js": "5237c19b0cc097cb5b6a1c18dee24a0721b38699633dff3cce8eb1f36560beed",
+  "data-progress.js": "c86f49678335c141da324949ec89575ffc02e38088ab44e393d308381c3743ce",
+  "data-settings.js": "76dc335ad54845b602674e6d08e5cdbe2f405822b6272aa90bc3c6838b86c6a4",
+  "data.js": "895741a9949421cefd63e26ac71829e1235eb53ddcda1150b9ad71e7e76071df",
+  "generated/icons.css": "dee9b973d2c74fe9c30c9f65b89c76fd0653f2672bf6717337bed0d650a3989d",
+  "generated/languages.js": "d008f0b1438d9c80a2d514291556b75f70ec06ab8b3287e2566b5848834fa128",
+  "generated/motion.css": "0f042397663a4f7249dbb43d247bfd8bd2c914d1546ac45cb91bd0d07b0b87e4",
+  "generated/motion.js": "ae7141082e0634f33cc94a6035052111b3b9a90b0989dcd60de094350d9d76ed",
+  "generated/strings.js": "5ab4248bae83ceaa5266311c97a9eb8ccda0612b75651defe566d51675d4c596",
+  "generated/tokens.css": "4039c05806c1c2dc866c68b66ef3433c981f82e708b774132bf4930ab187bd0e",
+  "ds/linguize/tokens.json": "d9744ffe95b60e35af068da195833cff083014c32c50348162df840f9647deb0",
+  "history.css": "47980cbe2657e1b0b3efb870626040b23552ff4fa5ee1cb04fa9e88f283348f3",
+  "kit.css": "154f1ff0550a7ca1d32d0299f97986a536ec2e42cd88858a38a2eae1ad731038",
+  "map.css": "16fb951aa856271ceb7f8544706e8b3a4c60d454d1d62ea86c12965dbf801a8d",
+  "progress.css": "424adab9971758bb87a36968089ba99ef7f45f9e63f2be7bf24e9bd0e545ca4e",
+  "proto.js": "258c3ddc6e725732e8ecac31fad902339abf2171c8308f31878883ad804fbf2f",
+  "settings.css": "81c12dc652b048c9a52d8b0d08f4dae861955068131ba287c0265c1131cd1310",
+  "App-FloatingCard.dc.html": "11e786cb777a204de33304058a04ae9fdde3a6a484ea1249adaf83ec78287dc7",
+  "App-FloatingCardRecovery.dc.html": "c1aa01d226bdfb45c7edf78344016a826992aad4619601f121bcb965c269b30b",
+  "App-CheckCard.dc.html": "c6983a03adc4b2b49e563fc983a39fb6f77abcded463e3680d3cc830dad175a7",
+  "App-CardReplyingSteps.dc.html": "d9af07a43751295685428a019378264405cdbf385939a256b937f81d52a13b61",
+  "App-UnderstandCard.dc.html": "6e0cefd59ca2f27624d83402ceed292f739280e9eb63df080b1aaafd8591bb25",
+  "App-ChatListScreen.dc.html": "35bcd8f1935302a44b211842e6bcfc4ee3ffdbf862212c78340c7ee2e772d8ca",
+  "App-ChatNewConversation.dc.html": "fb3c13e6ca63593281dd76801339b9af309be767e1e6ce081c9c254f01cdd90f",
+  "App-ChatListNotLoaded.dc.html": "e38272acae4bb2cef1f65daf2c6364d3bde8478fb184210c327693f040477dba",
+  "App-ChatListNotDeleted.dc.html": "514f428eb15cb82d90ac61d19e94bfab997877e51220708e0f364326784bc3b8",
+  "App-ChatThreadScreen.dc.html": "57d1bb2694f281c5a984981150ea0c9f5761c22e0a4da898c46a339278e32a4d",
+  "App-ChatCheckFixes.dc.html": "65bccdc979d0db79aa0fa12e13cef46d5b354d499905b66db1d19610ffafac97",
+  "App-ChatUnclear.dc.html": "9874c224a03aaf905432f1afccab5e7c7b30cbe1898521531338f63535362bb8",
+  "App-ChatSaving.dc.html": "71d9643a3ffbcbc011732b8329f2d175cdb55178875d672e38fe2dc62a13894c",
+  "App-ChatMaking.dc.html": "595b0426824c0c29867e14d0ed0d991cf6631806b379e79423144f7c286aa6bf",
+  "App-ChatNotMade.dc.html": "55308917ab5a1075532a9d7822d222996ad3be132e8e1a7a3d1039c3776e4c32",
+  "App-ChatNotLoaded.dc.html": "668d8fd9737b688b49c7d0eb15daa8834370d4a358e25aaf63d53f5e85d51321",
+  "App-ChatCheckFailed.dc.html": "c7a607bcdbe2078fab5439467713f8927343cf6e03443c9b39a10e25721e5c9a",
+  "App-ChatReplyNotSaved.dc.html": "b94bb51c35971dbfaad56bb4981c6f7dd9926fb945de1c65047f82a7195bf783",
+  "App-ChatEditFailed.dc.html": "0400bb48e5e71a5ab09cdf483a505bf9dd15a1f07fc623b41d0b448dc70ba07e",
+  "App-NotesScreen.dc.html": "b8f4011dfc3c80866155be6ab1338c207cf415cf1866774b82f654a9a4366aee",
+  "App-NoteScreen.dc.html": "f151cd1504361b865f361d72b930cb35833738819efe0b1bc1c5916d3ab896b6",
+  "App-NoteChecked.dc.html": "b59ebad0751d9c227b2fbf99dbd66be108975bdd3734ee63fa5a44008e2aab8c",
+  "App-ProgressScreen.dc.html": "96d0ec491df319900a9af484b534cbb7c4f236e2f878e768d021a46e2e09e585",
+  "App-TimeSpentScreen.dc.html": "d033ae00cdf734f1bb77780a7f23518e8cff7b3d7dc8cf5056c0298d8717d8e6",
+  "App-TranslationsScreen.dc.html": "fc4664aafa634ca13bf05e989a602a61417b9b3c5303cd4eb859913877b68edc",
+  "App-PhrasebookScreen.dc.html": "e27ffc46c985eebb4e6543364a14e62aaf56fc6653b9d3b916f1dcec93e548c3",
+  "App-WordsScreen.dc.html": "3cc6411cec8795626248ee840873e212194ff08f97ec9895fb8889e6e9b341a4",
+  "App-WordDetailScreen.dc.html": "6061aaef78aa3bf493686911d5c5b8201de39833afecd682c0eaf1c3889ef4ce",
+  "App-ConjugationsScreen.dc.html": "c5e4a0fdd1bf624961d1937ef7282944b379c7975756c873641f1c2c1b0ce2af",
+  "App-ConjugationCellScreen.dc.html": "868e1c0147af8551fea2c91fc974262f69462e6d120f72cd68d643e8fd72795d",
+  "App-ConjugationVerbsScreen.dc.html": "43f73fa05142e82832e06c46c7fcc0380b738b0a6a8e162ee405dd55526cfa32",
+  "App-PatternsScreen.dc.html": "8b99bd52643905e1fca889dc9d56c64e63b0c5b3a0d1000390da0535c05b0e34",
+  "App-PatternDetailScreen.dc.html": "8f79f18aeb32822601fb08765fe5c9a7534a2e58ed6fc62c548532df0cfed64e",
+  "App-HistoryScreen.dc.html": "057232cc483e52144e26e93c3f60df4d15f4d96f7f60ce93c5b2da0de82660ec",
+  "App-SessionScreen.dc.html": "43ff1f59f1a13519065450af2127e4938565606c2b14d358e79bfa088ecd7c2a",
+  "App-SettingsScreen.dc.html": "eec9aa9a2fb9840ca1da3206a3407bc74b01a006d87df6e87e2c49f5c1fdc551",
+  "App-SettingsChoiceScreen.dc.html": "7cdcfa137f99474f68dc32cec08a3f22d0e162f2a2ac00f2c81b6118c1413fef",
+  "App-LanguagesScreen.dc.html": "57a530d15f76ce19da722564b4190e0ce9b9608080f7d480dbcec9fcc1a7a775",
+  "App-AppVoiceListScreen.dc.html": "b62633f4241b506b74ee030e772e8187f96f530a84ef84c97121853c982d3828",
+  "App-AppVoiceRuleScreen.dc.html": "582c402dfa8e313d1674e918ce4178746a0ff17d9973d004c934ab08905c381f",
+  "App-MemoryScreen.dc.html": "8179d87c8144c5ec131a2286002b00052e28605dbc3254260bc3c9742f13be51",
+  "App-AccessibilitySetupScreen.dc.html": "87ab36f1ba11357cb688fe111c8654ada2f308d738e8af5666e5a356893685e7",
+  "App-NoticesScreen.dc.html": "1c70f2b0d8c1bc190bf5966fdc58e4cace96b1fdedd46680d3cdd2a6e03e8093",
+  "App-CardLandings.dc.html": "c7503f43fa28d986d69e09f8fdec3964d58b608d36c8df8acc09ec290d54af53",
+  "App-CardClipboard.dc.html": "9ca3bd18e2d6594a2d8b9a27fdb6424a0cef56632224ea5049756e4ecfa0a6ef",
+  "App-WordsMilestones.dc.html": "a85373606e27d540e70ce073201a706afe628d00787d379c777356d71f2a90e8",
+  "App-WordsImportResults.dc.html": "5f02e7d05ebcf28a79f3474a40963c2674e9b679a5b10022cd51ce517beaba60",
+  "App-WordsStorageNotices.dc.html": "286eaf5bed051cdc92a26e649de20816916d6a54f98e7c50e0db881eea0ed018",
+  "Map.dc.html": "bcd87584e7603e5c3d933c1a29a39be58997895b59d3379b165f0a6c0d9f77e6",
+  "canvas.json": "dc8750b872863142f34eb71a1fb341b855d9ec7985fa954ff85ddeb74abc08cb"
+ },
+ "url": "https://claude.ai/artifact/KEBVSZQUDfd8bD3VZu1MzP",
+ "createdAt": "2026-12-22T18:14:44Z",
+ "commit": "cffb8d4d0e7b4eecf192b6f03ab7bf96d8421719",
+ "version": "1798023504-6e91"
+}

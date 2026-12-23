@@ -32,13 +32,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.evanaronson.linguize.R
+import com.evanaronson.linguize.ui.theme.Sizes
+
+private val FilterRadius = 20.dp
 
 /**
  * The one way to choose what a page shows: a quiet "Catalan ▾" that opens a menu of the
  * options, the chosen one ticked. Filters, sorts and view choices (a language, a source, a
  * deck, Used or Not yet) use it; buttons are only for actions, so a filter never looks like
  * something that will happen. [description] names what is being chosen ("Source"), and
- * screen readers hear it with the choice ("Source: WhatsApp").
+ * screen readers hear it with the choice ("Source: WhatsApp"). A setting is a [ChoiceCard], and
+ * a button that opens a menu over the popup is a [MenuButton].
  */
 @Composable
 fun <T> FilterDropdown(
@@ -66,9 +70,9 @@ fun <T> FilterDropdown(
     Box(modifier) {
         Row(
             Modifier
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(FilterRadius))
                 .clickable { open = true }
-                .heightIn(min = 48.dp)
+                .heightIn(min = Sizes.touchTarget)
                 .padding(horizontal = 8.dp)
                 .semantics(mergeDescendants = true) {
                     contentDescription = spoken
@@ -94,7 +98,7 @@ fun <T> FilterDropdown(
                         if (meaning == null) Text(label(option))
                         else Column {
                             Text(label(option))
-                            Text(meaning, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Caption(meaning)
                         }
                     },
                     onClick = { open = false; if (!isSelected) onSelect(option) },

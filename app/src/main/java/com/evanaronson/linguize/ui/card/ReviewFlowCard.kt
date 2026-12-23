@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.evanaronson.linguize.R
 import com.evanaronson.linguize.core.CheckResult
+import com.evanaronson.linguize.ui.motion.Motion
 import kotlinx.coroutines.delay
 
 /** Lab, Review flow: what the suggestions page needs from the shared selection. */
@@ -42,7 +43,7 @@ internal fun rememberReviewFlow(result: CheckResult.Reviewed, canAccept: Boolean
     LaunchedEffect(done) {
         if (done) {
             // After the last explanation has folded away.
-            delay(FOLD_MILLIS)
+            delay(Motion.PANEL_FOLDED_WAIT_MILLIS)
             finalAction.bringIntoView()
         }
     }
@@ -54,5 +55,3 @@ internal fun rememberReviewFlow(result: CheckResult.Reviewed, canAccept: Boolean
         allSkipped,
     )
 }
-
-private const val FOLD_MILLIS = 320L

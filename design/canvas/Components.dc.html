@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Components</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}" style="height: 3200px">
+<div class="screen-column">
+  <h2 class="section-header t-label-large"><span>Buttons and fields</span></h2>
+  <div class="section-card">
+    <button class="button button--filled">Filled</button>
+    <button class="button button--filled" disabled="{{yes}}">Filled off</button>
+    <button class="button button--tonal">Tonal</button>
+    <button class="button button--tonal" disabled="{{yes}}">Tonal off</button>
+    <button class="button button--outlined">Outlined</button>
+    <button class="button button--outlined" disabled="{{yes}}">Outlined off</button>
+    <button class="button button--text">Text</button>
+    <button class="button button--text" disabled="{{yes}}">Text off</button>
+    <button class="button button--destructive">Destructive</button>
+    <button class="button button--destructive" disabled="{{yes}}">Destructive off</button>
+    <label class="field"><span class="field__label t-label-medium">Label</span><span class="field__box t-body-medium"><input value="{{sample}}" onInput="{{noop}}"></span><span class="field__supporting t-body-small">Supporting text</span></label>
+    <label class="field"><span class="field__label t-label-medium">Label</span><span class="field__box t-body-medium"><input placeholder="Placeholder"></span></label>
+    <label class="field field--error"><span class="field__label t-label-medium">Label</span><span class="field__box t-body-medium"><input value="{{wrong}}" onInput="{{noop}}"></span><span class="field__supporting t-body-small">What's wrong</span></label>
+  </div>
+  <h2 class="section-header t-label-large"><span>Rows</span></h2>
+  <div class="section-card">
+    <button class="list-row"><span class="list-row__text"><span class="t-body-large">Title</span><span class="t-body-medium muted">Summary</span></span></button>
+    <hr class="row-divider">
+    <div class="list-row"><span class="list-row__text"><span class="t-body-large">Title only</span></span></div>
+    <hr class="row-divider">
+    <button class="list-row" role="switch" aria-checked="true"><span class="list-row__text"><span class="t-body-large">On</span><span class="t-body-medium muted">Summary</span></span><span class="switch"></span></button>
+    <hr class="row-divider">
+    <button class="list-row" role="switch" aria-checked="false"><span class="list-row__text"><span class="t-body-large">Off</span></span><span class="switch"></span></button>
+    <hr class="row-divider">
+    <button class="list-row list-row--top" role="radio" aria-checked="true"><span class="radio"></span><span class="list-row__text"><span class="t-body-large">Chosen</span><span class="t-body-medium muted">Description</span></span></button>
+    <hr class="row-divider">
+    <button class="list-row" role="radio" aria-checked="false"><span class="radio"></span><span class="list-row__text"><span class="t-body-large">Not chosen</span></span></button>
+    <hr class="row-divider">
+    <button class="list-row list-row--top" role="checkbox" aria-checked="true"><span class="checkbox"></span><span class="list-row__text"><span class="t-body-large">Checked</span><span class="t-body-medium muted">Description</span></span></button>
+  </div>
+  <p class="card-note t-body-medium">A note under a card.</p>
+  <h2 class="section-header t-label-large"><span>Disclosure</span></h2>
+  <div class="section-card">
+    <div class="disclosure" data-open="{{first}}">
+      <button class="disclosure__header" aria-expanded="{{first}}" onClick="{{toggleFirst}}"><span class="list-row__text"><span class="t-body-large">Closed</span><span class="t-body-medium muted">Summary</span></span><span class="disclosure__chevron"></span></button>
+      <div class="disclosure__content"><div>Hidden</div></div>
+    </div>
+    <div class="disclosure" data-open="{{second}}">
+      <button class="disclosure__header" aria-expanded="{{second}}" onClick="{{toggleSecond}}"><span class="list-row__text"><span class="t-body-large">Open</span></span><span class="disclosure__chevron"></span></button>
+      <div class="disclosure__content"><div>Shown</div></div>
+    </div>
+    <button class="footer-row"><span class="list-row__text"><span class="t-label-large">Footer</span><span class="t-body-small muted" style="padding-top: 2px">Subtitle</span></span><span class="chevron"></span></button>
+  </div>
+  <h2 class="section-header t-label-large"><span>Text</span></h2>
+  <div class="section-card text-card">
+    <span class="t-label-large">Card label</span>
+    <span class="quiet">Quiet</span>
+    <span class="t-body-small muted">Caption</span>
+    <span class="t-label-medium muted">Meta</span>
+    <span class="t-label-small muted">Fine print</span>
+    <hr class="divider" style="margin-block: 8px">
+    <p class="text-block">On the inset</p>
+  </div>
+  <h2 class="section-header t-label-large"><span>Icon and menu buttons, forms</span></h2>
+  <div class="section-card">
+    <div class="row"><button class="icon-button icon-button--ink" aria-label="Copy"><i class="ic ic-copy"></i></button><button class="icon-button" aria-label="Copy"><i class="ic ic-copy"></i></button><button class="button button--tonal menu-button" aria-expanded="false"><span>Menu</span><i class="dropdown__arrow"></i></button></div>
+    <label class="field"><span class="field__box t-body-medium"><input placeholder="Search" aria-label="Search"></span></label>
+    <div class="form-actions" style="padding-top: 8px"><button class="button button--text">Cancel</button><button class="button button--filled">Save</button></div>
+    <div class="form-actions"><button class="button button--text">Cancel</button><button class="button button--filled" disabled="{{yes}}">Save off</button></div>
+  </div>
+  <h2 class="section-header t-label-large"><span>Choices, deleting, swiping</span></h2>
+  <div class="section-card">
+    <button class="list-row" role="radio" aria-checked="true"><span class="radio"></span><span class="list-row__text"><span class="t-body-large">One</span></span></button>
+    <hr class="row-divider">
+    <button class="list-row" role="radio" aria-checked="false"><span class="radio"></span><span class="list-row__text"><span class="t-body-large">Another</span></span></button>
+  </div>
+  <p class="card-note card-note--error t-body-medium">Error in a note.</p>
+  <div class="section-card" style="margin-top: 8px">
+    <button class="list-row list-row--destructive"><span class="list-row__text"><span class="t-body-large">Delete</span><span class="t-body-medium muted">Summary</span></span></button>
+    <hr class="row-divider">
+    <button class="swipe-row"><span class="t-label-medium muted">14:02</span><span>A row to swipe</span></button>
+  </div>
+  <h2 class="section-header t-label-large"><span>Status</span></h2>
+  <div class="notice-strip"><div><p class="t-title-small">Notice</p><p class="t-body-small">What is missing</p></div><button class="button button--text">Add</button></div>
+  <div class="page-loading"><span class="spinner"></span><span class="quiet">Loading</span></div>
+  <div class="section-card text-card empty-card"><p class="t-title-small">Nothing yet</p><p class="empty-hint t-body-medium">How it fills</p></div>
+  <div class="col" style="padding-block: 12px"><p class="quiet">Couldn't read it</p><button class="button button--text" data-str="retry">Retry</button></div>
+  <div class="card card--flat"><div class="card__scroll">
+    <div class="card__body card__body--footed">
+      <p class="success-line t-title-medium"><i class="ic ic-check"></i><span>Something is right</span></p>
+      <p class="quiet">Detail</p>
+      <p class="t-title-medium">Something went wrong</p>
+      <p class="quiet">Detail</p>
+      <p class="success-line t-title-small"><i class="ic ic-check"></i><span>Accepted</span></p>
+      <p class="success-line success-line--quiet t-body-medium"><i class="ic ic-check"></i><span>Accepted, quietly</span></p>
+      <div class="progress" role="progressbar" aria-label="Checking"></div>
+    </div>
+    <button class="footer-row"><span class="list-row__text"><span class="t-label-large">Footer</span><span class="t-body-small muted" style="padding-top: 2px">Subtitle</span></span><span class="chevron"></span></button>
+  </div></div>
+  <h2 class="section-header t-label-large"><span>Figures and charts</span></h2>
+  <div class="section-card text-card">
+    <div class="stat-row"><div class="stat-tile"><span class="stat-value t-headline-small">312</span><span class="quiet">words</span></div><div class="stat-tile"><span class="stat-value t-headline-small">48</span><span class="quiet">checks</span></div></div>
+    <div class="sparkline"><i style="height: 6px"></i><i style="height: 15px"></i><i class="sparkline__none"></i><i style="height: 9px"></i><i style="height: 24px"></i></div>
+    <div class="chart-dates t-label-medium"><span>First</span><span>Last</span></div>
+    <p class="chart-legend"><i class="chart-legend__dot" style="background: var(--proof)"></i><span class="quiet">Words</span></p>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":3200}}'>
+// The shared components in their states: the same sheet as ComponentShotsTest draws from the app.
+class Component extends DCLogic {
+  state = { first: false, second: true };
+  renderVals() {
+    const { first, second } = this.state;
+    return {
+      theme: LZ.theme(this), yes: true, noop: () => undefined, sample: 'Una frase', wrong: 'Wrong',
+      first: String(first), second: String(second),
+      toggleFirst: () => this.setState({ first: !first }), toggleSecond: () => this.setState({ second: !second }),
+    };
+  }
+}
+</script>
+</body>
+</html>

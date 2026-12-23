@@ -1,0 +1,61 @@
+/* Progress and the pages it opens: Words, a word, Time spent and Translations. One block per composable; what they share
+   with the rest of the app is in kit.css. */
+
+/* A part on its own board has no .phone around it: the kit's page defaults, for that board only. */
+body:not(:has(.phone)) { background: var(--ground); color: var(--on-surface); font: 16px/24px var(--font-16); letter-spacing: 0.5px; -webkit-font-smoothing: antialiased; }
+:where(body:not(:has(.phone)) :is(p, h1, h2, h3)) { margin: 0; font: inherit; letter-spacing: inherit; }
+:where(body:not(:has(.phone)) :is(button, input)) { font: inherit; letter-spacing: inherit; color: inherit; }
+:where(body:not(:has(.phone)) button) { appearance: none; border: 0; background: none; padding: 0; margin: 0; text-align: start; cursor: pointer; }
+
+/* ---- Progress.kt ---- */
+.legend-note { padding-inline-start: 18px; }
+
+/* ---- Charts. The colours of a series: measured writing, estimated writing, reviewing, and none. ---- */
+.chart { display: block; overflow: visible; flex: none; }
+.series-measured, .series-writing { --series: var(--proof); }
+.series-estimated { --series: color-mix(in srgb, var(--proof) 40%, transparent); }
+.series-review { --series: var(--on-surface); }
+.series-none { --series: var(--row-divider); }
+.chart-legend__dot, .split-bar__part { background: var(--series); }
+.chart__fill { fill: var(--series); }
+.chart__line { fill: none; stroke: var(--series); stroke-width: 2; }
+.chart__line--round { stroke-linecap: round; }
+.chart__area { fill: var(--proof); fill-opacity: 0.12; }
+.chart__base { stroke: var(--row-divider); stroke-width: 1; }
+
+/* ---- ProgressScreen.kt ---- */
+.block-heading { width: 100%; min-height: 40px; padding: 18px 0 2px 20px; display: flex; align-items: center; gap: 8px; }
+.time-headline { min-height: 88px; }
+.time-headline__row { width: 100%; display: flex; align-items: center; gap: 16px; }
+
+/* ---- WordsScreen.kt and WordDecks.kt ---- */
+.milestone-bar { width: 100%; }
+.milestone-bars { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.milestone-bar__label { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.milestone-bar__track { height: 8px; border-radius: 4px; overflow: hidden; background: var(--row-divider); }
+.milestone-bar__used { height: 100%; border-radius: 4px; background: var(--on-surface); }
+.words-filters { width: 100%; padding: 4px 0; display: flex; flex-wrap: wrap; }
+.words-list { width: 100%; }
+/* The app insets each row twice: 20 from cardSegment, 20 from the row. */
+.word-row__inset { padding-inline: 20px; }
+.word-row { width: 100%; min-height: 56px; padding: 10px 0; display: flex; align-items: center; gap: 12px; }
+.word-row__rank { flex: none; width: 40px; color: var(--on-surface-variant); }
+.word-row__word { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.word-row__use { flex: none; margin-left: 0.35px; max-width: 100%; display: flex; flex-direction: column; align-items: flex-end; text-align: end; }
+.try-next { margin-bottom: 12px; }
+.words-export { width: 100%; padding-top: 8px; display: flex; justify-content: flex-end; }
+.import-dialog__languages { width: 100%; display: flex; flex-direction: column; }
+
+/* ---- WordDetailScreen.kt ---- */
+.word-context { width: 100%; min-height: 56px; padding: 12px 0; display: flex; flex-direction: column; }
+.word-context__use { font-weight: 500; text-decoration: underline from-font; text-underline-position: from-font; text-decoration-skip-ink: none; }
+/* A browser strikes text through 1 dp higher than Android. */
+.word-context__use--fixed { color: var(--proof); text-decoration: none; background: linear-gradient(currentcolor, currentcolor) 0 10px / 100% 0.8px no-repeat; }
+
+/* ---- TimeSpentScreen.kt ---- */
+.time-total { display: flex; align-items: flex-end; gap: 12px; }
+.time-total > .stat-value { flex: none; }
+.time-total > .quiet { padding-bottom: 4px; }
+.split-bar { width: 100%; height: 10px; margin-top: 12px; border-radius: 5px; background: var(--row-divider); display: flex; }
+.split-bar__part { height: 100%; }
+.pre-line { white-space: pre-line; }

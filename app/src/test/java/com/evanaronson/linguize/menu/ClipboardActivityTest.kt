@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.os.Looper
+import androidx.compose.runtime.MutableState
 import androidx.lifecycle.ViewModelProvider
 import com.evanaronson.linguize.App
 import com.evanaronson.linguize.Checker
@@ -98,6 +99,23 @@ class ClipboardActivityTest {
         activity.finish()
 
         assertEquals(" Com estàs? ", clipboard.primaryClip!!.getItemAt(0).text.toString())
+        assertEquals(app.getString(R.string.lab_quick_tile_copied_with_changes), ShadowToast.getTextOfLatestToast())
+    }
+
+    /** The explanation opened from the check has no Accept of its own, but closing there loses nothing accepted. */
+    @Test fun acceptedChangesReplaceTheCopiedTextWhenTheirExplanationCloses() {
+        copy("Com estas?")
+        val activity = open(ClipboardJob.Check).get()
+        val check = ViewModelProvider(activity)[CheckViewModel::class.java]
+        waitFor { check.state is CardState.Done }
+        check.acceptAll(EditKind.Fix)
+        assertTrue(check.suspendForUnderstand())
+        ReflectionHelpers.getField<MutableState<ClipboardStep>>(activity, "step\$delegate").value =
+            ClipboardStep.Understand(Selection.of("Com estas?"))
+
+        activity.finish()
+
+        assertEquals("Com estàs?", clipboard.primaryClip!!.getItemAt(0).text.toString())
         assertEquals(app.getString(R.string.lab_quick_tile_copied_with_changes), ShadowToast.getTextOfLatestToast())
     }
 

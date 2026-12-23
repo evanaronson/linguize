@@ -5,7 +5,11 @@ import android.os.Bundle
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.runtime.BroadcastFrameClock
+import androidx.compose.runtime.Recomposer
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.platform.WindowRecomposerPolicy
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.compose.ui.semantics.SemanticsActions
@@ -27,14 +31,18 @@ import com.evanaronson.linguize.history.patterns.FakePatternHistory
 import com.evanaronson.linguize.history.patterns.PatternFixtures.check
 import com.evanaronson.linguize.history.patterns.PatternFixtures.fix
 import com.evanaronson.linguize.llm.lab.PatternsPrompt
+import com.evanaronson.linguize.testing.finishFrames
 import com.evanaronson.linguize.ui.language.AppLanguage
 import com.evanaronson.linguize.ui.patterns.PatternsViewModel
 import com.evanaronson.linguize.ui.progress.ProgressView
 import com.evanaronson.linguize.ui.words.WordsState
 import com.evanaronson.linguize.ui.words.WordsViewModel
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -54,13 +62,21 @@ import org.robolectric.annotation.GraphicsMode
 import org.robolectric.util.ReflectionHelpers
 import java.time.Duration
 
-/** Real Home composition, saved Bundles and ViewModelStores; only feature evidence is replaced. */
+/**
+ * Real Home composition, saved Bundles and ViewModelStores; only feature evidence is replaced. Its windows compose on a
+ * frame clock of this test's own, for the reason [com.evanaronson.linguize.testing.OwnComposition] has one.
+ */
+@OptIn(InternalComposeUiApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = App::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomeScopeLifecycleTest {
     private val app get() = RuntimeEnvironment.getApplication() as App
     private val controllers = mutableListOf<ActivityController<HomeActivity>>()
+    private val clock = BroadcastFrameClock()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + clock)
+    private val recomposer = Recomposer(scope.coroutineContext).also { scope.launch { it.runRecomposeAndApplyChanges() } }
+    private var time = 0L
     private val history = FakePatternHistory(listOf(
         check("ca-1", 1, fix("aixo", "això"), language = "ca"),
         check("ca-2", 2, fix("cafe", "cafè"), language = "ca"),
@@ -84,7 +100,9 @@ class HomeScopeLifecycleTest {
 
     @After fun close() {
         controllers.reversed().forEach { it.pause().stop().destroy() }
-        shadowOf(Looper.getMainLooper()).idle()
+        recomposer.cancel()
+        scope.cancel()
+        finishFrames()
     }
 
     @Test fun autoBlockSurvivesRotationAndFreshHomeUntilAnActualLanguageChange() {
@@ -97,7 +115,7 @@ class HomeScopeLifecycleTest {
         val rotated = Configuration(original.get().resources.configuration).apply {
             orientation = Configuration.ORIENTATION_LANDSCAPE
         }
-        original.configurationChange(rotated).visible().windowFocusChanged(true)
+        WindowRecomposerPolicy.withFactory({ recomposer }) { original.configurationChange(rotated).visible().windowFocusChanged(true) }
         settle(original)
         assertSame(first, patterns(original))
         assertCatalan(patterns(original))
@@ -163,9 +181,9 @@ class HomeScopeLifecycleTest {
         putStringArrayList("navigation", ArrayList(path.saved))
     }
 
-    private fun open(saved: Bundle): ActivityController<HomeActivity> =
-        Robolectric.buildActivity(HomeActivity::class.java).create(saved).start().resume().visible()
-            .windowFocusChanged(true).also { controllers += it; settle(it) }
+    private fun open(saved: Bundle): ActivityController<HomeActivity> = WindowRecomposerPolicy.withFactory({ recomposer }) {
+        Robolectric.buildActivity(HomeActivity::class.java).create(saved).start().resume().visible().windowFocusChanged(true)
+    }.also { controllers += it; settle(it) }
 
     private fun patterns(controller: ActivityController<HomeActivity>): PatternsViewModel =
         ViewModelProvider(controller.get())[PatternsViewModel::class.java]
@@ -193,11 +211,14 @@ class HomeScopeLifecycleTest {
 
     private fun settle(controller: ActivityController<HomeActivity>) {
         val root = controller.get().window.decorView
-        Snapshot.sendApplyNotifications()
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400))
-        root.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY))
-        root.layout(0, 0, 1080, 1920)
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400))
+        repeat(50) {
+            Snapshot.sendApplyNotifications()
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
+            time += 16_000_000L
+            clock.sendFrame(time)
+            root.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY))
+            root.layout(0, 0, 1080, 1920)
+        }
     }
 }

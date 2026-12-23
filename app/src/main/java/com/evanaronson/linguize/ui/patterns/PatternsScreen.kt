@@ -1,6 +1,5 @@
 package com.evanaronson.linguize.ui.patterns
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,16 +20,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.evanaronson.linguize.R
 import com.evanaronson.linguize.data.lab.SavedExplanation
@@ -43,23 +38,24 @@ import com.evanaronson.linguize.history.patterns.PatternReport
 import com.evanaronson.linguize.llm.Provider
 import com.evanaronson.linguize.ui.components.ButtonKind
 import com.evanaronson.linguize.ui.components.CardNote
+import com.evanaronson.linguize.ui.components.EmptyCard
 import com.evanaronson.linguize.ui.components.LinguizeButton
 import com.evanaronson.linguize.ui.components.ListRow
+import com.evanaronson.linguize.ui.components.PageLoading
 import com.evanaronson.linguize.ui.components.Quiet
 import com.evanaronson.linguize.ui.components.RowDivider
 import com.evanaronson.linguize.ui.components.ScreenColumn
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
 import com.evanaronson.linguize.ui.components.shortDate
+import com.evanaronson.linguize.ui.components.Sparkline
+import com.evanaronson.linguize.ui.components.StatRow
 import com.evanaronson.linguize.ui.components.uiLocale
 import com.evanaronson.linguize.ui.text.labelResource
 import com.evanaronson.linguize.ui.text.localizedText
 import com.evanaronson.linguize.ui.text.titleResource
-import com.evanaronson.linguize.ui.progress.EmptyCard
 import com.evanaronson.linguize.ui.progress.HowItsCounted
-import com.evanaronson.linguize.ui.progress.PageLoading
 import com.evanaronson.linguize.ui.progress.ScopeHeader
-import com.evanaronson.linguize.ui.progress.StatRow
 import com.evanaronson.linguize.ui.theme.Linguize
 
 /**
@@ -153,30 +149,6 @@ private fun PatternRow(pattern: Pattern, onClick: () -> Unit) {
         onClickLabel = stringResource(R.string.lab_patterns_open_pattern),
     ) {
         Sparkline(pattern.buckets, Modifier.width(56.dp).height(24.dp).clearAndSetSemantics { })
-    }
-}
-
-/** Small bars, one per equal span of time; decorative where the numbers are also in words. */
-@Composable
-internal fun Sparkline(values: List<Int>, modifier: Modifier = Modifier, barGap: Dp = 3.dp) {
-    val bar = Linguize.colors.proof
-    val empty = Linguize.colors.rowDivider
-    Canvas(modifier) {
-        if (values.isEmpty()) return@Canvas
-        val max = values.max().coerceAtLeast(1)
-        val gap = barGap.toPx()
-        val width = (size.width - gap * (values.size - 1)) / values.size
-        val radius = CornerRadius(width / 4, width / 4)
-        values.forEachIndexed { index, value ->
-            val left = index * (width + gap)
-            val height = if (value == 0) 2.dp.toPx() else size.height * value / max
-            drawRoundRect(
-                color = if (value == 0) empty else bar,
-                topLeft = Offset(left, size.height - height),
-                size = Size(width, height),
-                cornerRadius = radius,
-            )
-        }
     }
 }
 

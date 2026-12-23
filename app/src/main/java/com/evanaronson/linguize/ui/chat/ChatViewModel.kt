@@ -137,6 +137,12 @@ class ChatViewModel(
         private set
     var draft by mutableStateOf(TextFieldValue())
         private set
+
+    /** What was being typed when a sent message was edited, oldest first: each comes back once the edit is sent. */
+    private var heldDrafts by mutableStateOf<List<String>>(emptyList())
+
+    /** Something typed before waits for the message being edited. */
+    val holdsDraft: Boolean get() = heldDrafts.isNotEmpty()
     var send by mutableStateOf<SendState>(SendState.Composing)
         private set
 
@@ -477,6 +483,7 @@ class ChatViewModel(
         editConfirmation = null
         focusDraft = false
         draft = TextFieldValue()
+        heldDrafts = emptyList()
         draftCheck?.stop()
         drafting.reset()
         send = SendState.Composing
@@ -613,7 +620,8 @@ class ChatViewModel(
      * Removes [messageId] and everything after it, durably queueing each removed writer
      * message's History, time and memory cleanup with the same transaction (as deleting a
      * conversation does), then puts the message's sent text in the composer, focused.
-     * There is no Undo: History deletes for good, and the text is still in the composer.
+     * There is no Undo: History deletes for good, and the text is still in the composer. What
+     * was being typed there is held, and comes back once the edit is sent ([nextDraft]).
      */
     private fun rewind(conversationId: String, messageId: String) {
         val owner = selection?.takeIf { it.id == conversationId } ?: return
@@ -652,6 +660,7 @@ class ChatViewModel(
                 unsavedPartner = null
                 expanded = null
                 thread = rewound.afterRename(renameAtStart)
+                if (draft.text.isNotBlank()) heldDrafts = heldDrafts + draft.text
                 draft = TextFieldValue(text, TextRange(text.length))
                 // Lab, Time spent: the edited message's record went with it; writing counts afresh.
                 drafting.reset()
@@ -724,6 +733,21 @@ class ChatViewModel(
         if (savingMessage) return
         if (value.text != draft.text) drafting.typed(value.text)
         draft = value
+    }
+
+    /** The text held last goes back in the composer; with none, it is emptied. */
+    private fun nextDraft() {
+        val text = heldDrafts.lastOrNull().orEmpty()
+        heldDrafts = heldDrafts.dropLast(1)
+        draft = TextFieldValue(text, TextRange(text.length))
+    }
+
+    /** Restore unsent text, offered once the composer is empty: the edit isn't going to be sent. */
+    fun restoreDraft() {
+        if (savingMessage || draft.text.isNotBlank() || !holdsDraft) return
+        nextDraft()
+        drafting.reset()
+        focusDraft = true
     }
 
     /** Send tapped: the draft is checked first. */
@@ -813,7 +837,7 @@ class ChatViewModel(
                 // Returning from the list may reuse this editor. A committed draft must
                 // be retired there too, even though navigation revoked reply ownership.
                 if (editor !== writingIn) return@withContext
-                draft = TextFieldValue()
+                nextDraft()
                 handle(SendEvent.Saved)
                 val withMessage = saved.afterRename(renameAtStart)
                 thread = withMessage

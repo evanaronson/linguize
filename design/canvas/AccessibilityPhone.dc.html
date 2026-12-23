@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone settings</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="settings.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}">
+  <header class="app-bar">
+    <button class="icon-button icon-button--ink" aria-label="Back" onClick="{{back}}"><i class="ic ic-back"></i></button>
+    <h1 class="app-bar__title t-title-large">{{title}}</h1>
+    <sc-if value="{{appInfo}}" hint-placeholder-val="{{ false }}"><div class="dropdown">
+      <button class="icon-button" aria-label="More options" aria-haspopup="menu" aria-expanded="{{menuOpen}}" onClick="{{toggleMenu}}"><i class="ic ic-more"></i></button>
+      <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+        <button class="menu-catcher" aria-label="Close menu" tabindex="-1" style="position: fixed" onClick="{{toggleMenu}}"></button>
+        <div class="menu menu--end" role="menu"><button class="menu__item" role="menuitem" disabled="{{restrictedAllowed}}" onClick="{{allowRestricted}}"><span>Allow restricted settings</span></button></div>
+      </sc-if>
+    </div></sc-if>
+  </header>
+  <div class="scroll"><div class="screen-column">
+    <sc-if value="{{accessibility}}" hint-placeholder-val="{{ true }}">
+      <div class="section-card settings-card--first">
+        <button class="list-row" role="switch" aria-checked="{{on}}" onClick="{{toggleOn}}"><span class="list-row__text"><span class="t-body-large">Use Linguize</span></span><span class="switch"></span></button>
+        <hr class="row-divider">
+        <button class="list-row" role="switch" aria-checked="{{shortcut}}" onClick="{{toggleShortcut}}"><span class="list-row__text"><span class="t-body-large">Linguize shortcut</span><span class="t-body-medium muted">Accessibility button</span></span><span class="switch"></span></button>
+      </div>
+      <p class="card-note t-body-medium" data-str="accessibility_description">{{description}}</p>
+    </sc-if>
+    <sc-if value="{{appInfo}}" hint-placeholder-val="{{ false }}"><p class="card-note t-title-large" style="color: var(--on-surface)">Linguize</p></sc-if>
+  </div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"page":{"editor":"enum","options":["accessibility","app info"],"default":"accessibility"},"onBack":{"editor":null},"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":800}}'>
+// Not the app: a plain stand-in for the two pages of the phone's own settings the accessibility steps open.
+class Component extends DCLogic {
+  state = { menuOpen: false };
+  componentDidMount() { this.off = LZ.watch(this); }
+  componentWillUnmount() { this.off(); }
+  renderVals() {
+    const appInfo = this.props.page === 'app info';
+    const { on, shortcut, restrictedAllowed } = LZ.settings.get().accessibility;
+    const set = (values) => LZ.settings.set({ accessibility: { ...LZ.settings.get().accessibility, ...values } });
+    return {
+      theme: LZ.theme(this), appInfo, accessibility: !appInfo, title: appInfo ? 'App info' : 'Linguize', back: this.props.onBack ?? (() => LZ.nav.open('accessibility')),
+      on: String(on), shortcut: String(shortcut), toggleOn: () => set({ on: !on }), toggleShortcut: () => set({ shortcut: !shortcut }),
+      description: LZ.s('accessibility_description'), menuOpen: this.state.menuOpen, restrictedAllowed,
+      toggleMenu: () => this.setState({ menuOpen: !this.state.menuOpen }),
+      allowRestricted: () => { set({ restrictedAllowed: true }); this.setState({ menuOpen: false }); },
+    };
+  }
+}
+</script>
+</body>
+</html>

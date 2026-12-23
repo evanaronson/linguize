@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Popup</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="popup popup--{{position}}" role="dialog" aria-label="Linguize" ref="{{root}}">
+  <button class="popup__scrim" aria-label="Close card" onClick="{{close}}"></button>
+  <div class="popup__column">
+    <div class="popup__header {{headerLook}}">
+      <button class="popup__wordmark" aria-label="Open Linguize" onClick="{{openApp}}"><i class="ic ic-wordmark"></i></button>
+      <sc-if value="{{checking}}" hint-placeholder-val="{{ true }}"><dc-import name="LanguagePicker" selected="{{language}}" open="{{languageOpen}}" on-select="{{pickLanguage}}"></dc-import></sc-if>
+      <sc-if value="{{voice}}" hint-placeholder-val="{{ false }}"><dc-import name="CardVoice" app="{{app}}" override="{{voice.override}}" open="{{voiceOpen}}" on-change="{{voice.change}}"></dc-import></sc-if>
+    </div>
+    <sc-if value="{{checking}}" hint-placeholder-val="{{ true }}"><dc-import name="CheckCard" text="{{text}}" check="{{check}}" language="{{language}}" host="popup" session="{{checkSession}}" max-height="{{maxHeight}}" app="{{appName}}" kinds="{{kinds}}" recheck="{{recheck}}" read-only="{{readOnly}}" can-leave="{{canLeave}}" messages="{{messages}}" no-settings="{{noSettings}}" state="{{state}}" open="{{open}}" accepted="{{accepted}}" typed="{{typed}}" type-to-accept="{{typeToAccept}}" meaning-open="{{meaningOpen}}" lesson-state="{{lessonState}}" settled="{{settled}}" no-lesson="{{noLesson}}" no-star="{{noStar}}" on-apply="{{close}}" on-leave="{{leave}}" on-change="{{changed}}" on-understand="{{understand}}"></dc-import></sc-if>
+    <sc-if value="{{understanding}}" hint-placeholder-val="{{ false }}"><dc-import name="UnderstandCard" text="{{reads}}" session="{{understandSession}}" max-height="{{maxHeight}}" state="{{understandState}}" on-back="{{backToCheck}}" on-retry="{{readAgain}}"></dc-import></sc-if>
+    <sc-if value="{{choosing}}" hint-placeholder-val="{{ false }}"><dc-import name="CardClipboard" text="{{text}}" state="{{clipboardState}}" max-height="{{maxHeight}}" on-check="{{startCheck}}" on-understand="{{startUnderstand}}" on-retry="{{readAgain}}"></dc-import></sc-if>
+    <sc-if value="{{shared}}" hint-placeholder-val="{{ false }}"><dc-import name="CardShared" text="{{text}}" max-height="{{maxHeight}}" on-check="{{startCheck}}" on-understand="{{startUnderstand}}"></dc-import></sc-if>
+    <sc-if value="{{recovering}}" hint-placeholder-val="{{ false }}"><dc-import name="CardRecovery" text="{{text}}" max-height="{{maxHeight}}" on-dismiss="{{close}}"></dc-import></sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"from":{"editor":"enum","options":["menu","button","clipboard","share","recovery"],"default":"menu"},"check":{"editor":"enum","options":["ca-platja","es-boletos","ca-claus","ca-assaig","es-llaves","es-contrato","es-problema"],"default":"ca-platja"},"state":{"editor":"text","default":"done"},"position":{"editor":"enum","options":["bottom","middle","top"],"default":"bottom"},"text":{"editor":"text","default":""},"onClose":{"editor":null},"$preview":{"width":360,"height":800}}'>
+// FloatingPopup in ui/card/FloatingCard.kt with the four things that open it, by where the text comes from:
+//   menu       the selection menu's entry (menu/CheckActivity.kt): Replace, Back and a tap outside all hand back the changes
+//   button     the accessibility button (LinguizeAccessibilityService.kt): also explains copied text, and opens Settings
+//   clipboard  the Quick Settings tile and the launcher's shortcuts (menu/ClipboardActivity.kt): changes go on the clipboard
+//   share      the share sheet (menu/ShareActivity.kt): asks whose words they are, and can only copy
+//   recovery   no longer a check: the accepted text its app didn't take back, to copy
+// job: 'choose', 'check' or 'understand'. on-close(text): the text to put back, or null. The rest: CheckCard's own props.
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const { from = 'menu', session, language, app, text, check } = props;
+    const kept = session && LZ.card.sessions[session];
+    const hasText = Boolean(text?.trim() || check);
+    const first = { menu: 'check', button: hasText ? 'check' : 'understand', clipboard: hasText ? props.job ?? 'choose' : 'choose', share: 'choose', recovery: 'recovery' }[from];
+    this.state = kept ?? {
+      step: props.job && from !== 'clipboard' ? props.job : first, language: language || LZ.appVoice?.rule(app)?.language || '',
+      override: props.override ?? {}, recheck: 0, retained: props.canGoBack === true, reads: from === 'button' ? null : text?.trim() ?? '',
+    };
+    this.outcome = kept?.outcome ?? null;
+    this.root = (node) => { this.node = node; };
+    this.keys = (event) => { if (event.key === 'Escape' && this.node?.isConnected) this.back(event); };
+  }
+  componentDidMount() {
+    this.off = LZ.watch(this);
+    document.addEventListener('keydown', this.keys);
+    if (this.state.step === 'understand' && this.state.reads === null) this.put({ reads: LZ.store.get('clipboard', '') });
+  }
+  componentWillUnmount() { this.off(); document.removeEventListener('keydown', this.keys); clearTimeout(this.timer); }
+  put(values) {
+    const next = { ...this.state, ...values, outcome: this.outcome };
+    if (this.props.session) LZ.card.sessions[this.props.session] = next;
+    this.setState(values);
+  }
+  /** Back: a menu first, then the field being typed in, then what is over the check, then the card. */
+  back(event) {
+    const catcher = this.node.querySelector('.menu-catcher');
+    event.preventDefault();
+    if (catcher) catcher.click();
+    else if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) document.activeElement.blur();
+    else if (this.state.step === 'understand' && this.state.retained) this.put({ step: 'check' });
+    else if (this.props.from === 'share' && this.state.step !== 'choose') this.put({ step: 'choose' });
+    else this.close();
+  }
+  /** Retry with nothing copied: read the clipboard once more, slowly enough here to be seen. */
+  readAgain() {
+    const { from, job, onRead } = this.props;
+    const copied = () => LZ.store.get('clipboard', '');
+    if (from !== 'clipboard') { this.put({ reads: copied() }); return; }
+    clearTimeout(this.timer);
+    this.setState({ isReading: true });
+    this.timer = setTimeout(() => {
+      const text = copied();
+      this.setState({ isReading: false });
+      this.put({ step: text.trim() ? job ?? 'choose' : 'choose', reads: text });
+      onRead?.(text);
+    }, 450);
+  }
+  close(asWritten = false) {
+    const { session, from = 'menu', readOnly, text = '', app, onClose } = this.props;
+    // From an explanation too: the check it was opened from still has its accepted changes.
+    const { outcome } = this;
+    const accepted = outcome?.accepted ? outcome.text : null;
+    const origin = { app: app && LZ.appVoice ? LZ.appVoice.name(app) : null };
+    // The spaces around a selection aren't checked, and stay where they were.
+    const around = (value) => text.slice(0, text.length - text.trimStart().length) + value + text.slice(text.trimEnd().length);
+    let back = null;
+    if (accepted && !readOnly && (from === 'menu' || from === 'button')) {
+      LZ.card.save(outcome, origin);
+      back = around(accepted);
+    } else if (accepted && from === 'clipboard') {
+      LZ.card.copy(around(accepted));
+      LZ.card.toast(LZ.s('lab_quick_tile_copied_with_changes'));
+    } else if (asWritten && outcome) LZ.card.save(outcome, { ...origin, asWritten: true });
+    [session, `${session}:check`, `${session}:understand`].forEach(LZ.card.forget);
+    onClose?.(back);
+  }
+  renderVals() {
+    const { props } = this;
+    const { from = 'menu', app, session, readOnly = false } = props;
+    const { step, language, override, recheck, retained, reads } = this.state;
+    const rule = app && LZ.appVoice ? LZ.appVoice.rule(app) : null;
+    const checking = step === 'check';
+    const hasVoice = checking && (from === 'menu' || from === 'button') && app && (rule || override.register || override.judgments);
+    const judgments = override.judgments ?? rule?.judgments;
+    const canUnderstand = from === 'button' || from === 'clipboard';
+    const isWorkedOn = () => { const { outcome } = this; return Boolean(outcome && (outcome.accepted || outcome.settled.length)); };
+    return {
+      root: this.root, position: props.position ?? LZ.card.settings().position, headerLook: hasVoice ? 'popup__header--two' : '', maxHeight: '80cqh',
+      close: () => this.close(), openApp: () => LZ.nav.open('lab_chat'),
+      checking, understanding: step === 'understand', choosing: step === 'choose' && from !== 'share', shared: step === 'choose' && from === 'share', recovering: step === 'recovery',
+      text: props.text?.trim() ?? '', check: props.text ? null : props.check, language, languageOpen: props.menu === 'language', pickLanguage: (code) => this.put({ language: code }),
+      app, appName: app && LZ.appVoice ? LZ.appVoice.name(app) : null, voiceOpen: props.menu === 'voice', recheck, kinds: props.kinds ?? (judgments ? LZ.card.kindsOf(judgments) : null),
+      voice: hasVoice ? { override, change: (next) => {
+        const isSame = ['register', 'judgments'].every((name) => (next[name] ?? LZ.appVoice.rule(app)?.[name]) === (override[name] ?? rule?.[name]));
+        this.put({ override: next, recheck: isSame ? recheck : recheck + 1 });
+      } } : null,
+      checkSession: session ? `${session}:check` : null, understandSession: session ? `${session}:understand` : null,
+      readOnly: readOnly || from === 'share', canLeave: from === 'share', messages: from === 'button' ? props.messages ?? null : null, noSettings: from === 'menu',
+      state: props.state ?? null, open: props.open, accepted: props.accepted, typed: props.typed ?? null, typeToAccept: props.typeToAccept ?? null, meaningOpen: props.meaningOpen ?? null, lessonState: props.lessonState ?? null, settled: props.settled ?? null, noLesson: props.noLesson ?? null, noStar: props.noStar ?? null,
+      leave: () => this.close(true), changed: (outcome) => { this.outcome = outcome; },
+      understand: canUnderstand ? () => this.put({ step: 'understand', retained: isWorkedOn(), reads: from === 'button' ? LZ.store.get('clipboard', '') : this.state.reads }) : null,
+      reads, understandState: props.understandState ?? null, backToCheck: retained ? () => this.put({ step: 'check' }) : null,
+      readAgain: () => this.readAgain(),
+      clipboardState: this.state.isReading ? 'reading' : props.clipboardState ?? (props.text?.trim() ? 'choose' : 'empty'),
+      startCheck: () => this.put({ step: 'check' }), startUnderstand: () => this.put({ step: 'understand' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

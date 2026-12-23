@@ -80,8 +80,13 @@ class AppVoiceSettingsViewModelTest {
         rules.save(AppRule("com.whatsapp", register = WritingRegister.Casual))
         val model = model()
         assertEquals(AppSection.WithRule, model.loaded().first().section)
-        model.reset("com.google.android.gm")
+        val removed = model.reset("com.google.android.gm")!!
         assertNull(rules.rule("com.google.android.gm"))
+        assertNull("Nothing left to undo", model.reset("com.google.android.gm"))
+        // Undo.
+        model.restore(removed)
+        assertEquals(AppRule("com.google.android.gm", register = WritingRegister.Formal), rules.rule("com.google.android.gm"))
+        assertEquals(removed, model.loaded().first { it.app == "com.google.android.gm" }.rule)
         model.resetAll()
         assertTrue(rules.all().isEmpty())
     }

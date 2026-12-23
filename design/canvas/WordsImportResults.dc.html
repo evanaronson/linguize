@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What an import says</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}"><div class="scroll"><div class="screen-column">
+  <sc-for list="{{messages}}" as="message" hint-placeholder-count="7"><dc-import name="WordsYourDecks" message="{{message}}"></dc-import></sc-for>
+</div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":1500}}'>
+// Your decks after an import: one word, many, and a file that has none, is empty, unreadable, too large or not saved.
+class Component extends DCLogic {
+  renderVals() {
+    return { theme: LZ.theme(this), messages: [...[1, 1250].map((size) => LZ.plural('lab_vocab_gaps_imported', size, size)),
+      ...['import_empty', 'import_no_words', 'import_unreadable', 'import_too_large', 'save_failed'].map((what) => LZ.s(`lab_vocab_gaps_${what}`))] };
+  }
+}
+</script>
+</body>
+</html>

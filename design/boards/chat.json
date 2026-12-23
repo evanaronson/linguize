@@ -1,0 +1,47 @@
+[
+  {"section": "Conversations", "row": "The screen", "boards": [
+    {"file": "ChatListScreen", "title": "Conversations", "app": "chat-tab", "sources": ["ui/chat/ChatScreen.kt", "ui/chat/ChatChrome.kt", "ui/chat/ChatViewModel.kt", "ui/home/ChatStart.kt", "data/chat/ChatStore.kt", "core/chat/ChatModel.kt"]}]},
+  {"row": "Menus and actions", "boards": [
+    {"file": "ChatNewConversation", "title": "New conversation", "app": "chat-new"},
+    {"file": "ChatNewConversationFull", "title": "New conversation, pulled up"},
+    {"file": "ChatListMenu", "title": "A conversation’s menu"},
+    {"file": "ChatRename", "title": "Rename"},
+    {"file": "ChatDelete", "title": "Delete"}]},
+  {"row": "Empty, loading and failed", "boards": [
+    {"file": "ChatListEmpty", "title": "No conversations"},
+    {"file": "ChatListNoKey", "title": "No API key"},
+    {"file": "ChatListNotLoaded", "title": "Couldn’t load", "app": "chat-tab-not-loaded"},
+    {"file": "ChatListNotRenamed", "title": "Couldn’t rename"},
+    {"file": "ChatListNotDeleted", "title": "Couldn’t delete", "app": "chat-tab-not-deleted"}]},
+  {"section": "A conversation", "row": "The screen", "boards": [
+    {"file": "ChatThreadScreen", "title": "A conversation", "app": "chat-thread", "sources": ["ui/chat/ChatScreen.kt", "ui/chat/ChatMessages.kt", "ui/chat/ChatChrome.kt", "ui/chat/ChatViewModel.kt", "ui/home/ChatStart.kt", "core/chat/ChatModel.kt", "core/chat/SendFlow.kt", "core/language/KeyboardLanguage.kt"]},
+    {"file": "ChatOpener", "title": "Partner writes first"},
+    {"file": "ChatTyping", "title": "Partner writing"}]},
+  {"row": "Sending a message", "boards": [
+    {"file": "ChatChecking", "title": "Checking it first"},
+    {"file": "ChatCheckFixes", "title": "With fixes", "app": "chat-thread-review"},
+    {"file": "ChatTypeToAccept", "title": "Type to accept"},
+    {"file": "ChatUnclear", "title": "Not understood", "app": "chat-thread-review-unclear"},
+    {"file": "ChatSaving", "title": "Saving", "app": "chat-thread-saving"}]},
+  {"row": "Reading a reply", "boards": [
+    {"file": "ChatFlipped", "title": "Translated"},
+    {"file": "ChatTranslating", "title": "Translating"}]},
+  {"row": "Corrections and editing", "boards": [
+    {"file": "ChatCorrected", "title": "Corrections open"},
+    {"file": "ChatMessageMenu", "title": "A message’s menu"},
+    {"file": "ChatEditing", "title": "Editing"},
+    {"file": "ChatEditingKept", "title": "Editing with something unsent"},
+    {"file": "ChatEditingCleared", "title": "The same, box emptied"},
+    {"file": "ChatEditConfirm", "title": "Editing deletes later messages"}]},
+  {"row": "Empty, loading and failed", "boards": [
+    {"file": "ChatMaking", "title": "Making the conversation", "app": "chat-thread-making"},
+    {"file": "ChatNotMade", "title": "Couldn’t make it", "app": "chat-thread-not-made"},
+    {"file": "ChatNotLoaded", "title": "Couldn’t load", "app": "chat-thread-not-loaded"},
+    {"file": "ChatNoKey", "title": "No API key"}]},
+  {"row": "When sending fails", "boards": [
+    {"file": "ChatCheckFailed", "title": "Couldn’t check", "app": "chat-thread-review-failed"},
+    {"file": "ChatSaveFailed", "title": "Couldn’t save the message"},
+    {"file": "ChatNoReply", "title": "No reply yet"},
+    {"file": "ChatNoConnection", "title": "Reply failed"},
+    {"file": "ChatReplyNotSaved", "title": "Couldn’t save the reply", "app": "chat-thread-reply-not-saved"},
+    {"file": "ChatEditFailed", "title": "Couldn’t take the message back", "app": "chat-thread-edit-failed"}]}]

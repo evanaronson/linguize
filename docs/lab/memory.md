@@ -87,7 +87,7 @@ The screen works without any chat: notes added by hand are used the same way.
 
 - What is learned depends on the model following the prompt. The sensitive-topic rule
   is enforced by the prompt, not by the app (the app only refuses long numbers).
-- Captions know chats (`chat:`) by name; other sources read "Noted on 8 Nov".
+- Captions say "From a chat on 8 Nov": chats are the only source.
 - Notes are in the writer's native language as set in Settings when they were learned;
   changing it doesn't translate old notes.
 - Replacement-source tracking is corrected for new updates. Older files contain

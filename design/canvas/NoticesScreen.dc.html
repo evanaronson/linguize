@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Open-source notices</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="settings.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}">
+  <dc-import name="AppBar" title="Open-source notices"></dc-import>
+  <div class="scroll"><div class="screen-column">
+    <h2 class="section-header t-label-large"><span data-str="lab_lang_selector_title">Languages</span></h2>
+    <div class="section-card"><p class="notice t-body-small">Linguize language catalog: third-party notices
+
+lab_languages.json and the res/<span class="unbroken">drawable-nodpi/</span><wbr>lab_flag_*.webp images are built from the
+two works below. See docs/lab/<wbr><span class="unbroken">language-catalog.md</span>. The emblems drawn for the ten languages
+without a flag (res/drawable/lab_emblem_*.xml) are Linguize's own drawings.
+
+
+1. circle-flags by HatScripts
+   https://github.com/HatScripts/circle-flags (commit 379588b)
+   The SVG flags are rasterised to 96x96 px lossless WebP images, clipped to a circle.
+
+MIT License
+
+Copyright (c) 2026 HatScripts
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+2. Unicode CLDR 49 (Common Locale Data Repository)
+   https://cldr.unicode.org, via the npm packages cldr-core and cldr-localenames-full 49.0.0
+   Used: the ISO 639-1 code list (supplemental language aliases), English language names,
+   and each language's name in itself.
+
+UNICODE LICENSE V3
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright © 2001–2026 Unicode, Inc.
+
+NOTICE TO USER: Carefully read the following legal agreement. BY
+DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of data files and any associated documentation (the "Data Files") or
+software and any associated documentation (the "Software") to deal in the
+Data Files or Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, and/or sell
+copies of the Data Files or Software, and to permit persons to whom the
+Data Files or Software are furnished to do so, provided that either (a)
+this copyright and permission notice appear with all copies of the Data
+Files or Software, or (b) this copyright and permission notice appear in
+associated Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+THIRD PARTY RIGHTS.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall
+not be used in advertising or otherwise to promote the sale, use or other
+dealings in these Data Files or Software without prior written
+authorization of the copyright holder.
+
+SPDX-License-Identifier: Unicode-3.0</p></div>
+    <h2 class="section-header t-label-large"><span data-str="lab_words_title">Words</span></h2>
+    <div class="section-card"><p class="notice t-body-small"># Vocabulary frequency lists (Linguize Lab)
+
+These files are adapted from openly licensed frequency lists built from the OpenSubtitles2018
+corpus (OPUS, http://opus.nlpl.eu/OpenSubtitles2018.php). As adaptations of CC BY-SA
+material, they are shared under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+
+- `lab_vocab_es.csv`: the 5,000 most frequent Spanish lemmas (proper nouns and duplicate rows
+  removed) of the source's 25,019 rows, with part of speech, corpus count and the word forms
+  counted toward each lemma.
+  Adapted from `frequency.csv` in doozan/spanish_data (https://github.com/doozan/spanish_data),
+  itself derived from hermitdave/FrequencyWords, with part-of-speech tagging by FreeLing.
+- `lab_vocab_ca.csv`: the 15,000 most frequent Catalan word forms (of the source's 50,000)
+  with corpus counts (tokens with digits or symbols removed). Adapted from
+  `content/2018/ca/ca_50k.txt` in hermitdave/FrequencyWords
+  (https://github.com/hermitdave/FrequencyWords), CC BY-SA 4.0. These are word forms, not
+  lemmas; the app groups them into lexemes and lemmas with its own morphology and shows the
+  5,000 most frequent of each.
+
+Both files are made by `scripts/build_vocab_decks.py` in the Linguize source.
+
+Subtitle frequencies reflect spoken, informal language; they are a guide, not a syllabus.</p></div>
+  </div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":2896}}'>
+// OpenSourceNoticesScreen in ui/settings/OpenSourceNotices.kt: the texts of assets/lab_languages_NOTICE.txt and
+// assets/lab_vocab_SOURCES.md, as they are.
+class Component extends DCLogic {
+  renderVals() { return { theme: LZ.theme(this) }; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card: a past check’s changes</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="col fill">
+  <sc-for list="{{passages}}" as="passage" hint-placeholder-count="1">
+    <sc-if value="{{passage.count}}" hint-placeholder-val="{{ false }}"><p class="{{passage.countLook}}" style="{{passage.countStyle}}">{{passage.count}}</p></sc-if>
+    <dc-import name="CardText" text="{{passage.text}}" changes="{{passage.changes}}" selected="{{open}}" on-select="{{select}}" origin="{{origin}}" lesson-state="{{lessonState}}"></dc-import>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"text":{"editor":"text","default":"Diumenge vam anar a la playa i hi havia molt gent."},"changes":{"editor":"json","default":[{"kind":"fix","from":"playa","to":"platja","why":"“Playa” is Spanish. In Catalan it’s “platja”.","impact":8,"confidence":10,"lesson":"ca-platja","status":"Accepted"},{"kind":"fix","from":"molt gent","to":"molta gent","why":"“Gent” is feminine, so “molt” becomes “molta”.","impact":6,"confidence":10,"lesson":"ca-molta","status":"Accepted"}]},"origin":{"editor":"json","default":{"language":"ca","app":"WhatsApp"}},"open":{"editor":"number","default":0},"$preview":{"width":320,"height":281}}'>
+// ChangeRecord in ui/card/ChangeRecord.kt: a past check, read only, for a sent chat message and a saved check. A tap on a
+// change says why. text: as written. changes: [{ kind, from, to, why, impact, confidence, status, lesson }] in the text's
+// order; one without impact shows no meters. origin: { language, app } for the star.
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { open: props.open ?? null }; }
+  renderVals() {
+    const { text = '', changes = [], origin, lessonState } = this.props;
+    const passages = LZ.card.recordPassages(text, changes);
+    return {
+      origin, lessonState, open: this.state.open, select: (open) => this.setState({ open }),
+      passages: passages.map(({ kind, text: shown, changes: own }, index) => ({
+        text: shown, changes: own, count: passages.length > 1 ? LZ.plural(kind === 'fix' ? 'fix_count' : 'rewording_count', own.length) : null,
+        countLook: `t-label-large ${kind === 'fix' ? 'proof' : 'muted'}`, countStyle: `padding: ${index ? 14 : 0}px 0 6px`,
+      })),
+    };
+  }
+}
+</script>
+</body>
+</html>

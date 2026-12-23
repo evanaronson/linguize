@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone, home screen</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}">
+  <div class="phone-home">
+    <p class="phone-home__time">14:20</p>
+    <p class="t-body-large muted">Tuesday, 17 November</p>
+    <button class="phone-home__tile" aria-label="{{tile.description}}" onClick="{{tile.open}}"><i class="ic ic-quick-tile-tile"></i><span class="grow col"><span class="t-label-large" data-str="app_name">Linguize</span><span class="t-body-small" data-str="lab_quick_tile_tile_subtitle">Copied text</span></span></button>
+    <div class="phone-home__apps">
+      <div class="phone-home__held">
+        <button class="phone-home__app t-body-small" onClick="{{openLinguize}}" onPointerDown="{{press}}" onPointerUp="{{release}}" onPointerLeave="{{release}}" onContextMenu="{{hold}}"><dc-import name="PhoneIcon"></dc-import><span data-str="app_name">Linguize</span></button>
+        <sc-if value="{{held}}" hint-placeholder-val="{{ false }}">
+          <div class="phone-home__shortcuts" role="menu">
+            <sc-for list="{{shortcuts}}" as="shortcut" hint-placeholder-count="3"><button class="phone-home__shortcut t-body-large" role="menuitem" aria-label="{{shortcut.long}}" onClick="{{shortcut.open}}"><i class="ic {{shortcut.icon}}"></i><span>{{shortcut.name}}</span></button></sc-for>
+          </div>
+        </sc-if>
+      </div>
+      <button class="phone-home__app t-body-small" onClick="{{openMessages}}"><span class="phone-icon" style="background: var(--secondary-container); color: var(--on-secondary-container)"><i class="ic ic-chat"></i></span><span>Messages</span></button>
+    </div>
+    <p class="t-body-small muted" style="padding-top: 20px">Press and hold Linguize for its shortcuts</p>
+  </div>
+  <sc-if value="{{held}}" hint-placeholder-val="{{ false }}"><button class="menu-catcher" aria-label="Close" tabindex="-1" onClick="{{letGo}}"></button></sc-if>
+  <sc-if value="{{card}}" hint-placeholder-val="{{ false }}"><dc-import name="FloatingCard" from="clipboard" job="{{card.job}}" text="{{card.text}}" session="home-card" on-read="{{read}}" on-close="{{closeCard}}"></dc-import></sc-if>
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status" style="bottom: 72px">{{toast}}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"held":{"editor":"boolean","default":false},"route":{"editor":null},"$preview":{"width":360,"height":800}}'>
+// Not the app: a plain phone it runs on. What is Linguize's here: its launcher icon and shortcuts (ui/quicktile/
+// QuickLaunch.kt) and its Quick Settings tile (menu/ClipboardTileService.kt), all of which open over any app.
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { held: props.held === true }; }
+  componentDidMount() { this.off = LZ.watch(this); }
+  componentWillUnmount() { this.off(); clearTimeout(this.timer); }
+  hold() { this.wasHeld = true; this.setState({ held: true }); }
+  /** Opens the card on what was copied: 'choose' asks whose words they are. */
+  openCard(job) {
+    this.setState({ held: false });
+    LZ.phone.set({ homeCard: { job, text: LZ.store.get('clipboard', '') } });
+  }
+  renderVals() {
+    const { homeCard } = LZ.phone.get();
+    const S = LZ.s;
+    const shortcut = (name, icon, open) => ({ name: S(`lab_quick_tile_shortcut_${name}`), long: S(`lab_quick_tile_shortcut_${name}_long`), icon, open });
+    return {
+      theme: LZ.theme(this), held: this.state.held, card: homeCard, toast: LZ.store.get('toast', null),
+      tile: { description: S('lab_quick_tile_tile_description'), open: () => this.openCard('choose') },
+      openLinguize: () => { if (this.wasHeld) this.wasHeld = false; else LZ.nav.launch(); },
+      openMessages: () => LZ.nav.leave('phone:messages'),
+      press: () => { this.wasHeld = false; this.timer = setTimeout(() => this.hold(), 450); }, release: () => clearTimeout(this.timer),
+      hold: (event) => { event.preventDefault(); clearTimeout(this.timer); this.hold(); this.wasHeld = false; },
+      letGo: () => this.setState({ held: false }),
+      shortcuts: [
+        shortcut('check', 'ic-quick-tile-check', () => this.openCard('check')), shortcut('understand', 'ic-quick-tile-understand', () => this.openCard('understand')),
+        shortcut('try_it', 'ic-quick-tile-try-it', () => LZ.nav.restart('notes'))],
+      read: (text) => LZ.phone.set({ homeCard: { ...homeCard, text } }), closeCard: () => LZ.phone.set({ homeCard: null }),
+    };
+  }
+}
+</script>
+</body>
+</html>

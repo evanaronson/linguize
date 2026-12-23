@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Verbs you use</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<link rel="stylesheet" href="conjugations.css">
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}">
+  <dc-import name="AppBar" title="{{title}}" hint-size="360px,64px"></dc-import>
+  <div class="scroll scroll--list">
+    <div class="screen-column">
+      <sc-if value="{{failure}}" hint-placeholder-val="{{ false }}"><p class="card-note t-body-medium">{{failure}}</p><button class="button button--text" data-str="lab_evidence_retry" onClick="{{retry}}">Try again</button></sc-if>
+      <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><div class="conjugations-loading" role="status"><span class="spinner"></span><p class="quiet" data-str="lab_conjugations_loading">Counting your verbs</p></div></sc-if>
+      <sc-if value="{{page}}" hint-placeholder-val="{{ true }}">
+        <h2 class="section-header t-label-large"><span>{{count}}</span></h2>
+        <div class="field"><div class="field__box t-body-medium"><input data-str-label="lab_conjugations_page_search" aria-label="Search verbs" placeholder="{{searchLabel}}" value="{{query}}" onInput="{{search}}"></div></div>
+        <div style="padding-block: 4px">
+          <div class="dropdown">
+            <button class="dropdown__closed" aria-haspopup="listbox" aria-expanded="{{menuOpen}}" onClick="{{toggleMenu}}"><span class="t-label-large">{{sortName}}</span><span class="dropdown__arrow" aria-hidden="true"></span></button>
+            <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+              <button class="menu-catcher" aria-label="Close menu" tabindex="-1" style="position: fixed" onClick="{{toggleMenu}}"></button>
+              <div class="menu" role="listbox">
+                <sc-for list="{{sorts}}" as="sort" hint-placeholder-count="3"><button class="menu__item" role="option" aria-selected="{{sort.selected}}" onClick="{{sort.pick}}"><span class="grow">{{sort.name}}</span><sc-if value="{{sort.selected}}" hint-placeholder-val="{{ false }}"><i class="ic ic-check"></i></sc-if></button></sc-for>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+        <sc-if value="{{noMatch}}" hint-placeholder-val="{{ false }}"><div class="section-card conjugations-card"><p class="quiet" data-str="lab_conjugations_page_no_match">No verbs match.</p></div></sc-if>
+        <div class="fill">
+          <sc-for list="{{verbs}}" as="verb" hint-placeholder-count="12">
+            <div class="card-segment" key="{{verb.lemma}}">
+              <sc-if value="{{verb.divided}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"></sc-if>
+              <button class="list-row" onClick="{{verb.open}}"><span class="list-row__text"><span class="t-body-large">{{verb.lemma}}</span><span class="t-body-medium muted">{{verb.summary}}</span></span></button>
+            </div>
+          </sc-for>
+        </div>
+        <p class="card-note t-body-medium" style="margin-bottom: 8px" data-str="lab_conjugations_page_verbs_note">Tap a verb to see its counts and sentences in Words.</p>
+      </sc-if>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["page","menu","loading","failed"],"default":"page"},"route":{"editor":"text","default":"conjugation_verbs:ca:"},"query":{"editor":"text","default":""},"sort":{"editor":"enum","options":["used","forms","az"],"default":"used"},"$preview":{"width":360,"height":5446}}'>
+// ConjugationVerbsScreen in ui/conjugations/ConjugationVerbs.kt: every verb the writer used, or those of one form, with a
+// search and an order. route: conjugation_verbs:<language>:<cell, or empty>. Back from a verb, both are as they were left.
+// state: 'loading' or 'failed'; 'menu' starts with the orders open. query, sort ('used', 'forms', 'az'): what a board starts with.
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const [, language, ...rest] = (props.route || 'conjugation_verbs:ca:').split(':');
+    this.language = language;
+    this.cell = rest.join(':') || null;
+    this.view = `verbs ${language} ${rest.join(':')}`;
+    this.state = { showing: props.state && props.state !== 'menu' ? props.state : 'page', menu: props.state === 'menu',
+      query: props.query ?? '', sort: props.sort || 'used', ...LZ.store.get(this.view, {}) };
+  }
+  componentDidMount() { this.off = LZ.watch(this); }
+  componentWillUnmount() {
+    this.off();
+    clearTimeout(this.timer);
+    const { query, sort } = this.state;
+    const kept = LZ.nav.stack.some((route) => route === this.props.route);
+    LZ.store.set({ [this.view]: kept ? { query, sort } : undefined });
+  }
+  /** Try again: a moment of counting, then the page. */
+  retry() {
+    this.setState({ showing: 'loading' });
+    this.timer = setTimeout(() => this.setState({ showing: 'page' }), 700);
+  }
+  renderVals() {
+    const { showing, menu, query, sort } = this.state;
+    const { language, cell } = this;
+    const conjugations = LZ.conjugations;
+    const report = conjugations.report(language);
+    const all = conjugations.verbs(report, cell);
+    const verbs = conjugations.arrange(all, sort, query, language);
+    const label = (token) => LZ.s(`lab_conjugations_page_sort_${token}`);
+    const page = showing === 'page';
+    return {
+      theme: LZ.theme(this), title: cell ? LZ.s('lab_conjugations_page_cell_verbs_title', conjugations.title(cell, language)) : LZ.s('lab_conjugations_verbs'),
+      page, failure: showing === 'failed' ? LZ.s('lab_evidence_load_failed') : null, retry: () => this.retry(), loading: showing === 'loading',
+      count: LZ.plural('lab_conjugations_verb_count', all.length), searchLabel: LZ.s('lab_conjugations_page_search'),
+      query, search: (event) => this.setState({ query: event.target.value }),
+      sortName: `${LZ.s('lab_conjugations_page_sort')}: ${label(sort)}`,
+      menuOpen: menu, toggleMenu: () => this.setState({ menu: !menu }),
+      sorts: conjugations.sorts(cell).map((token) => ({ name: label(token), selected: token === sort, pick: () => this.setState({ sort: token, menu: false }) })),
+      noMatch: verbs.length === 0,
+      verbs: verbs.map((verb, at) => ({ lemma: verb.lemma, divided: at > 0, summary: conjugations.summary(verb, report, cell),
+        open: () => conjugations.openVerb(verb.lemma, language) })),
+    };
+  }
+}
+</script>
+</body>
+</html>

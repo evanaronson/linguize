@@ -99,6 +99,7 @@ class PhrasebookStore(
 ) {
     private val lock = Any()
     private val state = MutableStateFlow<List<Phrase>?>(null)
+    private val unstarred = HashMap<PhraseKey, Phrase>()
 
     /** Every saved phrase, newest first; null until loaded. */
     val phrases: StateFlow<List<Phrase>?> = state.asStateFlow()
@@ -148,6 +149,18 @@ class PhrasebookStore(
         val removed = current.firstOrNull { it.id == id } ?: return null
         write(current.filterNot { it.id == id })
         removed
+    }
+
+    /** The star tapped off: [delete]s the phrase and keeps it in memory, for the next tap. */
+    fun unstar(id: String): Unit = synchronized(lock) {
+        delete(id)?.let { unstarred[it.key] = it }
+    }
+
+    /** The star tapped on: the phrase as it was if a tap took it out, with its date and edits, else [draft] saved. */
+    fun star(draft: PhraseDraft): Unit = synchronized(lock) {
+        val removed = unstarred[draft.key]
+        if (removed != null) restore(removed) else save(draft)
+        unstarred.remove(draft.key)
     }
 
     /** Puts a deleted phrase back where its date places it. Does nothing if it's already there. */

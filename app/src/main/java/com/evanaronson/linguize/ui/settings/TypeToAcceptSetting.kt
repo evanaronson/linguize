@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.evanaronson.linguize.R
 import com.evanaronson.linguize.data.lab.TypeToAcceptPreferences
 import com.evanaronson.linguize.ui.components.SwitchRow
+import com.evanaronson.linguize.ui.motion.Motion
 
 /**
  * Lab, Type to accept: the switch under Checking, off by default; see docs/lab/type-to-accept.md.
@@ -35,7 +36,7 @@ internal fun TypeToAcceptSwitch() {
             checked = enabled,
             onChange = { enabled = it; preferences.enabled = it },
         )
-        AnimatedVisibility(enabled) {
+        AnimatedVisibility(enabled, enter = Motion.revealIn(), exit = Motion.revealOut()) {
             Column(Modifier.padding(start = 16.dp)) {
                 SwitchRow(
                     stringResource(R.string.lab_type_to_accept_vibrate),

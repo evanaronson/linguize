@@ -39,26 +39,28 @@
 .open-card > .chevron { position: absolute; top: 4px; right: 0; }
 .open-card__value { margin-bottom: 12px; }
 .frame-switch + .open-card { margin-top: 16px; }
+/* Whose numbers these are (ScopeHeading), one level above SectionHeader. */
+.scope-heading { box-sizing: border-box; width: 100%; min-height: 72px; margin-bottom: -8px; padding: 24px 8px 0 20px; display: flex; align-items: center; gap: 12px; }
+.scope-heading--first { min-height: 48px; padding-top: 0; }
 /* A language on the overview: its heading, This week, and its card. */
 .language-group { width: 100%; }
-.block-heading + .section-header { padding-top: 4px; min-height: 30px; }
-.block-heading .button { margin-inline-end: 8px; }
 .time-split b { font-weight: 500; }
-/* Time spent in two frames (TimeFrames): this week picked out in colour, the rest quiet. */
-.frames { width: 100%; display: flex; flex-direction: column; }
+/* Time spent in two frames (TimeFrames): this week picked out, the rest quiet. Its colour is a
+   neutral of its own, because each language has a colour in the chart next to it (WordLines). */
+.frames { --time: var(--on-surface-variant); width: 100%; display: flex; flex-direction: column; }
 .frames__row { display: flex; align-items: baseline; justify-content: space-between; }
 .frames__row--one { justify-content: flex-start; gap: 16px; }
 .frames__chart { margin: 8px 0; }
-.frames__now { fill: var(--proof); }
+.frames__now { fill: var(--time); }
 .frames__past { fill: color-mix(in srgb, var(--on-surface) 24%, transparent); }
 .frames__none { fill: var(--row-divider); }
-.frames__wedge { fill: color-mix(in srgb, var(--proof) 10%, transparent); }
+.frames__wedge { fill: color-mix(in srgb, var(--time) 10%, transparent); }
 .frames__letter { fill: var(--on-surface-variant); font: 500 12px/16px var(--font-12, var(--font-14)); }
 .frames__day { fill: var(--row-divider); }
-.frames__day--1 { fill: color-mix(in srgb, var(--proof) 30%, transparent); }
-.frames__day--2 { fill: color-mix(in srgb, var(--proof) 52%, transparent); }
-.frames__day--3 { fill: color-mix(in srgb, var(--proof) 76%, transparent); }
-.frames__day--4 { fill: var(--proof); }
+.frames__day--1 { fill: color-mix(in srgb, var(--time) 30%, transparent); }
+.frames__day--2 { fill: color-mix(in srgb, var(--time) 52%, transparent); }
+.frames__day--3 { fill: color-mix(in srgb, var(--time) 76%, transparent); }
+.frames__day--4 { fill: var(--time); }
 .frames__mark { fill: none; stroke: var(--on-surface); stroke-width: 1.5; }
 .frame-switch { width: 100%; padding: 4px; border-radius: 14px; background: var(--panel); display: flex; }
 .frame-switch button { flex: 1; min-height: 40px; border-radius: 10px; text-align: center; color: var(--on-surface-variant); }

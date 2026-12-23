@@ -86,7 +86,7 @@ body{margin:0}
       <sc-if value="{{kept}}" hint-placeholder-val="{{ true }}">
         <h2 class="section-header t-label-large"><span>Saved on this phone</span></h2>
         <div class="section-card">
-          <div class="stat-row"><dc-import name="Stats" stats="{{kept}}" size="medium" hint-size="288px,48px"></dc-import></div>
+          <div class="stat-row"><dc-import name="Stats" stats="{{kept}}" hint-size="288px,48px"></dc-import></div>
           <hr class="row-divider">
           <button class="list-row {{exportOff}}" disabled="{{exporting}}" onClick="{{export}}"><span class="list-row__text"><span class="t-body-large" data-str="export">Export</span><span class="t-body-medium muted">{{exportSummary}}</span></span></button>
           <hr class="row-divider">

@@ -30,11 +30,11 @@ body{margin:0}
 </helmet>
 <div class="stats"><sc-if value="{{title}}" hint-placeholder-val="{{ false }}"><p class="t-title-small stats__title">{{title}}</p></sc-if><sc-for list="{{stats}}" as="stat" hint-placeholder-count="2"><div><span class="stat-value {{look}}">{{stat.value}}</span><span class="t-body-medium muted">{{stat.label}}</span></div></sc-for></div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"stats":{"editor":null},"title":{"editor":"text","default":""},"size":{"editor":"enum","options":["large","medium","small"],"default":"large"},"$preview":{"width":288,"height":60}}'>
+<script type="text/x-dc" data-dc-script data-props='{"stats":{"editor":null},"title":{"editor":"text","default":""},"size":{"editor":"enum","options":["large","small"],"default":"large"},"$preview":{"width":288,"height":60}}'>
 // The one way a number is shown: the number, and under it what it is. The label has no number to read and explains nothing,
-// that is for How it's counted. Two beside each other, in order. stats: [{ value, label }]. size: 'large' to start a page,
-// 'medium' in a list, 'small' behind More stats.
-const LOOKS = { large: 't-headline-small', medium: 't-title-large', small: 't-title-medium' };
+// that is for How it's counted. Two beside each other, in order. stats: [{ value, label }]. It has one size on every
+// page, the app's own Stat (headlineSmall, medium weight). size: 'small' is only for MoreStats.
+const LOOKS = { large: 't-headline-small', small: 't-title-medium' };
 class Component extends DCLogic {
   renderVals() {
     const { stats = [{ value: '278', label: 'Total unique words' }, { value: '34', label: 'New this month' }], title, size = 'large' } = this.props;

@@ -48,7 +48,7 @@ body{margin:0}
       <sc-if value="{{languages}}" hint-placeholder-val="{{ true }}">
         <h2 class="section-header t-label-large"><span>By language</span></h2>
         <div class="language-cards"><sc-for list="{{languages}}" as="of" hint-placeholder-count="2">
-          <div class="section-card text-card"><button class="language-card" title="Show this language" onClick="{{of.choose}}"><span class="language-card__name"><dc-import name="LanguageIcon" code="{{of.code}}" variety="{{of.variety}}" hint-size="24px,24px"></dc-import><span class="t-title-medium">{{of.name}}</span></span><dc-import name="Stats" stats="{{of.stats}}" size="medium" hint-size="288px,48px"></dc-import></button></div>
+          <div class="section-card text-card"><button class="language-card" title="Show this language" onClick="{{of.choose}}"><span class="language-card__name"><dc-import name="LanguageIcon" code="{{of.code}}" variety="{{of.variety}}" hint-size="24px,24px"></dc-import><span class="t-title-medium">{{of.name}}</span></span><dc-import name="Round5Stats" stats="{{of.stats}}" size="medium" hint-size="288px,48px"></dc-import></button></div>
         </sc-for></div>
       </sc-if>
 
@@ -57,7 +57,7 @@ body{margin:0}
         <div class="section-card">
           <sc-for list="{{measures}}" as="measure" hint-placeholder-count="3">
             <sc-if value="{{measure.divided}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"></sc-if>
-            <button class="stat-row" onClick="{{measure.open}}"><dc-import name="Stats" stats="{{measure.stats}}" size="medium" hint-size="288px,48px"></dc-import></button>
+            <button class="stat-row" onClick="{{measure.open}}"><dc-import name="Round5Stats" stats="{{measure.stats}}" size="medium" hint-size="288px,48px"></dc-import></button>
           </sc-for>
         </div>
       </sc-if>

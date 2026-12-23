@@ -29,14 +29,14 @@ body{margin:0}
 </style>
 </helmet>
 <button class="number-chart" title="{{opens}}" disabled="{{still}}" onClick="{{open}}">
-  <sc-if value="{{stats}}" hint-placeholder-val="{{ true }}"><dc-import name="Stats" stats="{{stats}}" title="{{title}}" size="{{size}}" hint-size="288px,52px"></dc-import></sc-if>
+  <sc-if value="{{stats}}" hint-placeholder-val="{{ true }}"><dc-import name="Stats" stats="{{stats}}" title="{{title}}" hint-size="288px,52px"></dc-import></sc-if>
   <sc-if value="{{drawn}}" hint-placeholder-val="{{ true }}"><svg class="chart number-chart__chart" style="{{area}}" role="img" aria-label="{{spoken}}"><g ref="{{draw}}"></g></svg></sc-if>
   <sc-if value="{{bars}}" hint-placeholder-val="{{ false }}"><span class="number-chart__chart"><dc-import name="ProgressBars" values="{{bars}}" over="{{over}}" label="{{spoken}}" width="288" height="80" gap="6" round="6" least="2" hint-size="288px,80px"></dc-import></span></sc-if>
   <sc-if value="{{from}}" hint-placeholder-val="{{ false }}"><span class="chart-dates t-label-medium" aria-hidden="true"><span>{{from}}</span><span>{{to}}</span></span></sc-if>
   <sc-if value="{{legend.length}}" hint-placeholder-val="{{ false }}"><span class="number-chart__legend"><sc-for list="{{legend}}" as="of" hint-placeholder-count="2"><span class="chart-legend"><i class="chart-legend__dot {{of.series}}"></i><span class="quiet">{{of.text}}</span></span></sc-for></span></sc-if>
 </button>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"stats":{"editor":null},"title":{"editor":"text","default":""},"size":{"editor":"enum","options":["large","medium","small"],"default":"large"},"lines":{"editor":null},"dots":{"editor":null},"series":{"editor":"text","default":"series-measured"},"bars":{"editor":null},"over":{"editor":null},"from":{"editor":"text","default":""},"to":{"editor":"text","default":""},"legend":{"editor":null},"spoken":{"editor":"text","default":""},"opens":{"editor":"text","default":""},"onOpen":{"editor":null},"$preview":{"width":288,"height":160}}'>
+<script type="text/x-dc" data-dc-script data-props='{"stats":{"editor":null},"title":{"editor":"text","default":""},"lines":{"editor":null},"dots":{"editor":null},"series":{"editor":"text","default":"series-measured"},"bars":{"editor":null},"over":{"editor":null},"from":{"editor":"text","default":""},"to":{"editor":"text","default":""},"legend":{"editor":null},"spoken":{"editor":"text","default":""},"opens":{"editor":"text","default":""},"onOpen":{"editor":null},"$preview":{"width":288,"height":160}}'>
 // Numbers and, under them, how they have changed: the start of Progress and of every page of numbers. stats: as in Stats.
 // One chart: lines that step up, [{ series, name, points: [{ day, count }] }], on the same scale, filled when there is one
 // and named in a legend when there are more; or dots, a value for each week or null, joined to a neighbour that has one; or
@@ -67,7 +67,7 @@ class Component extends DCLogic {
     return [base, filled && ['chart__area', '', `${steps(lines[0].points)}V${HEIGHT}H0z`], ...lines.map((line) => ['chart__line', line.series, steps(line.points)])].filter(Boolean);
   }
   renderVals() {
-    const { stats, title, size = 'large', lines = [], bars, over = [], from, to, legend, spoken, opens, onOpen } = this.props;
+    const { stats, title, lines = [], bars, over = [], from, to, legend, spoken, opens, onOpen } = this.props;
     const shapes = this.shapes();
     const draw = (group) => group?.replaceChildren(...(shapes ?? []).map(([look, series, d]) => {
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -75,7 +75,7 @@ class Component extends DCLogic {
       path.setAttribute('d', d);
       return path;
     }));
-    return { stats: stats || null, title, size, drawn: Boolean(shapes), draw, area: { width: `${WIDTH}px`, height: `${HEIGHT}px` }, bars: bars || null, over, from, to, spoken,
+    return { stats: stats || null, title, drawn: Boolean(shapes), draw, area: { width: `${WIDTH}px`, height: `${HEIGHT}px` }, bars: bars || null, over, from, to, spoken,
       legend: legend ?? (lines.length > 1 ? lines.map(({ series, name }) => ({ series, text: name })) : []), still: !onOpen, open: onOpen, opens: onOpen ? opens : null };
   }
 }

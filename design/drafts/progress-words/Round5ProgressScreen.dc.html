@@ -40,7 +40,7 @@ body{margin:0}
     <sc-if value="{{written}}" hint-placeholder-val="{{ true }}">
       <div class="section-card scope-card">
         <div class="scope"><sc-if value="{{scope.code}}" hint-placeholder-val="{{ false }}"><dc-import name="LanguageIcon" code="{{scope.code}}" variety="{{scope.variety}}" hint-size="24px,24px"></dc-import></sc-if><span class="t-title-medium grow">{{scope.name}}</span><sc-if value="{{scope.out}}" hint-placeholder-val="{{ false }}"><button class="button button--text" onClick="{{scope.out}}">All languages</button></sc-if></div>
-        <dc-import name="Stats" stats="{{top}}" hint-size="288px,120px"></dc-import>
+        <dc-import name="Round5Stats" stats="{{top}}" hint-size="288px,120px"></dc-import>
         <p class="t-title-small scope-card__chart">Words over time</p>
         <dc-import name="NumberChart" lines="{{lines}}" from="{{from}}" to="{{to}}" spoken="Words used by each day" hint-size="288px,120px"></dc-import>
         <div class="scope-card__pages"><sc-for list="{{pages}}" as="page" hint-placeholder-count="2"><dc-import name="Round5NumberRow" title="{{page.title}}" about="{{page.about}}" value="{{page.value}}" divided="true" on-open="{{page.open}}" hint-size="288px,68px"></dc-import></sc-for></div>
@@ -49,7 +49,7 @@ body{margin:0}
       <sc-if value="{{languages}}" hint-placeholder-val="{{ true }}">
         <h2 class="section-header t-label-large"><span>By language</span></h2>
         <div class="language-cards"><sc-for list="{{languages}}" as="of" hint-placeholder-count="2">
-          <div class="section-card text-card"><button class="language-card" onClick="{{of.open}}"><span class="language-card__name"><dc-import name="LanguageIcon" code="{{of.code}}" variety="{{of.variety}}" hint-size="24px,24px"></dc-import><span class="t-title-medium">{{of.name}}</span></span><dc-import name="Stats" stats="{{of.top}}" size="medium" hint-size="288px,108px"></dc-import></button></div>
+          <div class="section-card text-card"><button class="language-card" onClick="{{of.open}}"><span class="language-card__name"><dc-import name="LanguageIcon" code="{{of.code}}" variety="{{of.variety}}" hint-size="24px,24px"></dc-import><span class="t-title-medium">{{of.name}}</span></span><dc-import name="Round5Stats" stats="{{of.top}}" size="medium" hint-size="288px,108px"></dc-import></button></div>
         </sc-for></div>
       </sc-if>
     </sc-if>

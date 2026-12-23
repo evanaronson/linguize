@@ -38,7 +38,7 @@ body{margin:0}
 
     <sc-if value="{{written}}" hint-placeholder-val="{{ true }}">
       <sc-if value="{{scope}}" hint-placeholder-val="{{ false }}">
-        <h2 class="block-heading"><dc-import name="LanguageIcon" code="{{scope.code}}" variety="{{scope.variety}}" hint-size="24px,24px"></dc-import><span class="t-title-medium grow">{{scope.name}}</span><sc-if value="{{scope.out}}" hint-placeholder-val="{{ false }}"><button class="button button--text" onClick="{{scope.out}}">All languages</button></sc-if></h2>
+        <dc-import name="ScopeHeading" title="{{scope.name}}" code="{{scope.code}}" variety="{{scope.variety}}" on-out="{{scope.out}}" first="true" hint-size="328px,48px"></dc-import>
         <h3 class="section-header t-label-large"><span>This week</span></h3>
         <div class="section-card text-card"><dc-import name="Stats" stats="{{top}}" hint-size="288px,120px"></dc-import></div>
         <h3 class="section-header t-label-large"><span>Total unique words</span></h3>
@@ -48,7 +48,7 @@ body{margin:0}
       </sc-if>
 
       <sc-if value="{{every}}" hint-placeholder-val="{{ true }}">
-        <h2 class="block-heading"><span class="t-title-medium grow">All languages</span></h2>
+        <dc-import name="ScopeHeading" title="All languages" code="" first="true" hint-size="328px,48px"></dc-import>
         <h3 class="section-header t-label-large"><span>{{timeTitle}}</span></h3>
         <div class="section-card text-card"><sc-if value="{{frames}}" hint-placeholder-val="{{ false }}"><div class="frame-switch" role="group" aria-label="Time shown"><sc-for list="{{frames}}" as="one" hint-placeholder-count="3"><button class="t-label-large" aria-pressed="{{one.on}}" onClick="{{one.pick}}">{{one.name}}</button></sc-for></div></sc-if><button class="open-card" onClick="{{openTime}}"><span class="chevron" aria-hidden="true"></span><dc-import name="TimeFrames" view="{{view}}" frame="{{frame}}" hint-size="288px,190px"></dc-import></button></div>
         <h3 class="section-header t-label-large"><span>Total unique words</span></h3>
@@ -57,7 +57,7 @@ body{margin:0}
 
       <sc-if value="{{languages}}" hint-placeholder-val="{{ true }}">
         <div class="language-group"><sc-for list="{{languages}}" as="of" hint-placeholder-count="2">
-          <div class="language-group"><h2 class="block-heading"><dc-import name="LanguageIcon" code="{{of.code}}" variety="{{of.variety}}" hint-size="24px,24px"></dc-import><span class="t-title-medium grow">{{of.name}}</span></h2><h3 class="section-header t-label-large"><span>This week</span></h3><div class="section-card text-card"><button class="open-card" aria-label="{{of.spoken}}" onClick="{{of.open}}"><span class="chevron" aria-hidden="true"></span><dc-import name="Stats" stats="{{of.top}}" size="medium" hint-size="288px,108px"></dc-import></button></div></div>
+          <div class="language-group"><dc-import name="ScopeHeading" title="{{of.name}}" code="{{of.code}}" variety="{{of.variety}}" hint-size="328px,48px"></dc-import><h3 class="section-header t-label-large"><span>This week</span></h3><div class="section-card text-card"><button class="open-card" aria-label="{{of.spoken}}" onClick="{{of.open}}"><span class="chevron" aria-hidden="true"></span><dc-import name="Stats" stats="{{of.top}}" hint-size="288px,108px"></dc-import></button></div></div>
         </sc-for></div>
       </sc-if>
     </sc-if>
@@ -65,8 +65,8 @@ body{margin:0}
   <dc-import name="AppTabs" tab="progress" hint-size="360px,80px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["written","nothing yet"],"default":"written"},"view":{"editor":"enum","options":["bars","zoom","calendar","switch"],"default":"bars"},"language":{"editor":"text","default":""},"route":{"editor":null},"$preview":{"width":360,"height":1070}}'>
-// The new Progress has two levels of header: whose numbers these are (All languages, or a language under its flag), then the
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["written","nothing yet"],"default":"written"},"view":{"editor":"enum","options":["bars","zoom","calendar","switch"],"default":"bars"},"language":{"editor":"text","default":""},"route":{"editor":null},"$preview":{"width":360,"height":1152}}'>
+// The new Progress has two levels of header: whose numbers these are (ScopeHeading), then the
 // header above each card (SectionHeader), such as Time per week or This week. A language's own page starts the same way.
 // An arrow is on everything that opens,
 // and only there. It opens on all languages: the time per week, which opens Time spent, the total unique words of each

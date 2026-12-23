@@ -40,7 +40,7 @@ body{margin:0}
         <h2 class="section-header t-label-large"><span>{{check.date}}</span></h2>
         <div class="section-card">
           <div class="list-row"><span class="list-row__text"><span class="t-body-large" style="white-space: pre-line">{{check.source}}</span><sc-if value="{{check.details}}" hint-placeholder-val="{{ true }}"><span class="t-body-medium muted" style="white-space: pre-line">{{check.details}}</span></sc-if></span></div>
-          <sc-if value="{{check.time}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"><div class="stat-row"><dc-import name="Stats" stats="{{check.time}}" size="medium" hint-size="288px,48px"></dc-import></div></sc-if>
+          <sc-if value="{{check.time}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"><div class="stat-row"><dc-import name="Stats" stats="{{check.time}}" hint-size="288px,48px"></dc-import></div></sc-if>
           <sc-if value="{{check.openChat}}" hint-placeholder-val="{{ false }}"><hr class="row-divider"><button class="list-row" onClick="{{check.openChat}}"><span class="list-row__text"><span class="t-body-large" data-str="lab_chat_open_conversation">Open conversation</span></span></button></sc-if>
         </div>
         <h2 class="section-header t-label-large"><span data-str="history_before">Before</span></h2>
@@ -83,7 +83,7 @@ body{margin:0}
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"session":{"editor":"text","default":"platja"},"state":{"editor":"enum","options":["shown","change-open","meaning-open","listed","unclear","wrong-language","attempt-failed","delete","deleting","delete-failed","missing","loading","failed"],"default":"shown"},"$preview":{"width":360,"height":912}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"session":{"editor":"text","default":"platja"},"state":{"editor":"enum","options":["shown","change-open","meaning-open","listed","unclear","wrong-language","attempt-failed","delete","deleting","delete-failed","missing","loading","failed"],"default":"shown"},"$preview":{"width":360,"height":915}}'>
 // SessionScreen in ui/history/SessionScreen.kt: a saved check as it was: before, after, every suggestion in the text with
 // what became of it, how it was read, and Delete. Nothing here can change it. The changes and the meaning are the check
 // card's own parts (CardRecord, CardMeaning). session: the check, or the id in the route (detail:<id>).

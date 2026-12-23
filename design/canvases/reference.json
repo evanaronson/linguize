@@ -109,8 +109,8 @@
    ]
   },
   "app/history-list-light.png": {
-   "id": "d1123a21087d57e9d2f355743b0b91c7",
-   "sha256": "7857ac3d55bc311fee09092d999ee08cec679bd71b48c17412fd631ad6667fc2",
+   "id": "874cf77ee767f069a3eaddee43903ed5",
+   "sha256": "b2f5bf58740253c50b56b6864e9ce7c80549ea15533a7ccb3c1cdd7a55092dbe",
    "size": [
     360,
     1500
@@ -157,8 +157,8 @@
    ]
   },
   "app/time-all-languages-light.png": {
-   "id": "2b6c1e0116b5ca26dcb6d4375342cc19",
-   "sha256": "65a83205af31fabe4f5b4a3aae483271dc7ddaf7d6d55da4d6c30eb765588c61",
+   "id": "5d78bae96ddefbac92e3619ed702b697",
+   "sha256": "3c1431732d655e1db4777e7de47b8e51405a711e89697266da17ecf4b0afb145",
    "size": [
     360,
     3000
@@ -253,8 +253,8 @@
    ]
   },
   "app/memory-list-light.png": {
-   "id": "95786b83efd16a06b8ef6eff65a3b4f9",
-   "sha256": "3afc15620b92125c49bf0b3f88dd2b36e97a4b9a10db9414b5ba8f9ce137f45a",
+   "id": "f25286c7594f3f1c3fba2c4dbe22d9f0",
+   "sha256": "6f7e35d39e7a4a81380beeb0bbd8ae5619a16f403daadefe038b132c561c5d0e",
    "size": [
     360,
     1400

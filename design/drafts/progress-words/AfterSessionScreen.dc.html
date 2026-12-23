@@ -118,7 +118,7 @@ class Component extends DCLogic {
     const { meaning, assumptions = [], landing, settled = [] } = listed ? {} : check;
     return {
       date: LZ.dates.relative(check.at), source: source ?? languages, details: (source && languages) || null,
-      time: check.time && [{ value: LZ.dates.duration(check.time[0]), label: check.measured ? 'Writing' : 'Writing, estimated' }, check.time[1] !== null && { value: LZ.dates.duration(check.time[1]), label: 'Reviewing' }],
+      time: LZ.after.messageTime(check),
       openChat: chat ? () => { if (LZ.nav.remember) LZ.nav.open('lab_chat'); LZ.nav.open(`lab_chat_thread:${chat}`); } : null,
       text: check.text, asWritten: check.outcome === 'as_written',
       warning: check.failure ? LZ.s('check_failed_reason', LZ.s(`failure_${check.failure}`)) : check.status === 'unclear' ? LZ.s('meaning_unclear') : check.status === 'wrong_language' ? LZ.s('wrong_language_status') : null,

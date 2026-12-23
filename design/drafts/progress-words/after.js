@@ -127,6 +127,12 @@
     },
     /** The class that gives a page's charts its language's colour, where they are drawn in the first one. */
     tone: (language) => `tone-${LZ.after.series(language).slice(7)}`,
+    /** What one message took, as Stats: in its saved check and in the chat. */
+    messageTime(check) {
+      if (!check?.time) return null;
+      const [writing, reviewing] = check.time;
+      return [{ value: LZ.dates.duration(writing), label: check.measured ? 'Writing' : 'Writing, estimated' }, reviewing !== null && { value: LZ.dates.duration(reviewing), label: 'Reviewing' }];
+    },
     /** The name of a verb form, with its whole pronoun: vos. is short for vosotros in the table, but vos is another word. */
     formTitle(cell, language) {
       const kit = LZ.conjugations;

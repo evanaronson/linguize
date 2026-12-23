@@ -23,3 +23,7 @@ eval/fuzz/baseline/summary.json
 
 # Local History exports and assessment outputs contain private messages.
 /eval/private/
+
+# The two phones of a draft, made by scripts/design/canvas.py prepare.
+/design/drafts/*/Main.dc.html
+/design/drafts/*/AfterMain.dc.html

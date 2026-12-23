@@ -67,6 +67,16 @@ prototypes whose Kotlin source changed since the last update, to check that none
 Create a Design canvas (Artifact `quickstart`, `intent: "design"`), add `design/canvases/NAME.json` with its `url` and a
 `createdAt` time, and use the same steps with NAME: `canvas.py prepare NAME`. Its first update asks for the fonts and flags.
 
+**Before and after:** to show a redesign beside today's app, put only what changes in `design/drafts/NAME/`:
+
+- `After<Screen>.dc.html` for each screen that changes. In the second phone it takes `<Screen>`'s place.
+- `after.css` and `after.js` for what these screens need. `after.js` sets `LZ.home = 'AfterMain.dc.html'`.
+- `boards.json`: the rows, each with its heading, one or two sentences on why, and its boards.
+
+Add `"draft": "NAME"` to the canvas's record. `canvas.py prepare NAME` then sends only the files these boards use, and
+`DRAFT=NAME node scripts/design/check.cjs` checks them. Before is always today's app. Once the owner agrees, move the new
+screens into `design/canvas`, build them in the app, and delete the draft.
+
 ## Whole-app check
 
 About 10 minutes, so only before a branch that changes screens goes to `main`. A full test run draws the pictures first.

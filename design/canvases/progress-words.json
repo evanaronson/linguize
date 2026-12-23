@@ -1,0 +1,76 @@
+{
+ "assets": {
+  "flags.webp": {
+   "id": "32b1e3b8e2a2337fa104b3005f9f4bde",
+   "sha256": "83cbf6939ef48c4179532a85624dc079dc8cc88d30adcb479604310579ff0593"
+  },
+  "fonts/Roboto-Bold-12.woff2": {
+   "id": "15ec1517440b624faae0234698a0cc2d",
+   "sha256": "36001ed0c58877118ad0d8671c55d4bf8b1e21f8f6b10203d5acfc739f20cfc8"
+  },
+  "fonts/Roboto-Bold-14.woff2": {
+   "id": "8170b1fc21aa91130a634a4aea5b96f2",
+   "sha256": "7a9330e186b262a73cfbd9f307a556f8a1d6e934f6c652c53fae4a44e4d0b50d"
+  },
+  "fonts/Roboto-Bold-16.woff2": {
+   "id": "171485dfa778b0327244696ef6149220",
+   "sha256": "86b416eb4f4d5e6a6aa96e76147b8d61f2de3feace7454ad55ceeb653d96da29"
+  },
+  "fonts/Roboto-Bold.woff2": {
+   "id": "2a0f448fb474f933daf0eeb7901e33ef",
+   "sha256": "871460b5b557d000a3403682cff06e2eb9f1301ab9c25db0f1f19852c96ba324"
+  },
+  "fonts/Roboto-Medium-11.woff2": {
+   "id": "1c3feac862e5f24a4b150ff8384e7fc0",
+   "sha256": "394639ccb69363f777cf213477513434b624632ac718adf7ee99e19fc1bea4d2"
+  },
+  "fonts/Roboto-Medium-12.woff2": {
+   "id": "79852d69a9b1442c141a15c4b6be8494",
+   "sha256": "32c30f0a6c12a0c50e6fbd50515257a49017a6dde45492b6df2181f2386ec138"
+  },
+  "fonts/Roboto-Medium-14.woff2": {
+   "id": "9e1c3981d626cf932814b1eb174179ba",
+   "sha256": "4aa4d8ea71b1ebec43551caadccf93f6286b25f4b5426d640aa3a71d8b389536"
+  },
+  "fonts/Roboto-Medium-16.woff2": {
+   "id": "d2749a379db8820e1cce37aaa6c0724f",
+   "sha256": "95267bb51e42d8cd2b8e22e939f6ae8ef5f091aa334cbe1250c7685ba18ef6a4"
+  },
+  "fonts/Roboto-Medium-24.woff2": {
+   "id": "fa69ae394253dd1914d7922bf97997fa",
+   "sha256": "e50b6890f3e752d9b75c84c5a003231e3520168390d373489ecae9e27f663c14"
+  },
+  "fonts/Roboto-Medium.woff2": {
+   "id": "34ec1b45dcdafb6754c52ee7db8d21f1",
+   "sha256": "ea7c7ce0f772deba8e8c50ffb513bb39455dfb305aabe64dba819299f2acd50e"
+  },
+  "fonts/Roboto-Regular-12.woff2": {
+   "id": "52b45f448afdb008f0098f812fa34e93",
+   "sha256": "b3b396513445f54b03351fbeef134a5680703bae0ad7324a2557a9688c89277d"
+  },
+  "fonts/Roboto-Regular-14.woff2": {
+   "id": "5164eef224d090e51d4c55e8418fbc8a",
+   "sha256": "7421acf73d8cc1989b4263bd840d174313fd1e9e5d78453767bffd8b601ead9a"
+  },
+  "fonts/Roboto-Regular-16.woff2": {
+   "id": "c2f5e742b3b3382bef7e4bb452892d16",
+   "sha256": "413f65d93d0061ad2a2ab7e5e8742f234c12b31839ac9d587a259771bf61c6b3"
+  },
+  "fonts/Roboto-Regular-22.woff2": {
+   "id": "07ad06b2b12ce6898c88ff7034bcd8a2",
+   "sha256": "7a53c46eccedf0e5ff75da53a39a5ecad8a8a73c1f35737fe55091f3eec6770f"
+  },
+  "fonts/Roboto-Regular-24.woff2": {
+   "id": "b8a4f9f9a45a480234bd17be67450849",
+   "sha256": "25c2969b998473d710ea6e9fa8685fd085fe522d8a33da9b8bc3e1ef38a0b190"
+  },
+  "fonts/Roboto-Regular.woff2": {
+   "id": "6d05c913ac9ecbb5c28263b599d4c311",
+   "sha256": "b326dbde5d827d026794d96a3fc2531d646abd1ae0457c7655991d20d5354aeb"
+  }
+ },
+ "files": {},
+ "url": "https://claude.ai/artifact/9QfDJBiw2sKtuBrQjcBizn",
+ "createdAt": "2026-12-23T13:22:41Z",
+ "draft": "progress-words"
+}

@@ -37,7 +37,8 @@
         // No storage: the app opens at its start.
       }
       const link = document.createElement('a');
-      link.href = 'Main.dc.html';
+      // A draft's screens open its own app (design/drafts).
+      link.href = LZ.home ?? 'Main.dc.html';
       document.body.append(link);
       link.click();
       link.remove();

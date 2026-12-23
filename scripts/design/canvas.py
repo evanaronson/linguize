@@ -10,6 +10,9 @@
 NAME is a record in design/canvases (reference if left out). Each design/boards/<area>.json is a page of the
 canvas; its rows and boards keep their order. A "section" starts a screen, whose first board is the screen as it normally
 looks. The first page's map shows that board of every section, and the last page the app's own pictures: both are made here.
+
+A record with a "draft" is a canvas that puts today's screens beside new ones, from design/drafts/<draft>: its boards.json
+has the rows, and its After<Screen> boards take their screen's place in a second phone, AfterMain, made here from Main.
 """
 import hashlib
 import html
@@ -27,6 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CANVAS = ROOT / "design/canvas"
 STAGE = ROOT / "design/.runtime/publish"
 RECORDS = ROOT / "design/canvases"
+DRAFTS = ROOT / "design/drafts"
 SOURCES = Path("app/src/main/java/com/evanaronson/linguize")
 SHOTS = ROOT / "app/build/screens"
 PER_PUBLISH = 250
@@ -96,16 +100,24 @@ DESIGN_SYSTEM = "https://claude.ai/artifact/3VqYWCoVKABdunABdjtm4v"
 GAP, ROW_GAP, SECTION_GAP = 80, 200, 480
 # Headings read from far out, where a whole page is in view: a screen's, and a row's. Each is (text size, room for it).
 SECTION, ROW = (144, 240), (64, 250)
+# A draft's rows: where the reason and the boards start, under the heading.
+WHY_TOP, BOARDS_TOP = 100, 300
 MAP_WIDTH, MAP_LINE = 1704, 516
 WINDOW = 1.6
 
 
-def board_source(name):
-    return (CANVAS / f"{name}.dc.html").read_text()
+def board_source(name, draft=None):
+    return source_of(f"{name}.dc.html", draft).read_text()
 
 
-def size(name):
-    match = re.search(r'"\$preview":\{"width":(\d+),"height":(\d+)\}', board_source(name))
+def source_of(path, draft=None):
+    """A file of the draft, else of the app's prototypes."""
+    own = DRAFTS / draft / path if draft else None
+    return own if own and own.exists() else CANVAS / path
+
+
+def size(name, draft=None):
+    match = re.search(r'"\$preview":\{"width":(\d+),"height":(\d+)\}', board_source(name, draft))
     if not match:
         raise SystemExit(f"{name}.dc.html has no $preview size")
     return int(match.group(1)), int(match.group(2))
@@ -199,6 +211,61 @@ def canvas_index(record):
             "designSystems": [{"title": "Linguize", "namespace": "linguize", "artifact": DESIGN_SYSTEM, "version": None, "copiedAt": created_at}]}
 
 
+def draft_phones(draft):
+    """The two phones of a draft, opened at its start: Main as it is, and AfterMain with the draft's own screens in it."""
+    folder = DRAFTS / draft
+    start = json.loads((folder / "boards.json").read_text())["start"]
+    today = (CANVAS / "Main.dc.html").read_text().replace("LZ.nav.startApp();", f"LZ.settings.set({{ start: '{start}' }});\n    LZ.nav.startApp();")
+    new = today
+    for board in folder.glob("After*Screen.dc.html"):
+        name = board.name.removesuffix(".dc.html")
+        new = new.replace(f'name="{name.removeprefix("After")}"', f'name="{name}"')
+    new = new.replace("</head>", '<link rel="stylesheet" href="after.css">\n<script src="after.js"></script>\n</head>')
+    (folder / "Main.dc.html").write_text(today)
+    (folder / "AfterMain.dc.html").write_text(new)
+
+
+def draft_index(record):
+    """Each row of a draft is a column of the canvas: a heading, why, and the boards beside each other."""
+    draft, created_at = record["draft"], record["createdAt"]
+    plan = json.loads((DRAFTS / draft / "boards.json").read_text())
+    boards, notes, left = {}, {}, 0
+    for number, row in enumerate(plan["rows"]):
+        sizes = [size(board["file"], draft) for board in row["boards"]]
+        wide = sum(width + GAP for width, _ in sizes) - GAP
+        notes[f"row-{number}"] = {"x": left, "y": 0, "text": row["row"], "kind": "title1", "size": 56, "maxW": wide, "page": "round"}
+        notes[f"why-{number}"] = {"x": left, "y": WHY_TOP, "w": min(wide, 800), "text": row["why"], "size": 24, "page": "round"}
+        x = left
+        for board, (width, height) in zip(row["boards"], sizes):
+            boards[f"{board['file']}.dc.html"] = {"x": x, "y": BOARDS_TOP, "w": width, "h": height, "title": board["title"], "page": "round", "is_interactive": True}
+            x += width + GAP
+        left += wide + SECTION_GAP // 2
+    return {"v": 3, "createdOnFiles": {"v": 1, "at": created_at}, "title": plan["title"], "launch": {"view": "canvas", "page": "round"},
+            "pages": [{"id": "round", "name": plan.get("round", "Round 1")}], "boards": boards, "order": list(boards), "notes": notes,
+            "designSystems": [{"title": "Linguize", "namespace": "linguize", "artifact": DESIGN_SYSTEM, "version": None, "copiedAt": created_at}]}
+
+
+def draft_files(record):
+    """Only what the draft's boards use: themselves, their parts, and the styles and scripts these link."""
+    draft = record["draft"]
+    draft_phones(draft)
+    index = draft_index(record)
+    files, waiting = {}, list(index["boards"])
+    while waiting:
+        name = waiting.pop()
+        if name in files or name == "support.js":
+            continue
+        content = source_of(name, draft).read_bytes()
+        files[name] = with_uploads(content.decode(), record["assets"]).encode() if name == "generated/icons.css" else content
+        if name.endswith(".dc.html"):
+            text = content.decode()
+            waiting += [f"{part}.dc.html" for part in re.findall(r'<dc-import name="(\w+)"', text)]
+            waiting += [path.removeprefix("./") for path in re.findall(r'<(?:link rel="stylesheet" href|script src)="([^"]+)"', text)]
+    files[TOKENS] = (CANVAS / "generated/tokens.json").read_bytes()
+    files["canvas.json"] = (json.dumps(index, indent=1, ensure_ascii=False) + "\n").encode()
+    return files
+
+
 def sections(rows):
     """A page's screens: [(name, its boards)]. The first board is the screen as it normally looks."""
     found = []
@@ -264,9 +331,11 @@ def digest(content):
     return hashlib.sha256(content).hexdigest()
 
 
-def assets():
+def assets(record):
     """The files a canvas takes only as uploads, by path: fonts, flags, and the app's pictures if they have been drawn here."""
     files = {str(path.relative_to(CANVAS)): path for path in sorted(CANVAS.rglob("*")) if path.suffix in BINARY}
+    if "draft" in record:
+        return files
     drawn = {shot_path(shot): SHOTS / f"{shot}-light.png" for shot in shots().values()}
     return files | {path: file for path, file in drawn.items() if file.exists()}
 
@@ -280,6 +349,8 @@ def with_uploads(text, uploads):
 
 def canvas_files(record):
     """What the canvas should hold: {path under project/: content}."""
+    if "draft" in record:
+        return draft_files(record)
     files = {}
     for path in sorted(CANVAS.rglob("*")):
         name = str(path.relative_to(CANVAS))
@@ -313,7 +384,7 @@ def save(name, record):
 
 def prepare(name):
     record = load(name)
-    for path, file in assets().items():
+    for path, file in assets(record).items():
         if record["assets"].get(path, {}).get("sha256") != digest(file.read_bytes()):
             print(f"Upload {file.relative_to(ROOT)}, then: scripts/design/canvas.py uploaded {name} {path} ID")
     files = canvas_files(record)
@@ -329,15 +400,15 @@ def prepare(name):
     names = sorted(send, key=lambda path: path == "project/canvas.json")
     for at in range(0, len(names), PER_PUBLISH):
         print(json.dumps({path: send[path] for path in names[at:at + PER_PUBLISH]}))
-    unlisted = sorted(path.name for path in CANVAS.glob("*.dc.html") if path.name not in json.loads(files["canvas.json"])["boards"])
+    unlisted = [] if "draft" in record else sorted(path.name for path in CANVAS.glob("*.dc.html") if path.name not in json.loads(files["canvas.json"])["boards"])
     if unlisted:
         print("In no design/boards/*.json: " + ", ".join(unlisted))
 
 
 def sent(name):
     # A later merge compares with what this commit holds.
-    if subprocess.run(["git", "status", "--porcelain", "design/canvas"], cwd=ROOT, capture_output=True, text=True, check=True).stdout:
-        sys.exit("Commit design/canvas first.")
+    if subprocess.run(["git", "status", "--porcelain", "design/canvas", "design/drafts"], cwd=ROOT, capture_output=True, text=True, check=True).stdout:
+        sys.exit("Commit design/canvas and design/drafts first.")
     record = load(name)
     record["commit"] = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
     record["files"] = {path: digest(content) for path, content in canvas_files(record).items()}
@@ -361,13 +432,13 @@ def pull(name, folder):
         elif name_there.startswith("generated/"):
             print(f"{name_there}: made from the app. Change the app's own file, then run scripts/design/generate.py.")
         else:
-            here = CANVAS / name_there
+            here = source_of(name_there, record.get("draft"))
             unchanged = digest(mine.get(name_there, b"")) == record["files"].get(name_there)
             if not here.exists() or unchanged:
                 here.write_bytes(theirs)
                 print(f"{name_there}: taken from the canvas")
                 continue
-            base = subprocess.run(["git", "show", f"{record.get('commit')}:design/canvas/{name_there}"], cwd=ROOT, capture_output=True).stdout
+            base = subprocess.run(["git", "show", f"{record.get('commit')}:{here.relative_to(ROOT)}"], cwd=ROOT, capture_output=True).stdout
             with tempfile.NamedTemporaryFile() as before:
                 before.write(base)
                 before.flush()
@@ -390,7 +461,7 @@ def affected(name):
 
 def uploaded(name, path, upload):
     record = load(name)
-    content = assets()[path].read_bytes()
+    content = assets(record)[path].read_bytes()
     record["assets"][path] = {"id": upload, "sha256": digest(content)} | ({"size": png_size(content)} if path.startswith("app/") else {})
     save(name, record)
 

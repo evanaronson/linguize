@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Progress, new</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<link rel="stylesheet" href="after.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+<script src="after.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}">
+  <sc-if value="{{tab}}" hint-placeholder-val="{{ true }}"><dc-import name="AppBar" root="true" hint-size="360px,64px"></dc-import></sc-if>
+  <sc-if value="{{page}}" hint-placeholder-val="{{ false }}"><dc-import name="AppBar" title="{{languageName}}" hint-size="360px,64px"></dc-import></sc-if>
+  <div class="scroll"><div class="screen-column">
+    <sc-if value="{{nothing}}" hint-placeholder-val="{{ false }}">
+      <div class="section-card text-card empty-card"><p class="t-title-small">Nothing to show yet</p><p class="quiet" style="padding-top: 2px">Write in Chat, or check text in another app. What you keep getting wrong and words to try next will show here.</p><button class="button button--tonal" style="margin-top: 12px" onClick="{{openChat}}">Open Chat</button></div>
+    </sc-if>
+
+    <sc-if value="{{written}}" hint-placeholder-val="{{ true }}">
+      <h2 class="section-header t-label-large"><span>What to work on</span></h2>
+      <div class="section-card">
+        <sc-for list="{{mistakes}}" as="mistake" hint-placeholder-count="3">
+          <button class="list-row after-row" title="Open pattern" onClick="{{mistake.open}}">
+            <sc-if value="{{all}}" hint-placeholder-val="{{ true }}"><dc-import name="LanguageIcon" code="{{mistake.language}}" variety="{{mistake.variety}}" hint-size="24px,24px"></dc-import></sc-if>
+            <span class="list-row__text"><span class="t-body-large">{{mistake.name}}</span><span class="t-body-medium after-change"><s>{{mistake.from}}</s> → {{mistake.to}}</span><span class="t-body-medium muted">{{mistake.often}}</span></span>
+            <span class="after-row__chart"><dc-import name="ProgressBars" values="{{mistake.bars}}" width="56" height="24" hint-size="56px,24px"></dc-import></span>
+          </button>
+          <hr class="row-divider">
+        </sc-for>
+        <sc-if value="{{mistakes.length}}" hint-placeholder-val="{{ true }}"><button class="list-row" onClick="{{openPatterns}}"><span class="list-row__text"><span class="t-body-large">All your patterns</span></span></button></sc-if>
+        <sc-if value="{{noMistakes}}" hint-placeholder-val="{{ false }}"><div class="list-row"><span class="list-row__text"><span class="t-body-large">Nothing keeps coming back yet</span><span class="t-body-medium muted">When the same kind of fix comes up twice, it shows here.</span></span></div></sc-if>
+      </div>
+
+      <sc-if value="{{next.length}}" hint-placeholder-val="{{ true }}">
+        <h2 class="section-header t-label-large"><span>Words to try next</span></h2>
+        <div class="section-card">
+          <sc-for list="{{next}}" as="words" hint-placeholder-count="2">
+            <sc-if value="{{words.divided}}" hint-placeholder-val="{{ false }}"><hr class="row-divider"></sc-if>
+            <button class="list-row after-row" title="Open words" onClick="{{words.open}}">
+              <sc-if value="{{all}}" hint-placeholder-val="{{ true }}"><dc-import name="LanguageIcon" code="{{words.language}}" variety="{{words.variety}}" hint-size="24px,24px"></dc-import></sc-if>
+              <span class="list-row__text"><span class="t-body-large">{{words.list}}</span><span class="t-body-medium muted">{{words.about}}</span></span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{all}}" hint-placeholder-val="{{ true }}">
+        <h2 class="section-header t-label-large"><span>Your languages</span></h2>
+        <div class="section-card">
+          <sc-for list="{{languages}}" as="row" hint-placeholder-count="2">
+            <sc-if value="{{row.divided}}" hint-placeholder-val="{{ false }}"><hr class="row-divider"></sc-if>
+            <button class="list-row after-row" onClick="{{row.open}}"><dc-import name="LanguageIcon" code="{{row.language}}" variety="{{row.variety}}" hint-size="24px,24px"></dc-import><span class="list-row__text"><span class="t-body-large">{{row.name}}</span><span class="t-body-medium muted">{{row.used}}</span></span></button>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{one}}" hint-placeholder-val="{{ false }}">
+        <h2 class="section-header t-label-large"><span>{{soFar}}</span></h2>
+        <div class="section-card">
+          <button class="list-row" onClick="{{one.words}}"><span class="list-row__text"><span class="t-body-large">Words</span><span class="t-body-medium muted">{{one.used}}</span></span></button>
+          <sc-if value="{{one.forms}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"><button class="list-row" onClick="{{one.conjugations}}"><span class="list-row__text"><span class="t-body-large">Your conjugations</span><span class="t-body-medium muted">{{one.forms}}</span></span></button></sc-if>
+          <hr class="row-divider">
+          <button class="list-row" onClick="{{one.translations}}"><span class="list-row__text"><span class="t-body-large">Translations</span><span class="t-body-medium muted">{{one.needed}}</span></span></button>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    <div class="section-card after-card">
+      <sc-if value="{{time}}" hint-placeholder-val="{{ true }}">
+        <button class="list-row" onClick="{{openTime}}"><span class="list-row__text"><span class="t-body-large">Time spent</span><span class="t-body-medium muted">{{time.text}}</span></span><dc-import name="ProgressBars" values="{{time.weeks}}" width="56" height="24" hint-size="56px,24px"></dc-import></button>
+        <hr class="row-divider">
+      </sc-if>
+      <button class="list-row" onClick="{{openPhrasebook}}"><span class="list-row__text"><span class="t-body-large">Phrasebook</span><span class="t-body-medium muted">{{phrases}}</span></span></button>
+    </div>
+  </div></div>
+  <sc-if value="{{tab}}" hint-placeholder-val="{{ true }}"><dc-import name="AppTabs" tab="progress" hint-size="360px,80px"></dc-import></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["written","nothing yet"],"default":"written"},"language":{"editor":"text","default":""},"route":{"editor":null},"$preview":{"width":360,"height":1064}}'>
+// The new Progress: what to work on and words to try come first, then what has been counted, then time and the Phrasebook.
+// Under Linguize (every language) the first two mix the languages, and each language opens this same page for itself
+// (scoped:es:progress, with Back). state: 'nothing yet'.
+class Component extends DCLogic {
+  componentDidMount() {
+    this.off = LZ.watch(this);
+    if (this.props.language) LZ.store.set({ language: this.props.language });
+  }
+  componentWillUnmount() { this.off(); }
+  time(language) {
+    const { all, week, weeks } = LZ.time.report(language);
+    if (!all.messages) return null;
+    const seconds = (of) => Math.floor(LZ.time.whole(of) / 1000);
+    const most = Math.max(1, ...weeks.map(seconds));
+    return { text: `${LZ.time.duration(LZ.time.whole(week))} this week, ${week.messages} ${week.messages === 1 ? 'message' : 'messages'}`,
+      weeks: weeks.map((it) => (seconds(it) ? seconds(it) / most : null)) };
+  }
+  one(language, open) {
+    const { words, text } = LZ.after.used(language);
+    const { used, of } = LZ.conjugations.covers(language) ? LZ.conjugations.report(language) : {};
+    return { used: words ? `${words} ${text}` : 'Words you write count here', forms: of && LZ.plural('lab_conjugations_cells_used', of, used, of),
+      needed: LZ.reliance.summary(LZ.reliance.report(language)) || LZ.s('lab_reliance_row_empty'),
+      words: open('words'), conjugations: open('conjugations'), translations: open('lab_translation_reliance') };
+  }
+  renderVals() {
+    const { route = '', state } = this.props;
+    const scoped = route.startsWith('scoped:') ? route.split(':')[1] : null;
+    const language = scoped ?? LZ.store.get('language', null);
+    const mine = LZ.store.get('languages', LZ.data.languages);
+    const varieties = LZ.store.get('varieties', LZ.data.varieties);
+    const found = LZ.messages.found();
+    const nothing = state === 'nothing yet' || (language ? !found.includes(language) : !found.length);
+    const languages = language ? [language] : [...mine.filter((code) => found.includes(code)), ...found.filter((code) => !mine.includes(code)).sort()];
+    // A page of one language stays in it: by its route, or because the selector is on it.
+    const at = (code, page) => () => LZ.nav.open(!language || scoped ? `scoped:${code}:${page}` : page);
+    const name = (code) => LZ.language(code).english;
+    const mistakes = nothing ? [] : LZ.after.mistakes(languages);
+    const next = nothing ? [] : languages.map((code) => [code, LZ.after.next(code)]).filter(([, words]) => words);
+    const saved = state === 'nothing yet' ? 0 : LZ.phrases.all().filter((phrase) => !language || phrase.language === language).length;
+    return {
+      theme: LZ.theme(this), tab: !scoped, page: Boolean(scoped), all: !language, nothing, written: !nothing,
+      languageName: language && name(language), soFar: language && `Your ${name(language)} so far`,
+      mistakes: mistakes.map((it) => ({ ...it, variety: varieties[it.language], open: at(it.language, `pattern:${it.kind}`) })), noMistakes: !mistakes.length,
+      openPatterns: language ? at(language, 'patterns') : () => LZ.nav.open('patterns'),
+      next: next.map(([code, words], index) => ({ language: code, variety: varieties[code], divided: index > 0, list: words.join(', '),
+        about: language ? 'Common words you haven\'t used yet' : name(code), open: at(code, 'words') })),
+      languages: languages.map((code, index) => { const { words, text } = LZ.after.used(code); return { language: code, variety: varieties[code], divided: index > 0, name: name(code), used: `${words} ${text}`, open: at(code, 'progress') }; }),
+      one: language && !nothing && this.one(language, (page) => at(language, page)),
+      time: nothing ? null : this.time(language), openTime: language ? at(language, 'lab_time_spent') : () => LZ.nav.open('lab_time_spent'),
+      phrases: saved ? LZ.plural('lab_phrasebook_count', saved, saved) : LZ.s('lab_home_ia_phrasebook_summary'), openPhrasebook: () => LZ.nav.open('phrasebook'),
+      openChat: () => LZ.nav.open('lab_chat'),
+    };
+  }
+}
+</script>
+</body>
+</html>

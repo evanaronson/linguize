@@ -6,6 +6,7 @@
 //   node scripts/design/check.cjs --compare design-shot.png Name                  puts the app's screenshot beside it
 //
 // --out DIR saves a screenshot of each at the app's own scale (3x). --eval runs a script in the page first (for a click).
+// DRAFT=NAME also finds the boards of design/drafts/NAME, on top of the app's.
 // The runtime is claude.ai's code, not ours: a session reads artifact-type/dc-runtime.js from the canvas with the
 // Artifact tool and saves it as design/.runtime/dc-runtime.js (gitignored).
 const fs = require('node:fs');
@@ -15,6 +16,9 @@ const { chromium } = require('playwright');
 
 const ROOT = path.join(__dirname, '../..');
 const CANVAS = path.join(ROOT, 'design/canvas');
+const DRAFT = process.env.DRAFT && path.join(ROOT, 'design/drafts', process.env.DRAFT);
+/** A file of the draft, else of the app's prototypes. */
+const fileOf = (name) => (DRAFT && fs.existsSync(path.join(DRAFT, name)) ? path.join(DRAFT, name) : path.join(CANVAS, name));
 const RUNTIME = path.join(ROOT, 'design/.runtime/dc-runtime.js');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.ttf': 'font/ttf', '.json': 'application/json' };
 
@@ -23,7 +27,7 @@ const serve = () => new Promise((resolve) => {
   if (!fs.existsSync(RUNTIME)) throw new Error('design/.runtime/dc-runtime.js is missing; see the top of this file');
   const server = http.createServer((request, response) => {
     const name = decodeURIComponent(request.url.split('?')[0]).replace(/^\/+/, '');
-    const file = name === 'support.js' ? RUNTIME : path.join(CANVAS, name);
+    const file = name === 'support.js' ? RUNTIME : fileOf(name);
     if (name.includes('..') || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
       response.statusCode = 404;
       return response.end();
@@ -33,10 +37,10 @@ const serve = () => new Promise((resolve) => {
   }).listen(0, () => resolve({ server, origin: `http://localhost:${server.address().port}` }));
 });
 
-const boardNames = () => fs.readdirSync(CANVAS).filter((name) => name.endsWith('.dc.html')).map((name) => name.replace('.dc.html', '')).sort();
+const boardNames = () => fs.readdirSync(DRAFT || CANVAS).filter((name) => name.endsWith('.dc.html')).map((name) => name.replace('.dc.html', '')).sort();
 
 const sizeOf = (name) => {
-  const source = fs.readFileSync(path.join(CANVAS, `${name}.dc.html`), 'utf8');
+  const source = fs.readFileSync(fileOf(`${name}.dc.html`), 'utf8');
   const size = source.match(/"\$preview":\{"width":(\d+),"height":(\d+)\}/);
   return size ? { width: Number(size[1]), height: Number(size[2]) } : { width: 360, height: 800 };
 };

@@ -1,0 +1,18 @@
+{
+ "title": "Progress and Words, before and after",
+ "start": "progress",
+ "rows": [
+  {"row": "Try it", "why": "Both phones work. Do the same things in each: find the mistake you make most, find a new word to use, then export your words. Before is the app as it is today, with the same sample data.",
+   "boards": [{"file": "Main", "title": "Before"}, {"file": "AfterMain", "title": "After"}]},
+  {"row": "Progress", "why": "It opens with what to work on and words to try. Today the biggest thing is minutes, and with every language showing your mistakes never appear. Each language is one row, which opens its own page.",
+   "boards": [{"file": "ProgressScreen", "title": "Before"}, {"file": "AfterProgressScreen", "title": "After"}]},
+  {"row": "One language", "why": "The same order: mistakes, words to try, then what you have used so far. Time spent moves to the end.",
+   "boards": [{"file": "ProgressSpanish", "title": "Before"}, {"file": "AfterProgressSpanish", "title": "After"}]},
+  {"row": "Nothing yet", "why": "A new person sees what will show here and where to begin, in place of eight rows with nothing behind them.",
+   "boards": [{"file": "ProgressEmpty", "title": "Before"}, {"file": "AfterProgressEmpty", "title": "After"}]},
+  {"row": "Words", "why": "One count, the same one Progress shows. Today there are four. Then words to try and words you get wrong, and a list that starts on the words you have used, newest first.",
+   "boards": [{"file": "WordsSpanish", "title": "Before"}, {"file": "AfterWordsSpanish", "title": "After"}]},
+  {"row": "Decks, export and how it’s counted", "why": "These are in a menu at the top. Today they come after the last of 5,000 words. The explanation is about half as long.",
+   "boards": [{"file": "WordsFootToday", "title": "Before, below the whole list"}, {"file": "AfterWordsMenu", "title": "After, the menu"}, {"file": "AfterWordsDecks", "title": "After, Decks"}, {"file": "AfterWordsHow", "title": "After, How it’s counted"}]}
+ ]
+}

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Words, new</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<link rel="stylesheet" href="after.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+<script src="after.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}">
+  <dc-import name="AppBar" title="Words" subtitle="{{languageName}}" hint-size="360px,64px">
+    <div class="dropdown">
+      <button class="icon-button" aria-label="More options" aria-haspopup="menu" aria-expanded="{{menu}}" onClick="{{toggleMenu}}"><i class="ic ic-more"></i></button>
+      <sc-if value="{{menu}}" hint-placeholder-val="{{ false }}">
+        <button class="menu-catcher" aria-label="Close menu" tabindex="-1" style="position: fixed" onClick="{{toggleMenu}}"></button>
+        <div class="menu menu--end" role="menu"><sc-for list="{{actions}}" as="action" hint-placeholder-count="4"><button class="menu__item" role="menuitem" onClick="{{action.act}}"><span class="grow">{{action.name}}</span></button></sc-for></div>
+      </sc-if>
+    </div>
+  </dc-import>
+  <div class="scroll scroll--list" onScroll="{{scrolled}}"><div class="screen-column">
+    <div class="section-card text-card" style="margin-top: 8px">
+      <sc-if value="{{unwritten}}" hint-placeholder-val="{{ false }}"><p class="t-title-small">{{unwritten}}</p><p class="quiet" style="padding-top: 2px">Text you write in checks and chats will count here.</p></sc-if>
+      <sc-if value="{{total}}" hint-placeholder-val="{{ true }}">
+        <p class="t-headline-small stat-value">{{total}}</p>
+        <p class="quiet">{{totalText}}</p>
+        <sc-if value="{{chart}}" hint-placeholder-val="{{ true }}">
+          <svg class="chart" style="width: 288px; height: 80px; margin-top: 12px" role="img" aria-label="{{chart.label}}"><path class="chart__base" d="M0 80H288"></path><path class="chart__area" ref="{{chart.area}}"></path><path class="chart__line series-measured" ref="{{chart.line}}"></path></svg>
+          <div class="chart-dates t-label-medium" aria-hidden="true"><span>{{chart.from}}</span><span>{{chart.today}}</span></div>
+        </sc-if>
+      </sc-if>
+      <sc-if value="{{milestones.length}}" hint-placeholder-val="{{ true }}">
+        <div class="after-words"><p class="t-title-small">{{ofDeck}}</p><sc-for list="{{milestones}}" as="milestone" hint-placeholder-count="2"><dc-import name="WordsMilestone" top="{{milestone.top}}" used="{{milestone.used}}" all="{{milestone.all}}" hint-size="288px,32px"></dc-import></sc-for></div>
+      </sc-if>
+    </div>
+
+    <sc-if value="{{next}}" hint-placeholder-val="{{ true }}">
+      <h2 class="section-header t-label-large"><span>Words to try next</span></h2>
+      <div class="section-card text-card">
+        <p class="t-body-large">{{next}}</p>
+        <p class="quiet">{{aboutNext}}</p>
+        <div class="row" style="gap: 8px; padding-top: 8px"><button class="button button--tonal" onClick="{{copyNext}}">Copy 5 words</button><button class="button button--text" onClick="{{showNext}}">See more</button></div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{wrong.length}}" hint-placeholder-val="{{ true }}">
+      <h2 class="section-header t-label-large"><span>Words you get wrong</span></h2>
+      <div class="section-card">
+        <sc-for list="{{wrong}}" as="row" hint-placeholder-count="3">
+          <button class="after-word" title="Open word" onClick="{{row.open}}"><span class="after-word__word"><span class="t-body-large">{{row.label}}</span><span class="quiet">{{row.kind}}</span></span><span class="after-word__use t-body-medium">{{row.use}}</span></button>
+          <hr class="row-divider">
+        </sc-for>
+        <button class="list-row" onClick="{{showWrong}}"><span class="list-row__text"><span class="t-body-large">{{allWrong}}</span></span></button>
+      </div>
+    </sc-if>
+
+    <h2 class="section-header t-label-large" ref="{{list}}"><span>Word list</span></h2>
+    <label class="field"><span class="field__box"><input value="{{query}}" placeholder="Search words" aria-label="Search words" autocomplete="off" onInput="{{search}}"></span></label>
+    <sc-if value="{{filtered}}" hint-placeholder-val="{{ true }}">
+      <div class="words-filters"><dc-import name="WordsDropdown" key="{{keys.filter}}" label="Show" options="{{filters}}" selected="{{filter}}" on-select="{{pickFilter}}" hint-size="140px,48px"></dc-import><sc-if value="{{sorts}}" hint-placeholder-val="{{ true }}"><dc-import name="WordsDropdown" key="{{keys.sort}}" label="Sort" options="{{sorts}}" selected="{{sort}}" on-select="{{pickSort}}" hint-size="140px,48px"></dc-import></sc-if></div>
+    </sc-if>
+    <sc-if value="{{searching}}" hint-placeholder-val="{{ false }}"><div style="height: 12px"></div></sc-if>
+    <sc-if value="{{noMatch}}" hint-placeholder-val="{{ false }}"><div class="section-card text-card"><p class="quiet">No words match</p></div></sc-if>
+    <div class="words-list">
+      <sc-for list="{{rows}}" as="row" hint-placeholder-count="12">
+        <div class="card-segment" key="{{row.key}}">
+          <sc-if value="{{row.divided}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"></sc-if>
+          <button class="after-word" title="{{row.opens}}" disabled="{{row.unused}}" onClick="{{row.open}}"><span class="after-word__word"><span class="t-body-large">{{row.label}}</span><sc-if value="{{row.kind}}" hint-placeholder-val="{{ true }}"><span class="quiet">{{row.kind}}</span></sc-if></span><span class="after-word__use t-body-medium {{row.tone}}">{{row.use}}</span></button>
+        </div>
+      </sc-for>
+    </div>
+  </div></div>
+
+  <sc-if value="{{dialog}}" hint-placeholder-val="{{ false }}">
+    <div class="scrim" onClick="{{close}}">
+      <div class="dialog after-dialog" role="dialog" aria-modal="true" aria-label="{{dialog.title}}" onClick="{{stay}}">
+        <h2 class="dialog__title">{{dialog.title}}</h2>
+        <sc-for list="{{dialog.paragraphs}}" as="paragraph" hint-placeholder-count="3"><p class="quiet after-dialog__text">{{paragraph}}</p></sc-for>
+        <sc-for list="{{dialog.choices}}" as="choice" hint-placeholder-count="2">
+          <div class="row fill" style="gap: 8px"><button class="list-row grow" role="radio" aria-checked="{{choice.chosen}}" onClick="{{choice.pick}}"><span class="radio"></span><span class="list-row__text"><span class="t-body-large">{{choice.name}}</span><span class="t-body-medium muted">{{choice.about}}</span></span></button><sc-if value="{{choice.remove}}" hint-placeholder-val="{{ false }}"><button class="button button--destructive" onClick="{{choice.remove}}">Delete</button></sc-if></div>
+        </sc-for>
+        <div class="dialog__buttons" style="padding-top: 12px"><sc-if value="{{dialog.act}}" hint-placeholder-val="{{ false }}"><button class="button button--text" onClick="{{dialog.act}}">Import a deck</button></sc-if><button class="button button--text" onClick="{{close}}">Close</button></div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{importing}}" hint-placeholder-val="{{ false }}"><dc-import name="WordsImportDialog" languages="{{importing.languages}}" suggested="{{importing.suggested}}" on-import="{{importing.save}}" on-cancel="{{importing.cancel}}" hint-size="360px,800px"></dc-import></sc-if>
+  <sc-if value="{{sharing}}" hint-placeholder-val="{{ false }}"><dc-import name="HistoryShareSheet" heading="Export your words" file="{{sharing}}" on-close="{{stopSharing}}" hint-size="360px,800px"></dc-import></sc-if>
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status">{{toast}}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"language":{"editor":"text","default":""},"menu":{"editor":"boolean","default":false},"dialog":{"editor":"enum","options":["","decks","count","how"],"default":""},"route":{"editor":null},"$preview":{"width":360,"height":1900}}'>
+// The new Words: one count, then words to try and words that go wrong, then one list that starts on the words used, newest
+// first. Searching looks through every word. Decks, how words are counted, Export and the explanation are in the menu at
+// the top. menu and dialog ('decks', 'count', 'how'): what a board starts with open.
+const PAGE = 60;
+const FILTERS = [['used', 'Used'], ['tried', 'Used wrong'], ['not_yet', 'Not yet'], ['all', 'All']];
+const SORTS = [['newest', 'Newest'], ['most_used', 'Most used'], ['most_misused', 'Most misused'], ['rank', 'Most common'], ['az', 'A–Z']];
+const LEVELS = [['x', 'Words', 'casa and casas count once'], ['f', 'Spellings', 'casa and casas count as two'], ['l', 'Dictionary entries', 'la the article and la the pronoun count once']];
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { menu: props.menu === true || props.menu === 'true', dialog: props.dialog || null, importing: false, sharing: null, toast: null };
+    this.list = (node) => { this.listTop = node; };
+  }
+  get language() {
+    const { language, route = '' } = this.props;
+    return language || (route.startsWith('scoped:') ? route.split(':')[1] : LZ.store.get('language', null)) || LZ.messages.found()[0] || 'ca';
+  }
+  componentDidMount() { this.off = LZ.watch(this); }
+  componentWillUnmount() { this.off(); clearTimeout(this.toasting); }
+  set(values) { LZ.after.set(this.language, values); }
+  show(filter) { this.set({ filter, sort: null, query: '' }); requestAnimationFrame(() => this.listTop?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }
+  toast(toast) {
+    this.setState({ toast });
+    clearTimeout(this.toasting);
+    this.toasting = setTimeout(() => this.setState({ toast: null }), 2000);
+  }
+  row(row, index, { language, level }) {
+    const { counts } = row;
+    const uses = counts && counts.right + counts.wrong;
+    return { key: row.key, divided: index > 0, label: row.label, kind: [row.pos && LZ.after.kind(row.pos), row.gloss].filter(Boolean).join(', '), unused: !counts, tone: counts ? '' : 'muted',
+      use: !counts ? 'Not yet' : counts.wrong ? (uses === 1 ? 'wrong once' : `wrong ${counts.wrong} of ${uses} times`) : `${uses} ${uses === 1 ? 'use' : 'uses'}`,
+      opens: counts ? 'Open word' : null, open: () => LZ.nav.open(`word:${level}:${language}:${row.key}`) };
+  }
+  /** The words used by each day: one line, stepping up when something was new. */
+  chart(points) {
+    if (points.length < 2) return null;
+    const day = (at) => new Date(at).setHours(0, 0, 0, 0);
+    const [first, last] = [points[0], points.at(-1)];
+    const end = Math.max(day(LZ.now), last.day, first.day + 86_400_000);
+    const n = (value) => Number(value.toFixed(2));
+    const line = `M0 80${points.map((point) => `H${n(((point.day - first.day) / (end - first.day)) * 288)}V${n(80 - (point.words / last.words) * 76)}`).join('')}H288`;
+    const date = LZ.dates.shortDate;
+    return { line: (path) => path?.setAttribute('d', line), area: (path) => path?.setAttribute('d', `${line}V80H0z`), from: date(first.day), today: date(LZ.now),
+      label: `From ${first.words} words on ${date(first.day)} to ${last.words} on ${date(last.day)}` };
+  }
+  dialog(shown, view) {
+    const { dialog } = this.state;
+    const pick = (values) => () => { this.set(values); this.setState({ dialog: null }); };
+    if (dialog === 'how') return { title: 'How it\'s counted', choices: [], paragraphs: [
+      'Only words you typed yourself count. Words Linguize suggested don\'t.',
+      'A word counts as wrong when Linguize suggests a fix for it, even if you don\'t accept the fix. A rewording doesn\'t count against you.',
+      'If a word could be two words, both count.',
+      'Deleting a check takes its words away.',
+      'The most common words come from film subtitles, so they are everyday speech. Adapted from hermitdave/FrequencyWords and doozan/spanish_data, CC BY-SA 4.0.'] };
+    if (dialog === 'count') return { title: 'Count by', paragraphs: [], choices: LEVELS.map(([level, name, about]) => ({ name, about, chosen: level === shown.level, pick: pick({ level }) })) };
+    if (dialog === 'decks') return { title: 'Decks', paragraphs: ['The words yours are compared with.'], act: () => this.setState({ dialog: null, importing: true }),
+      choices: shown.decks.map((deck) => ({ name: deck.bundled ? 'Most common words' : deck.name, about: LZ.plural('lab_vocab_gaps_deck_size', deck.size, deck.size), chosen: deck.id === shown.deck?.id, pick: pick({ deck: deck.id }),
+        remove: deck.bundled ? null : () => { LZ.words.deleteDeck(deck.id); if (view.deck === deck.id) this.set({ deck: null }); } })) };
+    return null;
+  }
+  renderVals() {
+    const { language } = this;
+    const view = LZ.after.page(language);
+    const { menu, importing, sharing, toast } = this.state;
+    const sort = LZ.after.sort(view);
+    const shown = LZ.words.shown({ language, level: view.level, deck: view.deck, sort });
+    const { words, cover, level } = shown;
+    const searching = Boolean(view.query.trim());
+    const list = LZ.words.arrange(searching ? { ...shown, sort: cover ? 'rank' : 'most_used' } : shown, { filter: searching ? 'all' : view.filter, query: view.query });
+    const drawn = list.slice(0, view.page * PAGE);
+    const wrong = LZ.words.arrange({ ...shown, sort: 'most_misused' }, { filter: 'tried', query: '' });
+    const next = cover ? LZ.words.tryNext(cover).targets : [];
+    const common = Boolean(shown.deck?.bundled);
+    const total = words.distinct[level];
+    const open = (values) => () => this.setState({ menu: false, ...values });
+    const named = (pairs) => pairs.map(([id, name]) => ({ id, name }));
+    return {
+      theme: LZ.theme(this), languageName: LZ.words.languageLabel(language), list: this.list, toast,
+      menu, toggleMenu: () => this.setState({ menu: !menu }),
+      actions: [{ name: 'Decks', act: open({ dialog: 'decks' }) }, ...(words.morphology ? [{ name: 'Count by', act: open({ dialog: 'count' }) }] : []),
+        { name: 'Export CSV', act: open({ sharing: `linguize-words-${language}-2026-11-17.csv` }) }, { name: 'How it\'s counted', act: open({ dialog: 'how' }) }],
+      unwritten: total ? null : `No ${LZ.words.languageLabel(language)} words yet`, total: total ? String(total) : null, totalText: `${total === 1 ? 'word' : 'words'} used${words.fresh ? `, ${words.fresh} new this month` : ''}`,
+      chart: total ? this.chart(shown.growth) : null, milestones: total && cover ? cover.milestones.filter(({ top }) => !common || top === 100 || top === 1000).map((it) => ({ ...it, all: it.top === cover.rows.length })) : [],
+      ofDeck: common ? 'Of the most common words' : `Of the words in ${shown.deck?.name}`, aboutNext: common ? "Common words you haven't used yet" : `Words in ${shown.deck?.name} you haven't used yet`,
+      next: next.length ? next.join(', ') : null, showNext: () => this.show('not_yet'),
+      copyNext: () => { const text = LZ.s('lab_vocab_gaps_copy_text', next.join(', ')); LZ.store.set({ clipboard: text }); navigator.clipboard?.writeText(text).catch(() => {}); this.toast(LZ.s('clipboard_copied')); },
+      // Wrong now and then, like el 5 times in 99, isn't a word to work on.
+      wrong: wrong.filter(({ counts }) => counts.wrong > 1 && counts.accuracy <= 80).slice(0, 3).map((row, index) => this.row(row, index, shown)), allWrong: `All ${wrong.length} words you got wrong`, showWrong: () => this.show('tried'),
+      query: view.query, search: (event) => this.set({ query: event.target.value }), searching, filtered: !searching,
+      filters: named(FILTERS.filter(([id]) => cover || id !== 'not_yet')), filter: view.filter, pickFilter: (filter) => this.set({ filter, sort: null }),
+      sorts: view.filter === 'not_yet' ? null : named(SORTS.filter(([id]) => cover || id !== 'rank')), sort, pickSort: (value) => this.set({ sort: value }),
+      keys: { filter: `filter-${view.filter}`, sort: `sort-${view.filter}-${sort}` },
+      noMatch: !list.length, rows: drawn.map((row, index) => this.row(row, index, shown)),
+      scrolled: ({ currentTarget: it }) => { if (drawn.length < list.length && it.scrollHeight - it.scrollTop - it.clientHeight < 1800) this.set({ page: view.page + 1 }); },
+      dialog: this.dialog(shown, view), close: () => this.setState({ dialog: null }), stay: (event) => event.stopPropagation(),
+      importing: importing && { suggested: LZ.data.deckFile.name, languages: [...new Set([language, ...LZ.store.get('languages', LZ.data.languages)])], cancel: () => this.setState({ importing: false }),
+        save: (name, code) => { const deck = LZ.words.addDeck(name.trim(), code, LZ.data.deckFile.rows); this.setState({ importing: false }); if (code === language) this.set({ deck: deck.id }); const size = LZ.words.size(deck); this.toast(LZ.plural('lab_vocab_gaps_imported', size, size)); } },
+      sharing, stopSharing: () => this.setState({ sharing: null }),
+    };
+  }
+}
+</script>
+</body>
+</html>

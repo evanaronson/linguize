@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Time, this week and in all</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<link rel="stylesheet" href="after.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+<script src="after.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<h3 class="section-header t-label-large"><span>{{title}}</span></h3>
+<div class="section-card text-card feature">
+  <button class="feature__open" aria-label="{{spoken}}" disabled="{{still}}" onClick="{{open}}"><sc-if value="{{arrow}}" hint-placeholder-val="{{ true }}"><span class="chevron" aria-hidden="true"></span></sc-if></button>
+  <sc-if value="{{stats}}" hint-placeholder-val="{{ true }}"><dc-import name="Stats" stats="{{stats}}" hint-size="288px,52px"></dc-import></sc-if>
+  <sc-if value="{{words}}" hint-placeholder-val="{{ false }}"><div class="feature__more"><dc-import name="WordLines" languages="{{words}}" hint-size="288px,130px"></dc-import></div></sc-if>
+  <sc-if value="{{days}}" hint-placeholder-val="{{ false }}"><div class="feature__more"><dc-import name="TimeDays" language="{{of}}" hint-size="288px,136px"></dc-import></div></sc-if>
+  <sc-if value="{{bars}}" hint-placeholder-val="{{ false }}"><div class="feature__more"><dc-import name="NumberChart" bars="{{bars}}" from="{{from}}" to="{{to}}" spoken="{{title}}" hint-size="288px,110px"></dc-import></div></sc-if>
+  <sc-if value="{{shares}}" hint-placeholder-val="{{ false }}"><div class="feature__more milestone-bars"><sc-for list="{{shares}}" as="share" hint-placeholder-count="3"><div class="milestone-bar"><div class="milestone-bar__label t-body-medium"><span>{{share.name}}</span><span class="muted">{{share.text}}</span></div><div class="milestone-bar__track"><div class="milestone-bar__used" style="{{share.size}}"></div></div></div></sc-for></div></sc-if>
+  <sc-if value="{{rows}}" hint-placeholder-val="{{ false }}"><div class="feature__rows"><sc-for list="{{rows}}" as="row" hint-placeholder-count="3"><dc-import name="NumberRow" title="{{row.title}}" about="{{row.about}}" value="{{row.value}}" divided="true" hint-size="288px,68px"></dc-import></sc-for></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"title":{"editor":"text","default":"Your patterns"},"stats":{"editor":null},"rows":{"editor":null},"shares":{"editor":null},"bars":{"editor":null},"from":{"editor":"text","default":""},"to":{"editor":"text","default":""},"words":{"editor":null},"days":{"editor":"boolean","default":false},"of":{"editor":"text","default":""},"onOpen":{"editor":null},"$preview":{"width":328,"height":300}}'>
+// A page of its own, shown on the page before it: its header, its number, and a first look at what is in it. The whole card
+// opens it, with an arrow at the top. Every feature of a language, and the time on the overview, is one of these.
+// stats: as Stats. Then one look: rows ([{ title, about, value }]), shares ([{ name, used, of }]), bars (0 to 1, null for
+// none, with from and to), words (languages, as WordLines) or days (TimeDays, of one language or of all).
+class Component extends DCLogic {
+  renderVals() {
+    const { title = 'Your patterns', stats, rows, shares, bars, from, to, words, days, of, onOpen } = this.props;
+    const list = (stats ?? []).filter(Boolean);
+    return { title, stats: list.length ? list : null, rows: rows?.length ? rows : null, bars: bars || null, from, to, words: words || null, days: String(days) === 'true', of,
+      shares: shares?.length ? shares.map(({ name, used, of: all }) => ({ name, text: LZ.s('lab_ia_progress_stat_of', used, all), size: { width: `${(used / all) * 100}%` } })) : null,
+      spoken: [title, ...list.map(({ value, label }) => `${label}, ${value}`)].join('. '), open: onOpen || null, arrow: Boolean(onOpen), still: !onOpen };
+  }
+}
+</script>
+</body>
+</html>

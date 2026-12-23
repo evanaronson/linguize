@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Time, this week and in all</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<link rel="stylesheet" href="after.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+<script src="after.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<span class="time-days">
+  <svg class="chart time-days__chart" style="{{area}}" role="img" aria-label="{{spoken}}"><g ref="{{draw}}"></g></svg>
+  <span class="time-days__key t-label-medium muted" aria-hidden="true"><span>Less</span><i class="time-days__swatch"></i><i class="time-days__swatch time-days__swatch--1"></i><i class="time-days__swatch time-days__swatch--2"></i><i class="time-days__swatch time-days__swatch--3"></i><i class="time-days__swatch time-days__swatch--4"></i><span>More</span></span>
+</span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"language":{"editor":"text","default":""},"dark":{"editor":"boolean","default":false},"$preview":{"width":288,"height":136}}'>
+// Time spent on every day of the last 26 weeks, Monday at the top: a darker square is more time, and this week has a line
+// around it. language: one language's, or every language's without it. Longer histories keep to 26 weeks, so a square
+// is always the same size. Time spent has the numbers.
+const WEEKS = 26;
+const STEP = 288 / WEEKS;
+const DAY = 86_400_000;
+const n = (value) => Number(value.toFixed(2));
+class Component extends DCLogic {
+  renderVals() {
+    const { language } = this.props;
+    const today = new Date(LZ.now).setHours(0, 0, 0, 0);
+    const now = new Date(today);
+    const monday = now.getDate() - ((now.getDay() + 6) % 7);
+    const dayAt = (at) => new Date(now.getFullYear(), now.getMonth(), monday - (WEEKS - 1) * 7 + at).getTime();
+    const spent = new Map(LZ.after.days(language || null).map(({ start, ms }) => [start, ms]));
+    const days = Array.from({ length: WEEKS * 7 }, (_, at) => ({ at, start: dayAt(at) })).filter(({ start }) => start <= today).map((day) => ({ ...day, ms: spent.get(day.start) ?? 0 }));
+    const most = Math.max(1, ...days.map(({ ms }) => ms));
+    const size = STEP - 2;
+    const square = (at) => `M${n(Math.floor(at / 7) * STEP + 3)} ${n((at % 7) * STEP + 3)}h${n(size - 4)}q2 0 2 2v${n(size - 4)}q0 2 -2 2h${n(4 - size)}q-2 0 -2 -2v${n(4 - size)}q0 -2 2 -2z`;
+    const last = (WEEKS - 1) * STEP;
+    const mark = `M${n(last + 2)} 1h${n(STEP - 5)}q3 0 3 3v${n(7 * STEP - 6)}q0 3 -3 3h${n(5 - STEP)}q-3 0 -3 -3v${n(6 - 7 * STEP)}q0 -3 3 -3z`;
+    const months = Array.from({ length: WEEKS }, (_, week) => ({ week, day: new Date(dayAt(week * 7 + 6)) })).filter(({ day }, at, all) => at === 0 || day.getMonth() !== all[at - 1].day.getMonth())
+      .filter(({ week }, at, all) => (all[at + 1]?.week ?? WEEKS + 1) - week >= 3);
+    const add = (group, tag, attributes, text) => {
+      const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+      if (text) node.textContent = text;
+      group.append(node);
+    };
+    const draw = (group) => {
+      if (!group) return;
+      group.replaceChildren();
+      for (const { at, ms } of days) add(group, 'path', { class: `time-days__day time-days__day--${ms ? Math.min(4, Math.ceil((ms / most) * 4)) : 0}`, d: square(at) });
+      add(group, 'path', { class: 'time-days__mark', d: mark });
+      for (const { week, day } of months) add(group, 'text', { class: 'time-days__month', x: n(week * STEP + 1), y: n(7 * STEP + 18) }, day.toLocaleDateString('en-US', { month: 'short' }));
+    };
+    const practised = days.filter(({ ms }) => ms > 0).length;
+    return { draw, area: { width: '288px', height: `${Math.ceil(7 * STEP + 22)}px` }, spoken: `Time per day since ${LZ.dates.shortDate(days[0].start)}. Practised on ${practised} of ${days.length} days.` };
+  }
+}
+</script>
+</body>
+</html>

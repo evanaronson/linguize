@@ -14,7 +14,7 @@
 .stats { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
 .stats .stat-value { font-weight: 500; }
 .stats > div { min-width: 0; display: flex; flex-direction: column; }
-.stats__title { grid-column: 1 / -1; }
+.stats__title, .stats > div:only-child { grid-column: 1 / -1; }
 .number-chart { width: 100%; display: flex; flex-direction: column; }
 .number-chart__chart { margin-top: 16px; }
 .number-chart > .number-chart__chart:first-child { margin-top: 0; }
@@ -37,34 +37,37 @@
 /* A card that opens as a whole, with its arrow at the top. Its header is above the card. */
 .open-card { position: relative; width: 100%; display: flex; flex-direction: column; }
 .open-card > .chevron { position: absolute; top: 4px; right: 0; }
-.open-card__value { margin-bottom: 12px; }
-.frame-switch + .open-card { margin-top: 16px; }
 /* Whose numbers these are (ScopeHeading), one level above SectionHeader. */
 .scope-heading { box-sizing: border-box; width: 100%; min-height: 72px; margin-bottom: -8px; padding: 24px 8px 0 20px; display: flex; align-items: center; gap: 12px; }
 .scope-heading--first { min-height: 48px; padding-top: 0; }
 /* A language on the overview: its heading, This week, and its card. */
 .language-group { width: 100%; }
 .time-split b { font-weight: 500; }
-/* Time spent in two frames (TimeFrames): this week picked out, the rest quiet. Its colour is a
-   neutral of its own, because each language has a colour in the chart next to it (WordLines). */
-.frames { --time: var(--on-surface-variant); width: 100%; display: flex; flex-direction: column; }
-.frames__row { display: flex; align-items: baseline; justify-content: space-between; }
-.frames__row--one { justify-content: flex-start; gap: 16px; }
-.frames__chart { margin: 8px 0; }
-.frames__now { fill: var(--time); }
-.frames__past { fill: color-mix(in srgb, var(--on-surface) 24%, transparent); }
-.frames__none { fill: var(--row-divider); }
-.frames__wedge { fill: color-mix(in srgb, var(--time) 10%, transparent); }
-.frames__letter { fill: var(--on-surface-variant); font: 500 12px/16px var(--font-12, var(--font-14)); }
-.frames__day { fill: var(--row-divider); }
-.frames__day--1 { fill: color-mix(in srgb, var(--time) 30%, transparent); }
-.frames__day--2 { fill: color-mix(in srgb, var(--time) 52%, transparent); }
-.frames__day--3 { fill: color-mix(in srgb, var(--time) 76%, transparent); }
-.frames__day--4 { fill: var(--time); }
-.frames__mark { fill: none; stroke: var(--on-surface); stroke-width: 1.5; }
-.frame-switch { width: 100%; padding: 4px; border-radius: 14px; background: var(--panel); display: flex; }
-.frame-switch button { flex: 1; min-height: 40px; border-radius: 10px; text-align: center; color: var(--on-surface-variant); }
-.frame-switch button[aria-pressed="true"] { background: var(--card); color: var(--on-surface); }
+/* A square for every day (TimeDays). Its colour is a neutral of its own, because each language has a colour in the chart next
+   to it (WordLines). */
+.time-days { --time: var(--on-surface-variant); width: 100%; display: flex; flex-direction: column; }
+.time-days__month { fill: var(--on-surface-variant); font: 500 12px/16px var(--font-12, var(--font-14)); }
+.time-days__day { fill: var(--row-divider); }
+.time-days__day--1 { fill: color-mix(in srgb, var(--time) 30%, transparent); }
+.time-days__day--2 { fill: color-mix(in srgb, var(--time) 52%, transparent); }
+.time-days__day--3 { fill: color-mix(in srgb, var(--time) 76%, transparent); }
+.time-days__day--4 { fill: var(--time); }
+.time-days__mark { fill: none; stroke: var(--on-surface); stroke-width: 1.5; }
+.time-days__key { padding-top: 8px; display: flex; align-items: center; justify-content: flex-end; gap: 3px; }
+.time-days__key > span:first-child { margin-inline-end: 4px; }
+.time-days__key > span:last-child { margin-inline-start: 4px; }
+.time-days__swatch { width: 9px; height: 9px; border-radius: 2px; background: var(--row-divider); }
+.time-days__swatch--1 { background: color-mix(in srgb, var(--time) 30%, transparent); }
+.time-days__swatch--2 { background: color-mix(in srgb, var(--time) 52%, transparent); }
+.time-days__swatch--3 { background: color-mix(in srgb, var(--time) 76%, transparent); }
+.time-days__swatch--4 { background: var(--time); }
+/* A page shown on the page before it (Feature): one button over the whole card, its arrow at the top. */
+.feature { position: relative; }
+.feature__open { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.feature__open > .chevron { position: absolute; top: 20px; right: 20px; }
+.feature__more { width: 100%; padding-top: 16px; }
+.feature__open + .feature__more { padding-top: 0; }
+.feature__rows { width: 100%; margin: 12px 0 -12px; }
 /* The words used, with a flag and a number where each line ends. */
 .word-lines { position: relative; display: block; width: 288px; }
 .word-lines__end { position: absolute; right: 0; width: 64px; height: 28px; display: flex; align-items: center; gap: 8px; }

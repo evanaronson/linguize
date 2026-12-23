@@ -38,14 +38,15 @@
     return records.map(({ at, language, writing, estimate, review, words }) => {
       const mine = usable.filter((other) => other.language === language);
       const near = () => [...(enough(mine) ? mine : enough(usable) ? usable : [])].sort((a, b) => Math.abs(a.at - at) - Math.abs(b.at - at) || a.at - b.at).slice(0, 20);
-      return { at, ms: (writing ?? (estimate || typical(near()) * words)) + (review ?? 0) };
+      return { at, language, ms: (writing ?? (estimate || typical(near()) * words)) + (review ?? 0) };
     });
   };
 
   LZ.after = {
     /** Every day from the Monday of the first message to the end of this week: { start, ms, messages, week }, week counting from 0. */
-    days() {
-      const messages = timed();
+    days(language = null) {
+      const messages = timed().filter((message) => !language || message.language === language);
+      if (!messages.length) return [];
       const first = monday(Math.min(...messages.map(({ at }) => at)));
       const byDay = Map.groupBy(messages, ({ at }) => new Date(at).setHours(0, 0, 0, 0));
       const days = [];
@@ -55,8 +56,6 @@
       }
       return days;
     },
-    /** The same days added up into weeks. */
-    weeks: (days) => [...Map.groupBy(days, ({ week }) => week).values()].map((of) => ({ start: of[0].start, ms: of.reduce((sum, { ms }) => sum + ms, 0), messages: of.reduce((sum, { messages }) => sum + messages, 0) })),
     /** Fixes, not rewordings, for each 100 words written in this language (or, for round 2, in all): the last six times four weeks, oldest
         first, with null where under 50 words were written. now is the last of them and before the first. */
     fixes(language) {
@@ -115,6 +114,15 @@
       const messages = (count) => (count === 1 ? 'Message' : 'Messages');
       return [{ value: duration(whole(week)), label: 'Time this week' }, { value: String(week.messages), label: `${messages(week.messages)} this week` },
         { value: duration(whole(all)), label: 'Time in all' }, { value: String(all.messages), label: `${messages(all.messages)} in all` }];
+    },
+    /** A tense's forms, used and of how many, for the tenses used most: [{ name, used, of }]. */
+    tensesUsed(language, count = 3) {
+      const kit = LZ.conjugations;
+      const { cells } = kit.report(language);
+      return kit.TENSES[language].map((tense) => {
+        const forms = kit.PERSONS.map((person) => `${tense}:${person}`).filter((cell) => cell !== 'imperative:1s');
+        return { name: kit.tense(tense, language), used: forms.filter((cell) => cells.has(cell)).length, of: forms.length };
+      }).filter(({ used }) => used > 0).sort((a, b) => b.used - a.used).slice(0, count);
     },
     /** The languages with words of the writer's: the ones chosen in Settings first, in their order. */
     languages() {

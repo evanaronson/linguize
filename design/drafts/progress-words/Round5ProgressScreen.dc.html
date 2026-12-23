@@ -100,9 +100,9 @@ class Component extends DCLogic {
     return {
       theme: LZ.theme(this), nothing: !written, written, openSettings: () => LZ.nav.open('settings'), openChat: () => LZ.nav.open('lab_chat'), openPhrasebook,
       scope: { code: language, variety: varieties[language], name: language ? name(language) : 'All languages', out: chosen && used.length > 1 ? () => LZ.nav.open('progress') : null },
-      top: written ? was(LZ.after.top(language)) : [], lines, from: lines.length > 0 && LZ.dates.shortDate(Math.min(...lines.map(({ points }) => points[0]?.day ?? LZ.now))), to: LZ.dates.shortDate(LZ.now),
+      top: written ? was(LZ.after.topBefore(language)) : [], lines, from: lines.length > 0 && LZ.dates.shortDate(Math.min(...lines.map(({ points }) => points[0]?.day ?? LZ.now))), to: LZ.dates.shortDate(LZ.now),
       pages: !written ? [] : !language ? all : [...this.pages(language), ...(used.length === 1 ? [phrasebook] : [])],
-      languages: written && !language && used.map((code) => ({ code, variety: varieties[code], name: name(code), top: was(LZ.after.top(code)), open: () => LZ.nav.open(`scoped:${code}:progress`) })),
+      languages: written && !language && used.map((code) => ({ code, variety: varieties[code], name: name(code), top: was(LZ.after.topBefore(code)), open: () => LZ.nav.open(`scoped:${code}:progress`) })),
     };
   }
 }

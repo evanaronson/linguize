@@ -46,7 +46,7 @@ body{margin:0}
           <sc-if value="{{frames.list}}" hint-placeholder-val="{{ false }}"><div class="frame-switch" role="group" aria-label="Time shown"><sc-for list="{{frames.list}}" as="one" hint-placeholder-count="3"><button class="t-label-large" aria-pressed="{{one.on}}" onClick="{{one.pick}}">{{one.name}}</button></sc-for></div><div class="part part--under"><dc-import name="TimeFrames" view="switch" frame="{{frame}}" hint-size="288px,170px"></dc-import></div></sc-if>
         </sc-if>
         <hr class="row-divider">
-        <sc-if value="{{openWords}}" hint-placeholder-val="{{ false }}"><button class="part" onClick="{{openWords}}"><span class="part__title"><span class="t-title-small grow">{{wordsTitle}}</span><span class="chevron" aria-hidden="true"></span></span><dc-import name="WordLines" languages="{{codes}}" hint-size="288px,130px"></dc-import></button></sc-if>
+        <sc-if value="{{openWords}}" hint-placeholder-val="{{ false }}"><button class="part" onClick="{{openWords}}"><span class="part__title"><span class="t-title-small grow">{{wordsTitle}}</span><span class="t-title-medium part__count">{{wordsCount}}</span><span class="chevron" aria-hidden="true"></span></span><dc-import name="WordLines" languages="{{codes}}" hint-size="288px,130px"></dc-import></button></sc-if>
         <sc-if value="{{wordsOnly}}" hint-placeholder-val="{{ true }}"><div class="part"><span class="part__title"><span class="t-title-small grow">{{wordsTitle}}</span></span><dc-import name="WordLines" languages="{{codes}}" hint-size="288px,130px"></dc-import></div></sc-if>
         <sc-for list="{{pages}}" as="page" hint-placeholder-count="2"><dc-import name="NumberRow" title="{{page.title}}" about="{{page.about}}" value="{{page.value}}" divided="true" on-open="{{page.open}}" hint-size="288px,68px"></dc-import></sc-for>
       </div>
@@ -85,11 +85,10 @@ class Component extends DCLogic {
   pages(language) {
     const forms = LZ.conjugations.covers(language) && LZ.conjugations.report(language);
     const [replies] = LZ.after.replyFields(LZ.reliance.report(language));
-    const of = (some, all) => LZ.s('lab_ia_progress_stat_of', some, all);
     return [
       { title: 'Your patterns', about: 'Fixes that keep coming back', value: String(LZ.patterns.report(language).patterns.length), page: 'patterns' },
-      forms && { title: 'Your conjugations', about: 'Verb forms used', value: of(forms.used, forms.of), page: 'conjugations' },
-      { title: 'Translations', about: replies.label, value: replies.value, page: 'lab_translation_reliance' },
+      forms && { title: 'Your conjugations', about: 'Verbs used', value: String(forms.verbs.length), page: 'conjugations' },
+      { title: 'Translations', about: replies.value === 'Not yet' ? replies.label : `${replies.label}, all time`, value: replies.value, page: 'lab_translation_reliance' },
       { title: 'Time spent', about: 'Time in all', value: LZ.after.practice(language)[2].value, page: 'lab_time_spent' },
       { title: 'Phrasebook', about: 'Phrases saved', value: String(LZ.phrases.all().filter((phrase) => phrase.language === language).length), page: 'phrasebook' },
     ].filter(Boolean).map(({ page, ...row }) => ({ ...row, open: () => LZ.nav.open(`scoped:${language}:${page}`) }));
@@ -109,7 +108,7 @@ class Component extends DCLogic {
       scope: { code: language, variety: varieties[language], name: language ? name(language) : 'All languages', out: chosen && used.length > 1 ? () => LZ.nav.open('progress') : null },
       top: written && language ? LZ.after.top(language) : null,
       view, still: view !== 'switch', frame, frames: every && { list: view === 'switch' ? FRAMES.map(([id, text]) => ({ name: text, on: String(id === frame), pick: () => this.setState({ frame: id }) })) : null }, openTime: () => LZ.nav.open('lab_time_spent'),
-      timeTitle: TIME[view], wordsTitle: 'Total unique words', codes: language ? [language] : used, openWords: language ? () => LZ.nav.open(`scoped:${language}:words`) : null, wordsOnly: !language,
+      timeTitle: TIME[view], wordsTitle: 'Total unique words', wordsCount: language ? LZ.after.wordFields(language)[0].value : '', codes: language ? [language] : used, openWords: language ? () => LZ.nav.open(`scoped:${language}:words`) : null, wordsOnly: !language,
       pages: written && language ? this.pages(language) : [],
       languages: every && used.map((code) => ({ code, variety: varieties[code], name: name(code), top: LZ.after.top(code), open: () => LZ.nav.open(`scoped:${code}:progress`) })),
     };

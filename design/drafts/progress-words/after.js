@@ -115,11 +115,25 @@
       const [mine, found] = [LZ.store.get('languages', LZ.data.languages), LZ.messages.found()];
       return [...mine.filter((code) => found.includes(code)), ...found.filter((code) => !mine.includes(code)).sort()];
     },
-    /** The top stats: of every language together (null), or of one. A language's are the same on its card and on its own page. */
-    top(language) {
+    /** Rounds 4 and 5: words, fixes per 100 words and time this week. */
+    topBefore(language) {
       const time = LZ.after.practice(language);
       if (!language) return time;
       return [...LZ.after.wordFields(language), LZ.after.fixFields(language)[0], time[0]];
+    },
+    /** A language's top stats, on its card and on its own page: only numbers the app has today, and only ones that say
+        what the practice led to. New words, verb forms used, how much faster the writing is, and how many replies still
+        need their translation, lately against before. */
+    top(language) {
+      const [, fresh] = LZ.after.wordFields(language);
+      const forms = LZ.conjugations.covers(language) && LZ.conjugations.report(language);
+      const { change } = LZ.time.report(language).speed;
+      const since = change && LZ.dates.shortDate(LZ.now - change.weeksAgo * 7 * 86_400_000);
+      const speed = !change ? { value: 'Not yet', label: 'Writing speed' }
+        : change.direction === 'same' ? { value: 'Same', label: `Writing since ${since}` } : { value: `${change.percent}% ${change.direction}`, label: `Writing since ${since}` };
+      const reliance = LZ.reliance.report(language);
+      const replies = reliance.trend ? { value: `${reliance.trend.now}%`, label: `Translated, was ${reliance.trend.before}%` } : LZ.after.replyFields(reliance)[0];
+      return [{ value: `+${fresh.value}`, label: 'Words this month' }, forms && { value: LZ.s('lab_ia_progress_stat_of', forms.used, forms.of), label: 'Verb forms used' }, speed, replies].filter(Boolean);
     },
     /** The words used in a language, by day, as one line for NumberChart. */
     line(language, series = 'series-measured', name = null) {

@@ -33,7 +33,6 @@ body{margin:0}
   <dc-import name="StatsBar" title="Conjugations" subtitle="{{languageName}}" page="conjugations" start="{{start}}" hint-size="360px,64px"></dc-import>
   <div class="scroll">
     <div class="screen-column">
-      <div style="height: 8px"></div>
       <sc-if value="{{failure}}" hint-placeholder-val="{{ false }}"><p class="card-note t-body-medium">{{failure}}</p><button class="button button--text" data-str="lab_evidence_retry" onClick="{{retry}}">Try again</button></sc-if>
       <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><div class="conjugations-loading" role="status"><span class="spinner"></span><p class="quiet" data-str="lab_conjugations_loading">Counting your verbs</p></div></sc-if>
       <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
@@ -109,6 +108,7 @@ class Component extends DCLogic {
       spoken: spoken(stats ? LZ.conjugations.uses(stats.weight) : LZ.s('lab_conjugations_never_used')),
       open: () => LZ.nav.open(`conjugation:${language}:${token}`) };
   }
+  isNow(at) { const [day, now] = [new Date(at), new Date(LZ.now)]; return day.getFullYear() === now.getFullYear() && day.getMonth() === now.getMonth(); }
   renderVals() {
     const { showing } = this.state;
     const conjugations = LZ.conjugations;
@@ -132,7 +132,7 @@ class Component extends DCLogic {
       tone: LZ.numbers.tone(language), week: covered ? [LZ.numbers.week(language).forms] : [],
       growthSpoken: LZ.s('progress_forms_description', months.map(({ month: of, total }) => `${month(of, { month: 'long' })} ${total}`).join(', ')),
       growth: months.length > 1 && LZ.numbers.bars(months.map(({ total }) => total)), first: months.length > 1 && month(months[0].month, { month: 'long' }), last: months.length > 1 && month(months.at(-1).month, { month: 'long' }),
-      stats: months.length > 0 && [{ stats: [{ value: String(verbs.length), label: LZ.plural('progress_verbs', verbs.length) }, months.length > 1 && { value: String(months.at(-1).total - months.at(-2).total), label: LZ.s('progress_new_forms_month') }].filter(Boolean) }, { title: LZ.s('progress_forms_by_month'), stats: months.map((point) => ({ value: String(point.cells), label: month(point.month, { month: 'long' }) })) }],
+      stats: months.length > 0 && [{ stats: [{ value: String(verbs.length), label: LZ.plural('progress_verbs', verbs.length) }, months.length > 1 && { value: String(this.isNow(months.at(-1).month) ? months.at(-1).total - months.at(-2).total : 0), label: LZ.s('progress_new_forms_month') }].filter(Boolean) }, { title: LZ.s('progress_forms_by_month'), stats: months.map((point) => ({ value: String(point.cells), label: month(point.month, { month: 'long' }) })) }],
       persons: page ? conjugations.PERSONS.map((person) => ({ name: conjugations.pronoun(person, language) })) : [],
       rows: page ? conjugations.TENSES[language].map((tense) => ({
         tense, name: conjugations.tense(tense, language),

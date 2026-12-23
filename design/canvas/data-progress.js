@@ -570,8 +570,5 @@
       if (trend) trend.direction = trend.now <= trend.before - 10 ? 'down' : trend.now >= trend.before + 10 ? 'up' : 'same';
       return { replies: mine.length, needed: needed(mine), percent: mine.length >= 10 ? share(needed(mine), mine.length) : null, weeks, trend };
     },
-    summary: (report) => report.replies === 0 ? null
-      : report.percent === null ? LZ.plural('lab_reliance_summary', report.replies, report.needed, report.replies)
-      : LZ.plural('lab_reliance_summary_percent', report.replies, report.needed, report.replies, report.percent),
   };
 })();

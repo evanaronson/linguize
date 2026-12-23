@@ -1,6 +1,6 @@
 'use strict';
 // ProgressShotsTest.kt and TimeShotsTest.kt.
-const { writing, CHECKS, SHORT_DATE, spinner } = require('./data/writing.cjs');
+const { writing, LEXICON, CHECKS, SHORT_DATE, spinner } = require('./data/writing.cjs');
 
 /** TimeModels.kt's Thursday. */
 const NOW = `LZ.now = Date.UTC(2025, 10, 20, 12); ${SHORT_DATE}
@@ -16,15 +16,16 @@ const RECORDS = `${NOW}
 const time = (app, records, query = '') => ({ app: `time-${app}`, board: 'TimeSpentScreen', query, data: `(LZ) => { ${RECORDS} LZ.time.records = () => ${records}; }` });
 
 /** Replies by week, newest week first: how many of [each] needed their translation. */
-const translations = (app, needed, { each = 10, query = 'language=es' } = {}) => ({ app: `translations-${app}`, board: 'TranslationsScreen', query, data: `(LZ) => { ${NOW}
+const translations = (app, needed, { each = 10, query = 'language=es' } = {}) => ({ app: `translations-${app}`, board: 'TranslationsScreen', query, data: `(LZ) => { ${NOW} LZ.numbers.languages = () => ['es', 'ca', 'fr'];
   LZ.reliance.reads = () => ${JSON.stringify(needed)}.flatMap((count, week) => Array.from({ length: ${each} }, (_, n) => ({ language: 'es', at: LZ.now - week * WEEK - n * 60_000, needed: n < count }))); }` });
 
 /** Progress on nothing at all, then on [more]. */
-const progress = (app, { language = 'es', state = 'written', more = '', query = '' } = {}) => ({ app: `progress-${app}`, board: 'ProgressScreen', query: `state=${state}${query}`, data: `(LZ) => {
+const progress = (app, { language = 'es', state = 'written', more = '', query = '', ignore } = {}) => ({ app: `progress-${app}`, ignore, board: 'ProgressScreen', query: `state=${state}${query}`, data: `(LZ) => {
   ${NOW} Object.assign(LZ.data, { writing: [], saved: [], savedForms: {}, phrases: [], languages: ['es', 'ca', 'fr'], varieties: { es: 'es-ES' } });
   LZ.time.records = () => []; LZ.reliance.reads = () => []; LZ.store.set({ language: ${JSON.stringify(language)} }); ${more} }` });
 /** The patterns come from checks of their own, apart from the writing. */
-const EVERYTHING = `${writing()} { ${RECORDS} LZ.time.records = () => [...records, ...older]; }
+const LEXEMES = `for (const [language, forms] of Object.entries(${JSON.stringify(LEXICON)})) LZ.data.lexicon[language] += ';' + forms;`;
+const EVERYTHING = `${writing()} ${LEXEMES} { ${RECORDS} LZ.time.records = () => [...records, ...older]; }
   const reads = (language, each, needed) => needed.flatMap((count, week) => Array.from({ length: each }, (_, n) => ({ language, at: LZ.now - week * WEEK - n * 60_000, needed: n < count })));
   LZ.reliance.reads = () => [...reads('es', 10, [1, 2, 2, 3, 5, 6, 6, 7]), ...reads('ca', 4, [2])];
   LZ.data.phrases = ['es', 'es', 'ca'].map((language, id) => ({ id, language }));
@@ -70,11 +71,11 @@ module.exports = [
   progress('loading', { state: 'loading' }),
   progress('spanish', { more: EVERYTHING }),
   progress('all-languages', { language: null, more: EVERYTHING }),
-  progress('catalan-page', { more: EVERYTHING, query: '&route=scoped:ca:progress' }),
+  progress('catalan-page', { more: `${EVERYTHING} LZ.reliance.reads = () => [];`, query: '&route=scoped:ca:progress' }),
   progress('only-phrases', { language: null, more: "LZ.data.phrases = [{ id: 1, language: 'fr' }];" }),
-  progress('new-words', { more: `LZ.now = Date.now(); ${writing(['es'], { start: Date.now(), step: 0 })}` }),
+  progress('new-words', { more: `LZ.now = Date.now(); ${writing(['es'], { start: Date.now(), step: 0 })} ${LEXEMES}` , ignore: [{ box: [32, 640, 296, 130], why: 'the test counts words by the real date and time by its own' }] }),
   progress('failed', { state: 'failed' }),
-  progress('failed-kept', { state: 'failed, kept', more: writing() }),
+  progress('failed-kept', { state: 'failed, kept', more: writing() + LEXEMES }),
   progress('phrasebook-unread', {}),
   { ...time('loading', '[]', 'state=loading'), after: spinner(1250) },
   { app: 'progress-pieces', board: 'ProgressScreen', query: 'language=fr', data: "(LZ) => { LZ.data.phrases = [{ id: 1, language: 'fr' }]; }", after: async (page) => { await page.evaluate(PIECES); await spinner(1250)(page); } },

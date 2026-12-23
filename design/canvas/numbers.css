@@ -15,9 +15,10 @@
 .number-chart__legend { padding-top: 8px; display: flex; flex-wrap: wrap; gap: 0 16px; }
 .more-stats { width: 100%; padding-top: 20px; }
 .more-stats__toggle { width: 100%; min-height: 48px; margin: 8px 0 -8px; display: flex; align-items: center; justify-content: space-between; }
-.number-row__value { flex: none; text-align: end; white-space: nowrap; }
+/* Without the space after its last digit. */
+.number-row__value { flex: none; margin-inline-end: -0.5px; text-align: end; white-space: nowrap; }
 .column-name { flex: none; padding-inline-end: 20px; }
-.words-filters .column-name { margin-inline-start: auto; align-self: center; color: var(--on-surface-variant); }
+.words-filters .column-name { padding-bottom: 14px; color: var(--on-surface-variant); }
 /* A card that opens as a whole, with its arrow at the top. Its header is above the card. */
 .open-card { position: relative; width: 100%; display: flex; flex-direction: column; }
 .open-card > .chevron { position: absolute; top: 4px; right: 0; }
@@ -67,7 +68,7 @@
 .time-split__row { min-height: 36px; display: flex; align-items: center; gap: 12px; }
 .time-split__name { display: flex; align-items: center; gap: 8px; }
 .time-split__name--part { padding-left: 16px; }
-.show-all { margin: 4px 0 0 8px; }
+.show-all { margin: 8px 0 4px 8px; }
 
 /* Red and black are the first two languages' lines. A page of one language draws its charts in that language's colour (tone),
    and time, which has no language, is in greys: writing, what of it was estimated, and reviewing. */
@@ -78,5 +79,5 @@
 .time-tones .series-estimated { --series: color-mix(in srgb, var(--on-surface-variant) 30%, transparent); }
 .time-tones .series-review { --series: color-mix(in srgb, var(--on-surface-variant) 62%, transparent); }
 /* A row of text that opens something, with its arrow at the end like every other. */
-.opens-row { position: relative; padding-inline-end: 28px; text-align: start; }
+.opens-row { position: relative; padding-inline-end: 24px; text-align: start; }
 .opens-row > .chevron { position: absolute; top: 50%; right: 0; transform: translateY(-50%); }

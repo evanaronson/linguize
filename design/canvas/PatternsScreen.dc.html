@@ -36,7 +36,6 @@ body{margin:0}
       <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><div class="conjugations-loading" role="status"><span class="spinner"></span><p class="quiet" data-str="lab_patterns_loading">Loading your patterns</p></div></sc-if>
       <sc-if value="{{failed}}" hint-placeholder-val="{{ false }}"><div class="fill" style="padding: 12px 20px"><p class="quiet" data-str="history_load_failed">Couldn't load your checks.</p><button class="button button--text" data-str="retry" onClick="{{retry}}">Retry</button></div></sc-if>
       <sc-if value="{{page}}" hint-placeholder-val="{{ true }}">
-        <div style="height: 8px"></div>
         <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
           <div style="height: 8px"></div>
           <div class="section-card conjugations-card"><p class="t-title-small" data-str="lab_patterns_empty_title">No patterns yet</p><p class="quiet" style="padding-top: 2px" data-str="lab_patterns_empty">Patterns appear once the same kind of fix shows up in 2 saved checks.</p></div>

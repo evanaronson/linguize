@@ -1,4 +1,5 @@
 'use strict';
+const { LEXICON } = require('./data/writing.cjs');
 // WordsShotsTest.kt, over the writing of ProgressFixtures.kt.
 
 const MINUTE = 60_000;
@@ -42,11 +43,6 @@ const catalan = messages('ca', [
 ]);
 const french = messages('fr', [["Je voudrais un café, s'il vous plaît."], ['Nous allons au marché demain matin.']]);
 
-// What the app's morphology says of the words the samples of the prototype don't have.
-const LEXICON = {
-  ca: 'cap cap/det+cap/prep',
-  es: 'porque porque/conj;una un/art+unir/v;verdad =verdad/n;abuelos abuelo/n;aprender aprender/v;caminar caminar/v;cena cenar/v+cena/n;centro =centro/n;cocinamos cocinar/v;cocinar cocinar/v;comido comer/v;comprado comprar/v;compramos comprar/v;decir decir/v;demasiado demasiado/adv;dinero =dinero/n;divertido divertir/v+divertido/adj;dormir dormir/v;durante durante/prep;escucha escuchar/v;feliz feliz/adj;fin fin/n;fruta =fruta/n;fue ser/v+ir/v;grande grande/adj;ha haber/v;hablando hablar/v;hablé hablar/v;hacer hacer/v;jardín =jardín/n;jugábamos jugar/v;leyendo leer/v;llamaste llamar/v;luego luego/adv;mar =mar/n;mensaje =mensaje/n;menudo =menudo/n;mil mil/num;muchas mucho/det+mucho/adj;mundo =mundo/n;nada nada/pron;nosotros nosotros/pron;nueva nuevo/adj;pan =pan/n;pasta =pasta/n;pasó pasar/v;piensas pensar/v;poco poco/det+poco/adj=poco/adv;ponió =~poner/v;preguntar preguntar/v;problema =problema/n;queso =queso/n;respuesta respuesta/n;sabo =~saber/v;se se/pron;seguimos seguir/v;será ser/v;tiene tener/v;verano =verano/n;viajaría viajar/v;vivíamos vivir/v',
-};
 /** Used and unused words of every part of speech. The deck itself counts hermana as a word of its own. */
 const DECK = 'ser,v,to be;casa,n,house;y,conj,and;hermana,n,sister;trabajar,v,to work;ventana,n,window;olvidar,v,to forget;rápido,adj,fast;además,adv,besides;grande,adj,big;a menudo,,often;ojalá,interj,hopefully;llave,n,key;cerrar,v,to close';
 /** A word of a bundled deck of the test's that only its spelling matches. */
@@ -58,6 +54,7 @@ const IMPORTED = `LZ.data.importedDecks = [{ id: 'travel', name: 'Travel phrases
 /** The page's data: the writing, no decks imported, and [more]. */
 const over = (writing, more = '') => `(LZ) => {
   LZ.writing.all = () => ${JSON.stringify(writing)};
+  LZ.messages.found = () => [...new Set(LZ.writing.all().map(({ language }) => language))];
   LZ.data.importedDecks = [];
   for (const [language, forms] of Object.entries(${JSON.stringify(LEXICON)})) LZ.data.lexicon[language] += ';' + forms;
   ${more}
@@ -86,13 +83,13 @@ module.exports = [
   words('lemmas', 'level=l'),
   words('catalan', 'language=ca', { writing: catalan(LATER, MINUTE) }),
   words('french', 'language=fr', { writing: french(LATER, MINUTE) }),
-  words('language-unknown', 'language=', { writing: [said('a', null, 'Bon dia, how are you?', LATER)], more: NO_DECKS }),
+  { app: 'words-language-unknown', skip: 'nothing in the app opens Words without a language' },
   words('history-off', 'language=fr&state=history off', { writing: french(LATER, MINUTE) }),
   words('failed-kept', 'state=failed, kept'),
   words('short-deck', '', { writing: spanish(LATER, MINUTE).slice(0, 4), more: bundled(DECK) }),
   words('all', 'filter=all'),
   words('more-stats', 'more=true'),
-  words('show-all', '', { after: (page) => page.click('.words-list ~ .show-all, .show-all:last-of-type') }),
+  words('show-all', '', { after: (page) => page.locator('.show-all').last().click() }),
   words('not-yet', 'filter=not_yet'),
   words('not-yet-short', 'filter=not_yet', { writing: spanish(LATER, MINUTE).slice(0, 4), more: bundled(DECK) }),
   words('all-used', 'filter=not_yet', { more: bundled('casa,n;hermana,n;ser,v', SPELLED) }),
@@ -105,10 +102,10 @@ module.exports = [
   words('menu-show', 'menu=show', { css: SHADOWLESS }),
   words('menu-sort', 'menu=sort', { css: SHADOWLESS }),
   dialog(words('count-by', 'dialog=count by')),
-  dialog(words('how', 'dialog=how')),
+  dialog(words('how', 'dialog=how', { ignore: [{ box: [24, 300, 312, 40], why: 'the app breaks a line after the slash of a name, a web page before it' }] })),
   dialog(words('decks', 'dialog=decks', { more: IMPORTED })),
   dialog(words('decks-bundled', 'dialog=decks')),
-  dialog({ app: 'words-decks-imported', board: 'WordsDecksDialog', query: 'message=1,250 words imported', data: `(LZ) => { LZ.data.importedDecks = []; ${NO_DECKS} }` }),
+  dialog({ app: 'words-decks-imported', board: 'WordsDecksDialog', query: 'message=Imported 1,250 words', data: `(LZ) => { LZ.data.importedDecks = []; ${NO_DECKS} }` }),
   dialog({ app: 'words-decks-import-failed', board: 'WordsDecksDialog', query: "message=Linguize couldn't find a word column in this file", data: `(LZ) => { LZ.data.importedDecks = []; ${NO_DECKS} }` }),
   words('storage-notices', '', { board: 'WordsStorageNotices', query: '', data: null }),
   words('milestones', '', { board: 'WordsMilestones', query: '', data: null }),

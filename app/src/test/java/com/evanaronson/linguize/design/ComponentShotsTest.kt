@@ -38,22 +38,30 @@ import com.evanaronson.linguize.ui.components.ListCard
 import com.evanaronson.linguize.ui.components.ListRow
 import com.evanaronson.linguize.ui.components.MenuButton
 import com.evanaronson.linguize.ui.components.Meta
+import com.evanaronson.linguize.ui.components.MoreStats
+import com.evanaronson.linguize.ui.components.MoreStatsCardPadding
 import com.evanaronson.linguize.ui.components.NoticeStrip
+import com.evanaronson.linguize.ui.components.NumberChart
+import com.evanaronson.linguize.ui.components.NumberRow
 import com.evanaronson.linguize.ui.components.PageLoading
 import com.evanaronson.linguize.ui.components.ProgressBar
 import com.evanaronson.linguize.ui.components.Quiet
 import com.evanaronson.linguize.ui.components.ResultSurface
 import com.evanaronson.linguize.ui.components.RetryNotice
+import com.evanaronson.linguize.ui.components.RowDivider
 import com.evanaronson.linguize.ui.components.ScreenColumn
 import com.evanaronson.linguize.ui.components.SearchField
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
-import com.evanaronson.linguize.ui.components.Sparkline
-import com.evanaronson.linguize.ui.components.StatRow
+import com.evanaronson.linguize.ui.components.ShowAll
+import com.evanaronson.linguize.ui.components.Stat
+import com.evanaronson.linguize.ui.components.StatGroup
+import com.evanaronson.linguize.ui.components.Stats
 import com.evanaronson.linguize.ui.components.SuccessLine
 import com.evanaronson.linguize.ui.components.SwipeRow
 import com.evanaronson.linguize.ui.components.SwitchRow
 import com.evanaronson.linguize.ui.components.TextBlock
+import com.evanaronson.linguize.ui.components.TimeBars
 import com.evanaronson.linguize.ui.theme.Linguize
 import com.evanaronson.linguize.ui.theme.Sizes
 import java.io.File
@@ -75,7 +83,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], application = Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ComponentShotsTest {
-    @Test fun components() = ScreenShots.draw("components", height = 3200, after = ::comparePositions) {
+    @Test fun components() = ScreenShots.draw("components", height = 3900, after = ::comparePositions) {
         ScreenColumn {
             SectionHeader("Buttons and fields")
             SectionCard {

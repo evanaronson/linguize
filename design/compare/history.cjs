@@ -110,7 +110,7 @@ const PHRASES = [
   phrase(2, 'ça marche', { replaced: 'ça va bien', language: 'fr', source: 'rewording' }),
   phrase(1, 'fins ara', { language: 'ca', meaning: 'See you soon' }),
 ];
-const phrasebook = (app, { phrases = PHRASES, query = '', ...rest } = {}) => ({ app: `phrasebook-${app}`, board: 'PhrasebookScreen', query,
+const phrasebook = (app, { phrases = PHRASES, query = 'language=es', ...rest } = {}) => ({ app: `phrasebook-${app}`, board: 'PhrasebookScreen', query,
   data: data((LZ, values) => { LZ.data.phrases = values; LZ.store.set({ languages: ['ca', 'es'], language: null }); }, phrases), ...rest });
 const DELETED = `LZ.notify(LZ.s('lab_phrasebook_deleted'), LZ.s('undo'), () => {})`;
 // The app numbers and dates them after leaving out the one from WhatsApp.
@@ -153,8 +153,8 @@ module.exports = [
   noteList('list'),
   noteList('deleted', { after: deleteNote(1) }),
   noteList('deleted-last', { shown: [pluja], after: deleteNote(0) }),
-  noteList('delete-failed', { query: 'state=delete-failed' }),
-  noteList('restore-failed', { shown: [notes[1], pluja, notes[2], notes[3]], query: 'state=restore-failed' }),
+  noteList('delete-failed', { query: 'language=es&state=delete-failed' }),
+  noteList('restore-failed', { shown: [notes[1], pluja, notes[2], notes[3]], query: 'language=es&state=restore-failed' }),
   noteList('read-failed', { query: 'state=read-failed' }),
 
   note('saved'),
@@ -205,15 +205,15 @@ module.exports = [
   phrasebook('list'),
   phrasebook('language', { query: 'language=ca' }),
   phrasebook('open', { after: (page) => page.click('text=me va bien') }),
-  phrasebook('open-manual', { after: (page) => page.click('text=fins ara') }),
-  phrasebook('search', { phrases: byHand, after: search('esta') }),
+  phrasebook('open-manual', { query: 'language=ca', after: (page) => page.click('text=fins ara') }),
+  phrasebook('search', { query: 'language=ca', phrases: byHand, after: search('esta') }),
   phrasebook('search-none', { phrases: byHand, after: search('zzz') }),
   phrasebook('adding', { phrases: [], after: add }),
-  phrasebook('adding-filled', { after: async (page) => { await add(page); await write('ens veiem', 'fins després', 'See you')(page); await page.click('[role=radio]:has-text("Spanish")'); } }),
-  phrasebook('save-failed', { phrases: [], query: 'state=save-failed', after: write('ens veiem') }),
-  phrasebook('delete-failed', { query: 'state=delete-failed' }),
-  phrasebook('restore-failed', { phrases: PHRASES.filter((it) => it.phrase !== 'ça marche'), query: 'state=restore-failed',
+  phrasebook('adding-filled', { after: async (page) => { await add(page); await write('ens veiem', 'fins després', 'See you')(page); } }),
+  phrasebook('save-failed', { phrases: [], query: 'language=es&state=save-failed', after: write('ens veiem') }),
+  phrasebook('delete-failed', { query: 'language=es&state=delete-failed' }),
+  phrasebook('restore-failed', { phrases: PHRASES.filter((it) => it.phrase !== 'ça marche'), query: 'language=es&state=restore-failed',
     after: (page) => page.evaluate(DELETED) }),
-  phrasebook('deleted', { after: (page) => page.evaluate(() => { LZ.phrases.remove('phrase2'); LZ.notify(LZ.s('lab_phrasebook_deleted'), LZ.s('undo'), () => {}); }) }),
-  phrasebook('load-failed', { query: 'state=load-failed' }),
+  phrasebook('deleted', { query: 'language=ca', after: (page) => page.evaluate(() => { LZ.phrases.remove('phrase2'); LZ.notify(LZ.s('lab_phrasebook_deleted'), LZ.s('undo'), () => {}); }) }),
+  phrasebook('load-failed', { query: 'language=es&state=load-failed' }),
 ];

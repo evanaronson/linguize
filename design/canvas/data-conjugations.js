@@ -463,11 +463,6 @@
       if (sort === 'az') return matching.sort((a, b) => a.lemma.localeCompare(b.lemma, language));
       return matching.sort(byUse);
     },
-    /** What a verb's row says under it. */
-    summary(verb, report, cell) {
-      return cell ? this.uses(verb.weight)
-        : LZ.plural('lab_conjugations_page_verb_forms', verb.cells, verb.cells, verb.tenses.map((tense) => this.tense(tense, report.language)).join(LZ.s('status_separator')));
-    },
     openVerb: (lemma, language) => LZ.nav.open(`word:x:${language}:${lemma}/v`),
   };
 
@@ -546,9 +541,7 @@
     report: patternReport,
     kind: (kind) => LZ.s(`lab_patterns_kind_${kind}`),
     about: (kind) => LZ.s(`lab_patterns_about_${kind}`),
-    trend: (trend) => LZ.s(`lab_patterns_trend_${trend}`),
     basis: (basis) => LZ.s(`lab_patterns_basis_${basis}`),
-    times: (pattern) => LZ.plural('lab_patterns_times_in_checks', pattern.checks, pattern.examples.length, pattern.checks),
     change: ({ from, to }, name = 'lab_patterns_change') => LZ.s(name, from.trim() ? from : LZ.s('lab_patterns_deleted_text'), to.trim() ? to : LZ.s('lab_patterns_deleted_text')),
     /** A bar's height in per cent of the busiest one; none is the short grey line. */
     bars(buckets) {

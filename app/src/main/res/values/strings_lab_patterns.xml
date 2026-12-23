@@ -1,9 +1,7 @@
 <resources>
     <!-- Lab: Your patterns. Recurring fixes, derived from History. -->
     <string name="lab_patterns_title">Patterns</string>
-    <string name="lab_patterns_open">Open your patterns</string>
     <string name="lab_patterns_open_pattern">Open pattern</string>
-    <string name="lab_patterns_history_summary">Fixes that keep coming back</string>
     <string name="lab_patterns_home_one">%1$s</string>
     <string name="lab_patterns_home_two">%1$s and %2$s</string>
     <plurals name="lab_patterns_home_more">
@@ -11,36 +9,13 @@
         <item quantity="other">%1$s, %2$s and %3$d more</item>
     </plurals>
 
-    <string name="lab_patterns_inferred_note">Linguize groups the fixes itself, so treat the groups as hints.</string>
-    <string name="lab_patterns_recurring">Recurring</string>
     <string name="lab_patterns_not_grouped">Not grouped</string>
-    <plurals name="lab_patterns_other_fixes">
-        <item quantity="one">%d other fix</item>
-        <item quantity="other">%d other fixes</item>
-    </plurals>
     <string name="lab_patterns_not_grouped_summary">Seen in only one check, or no rule matched</string>
-    <string name="lab_patterns_how_counting">Only fixes you accepted and put back count. A text checked again counts once, and reused answers don\'t count.</string>
-    <string name="lab_patterns_how_deleting">Deleting a check removes it from here, and deletes any explanation that used it.</string>
-    <string name="lab_patterns_how_version">Analyser %1$s. Reads your %2$d newest checks at most.</string>
     <string name="lab_patterns_loading">Loading your patterns</string>
     <string name="lab_patterns_empty_title">No patterns yet</string>
     <string name="lab_patterns_empty">Patterns appear once the same kind of fix shows up in 2 saved checks.</string>
 
     <!-- Counts: times is always at least the number of checks, and at least 2. -->
-    <plurals name="lab_patterns_times_in_checks">
-        <item quantity="one">%1$d times in %2$d check</item>
-        <item quantity="other">%1$d times in %2$d checks</item>
-    </plurals>
-    <plurals name="lab_patterns_times">
-        <item quantity="one">%d time</item>
-        <item quantity="other">%d times</item>
-    </plurals>
-    <string name="lab_patterns_row_summary">%1$s, %2$s</string>
-    <string name="lab_patterns_trend_fewer">seen in fewer recent checks</string>
-    <string name="lab_patterns_trend_more">seen in more recent checks</string>
-    <string name="lab_patterns_trend_steady">about as often lately</string>
-    <string name="lab_patterns_trend_unknown">too early for a trend</string>
-    <string name="lab_patterns_trend_caveat">Based only on checks you saved. Different kinds of text can change it too.</string>
     <string name="lab_patterns_chart_description">Times seen from %1$s to %2$s, oldest first: %3$s</string>
 
     <string name="lab_patterns_kind_accents">Written accents</string>
@@ -79,8 +54,6 @@
     <string name="lab_patterns_about_spelling">Words spelled almost right.</string>
     <string name="lab_patterns_about_other">Fixes seen in only one check, or that no rule matched.</string>
 
-    <string name="lab_patterns_grouped_exact">Grouped by the change itself.</string>
-    <string name="lab_patterns_grouped_inferred">Grouped by Linguize. It can be wrong.</string>
     <string name="lab_patterns_basis_exact">The change itself shows this</string>
     <string name="lab_patterns_basis_words">Linguize\'s guess from the words</string>
     <string name="lab_patterns_basis_reason">Linguize\'s guess from the saved reason</string>
@@ -97,10 +70,6 @@
     <string name="lab_patterns_explain_sends">Sends the groups and a few examples to %1$s.</string>
     <string name="lab_patterns_explain_no_key">Add an API key in settings to explain your patterns.</string>
     <string name="lab_patterns_explaining">Explaining your patterns</string>
-    <plurals name="lab_patterns_explained_by">
-        <item quantity="one">Written by %1$s on %2$s, from %3$d saved check.</item>
-        <item quantity="other">Written by %1$s on %2$s, from %3$d saved checks.</item>
-    </plurals>
     <string name="lab_patterns_explained_outdated">Newer checks aren\'t included.</string>
     <string name="lab_patterns_delete_explanation">Delete explanation</string>
 </resources>

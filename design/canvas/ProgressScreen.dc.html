@@ -35,7 +35,7 @@ body{margin:0}
     <sc-if value="{{failure}}" hint-placeholder-val="{{ false }}"><dc-import name="ProgressEvidenceFailure" kept="{{kept}}" on-retry="{{retry}}" hint-size="328px,100px"></dc-import></sc-if>
     <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><div class="page-loading" role="status"><span class="spinner"></span><span class="quiet" data-str="lab_home_ia_progress">Progress</span></div></sc-if>
     <sc-if value="{{nothing}}" hint-placeholder-val="{{ false }}">
-      <div class="section-card text-card" style="margin-top: 8px"><p data-str="progress_empty_title" class="t-title-small">Nothing to show yet</p><p data-str="progress_empty" class="quiet" style="padding-top: 2px">Write in Chat, or check text in another app. How your writing is going will show here.</p><button data-str="progress_open_chat" class="button button--tonal" style="margin-top: 12px" onClick="{{openChat}}">Open Chat</button></div>
+      <div class="section-card text-card" style="margin-top: 8px"><p data-str="progress_empty_title" class="t-title-small">Nothing to show yet</p><p data-str="progress_empty" class="quiet" style="padding-top: 2px">Write in Chat, or check text in another app. How your writing is going will show here.</p><button data-str="progress_open_chat" class="button button--tonal" style="margin-top: 16px" onClick="{{openChat}}">Open Chat</button></div>
     </sc-if>
 
     <sc-if value="{{written}}" hint-placeholder-val="{{ true }}">
@@ -46,14 +46,14 @@ body{margin:0}
         <h3 class="section-header t-label-large"><span data-str="progress_this_week">This week</span></h3>
         <div class="section-card text-card"><dc-import name="Stats" stats="{{top}}" hint-size="288px,120px"></dc-import></div>
         <dc-import name="Feature" title="{{names.time}}" stats="{{time}}" days="true" of="{{scope.code}}" on-open="{{openTime}}" hint-size="328px,260px"></dc-import>
-        <dc-import name="Feature" title="{{names.words}}" words="{{codes}}" hint-size="328px,200px"></dc-import>
+        <sc-if value="{{codes}}" hint-placeholder-val="{{ true }}"><dc-import name="Feature" title="{{names.words}}" words="{{codes}}" hint-size="328px,200px"></dc-import></sc-if>
         <dc-import name="Feature" title="{{names.translations}}" stats="{{translations}}" on-open="{{openTranslations}}" hint-size="328px,92px"></dc-import>
       </sc-if>
 
       <sc-if value="{{every}}" hint-placeholder-val="{{ true }}">
         <dc-import name="ScopeHeading" title="{{names.every}}" code="" first="true" hint-size="328px,48px"></dc-import>
         <dc-import name="Feature" title="{{names.time}}" stats="{{time}}" days="true" on-open="{{openTime}}" hint-size="328px,260px"></dc-import>
-        <dc-import name="Feature" title="{{names.words}}" words="{{codes}}" hint-size="328px,200px"></dc-import>
+        <sc-if value="{{codes}}" hint-placeholder-val="{{ true }}"><dc-import name="Feature" title="{{names.words}}" words="{{codes}}" hint-size="328px,200px"></dc-import></sc-if>
       </sc-if>
 
       <sc-if value="{{languages}}" hint-placeholder-val="{{ true }}">
@@ -117,7 +117,7 @@ class Component extends DCLogic {
       nothing: !written && !['loading', 'failed'].includes(state), written, every, scroller: (node) => { this.list = node; }, openChat: () => LZ.nav.open('lab_chat'),
       scope: written && language ? { code: language, variety: varieties[language], name: name(language) } : null,
       top: written && language ? LZ.numbers.top(language) : [], places: written && language ? this.places(language) : [], translations: written && language ? LZ.numbers.replyFields(LZ.reliance.report(language)).slice(0, 1).map((field) => ({ ...field, label: LZ.s('progress_replies_all_time') })) : [], openTranslations: () => LZ.nav.open(`scoped:${language}:lab_translation_reliance`),
-      time: [{ value: spent(time.all), label: LZ.s('progress_all_time') }, { value: spent(time.week), label: LZ.s('progress_this_week') }], openTime: () => LZ.nav.open(language ? `scoped:${language}:lab_time_spent` : 'lab_time_spent'), codes: language ? [language] : used,
+      time: [{ value: spent(time.all), label: LZ.s('progress_all_time') }, { value: spent(time.week), label: LZ.s('progress_this_week') }], openTime: () => LZ.nav.open(language ? `scoped:${language}:lab_time_spent` : 'lab_time_spent'), codes: [language ? [language] : used].map((codes) => codes.filter((code) => LZ.numbers.line(code).points.length)).find((codes) => codes.length),
       languages: every && used.map((code) => ({ code, variety: varieties[code], name: name(code), top: LZ.numbers.top(code), spoken: LZ.s('progress_open_language', name(code)), open: () => LZ.nav.open(`scoped:${code}:progress`) })),
     };
   }

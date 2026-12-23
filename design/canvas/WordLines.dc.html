@@ -28,7 +28,7 @@
 body{margin:0}
 </style>
 </helmet>
-<span class="word-lines"><svg class="chart" style="{{area}}" role="img" aria-label="{{spoken}}"><g ref="{{draw}}"></g></svg><sc-for list="{{ends}}" as="end" hint-placeholder-count="2"><span class="word-lines__end" style="{{end.place}}"><dc-import name="LanguageIcon" code="{{end.code}}" variety="{{end.variety}}" hint-size="24px,24px"></dc-import><b class="t-title-medium">{{end.words}}</b></span></sc-for></span>
+<span class="word-lines" style="{{room}}"><svg class="chart" style="{{area}}" role="img" aria-label="{{spoken}}"><g ref="{{draw}}"></g></svg><sc-for list="{{ends}}" as="end" hint-placeholder-count="2"><span class="word-lines__end" style="{{end.place}}"><dc-import name="LanguageIcon" code="{{end.code}}" variety="{{end.variety}}" hint-size="24px,24px"></dc-import><b class="t-title-medium">{{end.words}}</b></span></sc-for></span>
 <span class="chart-dates t-label-medium" style="{{under}}" aria-hidden="true"><span>{{from}}</span><span>{{to}}</span></span>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"languages":{"editor":null},"height":{"editor":"number","default":96},"$preview":{"width":288,"height":130}}'>
@@ -64,7 +64,9 @@ class Component extends DCLogic {
       free = top + 30;
       return { code, variety: varieties[code], words: count.toLocaleString('en-US'), place: { top: `${n(top)}px` } };
     });
-    return { draw, area: { width: `${width}px`, height: `${height}px` }, ends, under: { width: `${width}px` }, from: LZ.dates.shortDate(first), to: LZ.dates.shortDate(LZ.now),
+    // Three languages that end close together need more room than the chart.
+    const room = { height: `${n(Math.max(height, free - 2))}px` };
+    return { draw, room, area: { width: `${width}px`, height: `${height}px` }, ends, under: { width: `${width}px` }, from: LZ.dates.shortDate(first), to: LZ.dates.shortDate(LZ.now),
       spoken: LZ.s('progress_words_description', lines.map(({ code, points }) => `${LZ.language(code).english} ${points.at(-1).count.toLocaleString('en-US')}`).join(', ')) };
   }
 }

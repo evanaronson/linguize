@@ -72,3 +72,10 @@ exports.SHORT_DATE = `LZ.dates.shortDate = (at) => new Intl.DateTimeFormat('en-U
 
 /** Stops the spinner where the pictures caught it. */
 exports.spinner = (at) => (page) => page.evaluate((ms) => document.getAnimations().forEach((it) => { it.pause(); it.currentTime = ms; }), at);
+
+// What the app's morphology says of the words the samples of the prototype don't have.
+const LEXICON = {
+  ca: 'cap cap/det+cap/prep',
+  es: 'porque porque/conj;una un/art+unir/v;verdad =verdad/n;abuelos abuelo/n;aprender aprender/v;caminar caminar/v;cena cenar/v+cena/n;centro =centro/n;cocinamos cocinar/v;cocinar cocinar/v;comido comer/v;comprado comprar/v;compramos comprar/v;decir decir/v;demasiado demasiado/adv;dinero =dinero/n;divertido divertir/v+divertido/adj;dormir dormir/v;durante durante/prep;escucha escuchar/v;feliz feliz/adj;fin fin/n;fruta =fruta/n;fue ser/v+ir/v;grande grande/adj;ha haber/v;hablando hablar/v;hablé hablar/v;hacer hacer/v;jardín =jardín/n;jugábamos jugar/v;leyendo leer/v;llamaste llamar/v;luego luego/adv;mar =mar/n;mensaje =mensaje/n;menudo =menudo/n;mil mil/num;muchas mucho/det+mucho/adj;mundo =mundo/n;nada nada/pron;nosotros nosotros/pron;nueva nuevo/adj;pan =pan/n;pasta =pasta/n;pasó pasar/v;piensas pensar/v;poco poco/det+poco/adj=poco/adv;ponió =~poner/v;preguntar preguntar/v;problema =problema/n;queso =queso/n;respuesta respuesta/n;sabo =~saber/v;se se/pron;seguimos seguir/v;será ser/v;tiene tener/v;verano =verano/n;viajaría viajar/v;vivíamos vivir/v',
+};
+exports.LEXICON = LEXICON;

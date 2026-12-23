@@ -33,7 +33,7 @@ body{margin:0}
       <label class="field"><span class="field__label t-label-medium" data-str="lab_vocab_gaps_import_name">Name</span><span class="field__box t-body-medium"><input value="{{name}}" autocomplete="off" onInput="{{type}}"></span></label>
       <span class="t-label-medium muted" style="padding-top: 12px" data-str="lab_vocab_gaps_import_language">Language of the words</span>
       <div class="import-dialog__languages" role="radiogroup">
-        <sc-for list="{{languages}}" as="language" hint-placeholder-count="2"><button type="button" class="list-row" role="radio" aria-checked="{{language.chosen}}" onClick="{{language.pick}}"><span class="radio"></span><span class="t-body-large muted">{{language.name}}</span></button></sc-for>
+        <sc-for list="{{languages}}" as="language" hint-placeholder-count="2"><button type="button" class="list-row" role="radio" aria-checked="{{language.chosen}}" onClick="{{language.pick}}"><span class="radio"></span><span class="t-body-large">{{language.name}}</span></button></sc-for>
       </div>
       <sc-if value="{{failed}}" hint-placeholder-val="{{ false }}"><p class="quiet" style="padding-top: 12px" data-str="lab_vocab_gaps_save_failed">This phone couldn't save your deck. Try again.</p></sc-if>
     </div>

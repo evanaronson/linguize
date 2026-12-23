@@ -82,7 +82,8 @@ const parts = (list, gap = 0) => async (page) => {
   await page.evaluate(() => { window.parts = []; });
   for (const [set, selector] of list) {
     await page.evaluate(set);
-    await page.waitForTimeout(150);
+    // The parts of a part come one after another.
+    await page.waitForTimeout(300);
     await page.evaluate((from) => {
       const node = document.querySelector(from);
       const copy = node.cloneNode(true);
@@ -137,8 +138,8 @@ module.exports = [
   loose('corrections', [corrected, many, overlapping, reworded], {}, { setup: MANY_TIME, after: parts([corrected, many, overlapping, reworded].map(({ id }) => [put({ opened: id }), `[data-message="${id}"]`])), css: '.phone { padding: 12px 16px; }' }),
   loose('corrections-reason', [corrected], {}, { css: NO_LESSON, after: steps((page) => bubble(page, corrected.text).click(), (page) => page.getByText('estas').click()) }),
   loose('corrections-many-reason', [many], { opened: 'w5' }, { css: '.message { padding: 0 !important; } .bubble { display: none !important; }' + NO_LESSON, after: (page) => page.getByText('la meva amiga').click() }),
-  loose('menu-mine', [opener, clean], {}, { after: hold(clean.text), ignore: shadow(124, 276, 220) }),
-  loose('menu-mid-turn', [opener, clean], { replying: true }, { after: hold(clean.text), ignore: shadow(124, 276, 220) }),
+  loose('menu-mine', [opener, clean], {}, { after: hold(clean.text), ignore: shadow(83, 312, 262) }),
+  loose('menu-mid-turn', [opener, clean], { replying: true }, { after: hold(clean.text), ignore: shadow(83, 312, 262) }),
   loose('menu-theirs', [opener, clean], {}, { after: hold(opener.text), ignore: shadow(16, 123, 119) }),
   loose('menu-translated', [opener, clean], {}, { after: steps((page) => bubble(page, opener.text).click(), hold(opener.translation)), ignore: shadow(16, 171, 130) }),
   loose('edit-confirm', [opener, clean, { ...clean, id: 'w8' }, { ...clean, id: 'w9' }], {}, { css: `[data-message="w8"], [data-message="w9"] { display: none !important; } ${DIALOG}`,

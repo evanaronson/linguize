@@ -83,7 +83,7 @@ class Component extends DCLogic {
       row.rank && deck && { name: LZ.s('lab_words_detail_rank', deck.bundled ? LZ.s('lab_vocab_gaps_bundled_deck') : deck.name), value: String(row.rank) },
       ...(!counts ? [{ name: LZ.s('lab_words_detail_not_used') }] : [
         counts.level === 'f' && words.morphology && { name: LZ.s('lab_words_detail_lexemes'), about: lexemes },
-        counts.level === 'l' && words.morphology && { name: LZ.s('lab_words_detail_lexemes_under'), about: lexemes },
+        counts.level === 'l' && words.morphology && { name: LZ.s('progress_words'), about: lexemes },
         counts.level !== 'f' && forms,
         counts.level === 'x' && counts.ambiguous.length && { name: LZ.s('lab_words_detail_ambiguous'), about: counts.ambiguous.join(', ') },
         counts.bySpelling && { name: LZ.s('lab_vocab_gaps_matched_by_spelling') },

@@ -143,7 +143,7 @@ internal fun CountByDialog(level: WordLevel, onChoose: (WordLevel) -> Unit, onCl
 
 @Composable
 private fun importMessage(message: ImportMessage): String = when (message) {
-    is ImportMessage.Imported -> pluralStringResource(R.plurals.lab_vocab_gaps_imported, message.words, message.words)
+    is ImportMessage.Imported -> pluralStringResource(R.plurals.lab_vocab_gaps_imported, message.words, message.words.grouped())
     is ImportMessage.Failed -> stringResource(
         if (message.reason == DeckParse.Reason.Empty) R.string.lab_vocab_gaps_import_empty else R.string.lab_vocab_gaps_import_no_words,
     )

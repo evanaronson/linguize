@@ -2,7 +2,9 @@
 // ConjugationsShotsTest.kt and PatternsShotsTest.kt.
 const { writing, check, CHECKS, FIX, SHORT_DATE, spinner } = require('./data/writing.cjs');
 
-const conjugations = (app, board, query, data = writing(['es', 'ca'])) => ({ app: `conjugations${app && `-${app}`}`, board, query, data: `(LZ) => { ${SHORT_DATE} ${data} }` });
+/** A page drawn by itself has its language's colour as if it were the first. */
+const ONE_COLOUR = "LZ.numbers.series = () => 'series-measured';";
+const conjugations = (app, board, query, data = writing(['es', 'ca'])) => ({ app: `conjugations${app && `-${app}`}`, board, query, data: `(LZ) => { ${SHORT_DATE} ${ONE_COLOUR} ${data} }` });
 const page = (app, { language = 'es', state = 'page', data } = {}) => conjugations(app, 'ConjugationsScreen', `state=${state}&language=${language}`, data);
 const cell = (app, form, state = 'page') => conjugations(`cell-${app}`, 'ConjugationCellScreen', `route=conjugation:${form}&state=${state}`);
 const verbs = (app, query = '', form = '') => conjugations(`verbs${app && `-${app}`}`, 'ConjugationVerbsScreen', `route=conjugation_verbs:es:${form}${query}`);
@@ -12,7 +14,9 @@ const history = (checks) => `Object.assign(LZ.data, { writing: ${JSON.stringify(
 const patterns = (app, state = 'page', { checks = CHECKS, language = 'es', data = '' } = {}) => ({ app: `patterns-${app}`, board: 'PatternsScreen', query: `state=${state}&language=${language}`,
   data: `(LZ) => { ${SHORT_DATE} LZ.now = Date.UTC(2025, 10, 20, 12); ${history(checks)} LZ.settings.set({ hasKey: true, service: 'gemini' });
     LZ.data.explanations.es = { summary: 'You often leave out written accents, and mix up ser and estar for feelings.', tips: [['accents', 'Read también, está and más aloud: the stressed vowel carries the accent.'], ['ser_estar', 'Use estar for how someone feels right now: está cansado.']] }; ${data} }` });
-const pattern = (app, kind, { checks = CHECKS, state = 'page' } = {}) => ({ app: `pattern-${app}`, board: 'PatternDetailScreen', query: `route=pattern:${kind}&language=es&state=${state}`,
+const pattern = (app, kind, { checks = CHECKS, state = 'page' } = {}) => ({ app: `pattern-${app}`, board: 'PatternDetailScreen',
+  // The app's arrow comes from a font with a taller line, which puts the text around it half a dp lower.
+  css: '.list-row__text:has(> :only-child) { position: relative; top: 0.6px; }', query: `route=pattern:${kind}&language=es&state=${state}`,
   data: `(LZ) => { ${SHORT_DATE} ${history(checks)} }` });
 
 const MORE = (page) => page.click('.more-stats__toggle');
@@ -26,7 +30,7 @@ module.exports = [
   page('unavailable', { language: 'fr' }),
   page('spanish'),
   page('catalan', { language: 'ca' }),
-  { ...page('more-stats', { language: 'es' }), after: MORE },
+  { ...page('more-stats', { data: `LZ.now = Date.now(); ${writing(['es', 'ca'])}` }), after: MORE },
   page('one-message', { data: writing(['es'], { few: 1 }) }),
   cell('used', 'es:present:1s'),
   cell('shared', 'es:present:1p'),

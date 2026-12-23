@@ -59,7 +59,7 @@ class Component extends DCLogic {
     }
     if (!lines.length) return null;
     const first = Math.min(...lines.map(({ points }) => points[0].day));
-    const end = Math.max(new Date(LZ.now).setHours(0, 0, 0, 0), first + 86_400_000);
+    const end = Math.max(new Date(LZ.now).setHours(0, 0, 0, 0), ...lines.map(({ points }) => points.at(-1).day));
     const most = Math.max(1, ...lines.map(({ points }) => points.at(-1).count));
     const x = (day) => n(((day - first) / (end - first)) * WIDTH);
     const steps = (points) => `M${x(points[0].day)} ${HEIGHT}${points.map(({ day, count }) => `H${x(day)}V${n(HEIGHT - (count / most) * (HEIGHT - 4))}`).join('')}H${WIDTH}`;
@@ -76,7 +76,7 @@ class Component extends DCLogic {
       return path;
     }));
     return { stats: stats || null, title, drawn: Boolean(shapes), draw, area: { width: `${WIDTH}px`, height: `${HEIGHT}px` }, bars: bars || null, over, from: shapes || bars ? from : null, to, spoken,
-      legend: legend ?? (lines.length > 1 ? lines.map(({ series, name }) => ({ series, text: name })) : []), still: !onOpen, open: onOpen, opens: onOpen ? opens : null };
+      legend: legend ?? (shapes && lines.length > 1 ? lines.map(({ series, name }) => ({ series, text: name })) : []), still: !onOpen, open: onOpen, opens: onOpen ? opens : null };
   }
 }
 </script>

@@ -248,12 +248,14 @@ private fun Numbers(words: LanguageWords, coverage: DeckCoverage?, deckFailed: B
         }
         if (deckFailed) Quiet(stringResource(R.string.lab_vocab_gaps_failed), Modifier.padding(top = 16.dp))
         if (words.words.isEmpty()) return@SectionCard
-        if (coverage != null) {
+        // A short deck of common words has only its whole to show, with the rest of the numbers.
+        val milestones = coverage?.milestones.orEmpty().filter { more || coverage?.deck?.bundled == false || it.top in MAIN_GROUPS }
+        if (coverage != null && milestones.isNotEmpty()) {
             CardLabel(
                 if (coverage.deck.bundled) stringResource(R.string.progress_of_common) else stringResource(R.string.progress_of_deck, coverage.deck.name),
                 Modifier.padding(top = 16.dp),
             )
-            coverage.milestones.filter { more || !coverage.deck.bundled || it.top in MAIN_GROUPS }.forEach {
+            milestones.forEach {
                 Box(Modifier.padding(top = 12.dp)) { MilestoneBar(it, isAll = it.top == coverage.deck.size) }
             }
         }

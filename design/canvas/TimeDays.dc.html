@@ -52,9 +52,9 @@ class Component extends DCLogic {
     const days = Array.from({ length: WEEKS * 7 }, (_, at) => ({ at, start: dayAt(at) })).filter(({ start }) => start <= today).map((day) => ({ ...day, ms: spent.get(day.start) ?? 0 }));
     const most = Math.max(1, ...days.map(({ ms }) => ms));
     const size = STEP - 2;
-    const square = (at) => `M${n(Math.floor(at / 7) * STEP + 3)} ${n((at % 7) * STEP + 3)}h${n(size - 4)}q2 0 2 2v${n(size - 4)}q0 2 -2 2h${n(4 - size)}q-2 0 -2 -2v${n(4 - size)}q0 -2 2 -2z`;
+    const square = (at) => `M${n(Math.floor(at / 7) * STEP + 3)} ${n((at % 7) * STEP + 2)}h${n(size - 4)}q2 0 2 2v${n(size - 4)}q0 2 -2 2h${n(4 - size)}q-2 0 -2 -2v${n(4 - size)}q0 -2 2 -2z`;
     const last = (WEEKS - 1) * STEP;
-    const mark = `M${n(last + 2)} 1h${n(STEP - 5)}q3 0 3 3v${n(7 * STEP - 6)}q0 3 -3 3h${n(5 - STEP)}q-3 0 -3 -3v${n(6 - 7 * STEP)}q0 -3 3 -3z`;
+    const mark = `M${n(last + 2.25)} 0.75h${n(STEP - 6)}q3 0 3 3v${n(7 * STEP - 5)}q0 3 -3 3h${n(6 - STEP)}q-3 0 -3 -3v${n(5 - 7 * STEP)}q0 -3 3 -3z`;
     const months = Array.from({ length: WEEKS }, (_, week) => ({ week, day: new Date(dayAt(week * 7 + 6)) })).filter(({ day }, at, all) => at === 0 || day.getMonth() !== all[at - 1].day.getMonth())
       .filter(({ week }, at, all) => (all[at + 1]?.week ?? WEEKS + 1) - week >= 3);
     const add = (group, tag, attributes, text) => {

@@ -72,9 +72,9 @@ body{margin:0}
     </sc-if>
 
     <h2 class="section-header t-label-large" ref="{{list}}"><span data-str="progress_word_list">Word list</span></h2>
-    <label class="field"><span class="field__box"><input value="{{query}}" placeholder="Search words" data-str-label="lab_words_search" aria-label="Search words" autocomplete="off" onInput="{{search}}"></span></label>
+    <label class="field"><span class="field__box t-body-medium"><input value="{{query}}" placeholder="Search words" data-str-label="lab_words_search" aria-label="Search words" autocomplete="off" onInput="{{search}}"></span></label>
     <sc-if value="{{filtered}}" hint-placeholder-val="{{ true }}">
-      <div class="words-filters"><dc-import name="WordsDropdown" key="{{keys.filter}}" label="{{names.show}}" options="{{filters}}" selected="{{filter}}" on-select="{{pickFilter}}" start="{{menus.show}}" hint-size="140px,48px"></dc-import><sc-if value="{{sorts}}" hint-placeholder-val="{{ true }}"><dc-import name="WordsDropdown" key="{{keys.sort}}" label="{{names.sort}}" options="{{sorts}}" selected="{{sort}}" on-select="{{pickSort}}" start="{{menus.sort}}" hint-size="140px,48px"></dc-import></sc-if><sc-if value="{{column}}" hint-placeholder-val="{{ true }}"><span class="column-name t-label-large">{{column}}</span></sc-if></div>
+      <div class="words-filters"><div class="words-filters__menus"><dc-import name="WordsDropdown" key="{{keys.filter}}" label="{{names.show}}" options="{{filters}}" selected="{{filter}}" on-select="{{pickFilter}}" start="{{menus.show}}" hint-size="140px,48px"></dc-import><sc-if value="{{sorts}}" hint-placeholder-val="{{ true }}"><dc-import name="WordsDropdown" key="{{keys.sort}}" label="{{names.sort}}" options="{{sorts}}" selected="{{sort}}" on-select="{{pickSort}}" start="{{menus.sort}}" hint-size="140px,48px"></dc-import></sc-if></div><sc-if value="{{column}}" hint-placeholder-val="{{ true }}"><span class="column-name t-label-large">{{column}}</span></sc-if></div>
     </sc-if>
     <sc-if value="{{searching}}" hint-placeholder-val="{{ false }}"><div style="height: 12px"></div></sc-if>
     <sc-if value="{{noMatch}}" hint-placeholder-val="{{ false }}"><div class="section-card text-card"><p data-str="lab_words_no_match" class="quiet">No words match</p></div></sc-if>
@@ -96,7 +96,7 @@ body{margin:0}
       <div class="dialog" role="dialog" aria-modal="true" aria-label="{{names.count}}" onClick="{{stay}}">
         <h2 class="dialog__title" data-str="lab_words_levels">Count by</h2>
         <div role="radiogroup"><sc-for list="{{counting}}" as="choice" hint-placeholder-count="3"><button class="list-row" role="radio" aria-checked="{{choice.chosen}}" onClick="{{choice.pick}}"><span class="radio"></span><span class="list-row__text"><span class="t-body-large">{{choice.name}}</span><span class="t-body-medium muted">{{choice.about}}</span></span></button></sc-for></div>
-        <div class="dialog__buttons" style="padding-top: 12px"><button class="button button--text" data-str="progress_close" onClick="{{close}}">Close</button></div>
+        <div class="dialog__buttons" style="padding-top: 24px"><button class="button button--text" data-str="progress_close" onClick="{{close}}">Close</button></div>
       </div>
     </div>
   </sc-if>
@@ -132,7 +132,7 @@ class Component extends DCLogic {
     const { state = 'written', dialog, menu } = props;
     this.start = menu === 'page' ? 'menu' : dialog === 'how' ? 'how' : '';
     this.state = { state, dialog: ['decks', 'count by'].includes(dialog) ? dialog : state === 'deck imported' ? 'decks' : null, sharing: null,
-      deleting: dialog === 'delete' ? LZ.words.imported()[0]?.id : null, message: state === 'deck imported' ? LZ.plural('lab_vocab_gaps_imported', 18, 18) : null,
+      deleting: dialog === 'delete' ? LZ.words.imported()[0]?.id : null, message: state === 'deck imported' ? LZ.plural('lab_vocab_gaps_imported', 18, '18') : null,
       importing: dialog?.startsWith('import') ? { failed: dialog === 'import failed', saving: dialog === 'import saving' } : null, storage: state === 'decks unread' ? 'lab_vocab_gaps_read_failed' : null };
     this.list = (node) => { this.listTop = node; };
   }
@@ -178,7 +178,7 @@ class Component extends DCLogic {
       week: written && [LZ.numbers.week(language).words], total: written && [stat(total, 'progress_total_words')],
       lines: [{ series, name: LZ.s('progress_all_your_words'), filled: true, points: growth.map(({ day, words: count }) => ({ day, count })) },
         ...(view.more && cover ? [{ series: series === 'series-review' ? 'series-measured' : 'series-review', name: topName, points: growth.map(({ day, top }) => ({ day, count: top })) }] : [])],
-      from, to: LZ.dates.shortDate(LZ.now), growthSpoken: growth[0] && LZ.s('progress_growth_description', from, number(total)),
+      from, to: LZ.dates.shortDate(Math.max(LZ.now, growth.at(-1)?.day ?? 0)), growthSpoken: growth[0] && LZ.s('progress_growth_description', from, number(total)),
       ofDeck: cover && (common ? LZ.s('progress_of_common') : LZ.s('progress_of_deck', deck.name)),
       milestones: written && cover ? cover.milestones.filter(({ top }) => view.more || !common || top === 100 || top === 1000).map((it) => ({ ...it, all: it.top === cover.rows.length })) : [],
       more: view.more, toggleMore: () => this.set({ more: !view.more, page: view.page }),
@@ -190,8 +190,9 @@ class Component extends DCLogic {
     };
   }
   /** The list and what it shows. */
-  words(shown, view, sort) {
+  words(shown, view, chosen) {
     const { cover } = shown;
+    const sort = chosen === 'rank' && !cover ? 'most_used' : chosen;
     const { filter } = view;
     const searching = Boolean(view.query.trim());
     const rows = LZ.words.arrange(searching ? { ...shown, sort: cover ? 'rank' : 'most_used' } : filter === 'used' ? { ...shown, rows: LZ.numbers.usedRows(shown) } : shown, { filter: searching ? 'all' : filter, query: view.query });
@@ -208,7 +209,7 @@ class Component extends DCLogic {
     const { language } = this;
     const { state, dialog, importing, deleting, sharing, storage, message } = this.state;
     const { menu } = this.props;
-    const view = LZ.numbers.page(language);
+    const view = LZ.numbers.page(language, state === 'nothing in this language' || undefined);
     const alone = ['nothing yet', 'loading', 'failed'].includes(state);
     const sort = LZ.numbers.sort(view);
     const shown = alone ? null : LZ.words.shown({ language, level: view.level, deck: view.deck, sort }, { deckFailed: state === 'deck unread', noDecks: state === 'decks unread', unwritten: state === 'nothing in this language' });
@@ -236,7 +237,7 @@ class Component extends DCLogic {
           const size = LZ.words.size(deck);
           // A deck for another language waits on that language's page.
           if (code === language) this.set({ deck: deck.id });
-          this.setState({ importing: null, message: LZ.plural('lab_vocab_gaps_imported', size, size) });
+          this.setState({ importing: null, message: LZ.plural('lab_vocab_gaps_imported', size, size.toLocaleString('en-US')) });
         } },
     };
   }

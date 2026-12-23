@@ -10,7 +10,7 @@
     let left = sorted.reduce((sum, [, words]) => sum + words, 0) / 2;
     return sorted.find(([, words]) => (left -= words) < 0)[0];
   };
-  const START = { filter: 'used', sort: null, query: '', level: 'x', deck: null, page: 0, more: false };
+  const START = { filter: null, sort: null, query: '', level: 'x', deck: null, page: 0, more: false };
 
   const month = (at) => new Date(at).toLocaleDateString('en-US', { month: 'long' });
 
@@ -156,7 +156,10 @@
     tenses: (verb, language) => verb.tenses.map((tense) => LZ.conjugations.tense(tense, language)).join(', '),
     signed: (count) => LZ.s(count > 0 ? 'progress_up' : 'progress_down', Math.abs(count)),
     /** The Words page of a language, as it was left. */
-    page: (language) => ({ ...START, ...LZ.store.get('wordsPages', {})[language] }),
+    page(language, unwritten = !LZ.messages.found().includes(language)) {
+      const kept = { ...START, ...LZ.store.get('wordsPages', {})[language] };
+      return { ...kept, filter: kept.filter ?? (unwritten ? 'all' : 'used') };
+    },
     set(language, values) {
       const kept = LZ.store.get('wordsPages', {});
       LZ.store.set({ wordsPages: { ...kept, [language]: { ...LZ.numbers.page(language), page: 0, ...values } } });

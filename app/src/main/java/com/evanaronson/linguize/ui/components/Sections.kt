@@ -264,7 +264,8 @@ fun ChoiceRow(
         if (multiple) Checkbox(checked = selected, onCheckedChange = null)
         else RadioButton(selected = selected, onClick = null)
         Spacer(Modifier.width(16.dp))
-        RowText(title, description, Modifier.weight(1f))
+        // A dialog greys its text, and these are what it is about.
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) { RowText(title, description, Modifier.weight(1f)) }
     }
 }
 

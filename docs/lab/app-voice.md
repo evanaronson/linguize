@@ -22,7 +22,7 @@ the app's voice, and the card says so in one short line.
   - **Register**: Same as settings, Casual, Everyday or Formal.
   - **What to suggest**: Same as settings, Fixes and rewordings, Fixes only or
     Rewordings only.
-  - **Reset rule** puts the app back on Settings. **Reset all rules** (with a
+  - **Reset rule** puts the app back on Settings, with **Undo**. **Reset all rules** (with a
     confirmation) does that for every app.
 - **On the card.** When a rule applies, a small button beside the language picker
   reads, for example, "Formal, Gmail rule". Tap it to pick another register or

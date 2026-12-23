@@ -96,7 +96,7 @@ fun WordDetailScreen(
                 Fact(stringResource(R.string.lab_words_detail_rank, deck?.let { deckName(it) } ?: coverage.deck.name), row.rank.toString())
                 RowDivider()
             }
-            val about = listOfNotNull(row.pos?.let { stringResource(it.labelResource) }, row.gloss).joinToString(", ")
+            val about = listOfNotNull(row.pos?.labelResource?.let { stringResource(it) }, row.gloss).joinToString(", ")
             if (about.isNotEmpty()) {
                 ListRow(row.label, about)
                 RowDivider()
@@ -179,7 +179,6 @@ private fun ContextRow(context: WordContext, date: String, onOpenCheck: (String)
     val session = CheckUtterances.sessionOf(context.use.utteranceId)
     val source = when (context.use.source) {
         "check" -> stringResource(R.string.lab_words_source_check)
-        "chat" -> stringResource(R.string.lab_words_source_chat)
         else -> context.use.source
     }
     val caption = stringResource(if (context.use.tried) R.string.lab_words_context_tried else R.string.lab_words_context_caption, date, source)

@@ -231,11 +231,7 @@ private fun Header(words: LanguageWords, coverage: DeckCoverage?, deckFailed: Bo
             if (headline != null && words.words.isNotEmpty()) {
                 Text(
                     stringResource(
-                        when {
-                            coverage.deck.formsOnly -> R.string.lab_vocab_gaps_level_forms
-                            coverage.deck.bundled -> R.string.lab_vocab_gaps_level_common
-                            else -> R.string.lab_vocab_gaps_level_deck
-                        },
+                        if (coverage.deck.bundled) R.string.lab_vocab_gaps_level_common else R.string.lab_vocab_gaps_level_deck,
                         headline.percent, headline.top,
                     ),
                     style = MaterialTheme.typography.titleMedium,
@@ -251,10 +247,6 @@ private fun Header(words: LanguageWords, coverage: DeckCoverage?, deckFailed: Bo
             if (coverage.bySpelling > 0) {
                 Spacer(Modifier.height(8.dp))
                 Quiet(pluralStringResource(R.plurals.lab_vocab_gaps_by_spelling, coverage.bySpelling, coverage.bySpelling))
-            }
-            if (coverage.deck.formsOnly) {
-                Spacer(Modifier.height(8.dp))
-                Quiet(stringResource(R.string.lab_vocab_gaps_forms_only))
             }
             if (words.words.isNotEmpty()) {
                 Spacer(Modifier.height(16.dp))
@@ -476,7 +468,7 @@ private fun WordRowItem(row: WordRow, hasDeck: Boolean, morphology: Boolean, onO
     val locale = LocalResources.current.uiLocale
     val counts = row.counts
     val details = buildList {
-        row.pos?.let { add(stringResource(it.labelResource)) }
+        row.pos?.labelResource?.let { add(stringResource(it)) }
         row.gloss?.let { add(it) }
         when (counts) {
             is WordEntry -> if (morphology && counts.ambiguous) {

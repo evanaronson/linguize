@@ -120,7 +120,6 @@ class TimeShotsTest {
             for (time in listOf(
                 MessageTime(80_000, writingEstimated = false, reviewMs = 35_000),
                 MessageTime(40_000, writingEstimated = true, reviewMs = 35_000),
-                MessageTime(80_000, writingEstimated = false, reviewMs = null),
                 MessageTime(40_000, writingEstimated = true, reviewMs = null),
             )) MessageLine(time)
         }

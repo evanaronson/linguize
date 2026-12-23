@@ -111,7 +111,7 @@ class ReviewFinishTest {
             // No per-kind sections, counts, Accept all or second "accepted" line.
             for (gone in listOf(plural(R.plurals.fix_count, 2), plural(R.plurals.rewording_count, 2),
                 plural(R.plurals.lab_review_rewordings_accepted, 2), plural(R.plurals.lab_review_fixes_accepted, 1),
-                activity.getString(R.string.all_accepted), activity.getString(R.string.accept_all),
+                activity.getString(R.string.accept_all),
                 activity.getString(R.string.copy_with_fixes), activity.getString(R.string.copy_with_rewordings))) {
                 assertFalse("$host shows no \"$gone\"", hasText(gone) || customActions().contains(gone))
             }

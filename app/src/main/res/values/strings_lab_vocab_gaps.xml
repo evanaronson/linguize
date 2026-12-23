@@ -43,7 +43,6 @@
         <item quantity="one">Used once</item>
         <item quantity="other">Used %1$d times</item>
     </plurals>
-    <string name="lab_vocab_gaps_last_used">Last %1$s</string>
 
     <!-- Decks. -->
     <string name="lab_vocab_gaps_your_decks">Your decks</string>
@@ -76,9 +75,6 @@
 
     <string name="lab_vocab_gaps_deck_summary">%1$s, %2$s</string>
 
-    <!-- Lexeme or lemma. -->
-    <string name="lab_vocab_gaps_level_forms">You\'ve used %1$d%% of the %2$d most common word forms</string>
-    <string name="lab_vocab_gaps_forms_only">This list counts word forms. “Vaig” and “anar” are separate entries until Linguize can group them.</string>
     <plurals name="lab_vocab_gaps_by_spelling">
         <item quantity="one">%1$d word matched by spelling, without its part of speech</item>
         <item quantity="other">%1$d words matched by spelling, without their part of speech</item>

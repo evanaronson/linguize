@@ -202,8 +202,7 @@ class PatternsAsyncContractTest {
     }
 
     @Test
-    fun aSpanishExplanationCompletingAfterALanguageChangeCannotReplaceTheCatalanReport() = runTest(main.dispatcher) {
-        client.ignoreCancellation = true
+    fun aSpanishExplanationGoesOnAfterALanguageChangeWithoutTouchingTheCatalanReport() = runTest(main.dispatcher) {
         val patterns = patterns()
         advanceUntilIdle()
         assertEquals("es", patterns.state.value.language)
@@ -228,18 +227,50 @@ class PatternsAsyncContractTest {
         assertEquals(catalanSources, patterns.state.value.snapshot?.report?.evidenceSessions)
         assertNull(patterns.state.value.snapshot?.explanation)
         assertFalse(patterns.state.value.explaining)
-        assertNull(notes.saved)
+        assertEquals(spanishSources, notes.saved?.sources?.toSet())
+
+        patterns.setLanguage("es")
+        advanceUntilIdle()
+        assertEquals("Remember written accents.", patterns.state.value.snapshot?.explanation?.summary)
     }
 
-    @Test fun aScopeChangeBeforeTheExplanationStartsNeverSendsTheOldReport() = runTest(main.dispatcher) {
+    /** Opening a pattern, coming back from it and turning the phone all [PatternsViewModel.enter] or refresh. */
+    @Test fun anExplanationGoesOnWhileTheReportIsReadAgain() = runTest(main.dispatcher) {
         val patterns = patterns()
         advanceUntilIdle()
         patterns.explain()
+        runCurrent()
+        patterns.enter("es")
+        runCurrent()
+        assertTrue(patterns.state.value.explaining)
+        advanceUntilIdle()
+        patterns.refresh()
+        advanceUntilIdle()
+        assertTrue(patterns.state.value.explaining)
+        assertEquals(1, client.requests.size)
+
+        client.answer.complete(REPLY)
+        advanceUntilIdle()
+        assertFalse(patterns.state.value.explaining)
+        assertEquals("Remember written accents.", patterns.state.value.snapshot?.explanation?.summary)
+    }
+
+    @Test fun aFailureShowsOnlyInTheLanguageItWasAskedFor() = runTest(main.dispatcher) {
+        val patterns = patterns()
+        advanceUntilIdle()
+        patterns.explain()
+        runCurrent()
         patterns.setLanguage("ca")
         advanceUntilIdle()
-        assertTrue(client.requests.isEmpty())
-        assertEquals(catalanSources, patterns.state.value.snapshot?.report?.evidenceSessions)
         assertFalse(patterns.state.value.explaining)
+        client.answer.completeExceptionally(CheckFailure(CheckFailure.Reason.Timeout))
+        advanceUntilIdle()
+        assertNull(patterns.state.value.explainFailure)
+
+        patterns.setLanguage("es")
+        advanceUntilIdle()
+        assertFalse(patterns.state.value.explaining)
+        assertEquals(CheckFailure.Reason.Timeout, patterns.state.value.explainFailure?.reason)
     }
 
     @Test fun anOldExplanationFailureCannotClearTheNewLanguagesLoadingState() = runTest(main.dispatcher) {
@@ -293,7 +324,7 @@ class PatternsAsyncContractTest {
         assertNull(notes.saved)
     }
 
-    @Test fun aHistoryRevisionInvalidatesTheExplanationBeforeTheRebuildDebounce() = runTest(main.dispatcher) {
+    @Test fun anExplanationOfADeletedCheckIsNotKept() = runTest(main.dispatcher) {
         client.ignoreCancellation = true
         val patterns = patterns()
         advanceUntilIdle()

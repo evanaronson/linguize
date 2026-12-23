@@ -228,8 +228,8 @@ internal fun WeightMeters(assessment: SuggestionAssessment?, modifier: Modifier 
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Meter(stringResource(R.string.assessment_impact), checkNotNull(presentation.impact.level))
-        Meter(stringResource(R.string.assessment_confidence), checkNotNull(presentation.confidence.level))
+        Meter(stringResource(R.string.assessment_impact), presentation.impact.level)
+        Meter(stringResource(R.string.assessment_confidence), presentation.confidence.level)
     }
 }
 

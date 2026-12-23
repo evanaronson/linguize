@@ -16,7 +16,6 @@
     <string name="lab_conjugations_tense_column">Tense</string>
     <string name="lab_conjugations_other_forms">Other forms</string>
     <string name="lab_conjugations_verbs">Verbs you use</string>
-    <string name="lab_conjugations_show_all_verbs">Show all verbs</string>
     <string name="lab_conjugations_trend">Forms used each month</string>
     <string name="lab_conjugations_trend_note">How many different tense and person forms you used each month.</string>
     <string name="lab_conjugations_trend_bar">%1$s: %2$d forms, %3$d in total so far</string>

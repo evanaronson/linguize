@@ -167,6 +167,19 @@ class ReplacementRecoveryTest {
         assertEquals("leave this alone", clipboard.primaryClip!!.getItemAt(0).text.toString())
     }
 
+    /** Understand copied text opens over the check, which keeps what was accepted: closing there puts it back too. */
+    @Test fun closingFromAnExplanationWritesTheAcceptedText() {
+        val (original, check) = review()
+        acceptWrite = true
+        // As accepting a change on the card does.
+        ReflectionHelpers.setField(check, "hasReviewed", true)
+        click(R.string.understand_copied_text)
+        assertEquals(revision.workingText, check.workingText)
+        back(original)
+        assertNull(card())
+        assertEquals(listOf(revision.workingText), writes)
+    }
+
     @Test fun nothingAcceptedClosesWithoutWriteOrRecovery() {
         val (original, check) = review(accepted = false)
         back(original)

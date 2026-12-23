@@ -101,18 +101,18 @@ class HistoryShotsTest {
 
     // The list.
 
-    /** Saved checks: newest first, over three days, from two apps and Chat, ending in every way a check can. */
+    /** Saved checks: newest first, over three days, from two apps and Chat, ending in every way a check in History can. */
     private val messages = listOf(
         row(0, "Ens veiem demà a les nou?", WHATSAPP, fixes = 2, rewordings = 1, taken = 2),
-        row(35, "Me puedes mandar el informe cuando lo tienes?", GMAIL, language = "es", fixes = 1, outcome = Outcome.Copied),
+        row(35, "Me puedes mandar el informe cuando lo tienes?", GMAIL, language = "es", fixes = 1),
         row(90, "Ayer yo fui al cine con mis amigo", null, language = "es", origin = Origin.Chat, fixes = 2, taken = 1),
         row(1_500, "Bon dia! Com estàs amb la pluja?", WHATSAPP, detected = true),
         row(1_560, "Could you look at this before the meeting tomorrow? It should not take more than ten minutes, I think.",
             GMAIL, language = "en", detected = true, rewordings = 1),
         row(1_600, "asdf qwer", WHATSAPP, language = null, status = Verdict.Status.Unclear),
         row(1_640, "Bonjour tout le monde", null, status = Verdict.Status.WrongLanguage),
-        row(2_900, "Una frase sense connexió", WHATSAPP, outcome = Outcome.Failed, status = null),
-        row(2_950, "Una frase a mitges", GMAIL, outcome = Outcome.Abandoned, status = null),
+        row(2_900, "Una frase sense connexió", WHATSAPP, fixes = 1, taken = 1, status = null),
+        row(2_950, "Una frase a mitges", GMAIL, outcome = Outcome.AsWritten),
         row(2_990, "Sense resultat", null, origin = Origin.Chat, status = null),
     )
 
@@ -291,10 +291,11 @@ class HistoryShotsTest {
     }
 
     private fun accepted(origin: Origin = Origin.Menu, app: String? = WHATSAPP, language: String? = "es", raw: String = CINEMA_JSON,
-        settled: List<Settled> = emptyList()): SessionDetail {
+        settled: List<Settled> = emptyList(), later: SessionRecording.() -> Unit = {}): SessionDetail {
         val (recording, revision) = cinema(origin, app, language, raw, settled)
         val after = revision.accept(revision.edits.first { it.kind == EditKind.Fix }.id)
         recording.changed(after)
+        recording.later()
         return recording.close(NOON + 9_000, after.workingText)
     }
 
@@ -347,10 +348,6 @@ class HistoryShotsTest {
         press("Meaning")
     }
 
-    @Test fun pageCopied() = page("history-check-copied", cinema().first.run { copied(EditKind.Fix); close(NOON + 9_000, null) })
-
-    @Test fun pageClosed() = page("history-check-nothing-accepted", cinema().first.close(NOON + 9_000, null))
-
     @Test fun pageAsWritten() = page("history-check-as-written", recording("Bon dia a tothom", language = "ca").run {
         val clean = """{"status":"ok","language":"Catalan","has_errors":false,"corrected":"Bon dia a tothom"}"""
         val answer = reviewed(clean, "Bon dia a tothom")
@@ -358,25 +355,19 @@ class HistoryShotsTest {
         close(NOON + 9_000, "Bon dia a tothom", asWritten = true)
     }, PHONE)
 
-    @Test fun pageAbandoned() = accepted().let {
-        page("history-check-abandoned", it.copy(session = it.session.copy(outcome = Outcome.Abandoned, finalText = null)))
-    }
+    // Checked again after a change was accepted, with nothing new to show for it.
 
-    @Test fun pageAttemptFailed() = page("history-check-attempt-failed", recording("Una frase", language = null, app = null).run {
-        attempt(NOON + 2_000, emptyList(), null, CheckFailure.Reason.Offline.token, null, null, null)
-        close(NOON + 9_000, null)
-    }, PHONE)
+    @Test fun pageAttemptFailed() = page("history-check-attempt-failed", accepted {
+        attempt(NOON + 7_000, emptyList(), null, CheckFailure.Reason.Offline.token, null, null, null)
+    })
 
-    @Test fun pageUnclear() = page("history-check-unclear", recording("asdf qwer", language = null).run {
-        attempt(NOON + 2_000, emptyList(), """{"status":"unclear"}""", null, null, null, null, Verdict.Status.Unclear)
-        close(NOON + 9_000, null)
-    }, PHONE)
+    @Test fun pageUnclear() = page("history-check-unclear", accepted {
+        attempt(NOON + 7_000, emptyList(), """{"status":"unclear"}""", null, null, null, null, Verdict.Status.Unclear)
+    })
 
-    @Test fun pageWrongLanguage() = page("history-check-wrong-language", recording("Bonjour tout le monde", language = "ca").run {
-        attempt(NOON + 2_000, emptyList(), """{"status":"wrong_language","language":"French"}""", null, null, null, null,
-            Verdict.Status.WrongLanguage)
-        close(NOON + 9_000, null)
-    }, PHONE)
+    @Test fun pageWrongLanguage() = page("history-check-wrong-language", accepted {
+        attempt(NOON + 7_000, emptyList(), """{"status":"wrong_language","language":"French"}""", null, null, null, null, Verdict.Status.WrongLanguage)
+    })
 
     @Test fun pageFromChat() = page("history-check-chat", accepted(Origin.Chat, app = null),
         chat = ChatThreadInfo("c1", "Weekend plans", null, "es", messages = 3, corrected = 1),

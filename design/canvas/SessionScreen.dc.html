@@ -97,7 +97,7 @@ class Component extends DCLogic {
     const { route, session = 'platja', state } = this.props;
     const saved = LZ.saved.find(route ? route.split(':').slice(1).join(':') : session);
     if (!saved) return null;
-    return { unclear: { ...saved, status: 'unclear' }, 'wrong-language': { ...saved, status: 'wrong_language' }, 'attempt-failed': { ...saved, failure: 'offline' } }[state] ?? saved;
+    return { unclear: { ...saved, status: 'unclear' }, 'wrong-language': { ...saved, status: 'wrong_language', found: 'fr' }, 'attempt-failed': { ...saved, failure: 'offline' } }[state] ?? saved;
   }
   /** How it lands is read from the corrected text. */
   corrected(check) { return LZ.saved.finalText({ ...check, final: null, changes: check.changes.map((change) => ({ ...change, decision: change.kind === 'fix' ? 'accepted' : 'ignored' })) }); }

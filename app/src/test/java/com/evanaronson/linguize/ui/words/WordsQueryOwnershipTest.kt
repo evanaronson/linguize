@@ -365,6 +365,23 @@ class WordsQueryOwnershipTest {
         assertEquals("bundled-ca", f.vm.state.value.coverage?.deck?.id)
     }
 
+    @Test fun eachLanguageComesBackToItsOwnDeck() = runTest(main.dispatcher) {
+        val f = fixture()
+        val mine = f.store.import("Mine", "es", listOf(DeckEntry(1, "casa", "n")))
+        advanceUntilIdle()
+        f.vm.selectLanguage("es")
+        f.vm.selectDeck(mine.id)
+        advanceUntilIdle()
+        assertEquals(mine.id, f.vm.state.value.coverage?.deck?.id)
+        f.vm.selectLanguage("ca")
+        advanceUntilIdle()
+        assertEquals("bundled-ca", f.vm.state.value.coverage?.deck?.id)
+        f.vm.selectLanguage("es")
+        advanceUntilIdle()
+        assertEquals(mine.id, f.vm.state.value.coverage?.deck?.id)
+        assertEquals(mine.id, f.store.lastDeck("es"))
+    }
+
     @Test fun enteringADetailPinsNullLanguageAndFormsBeforeRememberedSelectionArrives() = runTest(main.dispatcher) {
         val io = HeldDispatcher(main.dispatcher)
         io.hold()

@@ -106,7 +106,7 @@ class Component extends DCLogic {
     if (!sources.length) return LZ.s(updatedAt === createdAt ? 'lab_memory_from_you' : 'lab_memory_edited');
     const latest = LZ.dates.shortDate(Math.max(...sources.map((source) => LZ.memory.chats[source] ?? createdAt)));
     if (sources.length > 1) return LZ.plural(byWriter ? 'lab_memory_from_chats_edited' : 'lab_memory_from_chats', sources.length, sources.length, latest);
-    return LZ.s(`lab_memory_from_${sources[0].startsWith('check:') ? 'other' : 'chat'}${byWriter ? '_edited' : ''}`, latest);
+    return LZ.s(byWriter ? 'lab_memory_from_chat_edited' : 'lab_memory_from_chat', latest);
   }
   /** Saves a new note (no id) or the writer's edit of one. An edit that changes nothing leaves it as it was. */
   save(id, text, category) {

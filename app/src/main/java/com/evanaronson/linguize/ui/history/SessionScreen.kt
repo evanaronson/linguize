@@ -139,12 +139,19 @@ private fun Shown(page: SessionPage.Shown, onOpenConversation: ((String) -> Unit
 
     // Lab, IA History: what you wrote, what was put back and what changed come first, together;
     // the reading of it (Meaning, with how it landed) follows as context.
-    SectionHeader(stringResource(R.string.history_after))
-    SectionCard(contentPadding = BlockPadding) { WhatCameOfIt(session) }
+    // Every check History shows has one (HistorySchema.VISIBLE_HISTORY).
+    session.finalText?.let { final ->
+        SectionHeader(stringResource(R.string.history_after))
+        SectionCard(contentPadding = BlockPadding) {
+            TextBlock(final)
+            // Lab, Leave as written: nothing went back; the writer confirmed the text as it was.
+            if (session.outcome == Outcome.AsWritten) Quiet(stringResource(R.string.lab_left_as_written), Modifier.padding(top = 8.dp))
+        }
+    }
 
     CompositionLocalProvider(LocalLessonSource provides LessonSource(session.targetLanguage ?: session.detectedLanguage, session.text)) {
         ProvidePhraseOrigin(PhraseOrigin.of(session)) {
-            SavedSuggestions(session.id, page.suggestions, hasFinalText = session.finalText != null,
+            SavedSuggestions(session.id, page.suggestions,
                 reviewed = reviewed, settled = settled, text = session.text)
         }
     }
@@ -200,23 +207,6 @@ private fun SessionDetails(session: SessionRecord, appLabel: String?, onOpenConv
             }
         },
     )
-}
-
-@Composable
-private fun WhatCameOfIt(session: SessionRecord) {
-    val finalText = session.finalText
-    if (finalText != null) {
-        TextBlock(finalText)
-        // Lab, Leave as written: nothing went back; the writer confirmed the text as it was.
-        if (session.outcome == Outcome.AsWritten) Quiet(stringResource(R.string.lab_left_as_written), Modifier.padding(top = 8.dp))
-        return
-    }
-    when (session.outcome) {
-        Outcome.Copied -> stringResource(R.string.history_copy_only)
-        Outcome.None -> stringResource(R.string.outcome_closed)
-        Outcome.Abandoned -> stringResource(R.string.outcome_abandoned)
-        Outcome.Applied, Outcome.AsWritten, Outcome.Failed, null -> stringResource(R.string.history_no_applied_result)
-    }.let { Quiet(it) }
 }
 
 @Composable

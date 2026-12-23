@@ -110,6 +110,9 @@ const MORE = 'Rename or delete Plans for Saturday';
 const SCHOOL = "My kid's teacher, about the school trip in May";
 const tab = (app, more) => inList(app, more, '', [{ ...conversation('platja', 'Plans for Saturday', 'ca', 0), messages }]);
 
+/** Edits a message while something typed isn't sent. */
+const overADraft = steps((page) => page.locator('textarea').fill('Em sembla molt bé, quedem a les cinc'), hold(corrected.text), press('Edit message'));
+
 module.exports = [
   listed('chat-list'),
   inList('chat-list-one-language', {}, "LZ.store.set({ language: 'ca' });", list.slice(0, 1)),
@@ -175,6 +178,8 @@ module.exports = [
   thread('-reply-failed', messages, { failure: { reason: 'timeout' } }),
   thread('-reply-not-saved', messages, { problem: 'reply' }),
   thread('-editing', messages, {}, { after: steps(hold(corrected.text), press('Edit message')) }),
+  thread('-editing-kept', messages, {}, { after: overADraft }),
+  thread('-editing-cleared', messages, {}, { after: steps(overADraft, (page) => page.locator('textarea').fill('')) }),
   thread('-edit-confirm', messages, {}, { after: steps(hold(clean.text), press('Edit message')), css: `.app-tabs { display: none !important; } ${DIALOG}` }),
   thread('-edit-failed', messages, { problem: 'edit' }),
   thread('-draft', messages, {}, { after: (page) => page.locator('textarea').fill('Em sembla molt bé, quedem a les cinc') }),

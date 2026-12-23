@@ -2,7 +2,7 @@
 
 This is the app's full information hierarchy: every screen, every part of it, every text, button, menu, message and state, in the order it shows. It says what is there now, not what should change.
 
-It covers 54 screens and places, 221 parts and 1531 things on them, as the code stood on 23 December 2026 (commit 4958bf2).
+It covers 54 screens and places, 223 parts and 1539 things on them, as the code stood on 23 December 2026 (commit 7b1178a).
 
 ## How to read it
 
@@ -60,7 +60,7 @@ The app has four tabs, [4.1 Conversations](#41-conversations) (Chat), [5.1 Notes
 |---|---|---|---|
 | [4.1 Conversations](#41-conversations) | The Chat tab: your conversations with a practice partner, to open one or start another. | 0 | List, Conversation menu, Rename dialog, Delete dialog |
 | [4.2 New conversation](#42-new-conversation) | A sheet to say who you want to practise with, and start. | 1 | Sheet |
-| [4.3 A conversation](#43-a-conversation) | Chat with a partner who only talks, while Linguize checks what you write before it goes. | 1 | Title bar, Messages, Message menu, Edit dialog, Message box |
+| [4.3 A conversation](#43-a-conversation) | Chat with a partner who only talks, while Linguize checks what you write before it goes. | 1 | Title bar, Messages, Message menu, Edit dialog, Message box, Unsent text |
 | [4.4 Sending a message](#44-sending-a-message) | The check every message goes through before it is sent, in place of the message box. | 3 | Review |
 | [4.5 A message's corrections](#45-a-messages-corrections) | What was changed in a message you sent, in a card under its bubble. | 2 | Changes, Reason |
 
@@ -98,7 +98,7 @@ The app has four tabs, [4.1 Conversations](#41-conversations) (Chat), [5.1 Notes
 
 | Screen | What it is | Taps | What is on it |
 |---|---|---|---|
-| [8.1 Settings page](#81-settings-page) | Every setting, in groups; each row shows its current value under its name. | 1 | Top, Model group, Checking group, Writing preferences group, About you group, In other apps group, App group, History group, About group |
+| [8.1 Settings page](#81-settings-page) | Every setting, in groups; each row shows its current value under its name. | 1 | Top, Model group, Delete key dialog, Checking group, Writing preferences group, About you group, In other apps group, App group, History group, About group |
 | [8.2 Service](#82-service) | Whose AI does the checking. | 2 | Choices |
 | [8.3 Model](#83-model) | Which of the service's models does the checking. | 2 | Choices, Under the choices |
 | [8.4 What to suggest](#84-what-to-suggest) | Whether checks suggest fixes, rewordings or both. | 2 | Choices |
@@ -254,7 +254,7 @@ Rounded, with a shadow; one of these at a time.
 
 #### 2.1.4 Closing it
 
-- `2.1.4.1` **Tap outside** (gesture): closes the popup; accepted changes go where the text came from, as in [2.1.5 By where it opened](#215-by-where-it-opened) · *while the check is showing; closed from an explanation opened out of a check, that check's accepted changes go nowhere*
+- `2.1.4.1` **Tap outside** (gesture): closes the popup; accepted changes go where the text came from, as in [2.1.5 By where it opened](#215-by-where-it-opened) · *the same from an explanation opened out of a check, which keeps that check's accepted changes*
 - `2.1.4.2` **Phone's Back** (gesture): one step at a time: closes the keyboard, then an open menu, then goes back from an explanation to its check, or from shared text to the choice; when there's none of these it closes the popup, as a tap outside does
 
 #### 2.1.5 By where it opened
@@ -378,7 +378,7 @@ Opens from: [2.1 Popup](#21-popup) and [2.8 Copied or shared text](#28-copied-or
   - `2.2.5.1.2` **What became of it** (text): → [7.2 A saved check](#72-a-saved-check) · *only in a saved check*
   - `2.2.5.1.3` **Words around it** (text): up to 2 lines · *a removal or a spacing change*
   - `2.2.5.1.4` **Reason** (text): why, from the service · *it gave one*
-  - `2.2.5.1.5` **Star** (icon button "Save {phrase} in Phrasebook"): an outline until saved, filled once saved; a tap saves the new words in [6.11 Phrasebook](#611-phrasebook), another takes them out. A tap does nothing while the phrasebook loads or saves · *the new words hold a letter and are at most 300 characters; not in the check before sending a chat message*
+  - `2.2.5.1.5` **Star** (icon button "Save {phrase} in Phrasebook"): an outline until saved, filled once saved; a tap saves the new words in [6.11 Phrasebook](#611-phrasebook), another takes them out, and one more puts the same phrase back, with its date and what you had changed in it, until the app closes. A tap does nothing while the phrasebook loads or saves · *the new words hold a letter and are at most 300 characters; not in the check before sending a chat message*
   - `2.2.5.1.6` **Skip** (button) "Skip": leaves the text as you wrote it there and opens the next change · *the text can be changed*
   - `2.2.5.1.7` **Accept** (button) "Accept": grey, or only outlined while a reading below is being clarified; takes the change and opens the next. Accepting a rewording also takes away the fixes it covers · *the text can be changed; with the setting on, a field stands here for changes that have words to type* → [2.3 Type to accept](#23-type-to-accept)
   - `2.2.5.1.8` **Impact** (figure) "Impact": three small bars, how much the change matters: 1 filled for a score of 0 to 5, 2 for 6 to 8, 3 for 9 or 10 · *the service scored it*
@@ -693,7 +693,7 @@ Opens from: [1.4 Quick Settings tile](#14-quick-settings-tile); [1.3 Share sheet
 
 #### 2.8.3 On closing
 
-Long toasts, when a popup with a check of copied text closes and you had accepted changes.
+Long toasts, when a popup with a check of copied text closes and you had accepted changes, also from an explanation opened out of that check.
 - `2.8.3.1` **Copied with changes** (passing message) "Copied with your changes. Paste it where you need it.": the corrected text took the copied text's place
 - `2.8.3.2` **Copy failed** (passing message) "Couldn't copy your changes. Try again." · *Android didn't take it*
 
@@ -839,7 +839,7 @@ Short toasts.
 #### 3.4.4 From one place
 
 Their words are with the screen they belong to.
-- `3.4.4.1` **Snackbars by screen** (passing message): something was deleted, with a button to undo it: [7.1 History list](#71-history-list), [6.11 Phrasebook](#611-phrasebook), [8.11 What Linguize knows](#811-what-linguize-knows). A deletion didn't finish, with a button to try again, and this one stays until you do or leave: [7.1 History list](#71-history-list)
+- `3.4.4.1` **Snackbars by screen** (passing message): something was deleted, with a button to undo it: [7.1 History list](#71-history-list), [6.11 Phrasebook](#611-phrasebook), [8.11 What Linguize knows](#811-what-linguize-knows), [8.10 One app's voice](#810-one-apps-voice). A deletion didn't finish, with a button to try again, and this one stays until you do or leave: [7.1 History list](#71-history-list)
 - `3.4.4.2` **Toasts by screen** (passing message)
   - `3.4.4.2.1` **Outside the app** (passing message): [1.3 Share sheet](#13-share-sheet), [1.5 Accessibility button](#15-accessibility-button), [2.1 Popup](#21-popup), [2.8 Copied or shared text](#28-copied-or-shared-text)
   - `3.4.4.2.2` **Something was added** (passing message): [6.11 Phrasebook](#611-phrasebook), [8.11 What Linguize knows](#811-what-linguize-knows)
@@ -967,7 +967,7 @@ The bar has no language selector and no settings button: a conversation keeps it
 
 - `4.3.3.1` **Copy message** (menu item) "Copy message": copies the words as sent; for confirmation see [3.4 Passing messages](#34-passing-messages)
 - `4.3.3.2` **Copy translation** (menu item) "Copy translation" · *the partner's message, while its translation shows*
-- `4.3.3.3` **Edit message** (menu item) "Edit message": takes the message and everything after it out of the chat, their checks out of History, and puts its words, as sent, in the message box with the keyboard up, in place of anything you had typed there. If you sent more messages after it, it asks first → [4.3.4 Edit dialog](#434-edit-dialog) · *only your messages; dimmed while a message is being checked, reviewed or saved, while the partner writes, while the conversation is being saved and while another edit is under way*
+- `4.3.3.3` **Edit message** (menu item) "Edit message": takes the message and everything after it out of the chat, their checks out of History, and puts its words, as sent, in the message box with the keyboard up. Anything you had typed there and not sent is kept: [4.3.6 Unsent text](#436-unsent-text). If you sent more messages after it, it asks first → [4.3.4 Edit dialog](#434-edit-dialog) · *only your messages; dimmed while a message is being checked, reviewed or saved, while the partner writes, while the conversation is being saved and while another edit is under way*
 - `4.3.3.4` **Message time** (text): under a line, as in [4.5.1.2 Time taken](#451-changes) · *your message without accepted changes, if its check is in History*
 
 #### 4.3.4 Edit dialog
@@ -979,28 +979,34 @@ The bar has no language selector and no settings button: a conversation keeps it
 
 #### 4.3.5 Message box
 
-- `4.3.5.1` **Message field** (field): at the bottom; grows with the text up to about 6 lines, then scrolls. The keyboard is asked for the conversation's language. It can be used while the partner writes; sending then drops the reply being written. Text you haven't sent is kept while you are away from the conversation, but not once you open or start another one
+- `4.3.5.1` **Message field** (field): at the bottom; grows with the text up to about 6 lines, then scrolls. The keyboard is asked for the conversation's language. It can be used while the partner writes; sending then drops the reply being written. Text you haven't sent is kept while you are away from the conversation, but not once you open or start another one. While you edit a sent message, see [4.3.6 Unsent text](#436-unsent-text)
   - `4.3.5.1.1` **Field hint** (text) "Write a message" · *field empty, in English or a language not in the next list*
   - `4.3.5.1.2` **Field hint, translated** (text): the same in the conversation's language, for 54 languages: in the table [Every language](#every-language), at the end · *field empty*
 - `4.3.5.2` **Send** (icon button "Check and send message"): an arrow; grey and off while the field is empty, red when there is text. It never sends unchecked → [4.4 Sending a message](#44-sending-a-message)
 
+#### 4.3.6 Unsent text
+
+Above the box, while you edit a sent message and had typed something else before. It comes back by itself once the edit is sent, the newest first if you edited more than once.
+- `4.3.6.1` **Text is kept** (text) "Your unsent text comes back after you send this." · *the box has text*
+- `4.3.6.2` **Restore text** (button) "Restore unsent text": puts it in the box now, with the keyboard; the message you were editing isn't sent · *the box is empty*
+
 The box gives way to [4.4 Sending a message](#44-sending-a-message) from the tap until the message is sent. It is missing while a new conversation is being saved, or couldn't be.
 
-#### 4.3.6 Empty, loading and failed
+#### 4.3.7 Empty, loading and failed
 
-- `4.3.6.1` **Opening** (message): an empty page under the title · *until the conversation has been read; one that no longer exists goes back to the list*
-- `4.3.6.2` **Saving bar** (figure): a moving bar under the title, without words · *while a new conversation is being saved*
-- `4.3.6.3` **Not loaded** (message) "Couldn't load conversations. Try again.": under the title
-  - `4.3.6.3.1` **Retry loading** (button) "Retry"
-- `4.3.6.4` **Not saved** (message): under the title, for this conversation: the same four messages as in [4.1.5.5 Not saved](#415-empty-loading-and-failed)
-  - `4.3.6.4.1` **Retry saving** (button) "Retry": tries the same thing again, a message not edited included
-- `4.3.6.5` **No reply** (message) "No reply yet": after your last message · *you wrote last, no reply has come and no reason is known, as after leaving before it came*
-  - `4.3.6.5.1` **Retry reply** (button) "Retry"
-- `4.3.6.6` **Reply failed** (message): after your last message, the title, hint and any detail of [2.6 Check failures](#26-check-failures), without a card. A key you add in settings after a missing one brings the reply by itself
-  - `4.3.6.6.1` **Retry failed reply** (button) "Retry" · *any reason but the next*
-  - `4.3.6.6.2` **Fix in settings** (button) "Open settings" · *no key, a rejected key or a model that can't be used* → [8.1 Settings page](#81-settings-page)
-- `4.3.6.7` **Reply not saved** (message) "Couldn't save the reply. Try again.": at the end; the reply isn't shown until it is saved
-  - `4.3.6.7.1` **Retry saving reply** (button) "Retry": saves the same reply
+- `4.3.7.1` **Opening** (message): an empty page under the title · *until the conversation has been read; one that no longer exists goes back to the list*
+- `4.3.7.2` **Saving bar** (figure): a moving bar under the title, without words · *while a new conversation is being saved*
+- `4.3.7.3` **Not loaded** (message) "Couldn't load conversations. Try again.": under the title
+  - `4.3.7.3.1` **Retry loading** (button) "Retry"
+- `4.3.7.4` **Not saved** (message): under the title, for this conversation: the same four messages as in [4.1.5.5 Not saved](#415-empty-loading-and-failed)
+  - `4.3.7.4.1` **Retry saving** (button) "Retry": tries the same thing again, a message not edited included
+- `4.3.7.5` **No reply** (message) "No reply yet": after your last message · *you wrote last, no reply has come and no reason is known, as after leaving before it came*
+  - `4.3.7.5.1` **Retry reply** (button) "Retry"
+- `4.3.7.6` **Reply failed** (message): after your last message, the title, hint and any detail of [2.6 Check failures](#26-check-failures), without a card. A key you add in settings after a missing one brings the reply by itself
+  - `4.3.7.6.1` **Retry failed reply** (button) "Retry" · *any reason but the next*
+  - `4.3.7.6.2` **Fix in settings** (button) "Open settings" · *no key, a rejected key or a model that can't be used* → [8.1 Settings page](#81-settings-page)
+- `4.3.7.7` **Reply not saved** (message) "Couldn't save the reply. Try again.": at the end; the reply isn't shown until it is saved
+  - `4.3.7.7.1` **Retry saving reply** (button) "Retry": saves the same reply
 
 ### 4.4 Sending a message
 
@@ -1050,7 +1056,7 @@ Opens from: a tap on one of your messages in [4.3 A conversation](#43-a-conversa
 - `4.5.2.2` **Words around it** (text): the words on either side · *the change only removes words or changes spaces*
 - `4.5.2.3` **Why** (text): the reason the check gave
 - `4.5.2.4` **No reason** (text) "No explanation recorded." · *the change was saved without one*
-- `4.5.2.5` **Star** (icon button "Save {phrase} in Phrasebook"): filled once saved; a second tap takes it out of the [6.11 Phrasebook](#611-phrasebook) · *the new words have a letter and are at most 300 characters*
+- `4.5.2.5` **Star** (icon button "Save {phrase} in Phrasebook"): filled once saved; a second tap takes it out of the [6.11 Phrasebook](#611-phrasebook), and a third puts the same phrase back · *the new words have a letter and are at most 300 characters*
 - `4.5.2.6` **Lesson** (link) "Teach me": opens in place → [2.5 Teach me](#25-teach-me)
 
 It has no Accept, no Skip and no bars for how much the change matters.
@@ -1182,7 +1188,7 @@ Title: none of its own. The [3.1 Top bar](#31-top-bar) shows the app's wordmark;
   - `6.1.4.1.1` **Title** (text) "Nothing timed yet"
   - `6.1.4.1.2` **What will show** (text) "Time you spend writing and reviewing shows here."
 - `6.1.4.2` **Time loading** (card): the Time card, blank, under its heading; no spinner · *until time is read, and after the language changes*
-- `6.1.4.3` **Rows loading** (text): no sign of loading; each row shows its What it's for line until its count is ready
+- `6.1.4.3` **Rows loading** (text): no sign of loading; each row of a language card shows its What it's for line until its count is ready, and Phrasebook shows its title alone
 - `6.1.4.4` **Couldn't load** (message) "Couldn't load your writing. Try again.": above everything else; the rest of the page still shows · *your words or verb forms couldn't be read, or only partly, and nothing read earlier is kept*
 - `6.1.4.5` **Couldn't refresh** (message) "Couldn't refresh your writing. Showing the last available results.": in the same place; rows keep their earlier counts · *the same failure, with an earlier reading of either kept*
   - `6.1.4.5.1` **Try again** (button) "Try again": under either message; reads words and verb forms again
@@ -1254,7 +1260,7 @@ Title in the [3.1 Top bar](#31-top-bar): "Time spent", with Back. No [3.2 Langua
   - `6.2.7.2.1` **Faster** (text) "You're writing about {n}% faster than {n} weeks ago": rounded to the nearest 5 · *a word takes at least 10% less time*
   - `6.2.7.2.2` **Slower** (text) "You're writing about {n}% slower than {n} weeks ago": rounded to the nearest 5 · *a word takes at least 10% more time*
   - `6.2.7.2.3` **Same** (text) "About the same speed as {n} weeks ago" · *less than 10% either way*
-- `6.2.7.3` **Which language** (text) "{language}, the language you write most in the chat. Choose a language at the top to see another." · *Linguize chosen; the selector it speaks of is on the tab, not on this page*
+- `6.2.7.3` **Which language** (text) "{language}, the language you write most in the chat. To see another, choose it at the top of Progress." · *Linguize chosen*
 - `6.2.7.4` **Writing speed** (text) "Writing: seconds per word, lower is faster"
   - `6.2.7.4.1` **Latest writing speed** (figure) "{seconds} s": one decimal, from the latest point that has enough; "Not yet" and no chart if none has
   - `6.2.7.4.2` **Writing line** (chart): red dots, one a week, joined where neighbours both have enough; starts at zero. A point needs 5 chat messages of 3 words or more and 30 words in all; a period with fewer is a grey dot on the baseline
@@ -1406,7 +1412,7 @@ What counts here, and on [6.5 Your conjugations](#65-your-conjugations): what yo
 
 #### 6.3.7 Deck menu
 
-In every menu on these pages the choice has a tick, and the closed menu shows its name, the choice and a small arrow. The first deck in this menu is chosen at first, and again whenever the page opens in another language or for the first time after the app was closed.
+In every menu on these pages the choice has a tick, and the closed menu shows its name, the choice and a small arrow. The first deck in this menu is chosen at first; after that, the one you chose last in each language, also after the app was closed.
 - `6.3.7.1` **Built-in deck** (menu item) "Most common words": then a dot and "{n} words", 5000; first in the menu · *Spanish and Catalan only*
 - `6.3.7.2` **Your imported decks** (menu item): each by its name, then a dot and "{n} words", in the order imported · *those in this language*
 
@@ -1718,12 +1724,12 @@ Title in the [3.1 Top bar](#31-top-bar): "Your patterns", with Back. What counts
     - `6.8.3.2.1.2` **Tips** (text): up to 8, each under the name of its pattern, as in [6.9.5 Kinds of fix](#695-kinds-of-fix)
     - `6.8.3.2.1.3` **Who wrote it** (text) "Written by {service} on {date}, from {n} saved checks.": Google Gemini or OpenAI
     - `6.8.3.2.1.4` **Newer checks** (text) "Newer checks aren't included." · *checks were saved or changed since*
-  - `6.8.3.2.2` **Failure** (message): a bold title and, for most, a line below, worded as in [2.6 Check failures](#26-check-failures) without its advice or buttons: no key, key not accepted, model not available, no connection, took too long, usage limit reached, service unavailable or no usable result · *the last try failed, until you leave the page or a check is saved*
+  - `6.8.3.2.2` **Failure** (message): a bold title and, for most, a line below, worded as in [2.6 Check failures](#26-check-failures) without its advice or buttons: no key, key not accepted, model not available, no connection, took too long, usage limit reached, service unavailable or no usable result · *the last try failed, until the next try or Delete explanation; only in the language it was asked for*
   - `6.8.3.2.3` **What is sent** (text) "Sends the groups and a few examples to {service}." · *a key saved, no explanation yet*
   - `6.8.3.2.4` **Explain** (button) "Explain my patterns": asks the service set in [8.2 Service](#82-service) · *a key saved, no explanation yet*. This and Explain again are greyed out while checks load or after they couldn't be loaded
   - `6.8.3.2.5` **Explain again** (button) "Explain again": replaces the explanation · *a key saved, and an explanation*
   - `6.8.3.2.6` **Delete explanation** (button) "Delete explanation": red; deletes it at once, without asking · *a key saved, and an explanation*
-  - `6.8.3.2.7` **Working** (message) "Explaining your patterns": after a spinner, in place of What is sent and the buttons; an earlier explanation still shows. Opening a pattern, leaving the page and coming back, turning the phone, or a check saved meanwhile stops it, and nothing is written · *while the service answers*
+  - `6.8.3.2.7` **Working** (message) "Explaining your patterns": after a spinner, in place of What is sent and the buttons; an earlier explanation still shows. It goes on while you open a pattern, leave the page, turn the phone or choose another language, and shows only in the language it was asked for. Asking for another one stops it · *while the service answers*
   - `6.8.3.2.8` **No key** (message) "Add an API key in settings to explain your patterns.": in place of the buttons; an earlier explanation still shows · *no key saved*
   - `6.8.3.2.9` **Open settings** (button) "Open settings" → [8.1 Settings page](#81-settings-page) · *no key saved*
 
@@ -1983,8 +1989,8 @@ Opens from: [3.3 Bottom bar](#33-bottom-bar) "History"; the app itself, when [8.
 
 - `7.1.3.1` **Source** (menu): shows the chosen source's name with a small arrow, down when closed and up when open · *only when the messages in the chosen language come from two or more sources, or a source is chosen*
   - `7.1.3.1.1` **All sources** (choice) "All sources": first, and chosen at first
-  - `7.1.3.1.2` **An app** (choice): one for each app with messages in the chosen language, by name, or by its technical name if it isn't installed; the app of the newest message first
-  - `7.1.3.1.3` **Chat** (choice) "Chat": last · *only when there are chat messages in the chosen language, or it is the chosen one*
+  - `7.1.3.1.2` **An app** (choice): one for each app among the messages loaded so far ([7.1.5 End of the list](#715-end-of-the-list)) in the chosen language, and the chosen one; an app with only older messages is missing until you scroll to them. By name, or by its technical name if it isn't installed; the app of the newest message first
+  - `7.1.3.1.3` **Chat** (choice) "Chat": last · *only when there are chat messages in the chosen language among those loaded so far, or it is the chosen one*
   - `7.1.3.1.4` **Tick** (icon): beside the chosen one
 
 #### 7.1.4 Messages by day
@@ -2183,7 +2189,7 @@ Opens from: [3.1 Top bar](#31-top-bar) the Settings icon on Chat, Notes, Progres
 - `8.1.2.1` **Group name** (heading) "Model"
 - `8.1.2.2` **Saved key** (row) "API key": not tappable itself · *only when a key is saved for the chosen service*
   - `8.1.2.2.1` **Its last letters** (text) "Saved, ends in {last 4 characters}"
-  - `8.1.2.2.2` **Delete key** (button) "Delete key": in red; deletes it at once, without a question or Undo
+  - `8.1.2.2.2` **Delete key** (button) "Delete key": in red; asks first → [8.1.3 Delete key dialog](#813-delete-key-dialog)
 - `8.1.2.3` **Service** (row) "Service" → [8.2 Service](#82-service)
   - `8.1.2.3.1` **Chosen service** (text) "Google Gemini" or "OpenAI"
 - `8.1.2.4` **Key entry** (field) "{service} API key": the label above an empty field · *only when no key is saved for the chosen service, or it can't be read*
@@ -2195,7 +2201,7 @@ Opens from: [3.1 Top bar](#31-top-bar) the Settings icon on Chat, Notes, Progres
     - `8.1.2.4.3.3` **Can't be read** (message) "This phone can no longer read the saved key. Paste it again.": the field gets a red edge
   - `8.1.2.4.4` **Save** (button) "Save": greyed while the field is empty; then saves the key, loads the models and tests the connection by itself
   - `8.1.2.4.5` **Get a key** (button) "Get a key": opens the service's key page in the browser: Google AI Studio or the OpenAI platform
-  - `8.1.2.4.6` **Delete key** (button) "Delete key": in red · *only when the saved key can't be read*
+  - `8.1.2.4.6` **Delete key** (button) "Delete key": in red; asks first → [8.1.3 Delete key dialog](#813-delete-key-dialog) · *only when the saved key can't be read*
 - `8.1.2.5` **Model** (row) "Model" → [8.3 Model](#83-model)
   - `8.1.2.5.1` **Chosen model** (text): with a key, the model's technical name, or "{model} (recommended)"
   - `8.1.2.5.2` **Without a key** (text) "{model}, more once a key is saved"
@@ -2206,73 +2212,80 @@ Opens from: [3.1 Top bar](#31-top-bar) the Settings icon on Chat, Notes, Progres
   - `8.1.2.6.4` **Didn't work** (text) "Didn't work: {reason}": in red; a reason from [2.6 Check failures](#26-check-failures). Under it, when there are any, the app's explanation from there and the service's own words
   - `8.1.2.6.5` **Test** (button) "Test": sends a short check; greyed while testing. It also runs by itself when a key is saved or a model is picked
 
-#### 8.1.3 Checking group
+#### 8.1.3 Delete key dialog
 
-- `8.1.3.1` **Group name** (heading) "Checking"
-- `8.1.3.2` **What to suggest** (row) "What to suggest" → [8.4 What to suggest](#84-what-to-suggest)
-  - `8.1.3.2.1` **Chosen** (text) "Fixes and rewordings", "Fixes only" or "Rewordings only"
-- `8.1.3.3` **Type to accept** (switch) "Type to accept": off at first; what it does on the card is in [2.3 Type to accept](#23-type-to-accept)
-  - `8.1.3.3.1` **What it does** (text) "Type each change yourself to accept it, so you learn it"
-  - `8.1.3.3.2` **Vibrate** (switch) "Vibrate when correct": on at first · *only while Type to accept is on*
-  - `8.1.3.3.3` **Sound** (switch) "Sound when correct": off at first · *only while Type to accept is on*
-    - `8.1.3.3.3.1` **When it's silent** (text) "Not when your phone is on silent or vibrate"
+- `8.1.3.1` **Delete the key** (dialog) "Delete this key?"
+  - `8.1.3.1.1` **What goes** (text) "It will be deleted from this phone. To check with {service} again, add a key."
+  - `8.1.3.1.2` **Cancel** (button) "Cancel"
+  - `8.1.3.1.3` **Delete** (button) "Delete": in red; no Undo
 
-#### 8.1.4 Writing preferences group
+#### 8.1.4 Checking group
 
-- `8.1.4.1` **Group name** (heading) "Writing preferences"
-- `8.1.4.2` **Languages** (row) "Languages": in a card of its own → [8.5 Languages](#85-languages)
-  - `8.1.4.2.1` **Yours** (text): your languages by their Linguize names, in your order, joined by ", "; at first "Catalanize" and "Castilianize"
-- `8.1.4.3` **Writing in** (row) "Writing in": first of a card of three → [8.6 Writing in](#86-writing-in)
-  - `8.1.4.3.1` **Chosen language** (text): its name; your first language at first, and again each time the app is opened after being closed
-- `8.1.4.4` **Register** (row) "Register": for the language in Writing in → [8.7 Register](#87-register)
-  - `8.1.4.4.1` **Chosen register** (text) "Casual", "Everyday" or "Formal"
-- `8.1.4.5` **Punctuation** (row) "Punctuation": for the language in Writing in → [8.8 Punctuation](#88-punctuation)
-  - `8.1.4.5.1` **Chosen level** (text) "Strict", "Moderate" or "Casual"
-- `8.1.4.6` **Per-app voice** (row) "Per-app voice": in a card of its own → [8.9 Per-app voice](#89-per-app-voice)
-  - `8.1.4.6.1` **No rules** (text) "Same settings in every app"
-  - `8.1.4.6.2` **With rules** (text) "{n} app has its own rule" or "{n} apps have their own rules"
+- `8.1.4.1` **Group name** (heading) "Checking"
+- `8.1.4.2` **What to suggest** (row) "What to suggest" → [8.4 What to suggest](#84-what-to-suggest)
+  - `8.1.4.2.1` **Chosen** (text) "Fixes and rewordings", "Fixes only" or "Rewordings only"
+- `8.1.4.3` **Type to accept** (switch) "Type to accept": off at first; what it does on the card is in [2.3 Type to accept](#23-type-to-accept)
+  - `8.1.4.3.1` **What it does** (text) "Type each change yourself to accept it, so you learn it"
+  - `8.1.4.3.2` **Vibrate** (switch) "Vibrate when correct": on at first · *only while Type to accept is on*
+  - `8.1.4.3.3` **Sound** (switch) "Sound when correct": off at first · *only while Type to accept is on*
+    - `8.1.4.3.3.1` **When it's silent** (text) "Not when your phone is on silent or vibrate"
 
-#### 8.1.5 About you group
+#### 8.1.5 Writing preferences group
 
-- `8.1.5.1` **Group name** (heading) "About you"
-- `8.1.5.2` **What Linguize knows** (row) "What Linguize knows": no second line until the notes have been read → [8.11 What Linguize knows](#811-what-linguize-knows)
-  - `8.1.5.2.1` **Off** (text) "Off": even when notes are kept
-  - `8.1.5.2.2` **No notes** (text) "Nothing yet"
-  - `8.1.5.2.3` **Number of notes** (text) "{n} note" or "{n} notes"
+- `8.1.5.1` **Group name** (heading) "Writing preferences"
+- `8.1.5.2` **Languages** (row) "Languages": in a card of its own → [8.5 Languages](#85-languages)
+  - `8.1.5.2.1` **Yours** (text): your languages by their Linguize names, in your order, joined by ", "; at first "Catalanize" and "Castilianize"
+- `8.1.5.3` **Writing in** (row) "Writing in": first of a card of three → [8.6 Writing in](#86-writing-in)
+  - `8.1.5.3.1` **Chosen language** (text): its name; your first language at first, and again each time the app is opened after being closed
+- `8.1.5.4` **Register** (row) "Register": for the language in Writing in → [8.7 Register](#87-register)
+  - `8.1.5.4.1` **Chosen register** (text) "Casual", "Everyday" or "Formal"
+- `8.1.5.5` **Punctuation** (row) "Punctuation": for the language in Writing in → [8.8 Punctuation](#88-punctuation)
+  - `8.1.5.5.1` **Chosen level** (text) "Strict", "Moderate" or "Casual"
+- `8.1.5.6` **Per-app voice** (row) "Per-app voice": in a card of its own → [8.9 Per-app voice](#89-per-app-voice)
+  - `8.1.5.6.1` **No rules** (text) "Same settings in every app"
+  - `8.1.5.6.2` **With rules** (text) "{n} app has its own rule" or "{n} apps have their own rules"
 
-#### 8.1.6 In other apps group
+#### 8.1.6 About you group
 
-- `8.1.6.1` **Group name** (heading) "In other apps"
-- `8.1.6.2` **Show in selection menu** (row) "Show in selection menu" → [8.12 Show in selection menu](#812-show-in-selection-menu)
-  - `8.1.6.2.1` **Entries on** (text) "Linguize", "Catalanize" and "Castilianize": those that are on, in this order, joined by ", "; only the first at first
-- `8.1.6.3` **Accessibility button** (row) "Accessibility button" → [8.13 Accessibility button setup](#813-accessibility-button-setup)
-  - `8.1.6.3.1` **What it's for** (text) "For apps like Telegram that hide other apps' entries": the same whether the button is on or off
-- `8.1.6.4` **Position** (row) "Position" → [8.14 Position](#814-position)
-  - `8.1.6.4.1` **Chosen position** (text) "Bottom", "Middle" or "Top"
+- `8.1.6.1` **Group name** (heading) "About you"
+- `8.1.6.2` **What Linguize knows** (row) "What Linguize knows": no second line until the notes have been read → [8.11 What Linguize knows](#811-what-linguize-knows)
+  - `8.1.6.2.1` **Off** (text) "Off": even when notes are kept
+  - `8.1.6.2.2` **No notes** (text) "Nothing yet"
+  - `8.1.6.2.3` **Number of notes** (text) "{n} note" or "{n} notes"
 
-#### 8.1.7 App group
+#### 8.1.7 In other apps group
 
-- `8.1.7.1` **Group name** (heading) "App"
-- `8.1.7.2` **Start on** (row) "Start on" → [8.15 Start on](#815-start-on)
-  - `8.1.7.2.1` **Chosen tab** (text) "Chat", "Notes", "Progress" or "History"
+- `8.1.7.1` **Group name** (heading) "In other apps"
+- `8.1.7.2` **Show in selection menu** (row) "Show in selection menu" → [8.12 Show in selection menu](#812-show-in-selection-menu)
+  - `8.1.7.2.1` **Entries on** (text) "Linguize", "Catalanize" and "Castilianize": those that are on, in this order, joined by ", "; only the first at first
+- `8.1.7.3` **Accessibility button** (row) "Accessibility button" → [8.13 Accessibility button setup](#813-accessibility-button-setup)
+  - `8.1.7.3.1` **What it's for** (text) "For apps like Telegram that hide other apps' entries": the same whether the button is on or off
+- `8.1.7.4` **Position** (row) "Position" → [8.14 Position](#814-position)
+  - `8.1.7.4.1` **Chosen position** (text) "Bottom", "Middle" or "Top"
 
-#### 8.1.8 History group
+#### 8.1.8 App group
 
-- `8.1.8.1` **Group name** (heading) "History"
-- `8.1.8.2` **Save in History** (switch) "Save applied changes in History": on at first. Export and Delete all are on [7.1 History list](#71-history-list), not here
-  - `8.1.8.2.1` **On** (text) "Saved on this phone after changes are applied"
-  - `8.1.8.2.2` **Off** (text) "New checks aren't saved. Saved ones stay until you delete them."
+- `8.1.8.1` **Group name** (heading) "App"
+- `8.1.8.2` **Start on** (row) "Start on" → [8.15 Start on](#815-start-on)
+  - `8.1.8.2.1` **Chosen tab** (text) "Chat", "Notes", "Progress" or "History"
 
-#### 8.1.9 About group
+#### 8.1.9 History group
 
-- `8.1.9.1` **Group name** (heading) "About"
-- `8.1.9.2` **Open-source notices** (row) "Open-source notices" → [8.16 Open-source notices](#816-open-source-notices)
-  - `8.1.9.2.1` **What is in it** (text) "Language names, flags and word lists"
+- `8.1.9.1` **Group name** (heading) "History"
+- `8.1.9.2` **Save in History** (switch) "Save applied changes in History": on at first. Export and Delete all are on [7.1 History list](#71-history-list), not here
+  - `8.1.9.2.1` **On** (text) "Saved on this phone after changes are applied"
+  - `8.1.9.2.2` **Off** (text) "New checks aren't saved. Saved ones stay until you delete them."
 
-#### 8.1.10 Empty, loading and failed
+#### 8.1.10 About group
 
-- `8.1.10.1` **Settings loading** (text): the page is empty under its title for the moment it takes to read the settings
-- `8.1.10.2` **Nothing can open it** (passing message) "Couldn't open that. No app can handle it.": after a button that leaves the app, here and on every page of this part
+- `8.1.10.1` **Group name** (heading) "About"
+- `8.1.10.2` **Open-source notices** (row) "Open-source notices" → [8.16 Open-source notices](#816-open-source-notices)
+  - `8.1.10.2.1` **What is in it** (text) "Language names, flags and word lists"
+
+#### 8.1.11 Empty, loading and failed
+
+- `8.1.11.1` **Settings loading** (text): the page is empty under its title for the moment it takes to read the settings
+- `8.1.11.2` **Nothing can open it** (passing message) "Couldn't open that. No app can handle it.": after a button that leaves the app, here and on every page of this part
 
 ### 8.2 Service
 
@@ -2478,7 +2491,9 @@ Opens from: [8.9 Per-app voice](#89-per-app-voice) an app.
 #### 8.10.4 Reset
 
 - `8.10.4.1` **What a tap does** (text): each choice is saved at once. Punctuation can't be set for one app
-- `8.10.4.2` **Reset rule** (button) "Reset rule": in red; sets all three back at once, without a question · *only when the app has a rule*
+- `8.10.4.2` **Reset rule** (button) "Reset rule": in red; sets all three back at once · *only when the app has a rule*
+- `8.10.4.3` **Rule reset** (passing message) "Rule reset": at the bottom for a few seconds
+  - `8.10.4.3.1` **Undo** (button) "Undo": puts the rule back as it was
 
 ### 8.11 What Linguize knows
 
@@ -2664,12 +2679,12 @@ Opens from: [8.1 Settings page](#81-settings-page) "Open-source notices".
 | Copied text | [1.4 Quick Settings tile](#14-quick-settings-tile), [1.1.3 Long-press menu](#113-long-press-menu), [1.5 Accessibility button](#15-accessibility-button) with nothing typed, and the last row of [2.2 A check](#22-a-check) in their popups; as the message you are answering, "Paste" in [2.4.6 Replying to](#246-replying-to) |
 | People you write to | [8.11 What Linguize knows](#811-what-linguize-knows); offered in [4.2 New conversation](#42-new-conversation) |
 | Missing key | [4.1 Conversations](#41-conversations) and [4.3 A conversation](#43-a-conversation) (the same strip), [5.2 A note](#52-a-note) (its own words), [2.6 Check failures](#26-check-failures), whose words also show for a reply in [4.3 A conversation](#43-a-conversation), in [2.7 Understand a message](#27-understand-a-message) and in [2.5 Teach me](#25-teach-me), and [6.8.3 Explain my patterns](#683-explain-my-patterns); entered on [8.1.2 Model group](#812-model-group) |
-| History being off | [7.1 History list](#71-history-list), [6.2 Time spent](#62-time-spent), [6.3 Words](#63-words), [6.8 Your patterns](#68-your-patterns); on the check card, "Close" in place of "Save" ([2.2.6.3 Save or Close](#226-accepted-changes)); switched on [8.1.8 History group](#818-history-group) |
+| History being off | [7.1 History list](#71-history-list), [6.2 Time spent](#62-time-spent), [6.3 Words](#63-words), [6.8 Your patterns](#68-your-patterns); on the check card, "Close" in place of "Save" ([2.2.6.3 Save or Close](#226-accepted-changes)); switched on [8.1.9 History group](#819-history-group) |
 | Export | History on [7.1 History list](#71-history-list); phrases on [6.11 Phrasebook](#611-phrasebook); words on [6.3 Words](#63-words). None on [8.1 Settings page](#81-settings-page) |
 | Search | [8.5 Languages](#85-languages), [6.11 Phrasebook](#611-phrasebook), [6.3 Words](#63-words), [6.7 Verbs you use](#67-verbs-you-use). None in [7.1 History list](#71-history-list), [4.1 Conversations](#41-conversations) or [5.1 Notes list](#51-notes-list) |
-| Deleting, then Undo | A check in [7.1 History list](#71-history-list), a note in [5.1 Notes list](#51-notes-list), a phrase in [6.11 Phrasebook](#611-phrasebook), a note in [8.11 What Linguize knows](#811-what-linguize-knows) |
-| Deleting after a question, no Undo | A conversation, a sent message and what follows it (when another message of yours follows), a check on its own page, all history, a deck, everything Linguize knows, all app rules |
-| Deleting at once, no question, no Undo | The key on [8.1.2 Model group](#812-model-group), one app's rule in [8.10 One app's voice](#810-one-apps-voice), the explanation in [6.8 Your patterns](#68-your-patterns), a phrase by a tap on its filled star, a note whose text you clear in [5.2 A note](#52-a-note) and leave empty, a sent message with nothing of yours after it (its words go back in the box) |
+| Deleting, then Undo | A check in [7.1 History list](#71-history-list), a note in [5.1 Notes list](#51-notes-list), a phrase in [6.11 Phrasebook](#611-phrasebook), a note in [8.11 What Linguize knows](#811-what-linguize-knows), one app's rule in [8.10 One app's voice](#810-one-apps-voice) |
+| Deleting after a question, no Undo | A conversation, a sent message and what follows it (when another message of yours follows), a check on its own page, all history, a deck, everything Linguize knows, all app rules, the key on [8.1.2 Model group](#812-model-group) |
+| Deleting at once, no question, no Undo | The explanation in [6.8 Your patterns](#68-your-patterns), a phrase by a tap on its filled star (another tap puts it back), a note whose text you clear in [5.2 A note](#52-a-note) and leave empty, a sent message with nothing of yours after it (its words go back in the box) |
 | Android's Accessibility settings | [8.13 Accessibility button setup](#813-accessibility-button-setup) tells how to turn it on; [1.6 Android's settings](#16-androids-settings) has the switch |
 
 ## Every language
@@ -2962,25 +2977,4 @@ They are in the app's files, but nothing a user does can bring them up.
 
 | Words | Why |
 |---|---|
-| "Accepted, final text not saved" | only for a saved check without a final text, and History lists none of those |
-| "A suggested version was copied. Nothing was put back in the app." | a check that was only copied is saved but not listed in History, so its page can't be opened |
-| "No final text was saved." | every check listed in History has a final text |
-| "Unassessed" | a change without scores shows no bars at all, so the label is never used |
 | "English" | the app's own language, told to the AI service only |
-| "Try writing it as a full sentence." | for an unclear text that cannot be clarified; every card that checks a text lets you clarify it |
-| "Closed. Nothing was put back in the app." | a check that was just closed is not listed in History |
-| "The end of this check wasn't saved. Linguize closed, or History was turned off." | a check whose end wasn't saved is not listed in History |
-| "No checks saved" | the line under Export and Delete all is only there when at least one check is saved |
-| "Couldn't check" | a check that ended as failed is not listed in History |
-| "End not saved" | a check whose end wasn't saved is not listed in History |
-| "copied" | a check that was only copied is not listed in History |
-| "All changes accepted" | needs accepted changes on a card whose text cannot be changed, where nothing can be accepted |
-| "Show all verbs" | nothing in the app uses it; the button gives the number of verbs |
-| "Noted on {…}" | every learned note comes from a chat |
-| "Noted on {…}, edited by you" | every learned note comes from a chat |
-| "Writing {…}, review not timed" | a message whose writing was measured always has its review measured too |
-| "Last {…}" | only for a use with no share right, and every use has one |
-| "You've used {…}% of the {…} most common word forms" | needs a deck of ungrouped word forms; both built-in decks are grouped and an imported one never counts as such |
-| "This list counts word forms. “Vaig” and “anar” are separate entries until Linguize can group them." | needs a deck of ungrouped word forms; both built-in decks are grouped and an imported one never counts as such |
-| "Conversation" | chat messages are read as saved checks, so they say Saved check |
-| "unknown" | an unknown part of speech is always left out |

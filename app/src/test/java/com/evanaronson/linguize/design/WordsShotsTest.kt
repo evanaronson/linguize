@@ -21,7 +21,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
-import com.evanaronson.linguize.core.corpus.Lemmatizer
 import com.evanaronson.linguize.core.corpus.Utterance
 import com.evanaronson.linguize.core.vocab.DeckEntry
 import com.evanaronson.linguize.core.vocab.DeckParse
@@ -119,11 +118,6 @@ class WordsShotsTest {
     @Test fun lemmas() = page("words-lemmas", 2400, after = { _, words -> words.countBy(WordLevel.Lemmas) })
 
     @Test fun catalan() = page("words-catalan", 2000, "ca") { models.words { Writing.catalan(Writing.LATER, Writing.MINUTE) } }
-
-    /** Nothing groups Catalan's written forms without a morphology. */
-    @Test fun formsOnlyDeck() = page("words-forms-only", 2000, "ca") {
-        models.words(Lemmatizer.Identity) { Writing.catalan(Writing.LATER, Writing.MINUTE) }
-    }
 
     @Test fun languageWithoutADeck() = page("words-french", 2600, "fr") { models.words { Writing.french(Writing.LATER, Writing.MINUTE) } }
 
@@ -357,7 +351,7 @@ class WordsShotsTest {
         models.words(decks = false) {
             listOf(
                 Writing.said("a", "es", "Gracias por la cena de ayer.", Writing.START),
-                Writing.said("b", "es", "Muchas gracias por ayudarme con la mudanza.", Writing.START + Writing.DAY, source = "chat", origin = "chat"),
+                Writing.said("b", "es", "Muchas gracias por ayudarme con la mudanza.", Writing.START + Writing.DAY, origin = "chat"),
                 Writing.said("c", "es", "Mil gracias, de verdad.", Writing.START + 2 * Writing.DAY, "gracias", source = "notes"),
                 Writing.said("d", "es", long.repeat(3) + "gracias " + long.repeat(3), Writing.START + 3 * Writing.DAY),
             )

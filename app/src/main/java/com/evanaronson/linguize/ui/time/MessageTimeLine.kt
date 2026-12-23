@@ -66,10 +66,8 @@ fun rememberMessageTime(sessionId: String?): MessageTime? {
 @Composable
 fun messageTimeText(time: MessageTime): String {
     val writing = duration(time.writingMs, precise = true)
-    val review = time.reviewMs ?: return stringResource(
-        if (time.writingEstimated) R.string.lab_time_spent_message_estimated_untimed else R.string.lab_time_spent_message_untimed,
-        writing,
-    )
+    // Only an older check has no review time, and its writing time is always estimated.
+    val review = time.reviewMs ?: return stringResource(R.string.lab_time_spent_message_estimated_untimed, writing)
     return stringResource(
         if (time.writingEstimated) R.string.lab_time_spent_message_estimated else R.string.lab_time_spent_message,
         writing, duration(review, precise = true),

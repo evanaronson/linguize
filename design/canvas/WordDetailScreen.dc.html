@@ -117,7 +117,7 @@ class Component extends DCLogic {
           ...LZ.words.context(use), divided: index > 0, fixed: use.wrong ? 'word-context__use--fixed' : '',
           closed: !isCheck, opens: isCheck ? LZ.s('lab_words_open_check') : null, open: () => LZ.nav.open(`detail:${id}`),
           caption: LZ.s(use.wrong ? 'lab_words_context_tried' : 'lab_words_context_caption', LZ.dates.shortDate(use.at),
-            ['check', 'chat'].includes(source) ? LZ.s(`lab_words_source_${source}`) : source),
+            isCheck ? LZ.s('lab_words_source_check') : source),
         };
       }),
       newest: counts?.uses > recent.length ? LZ.plural('lab_words_contexts_newest', recent.length, recent.length, counts.uses) : null,

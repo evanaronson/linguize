@@ -119,10 +119,10 @@ internal fun HistoryExportEffect(settings: SettingsViewModel) {
     }
 }
 
-/** Count and date are formatted together so translations can reorder them. */
-private fun keptLabel(resources: Resources, kept: KeptHistory): String {
+/** Count and date are formatted together so translations can reorder them; null with nothing kept. */
+private fun keptLabel(resources: Resources, kept: KeptHistory): String? {
     val since = kept.since
-    return if (kept.count == 0 || since == null) resources.getString(R.string.no_checks_saved) else
+    return if (kept.count == 0 || since == null) null else
         resources.getQuantityString(R.plurals.saved_checks_since, kept.count,
             kept.count, shortDate(since, locale = resources.uiLocale))
 }

@@ -208,8 +208,8 @@ class LibraryShotsTest {
         Fact("chat-edited", "The landlord is Mr. Puig", FactCategory.People, listOf("chat:1"), MARCH_3 + 1, MARCH_3 + DAY, byWriter = true),
         Fact("chats", "Taking the B2 Catalan exam in June", FactCategory.Goals, listOf("chat:1", "chat:2"), MARCH_3),
         Fact("chats-edited", "Wants to sound less formal", FactCategory.Goals, listOf("chat:1", "chat:2"), MARCH_3 + 1, MARCH_3 + DAY, byWriter = true),
-        Fact("check", "Prefers short sentences", FactCategory.Preferences, listOf("check:1"), MARCH_3),
-        Fact("check-edited", "Signs with first name only", FactCategory.Preferences, listOf("check:1"), MARCH_3 + 1, MARCH_3 + DAY, byWriter = true),
+        Fact("chat-2", "Prefers short sentences", FactCategory.Preferences, listOf("chat:2"), MARCH_3),
+        Fact("chat-2-edited", "Signs with first name only", FactCategory.Preferences, listOf("chat:2"), MARCH_3 + 1, MARCH_3 + DAY, byWriter = true),
     )
 
     private fun memory(
@@ -225,7 +225,7 @@ class LibraryShotsTest {
             val file = File(folder.newFolder(), "memory.json")
             val store = MemoryStore(file, clock = { MARCH_3 }, newId = { "new" })
             store.update { state, _, _ ->
-                state.copy(enabled = on, facts = facts, sources = mapOf("chat:1" to MARCH_3, "chat:2" to MARCH_3 + DAY, "check:1" to MARCH_3))
+                state.copy(enabled = on, facts = facts, sources = mapOf("chat:1" to MARCH_3, "chat:2" to MARCH_3 + DAY))
             }
             Memory(file, keep(MemoryViewModel(store, Dispatchers.Unconfined))).apply(prepare)
         }
@@ -347,6 +347,10 @@ class LibraryShotsTest {
 
     @Test fun appVoiceWithARule() = voice(saved = listOf(rule)).let { voice ->
         ScreenShots.draw("app-voice-page-rule", height = 1200) { AppVoiceRuleScreen(voice.take(), WHATSAPP) }
+    }
+
+    @Test fun appVoiceRuleReset() = voice(saved = listOf(rule)).let { voice ->
+        ScreenShots.draw("app-voice-page-reset", after = { it.press("Reset rule") }) { AppVoiceRuleScreen(voice.take(), WHATSAPP) }
     }
 
     /** A card's voice chip, for text from WhatsApp, which has a rule. */

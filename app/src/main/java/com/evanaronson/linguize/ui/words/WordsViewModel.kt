@@ -297,7 +297,10 @@ class WordsViewModel internal constructor(
             if (!current(query)) return
             imported = decks?.imported().orEmpty()
             if (!current(query)) return
-            choice = choices.firstOrNull { it.id == intent.deckId } ?: choices.firstOrNull()
+            // The deck asked for, else the one shown last in this language, else its first.
+            val last = if (!restored || words.language == null) null else decks?.lastDeck(words.language)
+            if (!current(query)) return
+            choice = choices.firstOrNull { it.id == intent.deckId } ?: choices.firstOrNull { it.id == last } ?: choices.firstOrNull()
             deck = choice?.let { decks?.deck(it.id) }
             if (!current(query)) return
         } catch (_: IOException) {

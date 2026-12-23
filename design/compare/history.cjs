@@ -16,15 +16,15 @@ const row = (minutesBefore, text, source, { language = 'ca', fixes = 0, rewordin
   ({ id: `row${minutesBefore}`, at: NOON - minutesBefore * 60_000, text, ...source, language, fixes, rewordings, taken, changes: [], ...rest });
 const messages = [
   row(0, 'Ens veiem demà a les nou?', whatsApp, { fixes: 2, rewordings: 1, taken: 2 }),
-  row(35, 'Me puedes mandar el informe cuando lo tienes?', gmail, { id: 'informe', language: 'es', fixes: 1, outcome: 'copied' }),
+  row(35, 'Me puedes mandar el informe cuando lo tienes?', gmail, { id: 'informe', language: 'es', fixes: 1 }),
   row(90, 'Ayer yo fui al cine con mis amigo', { origin: 'chat', chat: { id: 'c1', title: 'Weekend plans' } }, { language: 'es', fixes: 2, taken: 1 }),
   row(1_500, 'Bon dia! Com estàs amb la pluja?', whatsApp, { detected: true }),
   row(1_560, 'Could you look at this before the meeting tomorrow? It should not take more than ten minutes, I think.', gmail,
     { language: 'en', detected: true, rewordings: 1 }),
   row(1_600, 'asdf qwer', whatsApp, { language: null, status: 'unclear' }),
   row(1_640, 'Bonjour tout le monde', { origin: 'app' }, { status: 'wrong_language' }),
-  row(2_900, 'Una frase sense connexió', whatsApp, { outcome: 'failed', status: null }),
-  row(2_950, 'Una frase a mitges', gmail, { outcome: 'abandoned', status: null }),
+  row(2_900, 'Una frase sense connexió', whatsApp, { fixes: 1, taken: 1, status: null }),
+  row(2_950, 'Una frase a mitges', gmail, { outcome: 'as_written' }),
   row(2_990, 'Sense resultat', { origin: 'chat' }, { status: null }),
 ];
 
@@ -58,7 +58,6 @@ const CINEMA = {
   assumptions: [{ about: 'When', assumed: 'Yesterday' }, { about: 'Who', assumed: 'Several friends' }],
   landing: { overall: 'could_land_differently', summary: 'Friendly and plain.', warmth: 4, directness: 3, formality: 2, drivers: ['mis amigo'], notes: ['Nothing says how it was.'] },
 };
-const decided = (...decisions) => ({ changes: CINEMA.changes.map((change, index) => ({ ...change, decision: decisions[index] })) });
 /** A check with nothing found in it. */
 const bare = (text, more) => ({ id: 'check', at: NOON, ...whatsApp, text, outcome: 'none', changes: [], ...more });
 const [yo, , amigos] = CINEMA.changes;
@@ -178,13 +177,10 @@ module.exports = [
   check('rewording-open', {}, { after: change(1) }),
   check('meaning-open', { settled: [{ about: 'When', answer: 'Yesterday evening' }, { about: '', answer: 'We watched a film together.' }] },
     { after: press('Meaning') }),
-  check('copied', { outcome: 'copied', ...decided('copied', 'ignored', 'copied') }),
-  check('nothing-accepted', { outcome: 'none', ...decided('ignored', 'ignored', 'ignored') }),
   check('as-written', { ...bare('Bon dia a tothom', { language: 'ca', outcome: 'as_written' }), meaning: null, assumptions: [], landing: null }),
-  check('abandoned', { outcome: 'abandoned' }),
-  check('attempt-failed', { ...bare('Una frase', { app: null, language: null, failure: 'offline', outcome: 'failed' }), meaning: null, assumptions: [], landing: null }),
-  check('unclear', { ...bare('asdf qwer', { language: null, status: 'unclear' }), meaning: null, assumptions: [], landing: null }),
-  check('wrong-language', { ...bare('Bonjour tout le monde', { language: 'ca', found: 'fr', status: 'wrong_language' }), meaning: null, assumptions: [], landing: null }),
+  check('attempt-failed', {}, { query: '&state=attempt-failed' }),
+  check('unclear', {}, { query: '&state=unclear' }),
+  check('wrong-language', {}, { query: '&state=wrong-language' }),
   check('chat', { origin: 'chat', app: null, chat: { id: 'c1', title: 'Weekend plans' }, time: [40, 35] }),
   check('chat-gone', { origin: 'chat', app: null, detected: true }),
   check('listed', damaged),

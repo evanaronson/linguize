@@ -210,7 +210,8 @@
 
   const POS = { n: 'noun', v: 'verb', adj: 'adjective', adv: 'adverb', pron: 'pronoun', det: 'determiner', art: 'article',
     prep: 'preposition', conj: 'conjunction', num: 'numeral', interj: 'interjection', other: 'other' };
-  const posLabel = (pos) => LZ.s(`lab_words_pos_${POS[pos] ?? 'unknown'}`);
+  /** Null when the part of speech isn't known. */
+  const posLabel = (pos) => (POS[pos] ? LZ.s(`lab_words_pos_${POS[pos]}`) : null);
   const split = (key) => { const at = key.lastIndexOf('/'); return at < 0 ? { key, lemma: key, pos: null } : { key, lemma: key.slice(0, at), pos: key.slice(at + 1) }; };
 
   const lexicon = Object.fromEntries(['ca', 'es'].map((language) => [language, remembered((source) => new Map(source.split(';').filter(Boolean).map((entry) => {
@@ -402,7 +403,7 @@
   LZ.words = {
     index, decks, size, imported, posLabel, tryNext, split,
     languageLabel: (language) => LZ.language(language)?.english ?? LZ.s('lab_words_other_language'),
-    lexemeTitle: ({ lemma, pos }) => (pos ? LZ.s('lab_words_lexeme', lemma, posLabel(pos)) : lemma),
+    lexemeTitle: ({ lemma, pos }) => (POS[pos] ? LZ.s('lab_words_lexeme', lemma, posLabel(pos)) : lemma),
     /** What the page shows: kept while the app is open, and started again when another language opens, on the deck it had
         last (WordsViewModel). decks: each language's. */
     view(language, level = null) {

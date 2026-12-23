@@ -108,7 +108,7 @@ fun ResultCard(
                     CheckResult.Unclear -> {
                         CardMessage(
                             stringResource(R.string.ai_could_not_understand),
-                            stringResource(if (actions.onClarify != null) R.string.unclear_hint else R.string.unclear_hint_read_only),
+                            stringResource(R.string.unclear_hint),
                         )
                         state.sourceText?.let { text ->
                             Spacer(Modifier.height(16.dp))

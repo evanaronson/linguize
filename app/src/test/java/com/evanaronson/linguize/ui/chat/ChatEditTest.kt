@@ -224,6 +224,69 @@ class ChatEditTest {
         assertEquals("", chat.draft.text)
     }
 
+    @Test fun whatWasTypedAndNotSentComesBackAfterTheEditIsSent() = runTest(main.dispatcher) {
+        seed()
+        chat.open("c1")
+        runCurrent()
+        chat.onDraftChange(TextFieldValue("Not sent yet"))
+        chat.edit("w3")
+        runCurrent()
+        assertEquals("Sent 3", chat.draft.text)
+        assertTrue(chat.holdsDraft)
+
+        chat.onDraftChange(TextFieldValue("Sent 3, edited"))
+        chat.send()
+        chat.onCardState(clean("Sent 3, edited"))
+        runCurrent()
+        assertEquals("Not sent yet", chat.draft.text)
+        assertEquals(12, chat.draft.selection.start)
+        assertFalse(chat.holdsDraft)
+        assertEquals("Sent 3, edited", store.messages("c1")[5].text)
+    }
+
+    @Test fun whatWasTypedCanBeRestoredOnceTheEditIsCleared() = runTest(main.dispatcher) {
+        seed()
+        chat.open("c1")
+        runCurrent()
+        chat.onDraftChange(TextFieldValue("Not sent yet"))
+        chat.edit("w3")
+        runCurrent()
+        chat.restoreDraft()
+        assertEquals("The edited text is still there to lose", "Sent 3", chat.draft.text)
+
+        chat.onDraftChange(TextFieldValue(""))
+        chat.restoreDraft()
+        assertEquals("Not sent yet", chat.draft.text)
+        assertFalse(chat.holdsDraft)
+    }
+
+    @Test fun editingTwiceKeepsBothTexts() = runTest(main.dispatcher) {
+        seed()
+        chat.open("c1")
+        runCurrent()
+        chat.onDraftChange(TextFieldValue("Not sent yet"))
+        chat.edit("w3")
+        runCurrent()
+        chat.edit("w2")
+        chat.confirmEdit()
+        runCurrent()
+        assertEquals("Sent 2", chat.draft.text)
+        chat.onDraftChange(TextFieldValue(""))
+        chat.restoreDraft()
+        assertEquals("Sent 3", chat.draft.text)
+        assertTrue(chat.holdsDraft)
+    }
+
+    @Test fun anEditOverAnEmptyComposerHoldsNothing() = runTest(main.dispatcher) {
+        seed()
+        chat.open("c1")
+        runCurrent()
+        chat.onDraftChange(TextFieldValue("  "))
+        chat.edit("w3")
+        runCurrent()
+        assertFalse(chat.holdsDraft)
+    }
+
     @Test fun partnerRepliesAreNotEditable() = runTest(main.dispatcher) {
         seed()
         chat.open("c1")

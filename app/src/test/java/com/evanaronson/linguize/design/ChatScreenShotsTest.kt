@@ -237,6 +237,17 @@ class ChatScreenShotsTest {
 
     @Test fun editing() = thread("chat-thread-editing", after = { now.chat.edit("w2"); it.play() })
 
+    /** Something was typed, and not sent, before the message was edited. */
+    private fun OwnComposition.editOverADraft() {
+        write("Em sembla molt bé, quedem a les cinc")
+        now.chat.edit("w2")
+        play()
+    }
+
+    @Test fun editingOverADraft() = thread("chat-thread-editing-kept", after = { it.editOverADraft() })
+
+    @Test fun editingOverADraftCleared() = thread("chat-thread-editing-cleared", after = { it.editOverADraft(); it.write("") })
+
     @Test fun editingAnEarlierOne() = thread("chat-thread-edit-confirm", windows = 1, after = { now.chat.edit("w1"); it.play() })
 
     @Test fun editNotSaved() = thread("chat-thread-edit-failed", after = {

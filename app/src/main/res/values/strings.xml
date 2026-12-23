@@ -51,7 +51,6 @@
     <string name="ai_could_not_understand">Linguize couldn\'t tell what this means</string>
     <!-- Under "Linguize couldn't tell what this means": what to do. The first offers Clarify what you mean below it. -->
     <string name="unclear_hint">Try writing it as a full sentence, or clarify what you mean.</string>
-    <string name="unclear_hint_read_only">Try writing it as a full sentence.</string>
     <!-- Lab, Replying to: on an unclear check from another app, add the message the writer answers. -->
     <string name="replying_to_what">What are you replying to?</string>
     <string name="replying_to_pick">Pick their message</string>
@@ -72,8 +71,6 @@
     <string name="history_off">History is off. New checks aren\'t saved.</string>
     <string name="check_was_deleted">This check was deleted.</string>
     <string name="no_result">No result</string>
-    <string name="outcome_closed">Closed. Nothing was put back in the app.</string>
-    <string name="outcome_abandoned">The end of this check wasn\'t saved. Linguize closed, or History was turned off.</string>
     <string name="delete_check_question">Delete this check?</string>
     <string name="deleting_check">Deleting…</string>
     <string name="delete_check_failed">Couldn\'t delete this check. Try deleting it again.</string>
@@ -133,18 +130,14 @@
     <string name="open_check">Open check</string>
     <string name="check_deleted">Check deleted</string>
     <string name="history_delete_incomplete">Deletion incomplete</string>
-    <string name="no_checks_saved">No checks saved</string>
     <string name="export_failed">Couldn\'t export history. Try again.</string>
     <string name="export_history">Export history</string>
     <string name="open_external_failed">Couldn\'t open that. No app can handle it.</string>
     <string name="date_today">Today, %1$s</string>
     <string name="date_yesterday">Yesterday, %1$s</string>
     <string name="date_and_time">%1$s, %2$s</string>
-    <string name="check_failed">Couldn\'t check</string>
-    <string name="end_not_saved">End not saved</string>
     <string name="meaning_unclear">Meaning unclear</string>
     <string name="wrong_language_status">Wrong language</string>
-    <string name="copied_status">copied</string>
     <string name="provider_gemini" translatable="false">Google Gemini</string>
     <string name="provider_openai" translatable="false">OpenAI</string>
     <string name="punctuation_strict">Strict</string>
@@ -187,7 +180,6 @@
     <!-- UI framing before the writer's answer, preserved verbatim. -->
     <string name="you_said">You clarified: %1$s</string>
     <string name="clarify_placeholder">Say it in your own words</string>
-    <string name="all_accepted">All changes accepted</string>
     <string name="looks_good_both">Nothing to fix, sounds natural</string>
 
     <!-- Home -->

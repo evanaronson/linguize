@@ -108,7 +108,7 @@ module.exports = [
     ['No reviews', '...week(2, 4000, { offered: 0 }), ...week(0, 3000, { offered: 0 })'],
   ]),
   { app: 'time-message-lines', board: 'SessionScreen', after: (page) => page.evaluate(() => {
-    const lines = [{ measured: true, time: [80, 35] }, { time: [40, 35] }, { measured: true, time: [80, null] }, { time: [40, null] }];
+    const lines = [{ measured: true, time: [80, 35] }, { time: [40, 35] }, { time: [40, null] }];
     document.querySelector('.screen-column').innerHTML = lines.map((check) => `<p class="card-note t-body-medium">${LZ.saved.timeLine(check)}</p>`).join('');
   }) },
   { ...translations('loading', [], { query: 'state=loading&language=es' }), after: spinner(1250) },

@@ -10,9 +10,9 @@ import com.evanaronson.linguize.core.corpus.Pos
 import com.evanaronson.linguize.core.words.WordCounts
 import com.evanaronson.linguize.core.words.WordLevel
 
-/** The short, localized part-of-speech label: noun, verb, adj, art… */
+/** The short, localized part-of-speech label: noun, verb, adj, art…; null when it isn't known. */
 @get:StringRes
-internal val Pos.labelResource: Int
+internal val Pos.labelResource: Int?
     get() = when (this) {
         Pos.Noun -> R.string.lab_words_pos_noun
         Pos.Verb -> R.string.lab_words_pos_verb
@@ -26,14 +26,13 @@ internal val Pos.labelResource: Int
         Pos.Numeral -> R.string.lab_words_pos_numeral
         Pos.Interjection -> R.string.lab_words_pos_interjection
         Pos.Other -> R.string.lab_words_pos_other
-        Pos.Unknown -> R.string.lab_words_pos_unknown
+        Pos.Unknown -> null
     }
 
 /** "el (art)"; just the lemma when nothing is known about its part of speech. */
 @Composable
 internal fun lexemeTitle(lexeme: Lexeme): String =
-    if (lexeme.pos == Pos.Unknown) lexeme.lemma
-    else stringResource(R.string.lab_words_lexeme, lexeme.lemma, stringResource(lexeme.pos.labelResource))
+    lexeme.pos.labelResource?.let { stringResource(R.string.lab_words_lexeme, lexeme.lemma, stringResource(it)) } ?: lexeme.lemma
 
 @Composable
 internal fun levelLabel(level: WordLevel): String = stringResource(
@@ -53,6 +52,5 @@ internal fun rowUse(resources: Resources, counts: WordCounts?, day: (Long) -> St
     if (counts == null) return resources.getString(R.string.lab_vocab_gaps_not_yet) to null
     val status = resources.getString(R.string.lab_words_row_right_wrong, counts.right, counts.wrong)
     val last = counts.accuracy?.let { resources.getString(R.string.lab_words_row_accuracy_last, it, day(counts.lastAt)) }
-        ?: resources.getString(R.string.lab_vocab_gaps_last_used, day(counts.lastAt))
     return status to last
 }

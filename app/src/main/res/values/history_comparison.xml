@@ -6,9 +6,6 @@
     <string name="history_not_applied">Not accepted</string>
     <string name="history_copied">Copied</string>
     <string name="history_covered">Covered by a rewording</string>
-    <string name="history_application_not_recorded">Accepted, final text not saved</string>
-    <string name="history_copy_only">A suggested version was copied. Nothing was put back in the app.</string>
-    <string name="history_no_applied_result">No final text was saved.</string>
     <string name="history_no_explanation">No explanation recorded.</string>
     <string name="history_no_suggestions">No suggestion details available.</string>
     <string name="history_show_explanation">Show explanation</string>

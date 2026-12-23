@@ -1,7 +1,5 @@
 'use strict';
 // WordsShotsTest.kt, over the writing of ProgressFixtures.kt.
-const fs = require('node:fs');
-const path = require('node:path');
 
 const MINUTE = 60_000;
 const DAY = 86_400_000;
@@ -88,8 +86,6 @@ module.exports = [
   words('forms', 'level=f'),
   words('lemmas', 'level=l'),
   words('catalan', 'language=ca', { writing: catalan(LATER, MINUTE) }),
-  words('forms-only', 'language=ca', { writing: catalan(LATER, MINUTE),
-    more: `LZ.data.lexicon.ca = ''; LZ.data.decks.ca = { rows: '${fs.readFileSync(path.join(__dirname, '../../app/src/main/assets/lab_vocab_ca.csv'), 'utf8').split('\n').slice(1, 5001).map((line) => line.split(',')[1]).join(';').replaceAll("'", "\\'")}' };` }),
   words('french', 'language=fr', { writing: french(LATER, MINUTE) }),
   words('language-unknown', 'language=', { writing: [said('a', null, 'Bon dia, how are you?', LATER)], more: NO_DECKS }),
   words('history-off', 'language=fr&state=history off', { writing: french(LATER, MINUTE) }),
@@ -135,7 +131,7 @@ module.exports = [
   word('lemma', 'l:ser'),
   word('contexts', 'f:gracias', { writing: [
     said('a', 'es', 'Gracias por la cena de ayer.', START),
-    said('b', 'es', 'Muchas gracias por ayudarme con la mudanza.', START + DAY, null, 'chat'),
+    said('b', 'es', 'Muchas gracias por ayudarme con la mudanza.', START + DAY),
     said('c', 'es', 'Mil gracias, de verdad.', START + 2 * DAY, 'gracias', 'notes'),
     said('d', 'es', `${long}gracias ${long}`, START + 3 * DAY),
   ] }),

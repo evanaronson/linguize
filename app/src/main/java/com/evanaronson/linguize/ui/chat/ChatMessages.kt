@@ -85,6 +85,7 @@ import com.evanaronson.linguize.ui.card.ResultCard
 import com.evanaronson.linguize.ui.components.ButtonKind
 import com.evanaronson.linguize.ui.motion.Motion
 import com.evanaronson.linguize.ui.components.LinguizeButton
+import com.evanaronson.linguize.ui.components.Quiet
 import com.evanaronson.linguize.ui.components.NavigationBackHandler
 import com.evanaronson.linguize.ui.components.ProgressBar
 import com.evanaronson.linguize.ui.components.tracksFieldFocus
@@ -360,10 +361,15 @@ internal fun Composer(chat: ChatViewModel) {
         onSend = chat::send,
         focusDraft = chat.focusDraft,
         onDraftFocused = chat::draftFocused,
+        onRestoreDraft = if (chat.holdsDraft) chat::restoreDraft else null,
     )
 }
 
-/** The composer itself, for a conversation in [language] (an ISO 639-1 code; null before one shows). */
+/**
+ * The composer itself, for a conversation in [language] (an ISO 639-1 code; null before one shows).
+ * [onRestoreDraft] is set while text typed before waits for a message being edited: a line says it
+ * comes back, or, with the composer empty, a button brings it back now.
+ */
 @Composable
 internal fun Composer(
     draft: TextFieldValue,
@@ -373,6 +379,7 @@ internal fun Composer(
     onSend: () -> Unit,
     focusDraft: Boolean = false,
     onDraftFocused: () -> Unit = {},
+    onRestoreDraft: (() -> Unit)? = null,
 ) {
     val tag = rememberKeyboardTag(language)
     val placeholder = composerPlaceholder(tag, stringResource(R.string.lab_chat_composer_placeholder))
@@ -385,6 +392,13 @@ internal fun Composer(
             runCatching { focus.requestFocus() }
             keyboard?.show()
             onDraftFocused()
+        }
+    }
+    if (onRestoreDraft != null) {
+        if (draft.text.isBlank()) {
+            LinguizeButton(stringResource(R.string.lab_chat_draft_restore), onRestoreDraft, ButtonKind.Text, Modifier.padding(horizontal = 16.dp))
+        } else {
+            Quiet(stringResource(R.string.lab_chat_draft_kept), Modifier.padding(start = 28.dp, end = 16.dp, top = 6.dp))
         }
     }
     Row(

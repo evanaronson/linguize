@@ -10,6 +10,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -21,6 +25,7 @@ import com.evanaronson.linguize.data.KeyStatus
 import com.evanaronson.linguize.llm.Provider
 import com.evanaronson.linguize.ui.components.ButtonKind
 import com.evanaronson.linguize.ui.components.ChoicePage
+import com.evanaronson.linguize.ui.components.ConfirmDialog
 import com.evanaronson.linguize.ui.components.LinguizeButton
 import com.evanaronson.linguize.ui.components.LinguizeTextField
 import com.evanaronson.linguize.ui.components.ListRow
@@ -43,10 +48,11 @@ internal fun ModelCard(state: SettingsState, settings: SettingsViewModel, onOpen
     val status = state.keys[provider]
     val recommended = stringResource(R.string.model_recommended, provider.recommendedModel)
     val model = state.model ?: recommended
+    var deletingKey by rememberSaveable { mutableStateOf(false) }
     SectionCard {
         if (status is KeyStatus.Saved) {
             ListRow(stringResource(R.string.api_key), stringResource(R.string.key_saved_summary, status.lastFour)) {
-                LinguizeButton(stringResource(R.string.delete_key), settings::removeKey, ButtonKind.Destructive)
+                LinguizeButton(stringResource(R.string.delete_key), { deletingKey = true }, ButtonKind.Destructive)
             }
             RowDivider()
         }
@@ -55,7 +61,7 @@ internal fun ModelCard(state: SettingsState, settings: SettingsViewModel, onOpen
         if (status !is KeyStatus.Saved) {
             KeyEntry(provider, key = settings.keyDraft(provider), onKeyChange = { settings.setKeyDraft(provider, it) },
                 unreadable = status == KeyStatus.Unreadable, saveFailed = state.keySaveFailed,
-                onSave = settings::saveKey, onDelete = settings::removeKey)
+                onSave = settings::saveKey, onDelete = { deletingKey = true })
         }
         ListRow(
             stringResource(R.string.model),
@@ -66,6 +72,16 @@ internal fun ModelCard(state: SettingsState, settings: SettingsViewModel, onOpen
             RowDivider()
             ConnectionRow(state.modelTest, onTest = settings::testModel)
         }
+    }
+    if (deletingKey) {
+        ConfirmDialog(
+            stringResource(R.string.delete_key_question), stringResource(R.string.delete_key_description, providerName),
+            confirm = stringResource(R.string.delete), onConfirm = {
+                deletingKey = false
+                settings.removeKey()
+            },
+            cancel = stringResource(R.string.cancel), onDismiss = { deletingKey = false },
+        )
     }
 }
 

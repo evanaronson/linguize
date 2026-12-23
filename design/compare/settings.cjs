@@ -79,17 +79,20 @@ const FACTS = [
   fact('chat-edited', 'The landlord is Mr. Puig', 'people', ['chat:1'], 1, true),
   fact('chats', 'Taking the B2 Catalan exam in June', 'goals', ['chat:1', 'chat:2']),
   fact('chats-edited', 'Wants to sound less formal', 'goals', ['chat:1', 'chat:2'], 1, true),
-  fact('check', 'Prefers short sentences', 'preferences', ['check:1']),
-  fact('check-edited', 'Signs with first name only', 'preferences', ['check:1'], 1, true),
+  fact('chat-2', 'Prefers short sentences', 'preferences', ['chat:2']),
+  fact('chat-2-edited', 'Signs with first name only', 'preferences', ['chat:2'], 1, true),
 ];
 const memory = (app, facts = FACTS, { more = '', ...rest } = {}) => ({
   app, board: 'MemoryScreen', ...rest,
-  data: `(LZ) => { LZ.memory.chats = { 'chat:1': ${MARCH_3}, 'chat:2': ${MARCH_3 + DAY}, 'check:1': ${MARCH_3} }; LZ.memory.set({ facts: ${JSON.stringify(facts)} }); ${more} }`,
+  data: `(LZ) => { LZ.memory.chats = { 'chat:1': ${MARCH_3}, 'chat:2': ${MARCH_3 + DAY} }; LZ.memory.set({ facts: ${JSON.stringify(facts)} }); ${more} }`,
 });
 const open = (page) => page.click('text=Has a dog');
 const add = (page) => page.click('text=Add note');
 const write = async (page) => { await page.fill('textarea', 'Learning to cook'); await page.locator('textarea').blur(); };
 const remove = async (page) => { await page.click('text=Moved to Barcelona'); await page.click('.fact__row button:text-is("Delete")'); };
+
+/** The tabs, which a snackbar stands over, aren't in these pictures. */
+const SNACKBAR = '.snackbar { bottom: 12px !important; }';
 
 module.exports = [
   { app: 'settings-first-run', board: 'SettingsScreen', data: start() },
@@ -104,6 +107,7 @@ module.exports = [
   { app: 'settings-connection', board: 'SettingsScreen', data: start(`${KEY} LZ.settings.set({ model: 'gemini-3.5-flash' });`),
     after: cards([null, 'testing', { seconds: 1.34 }, { failed: 'failure_offline' },
       { failed: 'failure_bad_key', message: 'message_invalid_key', detail: 'API key not valid. Please pass a valid API key.' }].map((test) => ({ test }))) },
+  { app: 'settings-delete-key', board: 'SettingsScreen', data: start(KEY), css: DIALOG, after: (page) => page.getByRole('button', { name: 'Delete key' }).click() },
   { app: 'settings-notices', board: 'NoticesScreen' },
   ...['service', 'menu', 'suggest', 'writing', 'register', 'punctuation', 'position', 'start'].map((page) => choice(page)),
   choice('model', 'model-no-key', '', '&models=no key'),
@@ -134,6 +138,10 @@ module.exports = [
   { ...voice('app-voice-reset-dialog', RULES), css: DIALOG, after: (page) => page.click('.settings-reset') },
   voice('app-voice-page', '', ['com.whatsapp'], [], 'app=com.whatsapp'),
   voice('app-voice-page-rule', `'com.whatsapp': ${RULE}`, [], [], 'app=com.whatsapp'),
+  { ...voice('app-voice-page-reset', `'com.whatsapp': ${RULE}`, [], [], 'app=com.whatsapp'), css: SNACKBAR, after: async (page) => {
+    await page.getByRole('button', { name: 'Reset rule' }).click();
+    await page.evaluate(() => document.querySelectorAll('.phone *').forEach((it) => { it.scrollTop = 0; }));
+  } },
 
   memory('memory-empty', []),
   memory('memory-off', FACTS.slice(0, 3), { more: 'LZ.memory.set({ enabled: false });' }),

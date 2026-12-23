@@ -147,7 +147,7 @@ private fun EditSection(kind: EditKind, result: CheckResult.Reviewed, settled: L
 
     // Partly done: a kind with nothing left to decide is one quiet line. Its accepted changes
     // already show, plain, in the other section's text, so its own would only repeat it.
-    if (remaining.isEmpty() && review != null) {
+    if (remaining.isEmpty()) {
         SuccessLine(resolvedSummary(kind, revision), quiet = true)
         return
     }
@@ -183,9 +183,7 @@ private fun EditSection(kind: EditKind, result: CheckResult.Reviewed, settled: L
         selection = selection,
     )
     Spacer(Modifier.height(10.dp))
-    if (remaining.isEmpty()) {
-        SuccessLine(stringResource(R.string.all_accepted), quiet = true)
-    } else if (review != null) {
+    if (review != null) {
         LinguizeButton(stringResource(R.string.accept_all), { review.onAcceptAll(kind) }, ButtonKind.Tonal)
     }
 }

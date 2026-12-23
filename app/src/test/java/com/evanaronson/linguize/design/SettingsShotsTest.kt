@@ -24,6 +24,7 @@ import com.evanaronson.linguize.design.ScreenShots.PHONE
 import com.evanaronson.linguize.history.SqliteHistoryStore
 import com.evanaronson.linguize.llm.CheckFailure
 import com.evanaronson.linguize.llm.Provider
+import com.evanaronson.linguize.testing.OwnComposition
 import com.evanaronson.linguize.ui.appvoice.AppVoiceSettingsRow
 import com.evanaronson.linguize.ui.appvoice.AppVoiceSettingsViewModel
 import com.evanaronson.linguize.ui.components.ScreenColumn
@@ -72,7 +73,7 @@ class SettingsShotsTest {
 
     /** The whole page, with every row the app adds to it. */
     private fun page(name: String, key: KeyStatus = KeyStatus.None, rules: List<AppRule> = emptyList(), facts: List<String> = emptyList(),
-        remembers: Boolean = true) {
+        remembers: Boolean = true, height: Int = 2000, windows: Int = 0, after: (OwnComposition) -> Unit = {}) {
         app.memoryStore.setEnabled(remembers)
         facts.forEach { app.memoryStore.add(it, FactCategory.About) }
         val appRules = SharedPreferencesAppRules(app).also { saved -> rules.forEach(saved::save) }
@@ -81,7 +82,7 @@ class SettingsShotsTest {
             until("the app rules") { voice.entries != null }
             settings(key) to voice
         }
-        ScreenShots.draw(name, height = 2000) {
+        ScreenShots.draw(name, height, windows = windows, after = after) {
             val (settings, voice) = shown.take()
             val language = remember { languages(listOf("ca", "es")) }
             SettingsScreen(
@@ -105,6 +106,9 @@ class SettingsShotsTest {
             rules = listOf(AppRule("com.whatsapp", register = WritingRegister.Casual), AppRule("com.google.android.gm", register = WritingRegister.Formal)),
             facts = listOf("Lives in Barcelona", "Has a dog"))
     }
+
+    @Test fun deleteKeyDialog() = page("settings-delete-key", KeyStatus.Saved("a1b2"), height = ScreenShots.PHONE, windows = 1,
+        after = { it.press("Delete key") })
 
     @Test fun thingsOff() {
         app.settings.historyEnabled = false

@@ -78,7 +78,6 @@
     <string name="lab_words_context_caption">%1$s, %2$s</string>
     <string name="lab_words_context_tried">%1$s, %2$s, fixed</string>
     <string name="lab_words_source_check">Saved check</string>
-    <string name="lab_words_source_chat">Conversation</string>
     <string name="lab_words_open_check">Open check</string>
     <string name="lab_words_gone">This word isn\'t in your words anymore.</string>
 
@@ -105,5 +104,4 @@
     <string name="lab_words_pos_numeral">num</string>
     <string name="lab_words_pos_interjection">interj</string>
     <string name="lab_words_pos_other">other</string>
-    <string name="lab_words_pos_unknown">unknown</string>
 </resources>

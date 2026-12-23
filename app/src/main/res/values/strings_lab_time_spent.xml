@@ -85,7 +85,6 @@
     <string name="lab_time_spent_message_estimated">Writing about %1$s (estimated), reviewing %2$s</string>
     <!-- An older check, saved before Time spent: its review wasn't timed. -->
     <string name="lab_time_spent_message_estimated_untimed">Writing about %1$s (estimated), review not timed</string>
-    <string name="lab_time_spent_message_untimed">Writing %1$s, review not timed</string>
 
     <string name="lab_time_spent_empty_title">Nothing timed yet</string>
     <string name="lab_time_spent_empty">Send a message in the chat, or put a checked message back in another app, and the time shows here.</string>

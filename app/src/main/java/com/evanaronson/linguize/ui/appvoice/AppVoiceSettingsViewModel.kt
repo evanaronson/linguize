@@ -115,10 +115,16 @@ class AppVoiceSettingsViewModel(
 
     fun setJudgments(app: String, judgments: Judgments?) = update(app) { it.copy(judgments = judgments) }
 
-    fun reset(app: String) {
+    /** Takes [app]'s rule away and returns it, for Undo ([restore]). */
+    fun reset(app: String): AppRule? {
+        val removed = rule(app)
         rules.reset(app)
         replace(app, null)
+        return removed
     }
+
+    /** Undo of [reset]. */
+    fun restore(rule: AppRule) = update(rule.app) { rule }
 
     fun resetAll() {
         rules.resetAll()

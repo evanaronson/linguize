@@ -37,8 +37,6 @@
     <string name="lab_memory_from_you">Added by you</string>
     <string name="lab_memory_from_chat">From a chat on %1$s</string>
     <string name="lab_memory_from_chat_edited">From a chat on %1$s, edited by you</string>
-    <string name="lab_memory_from_other">Noted on %1$s</string>
-    <string name="lab_memory_from_other_edited">Noted on %1$s, edited by you</string>
     <plurals name="lab_memory_from_chats">
         <item quantity="one">From %1$d chat, latest on %2$s</item>
         <item quantity="other">From %1$d chats, latest on %2$s</item>

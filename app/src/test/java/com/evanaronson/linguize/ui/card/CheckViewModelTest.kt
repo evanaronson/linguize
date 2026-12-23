@@ -255,7 +255,7 @@ class CheckViewModelTest {
     }
 
     @Test
-    fun switchingToUnderstandKeepsAcceptedWorkAndClosingDoesNotApplyIt() {
+    fun switchingToUnderstandKeepsAcceptedWorkForReturningAndClosing() {
         check.check(QUESTION, null, Origin.Button)
         reviewed()
         check.acceptAll(EditKind.Fix)

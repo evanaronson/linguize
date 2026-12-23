@@ -237,7 +237,7 @@ class LinguizeAccessibilityService : AccessibilityService() {
             var putBack = false
             window.remove {
                 understand.cancel()
-                putBack = !understanding && applied()
+                putBack = applied()
                 // Lab, Leave as written: nothing goes back; the check is saved as written.
                 if (asWritten && !understanding && !putBack) check.leaveAsWritten()
                 else check.dismiss(applied = putBack)
@@ -250,7 +250,8 @@ class LinguizeAccessibilityService : AccessibilityService() {
             // text or records a Copy decision.
             // Freeze the exact accepted text before dismiss clears the revision. A kind's
             // preview could include additional changes the writer never accepted.
-            val replacement = if (!understanding && field != null && selection != null) check.workingText else null
+            // An explanation opened from the check keeps its accepted changes: they go back too.
+            val replacement = if (field != null && selection != null) check.workingText else null
             val applied = end { replacement != null && field != null && selection != null && writeBack(field, selection, replacement) }
             if (applied == false && replacement != null) showRecovery(replacement, popupPosition)
         }

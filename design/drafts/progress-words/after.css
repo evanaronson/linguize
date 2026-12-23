@@ -34,6 +34,46 @@
 .scope-card__pages { width: 100%; padding-top: 16px; }
 .language-cards { width: 100%; display: flex; flex-direction: column; gap: 8px; }
 .language-card { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+/* A part of a card that opens: its name and an arrow, then its picture. */
+.part { width: 100%; padding: 12px 0 16px; display: flex; flex-direction: column; }
+.part__title { width: 100%; min-height: 32px; margin-bottom: 4px; display: flex; align-items: center; }
+.part--under { padding-top: 12px; }
+.part b, .time-split b { font-weight: 500; }
+/* Time spent in two frames (TimeFrames): this week picked out in colour, the rest quiet. */
+.frames { width: 100%; display: flex; flex-direction: column; }
+.frames__row { display: flex; align-items: baseline; justify-content: space-between; }
+.frames__row--one { justify-content: flex-start; gap: 16px; }
+.frames__count { display: flex; align-items: baseline; gap: 4px; }
+.frames__chart { margin: 8px 0; }
+.frames__now { fill: var(--proof); }
+.frames__past { fill: color-mix(in srgb, var(--on-surface) 24%, transparent); }
+.frames__none { fill: var(--row-divider); }
+.frames__wedge { fill: color-mix(in srgb, var(--proof) 10%, transparent); }
+.frames__letter { fill: var(--on-surface-variant); font: 500 12px/16px var(--font-12, var(--font-14)); }
+.frames__day { fill: var(--row-divider); }
+.frames__day--1 { fill: color-mix(in srgb, var(--proof) 30%, transparent); }
+.frames__day--2 { fill: color-mix(in srgb, var(--proof) 52%, transparent); }
+.frames__day--3 { fill: color-mix(in srgb, var(--proof) 76%, transparent); }
+.frames__day--4 { fill: var(--proof); }
+.frames__mark { fill: none; stroke: var(--on-surface); stroke-width: 1.5; }
+.frame-switch { width: 100%; padding: 4px; border-radius: 14px; background: var(--panel); display: flex; }
+.frame-switch button { flex: 1; min-height: 40px; border-radius: 10px; text-align: center; color: var(--on-surface-variant); }
+.frame-switch button[aria-pressed="true"] { background: var(--card); color: var(--on-surface); }
+/* The words used, with a flag and a number where each line ends. */
+.word-lines { position: relative; display: block; width: 288px; }
+.word-lines__end { position: absolute; right: 0; width: 64px; height: 28px; display: flex; align-items: center; gap: 8px; }
+/* Writing and reviewing, this week beside all time. */
+.time-split { width: 100%; display: flex; flex-direction: column; }
+.time-split__row { min-height: 32px; display: grid; grid-template-columns: minmax(0, 1fr) 64px 112px; white-space: nowrap; align-items: center; text-align: end; }
+.time-split__row > :first-child { text-align: start; }
+.time-split__row.t-label-medium { min-height: 20px; }
+.time-split__name { display: flex; align-items: center; gap: 8px; }
+.time-split__name--part { padding-left: 18px; }
+.time-split__bars { padding: 16px 0 12px; display: flex; flex-direction: column; gap: 8px; }
+.time-split__bar { display: flex; align-items: center; }
+.time-split__bar > :first-child { width: 72px; flex: none; }
+.time-split__parts { flex: 1; height: 12px; border-radius: 4px; overflow: hidden; display: flex; gap: 2px; }
+.time-split__parts i { background: var(--series); }
 .language-card__name { display: flex; align-items: center; gap: 12px; }
 .show-all { margin: 4px 0 0 8px; }
 

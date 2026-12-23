@@ -10,7 +10,47 @@
 
   const month = (at) => new Date(at).toLocaleDateString('en-US', { month: 'long' });
 
+  const monday = (at) => { const day = new Date(at); return new Date(day.getFullYear(), day.getMonth(), day.getDate() - ((day.getDay() + 6) % 7)).getTime(); };
+  const later = (at, days) => { const day = new Date(at); return new Date(day.getFullYear(), day.getMonth(), day.getDate() + days).getTime(); };
+  /** What half of the words were written at or under, in milliseconds a word (core/time/Median.kt). */
+  const typical = (records) => {
+    const rates = records.map(({ writing, words }) => [writing / words, words]).sort((a, b) => a[0] - b[0]);
+    const half = rates.reduce((sum, [, words]) => sum + words, 0) / 2;
+    let passed = 0;
+    for (const [at, [rate, words]] of rates.entries()) {
+      passed += words;
+      if (passed > half) return Math.round(rate);
+      if (passed === half) return Math.round((rate + (rates[at + 1]?.[0] ?? rate)) / 2);
+    }
+    return 4000;
+  };
+  /** Every message with how long it took in all, estimated as Time spent does (core/time/WritingEstimator.kt). */
+  const timed = () => {
+    const records = LZ.time.records();
+    const usable = records.filter(({ writing, words }) => writing !== null && words >= 3).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
+    const enough = (of) => of.length >= 5 && of.reduce((sum, { words }) => sum + words, 0) >= 30;
+    return records.map(({ at, language, writing, estimate, review, words }) => {
+      const mine = usable.filter((other) => other.language === language);
+      const near = () => [...(enough(mine) ? mine : enough(usable) ? usable : [])].sort((a, b) => Math.abs(a.at - at) - Math.abs(b.at - at) || a.at - b.at).slice(0, 20);
+      return { at, ms: (writing ?? (estimate || typical(near()) * words)) + (review ?? 0) };
+    });
+  };
+
   LZ.after = {
+    /** Every day from the Monday of the first message to the end of this week: { start, ms, messages, week }, week counting from 0. */
+    days() {
+      const messages = timed();
+      const first = monday(Math.min(...messages.map(({ at }) => at)));
+      const byDay = Map.groupBy(messages, ({ at }) => new Date(at).setHours(0, 0, 0, 0));
+      const days = [];
+      for (let start = first; start < later(monday(LZ.now), 7); start = later(start, 1)) {
+        const of = byDay.get(start) ?? [];
+        days.push({ start, ms: of.reduce((sum, { ms }) => sum + ms, 0), messages: of.length, week: Math.floor(days.length / 7) });
+      }
+      return days;
+    },
+    /** The same days added up into weeks. */
+    weeks: (days) => [...Map.groupBy(days, ({ week }) => week).values()].map((of) => ({ start: of[0].start, ms: of.reduce((sum, { ms }) => sum + ms, 0), messages: of.reduce((sum, { messages }) => sum + messages, 0) })),
     /** Fixes, not rewordings, for each 100 words written in this language (or, for round 2, in all): the last six times four weeks, oldest
         first, with null where under 50 words were written. now is the last of them and before the first. */
     fixes(language) {
@@ -69,6 +109,11 @@
       const messages = (count) => (count === 1 ? 'Message' : 'Messages');
       return [{ value: duration(whole(week)), label: 'Time this week' }, { value: String(week.messages), label: `${messages(week.messages)} this week` },
         { value: duration(whole(all)), label: 'Time in all' }, { value: String(all.messages), label: `${messages(all.messages)} in all` }];
+    },
+    /** The languages with words of the writer's: the ones chosen in Settings first, in their order. */
+    languages() {
+      const [mine, found] = [LZ.store.get('languages', LZ.data.languages), LZ.messages.found()];
+      return [...mine.filter((code) => found.includes(code)), ...found.filter((code) => !mine.includes(code)).sort()];
     },
     /** The top stats: of every language together (null), or of one. A language's are the same on its card and on its own page. */
     top(language) {

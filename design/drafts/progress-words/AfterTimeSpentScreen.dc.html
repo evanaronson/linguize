@@ -38,10 +38,14 @@ body{margin:0}
       <div class="section-card text-card" style="margin-top: 8px"><p class="t-title-small" data-str="lab_time_spent_empty_title">Nothing timed yet</p><p class="quiet" style="padding-top: 2px" data-str="lab_time_spent_empty">Send a message in the chat, or put a checked message back in another app, and the time shows here.</p></div>
     </sc-if>
     <sc-if value="{{report}}" hint-placeholder-val="{{ true }}">
-      <div class="section-card text-card">
-        <dc-import name="NumberChart" stats="{{practice}}" bars="{{measured}}" over="{{estimated}}" from="{{firstWeek}}" to="This week" legend="{{legend}}" spoken="{{weeksSpoken}}" hint-size="288px,240px"></dc-import>
-        <dc-import name="MoreStats" groups="{{stats}}" hint-size="288px,60px"></dc-import>
-      </div>
+      <div class="section-card text-card"><dc-import name="TimeSplit" language="{{code}}" hint-size="288px,300px"></dc-import></div>
+      <h2 class="section-header t-label-large"><span>Last 8 weeks</span></h2>
+      <div class="section-card text-card"><dc-import name="TimeWeeks" language="{{code}}" hint-size="288px,170px"></dc-import></div>
+
+      <sc-if value="{{typical}}" hint-placeholder-val="{{ false }}">
+        <h2 class="section-header t-label-large"><span>Typical time</span></h2>
+        <div class="section-card text-card"><dc-import name="Stats" stats="{{typical}}" size="medium" hint-size="288px,108px"></dc-import></div>
+      </sc-if>
 
       <sc-if value="{{languages}}" hint-placeholder-val="{{ true }}">
         <h2 class="section-header t-label-large"><span data-str="lab_time_spent_languages">By language</span><span class="column-name">This week</span></h2>
@@ -61,9 +65,9 @@ body{margin:0}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["","menu","how"],"default":""},"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["timed","nothing yet","loading","history off","older only"],"default":"timed"},"language":{"editor":"text","default":""},"route":{"editor":null},"$preview":{"width":360,"height":800}}'>
-// The new Time spent, for the language Progress is on: the same four numbers as there with the last eight weeks, and the
-// rest behind More stats. All languages then has the time in each. One language has how long a message, a word and a
-// change take, and how that changed, which mean nothing across languages.
+// The new Time spent, for every language or for one: this week beside all time, split into writing and reviewing, then the
+// last eight weeks split the same way. All languages then has this week in each. One language has how long a message, a
+// word and a change take, and how that changed, which mean nothing across languages.
 // state: 'nothing yet', 'loading', 'history off', 'older only' (nothing timed in the chat yet).
 class Component extends DCLogic {
   componentDidMount() { this.off = LZ.watch(this); }
@@ -87,25 +91,18 @@ class Component extends DCLogic {
     const { duration, perWord } = LZ.time;
     const report = LZ.time.report(language, state === 'older only');
     const empty = state === 'nothing yet' || report.all.messages === 0;
-    const most = Math.max(1, ...report.weeks.map(LZ.time.whole));
     const notYet = LZ.s('lab_time_spent_not_yet');
     const stat = (value, label) => ({ value, label });
-    const split = (of) => [stat(duration(of.measured), 'Writing, timed'), stat(duration(of.estimated), 'Writing, estimated'), stat(duration(of.review), 'Reviewing')];
     return {
       theme: LZ.theme(this), title: LZ.s('lab_time_spent_title'), scope: language ? LZ.language(language).english : 'All languages',
       off: state === 'history off' || LZ.settings?.get().historyEnabled === false,
       loading: state === 'loading', empty: empty && state !== 'loading', report: !empty && state !== 'loading',
-      start: this.props.start, practice: LZ.after.practice(language),
-      legend: [{ series: 'series-measured', text: LZ.s('lab_time_spent_measured') }, { series: 'series-estimated', text: LZ.s('lab_time_spent_estimated') }],
-      stats: [language && { title: 'Typical', stats: [stat(report.perMessage === null ? notYet : duration(report.perMessage), 'A message'), stat(report.perWord === null ? notYet : perWord(report.perWord), 'A word in the chat'), stat(report.perChange === null ? notYet : duration(report.perChange), 'A change reviewed')] },
-        { title: 'This week', stats: split(report.week) }, { title: 'All time', stats: [...split(report.all), report.all.untimed > 0 && stat(String(report.all.untimed), 'Reviews not timed')] }].filter(Boolean),
+      start: this.props.start, code: language ?? '',
+      typical: language && [stat(report.perMessage === null ? notYet : duration(report.perMessage), 'A message'), stat(report.perWord === null ? notYet : perWord(report.perWord), 'A word in the chat'), stat(report.perChange === null ? notYet : duration(report.perChange), 'A change reviewed')],
       languages: !language && report.languages.length > 0 && report.languages.map((it, index) => {
         const { week, weeks } = LZ.time.report(it.code);
         return { divided: index > 0, name: LZ.language(it.code).english, bars: LZ.after.bars(weeks.map(LZ.time.whole)), value: duration(LZ.time.whole(week)) };
       }),
-      measured: report.weeks.map((week) => (week.messages ? (week.measured + week.review) / most : null)), estimated: report.weeks.map((week) => week.estimated / most),
-      firstWeek: LZ.dates.shortDate(report.weeks[0].start),
-      weeksSpoken: LZ.s('lab_time_spent_weeks_description', LZ.dates.shortDate(report.weeks[0].start), duration(LZ.time.whole(report.week))),
       speed: language && this.speed(report.speed), how: language ? 'time' : 'timeAll',
     };
   }

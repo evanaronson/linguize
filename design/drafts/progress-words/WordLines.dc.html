@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Words used over time</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<link rel="stylesheet" href="after.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+<script src="after.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<span class="word-lines"><svg class="chart" style="{{area}}" role="img" aria-label="{{spoken}}"><g ref="{{draw}}"></g></svg><sc-for list="{{ends}}" as="end" hint-placeholder-count="2"><span class="word-lines__end" style="{{end.place}}"><dc-import name="LanguageIcon" code="{{end.code}}" variety="{{end.variety}}" hint-size="24px,24px"></dc-import><b class="t-title-medium">{{end.words}}</b></span></sc-for></span>
+<span class="chart-dates t-label-medium" style="{{under}}" aria-hidden="true"><span>{{from}}</span><span>{{to}}</span></span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"languages":{"editor":null},"height":{"editor":"number","default":96},"$preview":{"width":288,"height":130}}'>
+// How the words used in a language grew, by day. languages: codes, in the order of their cards. One alone is filled and has
+// no number, which stands above it. More are on one scale, and each ends in its flag and how many words that is.
+const WIDTH = 288;
+const END = 72;
+const SERIES = ['series-measured', 'series-review', 'series-estimated', 'series-none'];
+const n = (value) => Number(value.toFixed(2));
+class Component extends DCLogic {
+  renderVals() {
+    const { languages = LZ.messages.found() } = this.props;
+    const height = Number(this.props.height ?? 96);
+    const varieties = LZ.store.get('varieties', LZ.data.varieties);
+    const lines = languages.map((code) => ({ code, points: LZ.after.line(code).points })).filter(({ points }) => points.length > 0);
+    const alone = lines.length < 2;
+    const width = alone ? WIDTH : WIDTH - END;
+    const first = Math.min(...lines.map(({ points }) => points[0].day));
+    const last = Math.max(new Date(LZ.now).setHours(0, 0, 0, 0), first + 86_400_000);
+    const most = Math.max(1, ...lines.map(({ points }) => points.at(-1).count));
+    const x = (day) => n(((day - first) / (last - first)) * width);
+    const y = (count) => n(height - (count / most) * (height - 12));
+    const steps = (points) => `M${x(points[0].day)} ${height}${points.map(({ day, count }) => `H${x(day)}V${y(count)}`).join('')}H${width}`;
+    const shapes = [['chart__base', `M0 ${height}H${width}`], ...(alone && lines.length ? [['chart__area', `${steps(lines[0].points)}V${height}H0z`]] : []), ...lines.map(({ points }, at) => [`chart__line ${SERIES[at % SERIES.length]}`, steps(points)])];
+    const draw = (group) => group?.replaceChildren(...shapes.map(([look, d]) => {
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('class', look);
+      path.setAttribute('d', d);
+      return path;
+    }));
+    // Each end is level with its line, or as near as the ones above it leave room for.
+    let free = -Infinity;
+    const ends = alone ? [] : lines.map(({ code, points }) => ({ code, count: points.at(-1).count })).sort((a, b) => b.count - a.count).map(({ code, count }) => {
+      const top = Math.max(y(count) - 14, free);
+      free = top + 30;
+      return { code, variety: varieties[code], words: String(count), place: { top: `${n(top)}px` } };
+    });
+    return { draw, area: { width: `${width}px`, height: `${height}px` }, ends, under: { width: `${width}px` }, from: LZ.dates.shortDate(first), to: LZ.dates.shortDate(LZ.now),
+      spoken: `Words used: ${lines.map(({ code, points }) => `${LZ.language(code).english} ${points.at(-1).count}`).join(', ')}` };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Words, every language, new</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+<link rel="stylesheet" href="after.css">
+<script src="after.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}">
+  <dc-import name="StatsBar" title="Words" subtitle="All languages" page="words" hint-size="360px,64px"></dc-import>
+  <div class="scroll"><div class="screen-column">
+    <div style="height: 8px"></div>
+    <div class="section-card text-card"><p class="t-title-small" style="padding-bottom: 12px">Words used</p><dc-import name="WordLines" languages="{{codes}}" height="160" hint-size="288px,190px"></dc-import></div>
+    <h2 class="section-header t-label-large"><span>By language</span></h2>
+    <div class="language-cards"><sc-for list="{{languages}}" as="of" hint-placeholder-count="2"><div class="section-card text-card"><div class="language-card"><span class="language-card__name"><dc-import name="LanguageIcon" code="{{of.code}}" variety="{{of.variety}}" hint-size="24px,24px"></dc-import><span class="t-title-medium">{{of.name}}</span></span><dc-import name="Stats" stats="{{of.stats}}" size="medium" hint-size="288px,108px"></dc-import></div></div></sc-for></div>
+  </div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":800}}'>
+// Words of every language beside each other: how each grew, and the same numbers for each. A comparison, so nothing on it
+// opens: a language's own words are in that language.
+class Component extends DCLogic {
+  componentDidMount() { this.off = LZ.watch(this); }
+  componentWillUnmount() { this.off(); }
+  renderVals() {
+    const varieties = LZ.store.get('varieties', LZ.data.varieties);
+    const codes = LZ.after.languages();
+    return { theme: LZ.theme(this), codes, languages: codes.map((code) => {
+      const { words, cover } = LZ.words.shown({ language: code, level: 'x' });
+      const common = cover?.milestones.find(({ top }) => top === 1000);
+      return { code, variety: varieties[code], name: LZ.language(code).english, stats: [...LZ.after.wordFields(code), common && { value: LZ.s('lab_ia_progress_stat_of', common.used, common.top), label: 'Common words' }, { value: String(words.total), label: 'Words written' }] };
+    }) };
+  }
+}
+</script>
+</body>
+</html>

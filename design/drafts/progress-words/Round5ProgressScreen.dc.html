@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Progress, new</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<link rel="stylesheet" href="after.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+<script src="after.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}">
+  <header class="app-bar"><h1 class="app-bar__title app-bar__title--root" aria-label="Linguize"><i class="ic ic-wordmark"></i></h1><button class="icon-button" aria-label="Settings" onClick="{{openSettings}}"><i class="ic ic-settings"></i></button></header>
+  <div class="scroll"><div class="screen-column">
+    <div style="height: 8px"></div>
+    <sc-if value="{{nothing}}" hint-placeholder-val="{{ false }}">
+      <div class="section-card text-card empty-card"><p class="t-title-small">Nothing to show yet</p><p class="quiet" style="padding-top: 2px">Write in Chat, or check text in another app. How your writing is going will show here.</p><button class="button button--tonal" style="margin-top: 12px" onClick="{{openChat}}">Open Chat</button></div>
+      <div class="section-card" style="margin-top: 8px"><dc-import name="Round5NumberRow" title="Phrasebook" on-open="{{openPhrasebook}}" hint-size="288px,56px"></dc-import></div>
+    </sc-if>
+
+    <sc-if value="{{written}}" hint-placeholder-val="{{ true }}">
+      <div class="section-card scope-card">
+        <div class="scope"><sc-if value="{{scope.code}}" hint-placeholder-val="{{ false }}"><dc-import name="LanguageIcon" code="{{scope.code}}" variety="{{scope.variety}}" hint-size="24px,24px"></dc-import></sc-if><span class="t-title-medium grow">{{scope.name}}</span><sc-if value="{{scope.out}}" hint-placeholder-val="{{ false }}"><button class="button button--text" onClick="{{scope.out}}">All languages</button></sc-if></div>
+        <dc-import name="Stats" stats="{{top}}" hint-size="288px,120px"></dc-import>
+        <p class="t-title-small scope-card__chart">Words over time</p>
+        <dc-import name="NumberChart" lines="{{lines}}" from="{{from}}" to="{{to}}" spoken="Words used by each day" hint-size="288px,120px"></dc-import>
+        <div class="scope-card__pages"><sc-for list="{{pages}}" as="page" hint-placeholder-count="2"><dc-import name="Round5NumberRow" title="{{page.title}}" about="{{page.about}}" value="{{page.value}}" divided="true" on-open="{{page.open}}" hint-size="288px,68px"></dc-import></sc-for></div>
+      </div>
+
+      <sc-if value="{{languages}}" hint-placeholder-val="{{ true }}">
+        <h2 class="section-header t-label-large"><span>By language</span></h2>
+        <div class="language-cards"><sc-for list="{{languages}}" as="of" hint-placeholder-count="2">
+          <div class="section-card text-card"><button class="language-card" onClick="{{of.open}}"><span class="language-card__name"><dc-import name="LanguageIcon" code="{{of.code}}" variety="{{of.variety}}" hint-size="24px,24px"></dc-import><span class="t-title-medium">{{of.name}}</span></span><dc-import name="Stats" stats="{{of.top}}" size="medium" hint-size="288px,108px"></dc-import></button></div>
+        </sc-for></div>
+      </sc-if>
+    </sc-if>
+  </div></div>
+  <dc-import name="AppTabs" tab="progress" hint-size="360px,80px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["written","nothing yet"],"default":"written"},"language":{"editor":"text","default":""},"route":{"editor":null},"$preview":{"width":360,"height":1154}}'>
+// Round 5 of Progress, a tree with one way in and one way out. It opens on all languages: their top stats, the words over time
+// and the two pages about all of them, in one card, then a card for each language with its own top stats. A card opens that
+// language (scoped:es:progress), which starts with the same top stats and has its pages under them. All languages, or Back,
+// goes back out. There is no language selector: it stays on Chat, Notes and History, and nothing here changes it.
+// With one language in use there is only its page. language: a board's own. state: 'nothing yet'.
+const SERIES = ['series-measured', 'series-review', 'series-estimated', 'series-none'];
+class Component extends DCLogic {
+  componentDidMount() { this.off = LZ.watch(this); }
+  componentWillUnmount() { this.off(); }
+  /** The pages of one language, each with a number that isn't in the top stats, and what it is. */
+  pages(language) {
+    const { words, cover } = LZ.words.shown({ language, level: 'x' });
+    const common = cover?.milestones.find(({ top }) => top === 1000) ?? cover?.milestones.at(-1);
+    const forms = LZ.conjugations.covers(language) && LZ.conjugations.report(language);
+    const [replies] = LZ.after.replyFields(LZ.reliance.report(language));
+    const of = (some, all) => LZ.s('lab_ia_progress_stat_of', some, all);
+    return [
+      common ? { title: 'Words', about: 'Common words used', value: of(common.used, common.top), page: 'words' } : { title: 'Words', about: 'Words written', value: String(words.total), page: 'words' },
+      { title: 'Your patterns', about: 'Fixes that keep coming back', value: String(LZ.patterns.report(language).patterns.length), page: 'patterns' },
+      forms && { title: 'Your conjugations', about: 'Verb forms used', value: of(forms.used, forms.of), page: 'conjugations' },
+      { title: 'Translations', about: replies.label, value: replies.value, page: 'lab_translation_reliance' },
+      { title: 'Time spent', about: 'Time in all', value: LZ.after.practice(language)[2].value, page: 'lab_time_spent' },
+    ].filter(Boolean).map(({ page, ...row }) => ({ ...row, open: () => LZ.nav.open(`scoped:${language}:${page}`) }));
+  }
+  renderVals() {
+    const { state, language: shown, route = '' } = this.props;
+    const mine = LZ.store.get('languages', LZ.data.languages);
+    const varieties = LZ.store.get('varieties', LZ.data.varieties);
+    const found = state === 'nothing yet' ? [] : LZ.messages.found();
+    const used = [...mine.filter((code) => found.includes(code)), ...found.filter((code) => !mine.includes(code)).sort()];
+    const chosen = shown || (route.startsWith('scoped:') ? route.split(':')[1] : null);
+    const language = chosen ?? (used.length === 1 ? used[0] : null);
+    const written = found.length > 0;
+    const name = (code) => LZ.language(code).english;
+    const lines = written ? (language ? [LZ.after.line(language)] : used.map((code, index) => LZ.after.line(code, SERIES[index % SERIES.length], name(code)))) : [];
+    const openPhrasebook = () => LZ.nav.open('phrasebook');
+    const phrasebook = { title: 'Phrasebook', about: used.length > 1 ? 'Phrases in every language' : 'Phrases', value: String(LZ.phrases.all().length), open: openPhrasebook };
+    const all = [{ title: 'Time spent', about: 'By week and by language', open: () => LZ.nav.open('lab_time_spent') }, phrasebook];
+    return {
+      theme: LZ.theme(this), nothing: !written, written, openSettings: () => LZ.nav.open('settings'), openChat: () => LZ.nav.open('lab_chat'), openPhrasebook,
+      scope: { code: language, variety: varieties[language], name: language ? name(language) : 'All languages', out: chosen && used.length > 1 ? () => LZ.nav.open('progress') : null },
+      top: written ? LZ.after.top(language) : [], lines, from: lines.length > 0 && LZ.dates.shortDate(Math.min(...lines.map(({ points }) => points[0]?.day ?? LZ.now))), to: LZ.dates.shortDate(LZ.now),
+      pages: !written ? [] : !language ? all : [...this.pages(language), ...(used.length === 1 ? [phrasebook] : [])],
+      languages: written && !language && used.map((code) => ({ code, variety: varieties[code], name: name(code), top: LZ.after.top(code), open: () => LZ.nav.open(`scoped:${code}:progress`) })),
+    };
+  }
+}
+</script>
+</body>
+</html>

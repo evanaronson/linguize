@@ -43,7 +43,7 @@ sealed interface TopBar {
  * The full app's navigation bar for [bar]. The activity owns the destination and back
  * action. [languageSelector] and [onOpenSettings] are drawn only on a [TopBar.Root] (a note's
  * page keeps the selector, see [TopBar.Page.languageSelector]); Back
- * ([onBack], said as "Back to [backLabel]") only on a [TopBar.Page]. Cards keep their own
+ * ([onBack], said as "Back to [backLabel]") and the page's own menu ([PageMenu]) only on a [TopBar.Page]. Cards keep their own
  * local drill-down navigation, including Meaning inside a popup.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -80,8 +80,9 @@ internal fun AppNavigation(
                 IconButton(onClick = onOpenSettings) {
                     Icon(painterResource(R.drawable.ic_settings), contentDescription = stringResource(R.string.settings))
                 }
-            } else if (bar is TopBar.Page && bar.languageSelector) {
-                languageSelector()
+            } else {
+                if (bar is TopBar.Page && bar.languageSelector) languageSelector()
+                PageMenuButton()
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(

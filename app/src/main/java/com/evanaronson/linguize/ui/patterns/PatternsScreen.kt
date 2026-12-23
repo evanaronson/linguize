@@ -1,7 +1,6 @@
 package com.evanaronson.linguize.ui.patterns
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -24,12 +23,10 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.evanaronson.linguize.ExplanationStatus
 import com.evanaronson.linguize.R
 import com.evanaronson.linguize.data.lab.SavedExplanation
-import com.evanaronson.linguize.ExplanationStatus
 import com.evanaronson.linguize.history.patterns.MAX_CHECKS
 import com.evanaronson.linguize.history.patterns.Pattern
 import com.evanaronson.linguize.history.patterns.PatternAnalyser
@@ -38,6 +35,7 @@ import com.evanaronson.linguize.history.patterns.PatternReport
 import com.evanaronson.linguize.llm.Provider
 import com.evanaronson.linguize.ui.components.ButtonKind
 import com.evanaronson.linguize.ui.components.CardNote
+import com.evanaronson.linguize.ui.components.CountedPageMenu
 import com.evanaronson.linguize.ui.components.EmptyCard
 import com.evanaronson.linguize.ui.components.LinguizeButton
 import com.evanaronson.linguize.ui.components.ListRow
@@ -47,16 +45,13 @@ import com.evanaronson.linguize.ui.components.RowDivider
 import com.evanaronson.linguize.ui.components.ScreenColumn
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
-import com.evanaronson.linguize.ui.components.shortDate
 import com.evanaronson.linguize.ui.components.Sparkline
 import com.evanaronson.linguize.ui.components.StatRow
+import com.evanaronson.linguize.ui.components.shortDate
 import com.evanaronson.linguize.ui.components.uiLocale
 import com.evanaronson.linguize.ui.text.labelResource
 import com.evanaronson.linguize.ui.text.localizedText
 import com.evanaronson.linguize.ui.text.titleResource
-import com.evanaronson.linguize.ui.progress.HowItsCounted
-import com.evanaronson.linguize.ui.progress.ScopeHeader
-import com.evanaronson.linguize.ui.theme.Linguize
 
 /**
  * Your patterns: recurring groups of fixes from saved checks, an optional explanation, and
@@ -79,7 +74,6 @@ fun PatternsScreen(
             report == null -> Failed(patterns::refresh)
             else -> {
                 // Lab, Progress IA: the language, then a summary, as on every page Progress opens.
-                ScopeHeader(state.language)
                 if (report.patterns.isEmpty()) {
                     EmptyCard(stringResource(R.string.lab_patterns_empty_title), stringResource(R.string.lab_patterns_empty))
                 } else {
@@ -107,7 +101,7 @@ fun PatternsScreen(
                     }
                 }
                 if (state.failed) Failed(patterns::refresh)
-                HowItsCounted(
+                CountedPageMenu(
                     listOf(
                         stringResource(R.string.lab_patterns_how_counting),
                         stringResource(R.string.lab_patterns_how_deleting),

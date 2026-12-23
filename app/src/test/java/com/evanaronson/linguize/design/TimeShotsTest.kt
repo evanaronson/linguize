@@ -12,15 +12,18 @@ import com.evanaronson.linguize.core.time.TimeRecord
 import com.evanaronson.linguize.core.time.TimeTotals
 import com.evanaronson.linguize.history.SessionText
 import com.evanaronson.linguize.ui.components.CardNote
+import com.evanaronson.linguize.ui.components.CardTextPadding
 import com.evanaronson.linguize.ui.components.ScreenColumn
+import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
 import com.evanaronson.linguize.ui.reliance.TranslationRelianceScreen
 import com.evanaronson.linguize.ui.time.LocalMessageTimes
 import com.evanaronson.linguize.ui.time.MessageTimes
 import com.evanaronson.linguize.ui.time.SpeedOverTime
 import com.evanaronson.linguize.ui.time.TimeSpentScreen
-import com.evanaronson.linguize.ui.time.Totals
+import com.evanaronson.linguize.ui.time.TimeSplit
 import com.evanaronson.linguize.ui.time.messageTimeLine
+import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlinx.coroutines.awaitCancellation
 import org.junit.Rule
@@ -73,24 +76,27 @@ class TimeShotsTest {
 
     @Test fun totals() = ScreenShots.draw("time-totals", 1300) {
         ScreenColumn {
-            Totals(TimeTotals(), "Nothing")
-            Totals(TimeTotals(messages = 3, measuredWritingMs = 95_000, reviewMs = 40_000), "Measured")
-            Totals(TimeTotals(messages = 1, estimatedWritingMs = 25_000, reviewMs = 5_000, estimatedMessages = 1), "Estimated")
-            Totals(TimeTotals(messages = 8, measuredWritingMs = 60_000, estimatedWritingMs = 120_000, reviewMs = 30_000,
-                estimatedMessages = 3, reviewUntimedMessages = 3), "Both, with untimed reviews")
-            Totals(TimeTotals(messages = 412, measuredWritingMs = 9_000_000, reviewMs = 3_900_000))
+            for ((title, totals) in listOf(
+                "Nothing" to TimeTotals(),
+                "Measured" to TimeTotals(messages = 3, measuredWritingMs = 95_000, reviewMs = 40_000),
+                "Estimated" to TimeTotals(messages = 1, estimatedWritingMs = 25_000, reviewMs = 5_000, estimatedMessages = 1),
+                "Hours of both" to TimeTotals(messages = 1_412, measuredWritingMs = 9_000_000, estimatedWritingMs = 1_200_000, reviewMs = 3_900_000),
+            )) {
+                SectionHeader(title)
+                SectionCard(contentPadding = CardTextPadding) { TimeSplit(totals) }
+            }
         }
     }
 
     @Test fun speed() = speeds("time-speed", 1900,
         "Faster" to speed(week(7, 4_000) + week(5, 3_900) + week(4, 3_700) + week(2, 3_500) + week(1, 3_300) + week(0, 3_200)),
         "Slower" to speed(week(4, 4_000) + week(0, 5_000)),
-        "The same, the most written" to speed(week(4, 4_000) + week(0, 4_200) + week(0, 4_000, "ca", count = 1), null),
+        "The same" to speed(week(4, 4_000) + week(0, 4_200)),
         "One week" to speed(week(0, 4_000)),
     )
 
     @Test fun speedThin() = speeds("time-speed-thin", 1900,
-        "Nothing" to speed(emptyList(), null),
+        "Nothing" to speed(emptyList()),
         "Older rules only" to speed(week(3, 4_000, rules = 1)),
         "Older rules left out" to speed(week(3, 4_000, rules = 1) + week(1, 4_000) + week(0, 3_900)),
         "Two weeks a point" to speed((0..7).flatMap { week(it, 3_000L + it * 100, count = 3) }),
@@ -101,7 +107,7 @@ class TimeShotsTest {
         ScreenColumn {
             for ((title, trend) in trends) {
                 SectionHeader(title)
-                SpeedOverTime(trend)
+                SpeedOverTime(trend, LocalDate.of(2025, 11, 20))
             }
         }
     }

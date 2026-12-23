@@ -42,6 +42,9 @@ object Sizes {
     /** What a chart draws for a time with nothing to count. */
     val emptyBar = 2.dp
 
+    /** A chart under its numbers. */
+    val numberChartHeight = 80.dp
+
     /** A bar that shows how far along something is. */
     val barHeight = 8.dp
 }
@@ -116,4 +119,16 @@ object Alphas {
 
     /** The part of a time that is estimated. */
     val estimated = 0.4f
+
+    /** The third language's line, after red and black. */
+    val thirdLanguage = 0.4f
+
+    /** Time has no language, so it's in greys: what of it is estimated, and reviewing. */
+    val timeEstimated = 0.3f
+    val timeReviewing = 0.62f
+
+    /** A day with little time, with more, and with a lot. The most is the whole colour. */
+    val dayLittle = 0.3f
+    val dayMore = 0.52f
+    val dayLot = 0.76f
 }

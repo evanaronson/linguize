@@ -30,15 +30,21 @@ import com.evanaronson.linguize.ui.text.displayName
  * hear "Language: Catalanize, Catalan".
  */
 @Composable
-fun LanguageSwitch(language: AppLanguage, onAddLanguages: (() -> Unit)? = null, onSelect: (String?) -> Unit) {
+fun LanguageSwitch(
+    language: AppLanguage,
+    onAddLanguages: (() -> Unit)? = null,
+    /** What no language in particular is called where it means every one: "All languages", on Progress. */
+    everyLanguage: String? = null,
+    onSelect: (String?) -> Unit,
+) {
     val current by language.current.collectAsState()
     val options by language.options.collectAsState()
     val shown = current?.let { code -> options.firstOrNull { it.code == code } ?: LanguageOption(code) }
     FilterDropdown(
         selected = shown,
         options = selectorOptions(options),
-        label = { brandName(it?.code) },
-        detail = { brandDetail(it?.code) },
+        label = { if (it == null && everyLanguage != null) everyLanguage else brandName(it?.code) },
+        detail = { if (it == null && everyLanguage != null) null else brandDetail(it?.code) },
         description = stringResource(R.string.lab_language_scope_language),
         onSelect = { onSelect(it?.code) },
         leading = { LanguageIcon(it) },

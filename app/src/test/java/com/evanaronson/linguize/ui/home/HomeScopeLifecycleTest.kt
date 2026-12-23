@@ -9,13 +9,15 @@ import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.runtime.Recomposer
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.WindowRecomposerPolicy
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewModelScope
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsOwner
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import com.evanaronson.linguize.App
 import com.evanaronson.linguize.FakePreferences
 import com.evanaronson.linguize.PatternsLab
@@ -24,9 +26,9 @@ import com.evanaronson.linguize.core.corpus.Lemmatizer
 import com.evanaronson.linguize.core.corpus.Span
 import com.evanaronson.linguize.core.corpus.Utterance
 import com.evanaronson.linguize.core.words.WordIndex
-import com.evanaronson.linguize.history.HistoryEvidenceReader
 import com.evanaronson.linguize.data.lab.ExplanationStore
 import com.evanaronson.linguize.data.lab.SavedExplanation
+import com.evanaronson.linguize.history.HistoryEvidenceReader
 import com.evanaronson.linguize.history.patterns.FakePatternHistory
 import com.evanaronson.linguize.history.patterns.PatternFixtures.check
 import com.evanaronson.linguize.history.patterns.PatternFixtures.fix
@@ -37,6 +39,7 @@ import com.evanaronson.linguize.ui.patterns.PatternsViewModel
 import com.evanaronson.linguize.ui.progress.ProgressView
 import com.evanaronson.linguize.ui.words.WordsState
 import com.evanaronson.linguize.ui.words.WordsViewModel
+import java.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -60,7 +63,6 @@ import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.util.ReflectionHelpers
-import java.time.Duration
 
 /**
  * Real Home composition, saved Bundles and ViewModelStores; only feature evidence is replaced. Its windows compose on a
@@ -154,14 +156,13 @@ class HomeScopeLifecycleTest {
         // Supply finished evidence; exercise the dashboard's real discovery, rendering and route.
         ReflectionHelpers.getField<MutableStateFlow<WordsState>>(words, "_state").value = WordsState(index = index)
         settle(controller)
-        val label = app.getString(R.string.lab_consistency_progress_open_in, app.getString(R.string.lab_words_open), "French")
-        val action = nodes(controller.get().window.decorView).mapNotNull { it.config.getOrNull(SemanticsActions.OnClick) }
-            .single { it.label == label }
-        assertTrue(requireNotNull(action.action).invoke())
-        settle(controller)
+        press(controller, "French's card") { it.config.getOrNull(SemanticsActions.OnClick)?.label == app.getString(R.string.progress_open_language, "French") }
+        press(controller, "Words") { node ->
+            node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text == app.getString(R.string.progress_words_about) }
+        }
         val saved = Bundle()
         controller.saveInstanceState(saved)
-        assertEquals("scoped:fr:words", saved.getStringArrayList("navigation")!!.last())
+        assertEquals(listOf("lab_chat", "progress", "scoped:fr:progress", "scoped:fr:words"), saved.getStringArrayList("navigation"))
     }
 
     @Test fun retiredPracticeRouteRestoresToProgressWithoutDuplicatingTheTab() {
@@ -174,6 +175,21 @@ class HomeScopeLifecycleTest {
             assertEquals(listOf("lab_chat", "progress"), saved.getStringArrayList("navigation"))
             destroy(restored)
         }
+    }
+
+    /** Presses what [matches] finds, once the page has it: Progress reads its time and verbs off the main thread. */
+    private fun press(controller: ActivityController<HomeActivity>, what: String, matches: (SemanticsNode) -> Boolean) {
+        repeat(100) {
+            val node = nodes(controller.get().window.decorView).firstOrNull { SemanticsActions.OnClick in it.config && matches(it) }
+            if (node != null) {
+                assertTrue(node.config[SemanticsActions.OnClick].action!!.invoke())
+                settle(controller)
+                return
+            }
+            Thread.sleep(20)
+            settle(controller)
+        }
+        throw AssertionError("$what never showed")
     }
 
     private fun savedPath(vararg pages: Screen) = Bundle().apply {

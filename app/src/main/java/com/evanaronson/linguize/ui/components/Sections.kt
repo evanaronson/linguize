@@ -67,9 +67,12 @@ fun ScreenColumn(modifier: Modifier = Modifier, content: @Composable ColumnScope
     )
 }
 
-/** The small header above a group; [action] sits at its end (View all). A title inside a card: [CardLabel]. */
+/**
+ * The small header above a group; [action] sits at its end (View all), or [column], what the numbers at the end
+ * of its rows are ([NumberRow]). A title inside a card: [CardLabel].
+ */
 @Composable
-fun SectionHeader(title: String, action: (@Composable () -> Unit)? = null) {
+fun SectionHeader(title: String, column: String? = null, action: (@Composable () -> Unit)? = null) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = Sizes.controlHeight)
             .padding(start = 20.dp, top = if (action == null) 14.dp else 4.dp, bottom = if (action == null) 6.dp else 0.dp),
@@ -81,8 +84,15 @@ fun SectionHeader(title: String, action: (@Composable () -> Unit)? = null) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
+        column?.let { ColumnName(it, Modifier.padding(end = 20.dp)) }
         action?.invoke()
     }
+}
+
+/** What the numbers at the end of a list's rows are, over them. */
+@Composable
+fun ColumnName(text: String, modifier: Modifier = Modifier) {
+    Text(text, modifier, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 private val SectionCardShape = RoundedCornerShape(Radii.card)

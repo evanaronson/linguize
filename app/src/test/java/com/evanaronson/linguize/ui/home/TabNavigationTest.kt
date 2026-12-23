@@ -1,5 +1,6 @@
 package com.evanaronson.linguize.ui.home
 
+import com.evanaronson.linguize.ui.progress.ProgressView
 import com.evanaronson.linguize.ui.settings.SettingsPage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -78,10 +79,23 @@ class TabNavigationTest {
             }
             assertEquals(listOf("notes", "progress"), Navigation.restore(listOf("notes", token)).saved)
         }
-        // Compatibility does not make malformed scopes or scoped tabs valid destinations.
-        for (token in listOf("scoped::practice", "scoped:not-a-language:practice", "scoped:ca:", "scoped:ca:progress")) {
+        // Compatibility does not make malformed scopes or other scoped tabs valid destinations.
+        for (token in listOf("scoped::practice", "scoped:not-a-language:practice", "scoped:ca:", "scoped:ca:lab_chat")) {
             assertNull(Screen.restore(token))
         }
+    }
+
+    @Test fun aLanguagesProgressOpensOverTheTabAndLeavesWithTheLanguageChange() {
+        val tab = Navigation(Screen.Chat).open(Screen.Progress)
+        val page = tab.open(progressDestination(ProgressView.Language, null, "ca"))
+        assertEquals(listOf("lab_chat", "progress", "scoped:ca:progress"), page.saved)
+        assertEquals(page, Navigation.restore(page.saved))
+        assertEquals("It is no tab, so it has Back", false, page.current.isTab)
+        assertEquals("ca", page.current.effectiveLanguage(null))
+        assertEquals(tab, page.back())
+        assertEquals("The tab shows the language chosen", tab, page.afterLanguageChange())
+        val words = page.open(progressDestination(ProgressView.Words, null, "ca"))
+        assertEquals(listOf("lab_chat", "progress", "words"), words.afterLanguageChange().saved)
     }
 
     @Test fun writeToolsAndSettingsPagesRestore() {

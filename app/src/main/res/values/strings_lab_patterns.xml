@@ -1,6 +1,6 @@
 <resources>
     <!-- Lab: Your patterns. Recurring fixes, derived from History. -->
-    <string name="lab_patterns_title">Your patterns</string>
+    <string name="lab_patterns_title">Patterns</string>
     <string name="lab_patterns_open">Open your patterns</string>
     <string name="lab_patterns_open_pattern">Open pattern</string>
     <string name="lab_patterns_history_summary">Fixes that keep coming back</string>

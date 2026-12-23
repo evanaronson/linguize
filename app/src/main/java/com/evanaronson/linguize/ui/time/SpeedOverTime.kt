@@ -1,172 +1,89 @@
 package com.evanaronson.linguize.ui.time
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.evanaronson.linguize.R
-import com.evanaronson.linguize.core.time.SpeedChange
 import com.evanaronson.linguize.core.time.SpeedDirection
 import com.evanaronson.linguize.core.time.SpeedPoint
 import com.evanaronson.linguize.core.time.SpeedTrend
 import com.evanaronson.linguize.ui.components.CardTextPadding
-import com.evanaronson.linguize.ui.components.ChartLegend
-import com.evanaronson.linguize.ui.components.Quiet
+import com.evanaronson.linguize.ui.components.EmptyMessage
+import com.evanaronson.linguize.ui.components.NumberChart
 import com.evanaronson.linguize.ui.components.SectionCard
-import com.evanaronson.linguize.ui.components.shortDate
-import com.evanaronson.linguize.ui.components.uiLocale
-import com.evanaronson.linguize.ui.theme.Linguize
-import com.evanaronson.linguize.ui.words.languageLabel
+import com.evanaronson.linguize.ui.components.Stat
+import com.evanaronson.linguize.ui.components.WeekDots
 import java.time.LocalDate
-import java.time.ZoneId
 
 /**
- * Lab, Time spent: Speed over time. The trend in words first (or nothing, when there isn't
- * enough to say), then writing seconds per word and review seconds per change, one point a
- * week (or two), thin periods marked rather than plotted. Each chart's points are also its
- * content description.
+ * Lab, Time spent: Speed over time in one language: how long a word takes to type and a change to review, a dot
+ * for each week (or two) with enough messages. A dot's number says which week it is of. How much faster or
+ * slower that is than the first dot stands beside it, once there is enough to say so.
  */
 @Composable
-internal fun SpeedOverTime(trend: SpeedTrend) {
+internal fun SpeedOverTime(trend: SpeedTrend, today: LocalDate) {
     SectionCard(contentPadding = CardTextPadding) {
-        val language = trend.language
-        if (language == null || (!trend.hasWriting && !trend.hasReview)) {
-            Column(Modifier.semantics(mergeDescendants = true) { }) {
-                Text(stringResource(R.string.lab_time_spent_speed_empty_title), style = MaterialTheme.typography.titleSmall)
-                Quiet(stringResource(R.string.lab_time_spent_speed_empty), Modifier.padding(top = 2.dp))
-            }
-            if (language != null && trend.dominant) {
-                Quiet(stringResource(R.string.lab_time_spent_speed_dominant, languageLabel(language)), Modifier.padding(top = 8.dp))
-            }
-            if (trend.leftOut > 0) Quiet(stringResource(R.string.lab_time_spent_speed_left_out), Modifier.padding(top = 8.dp))
+        if (!trend.hasWriting && !trend.hasReview) {
+            EmptyMessage(stringResource(R.string.lab_time_spent_speed_empty_title), stringResource(R.string.lab_time_spent_speed_empty))
             return@SectionCard
         }
-        trend.change?.let { Text(changeLine(it), style = MaterialTheme.typography.titleSmall) }
-        if (trend.dominant) {
-            Quiet(stringResource(R.string.lab_time_spent_speed_dominant, languageLabel(language)), Modifier.padding(top = 2.dp))
-        }
-        if (trend.change != null || trend.dominant) Spacer(Modifier.height(12.dp))
-
+        val colors = timeColors()
         val twoWeeks = trend.weeksPerPoint == 2
-        val writing = Linguize.colors.proof
-        val review = MaterialTheme.colorScheme.onSurface
-        Series(
-            title = stringResource(R.string.lab_time_spent_speed_writing),
-            points = trend.points,
-            value = { it.msPerWord },
-            format = { perWord(it) },
-            description = if (twoWeeks) R.string.lab_time_spent_speed_writing_two_weeks else R.string.lab_time_spent_speed_writing_weeks,
-            color = writing,
-            height = 96.dp,
-        )
-        Spacer(Modifier.height(16.dp))
-        Series(
-            title = stringResource(R.string.lab_time_spent_speed_review),
-            points = trend.points,
-            value = { it.msPerChange },
-            format = { duration(it) },
-            description = if (twoWeeks) R.string.lab_time_spent_speed_review_two_weeks else R.string.lab_time_spent_speed_review_weeks,
-            color = review,
-            height = 64.dp,
-        )
-        Spacer(Modifier.height(12.dp))
-        val thinWriting = trend.hasWriting && trend.points.any { it.msPerWord == null }
-        val thinReview = trend.hasReview && trend.points.any { it.msPerChange == null }
-        if (thinWriting || thinReview) {
-            ChartLegend(Linguize.colors.rowDivider, stringResource(R.string.lab_time_spent_speed_thin_legend))
+        if (trend.hasWriting) {
+            Series(
+                trend, today, stringResource(R.string.progress_time_to_type), { it.msPerWord }, { perWord(it) }, colors.writing,
+                if (twoWeeks) R.string.lab_time_spent_speed_writing_two_weeks else R.string.lab_time_spent_speed_writing_weeks, changeStat(trend),
+            )
         }
-        if (twoWeeks) Quiet(stringResource(R.string.lab_time_spent_speed_two_weeks), Modifier.padding(top = 4.dp))
-        if (trend.leftOut > 0) Quiet(stringResource(R.string.lab_time_spent_speed_left_out), Modifier.padding(top = 4.dp))
+        if (trend.hasWriting && trend.hasReview) Spacer(Modifier.height(24.dp))
+        if (trend.hasReview) {
+            Series(
+                trend, today, stringResource(R.string.progress_time_change), { it.msPerChange }, { duration(it) }, colors.reviewing,
+                if (twoWeeks) R.string.lab_time_spent_speed_review_two_weeks else R.string.lab_time_spent_speed_review_weeks, null,
+            )
+        }
     }
 }
 
-/** "You're writing about 20% faster than 6 weeks ago", "About the same speed as 4 weeks ago". */
+/** "20%", "Faster since Sep 25": against the first week with enough messages. */
 @Composable
-internal fun changeLine(change: SpeedChange): String = when (change.direction) {
-    SpeedDirection.Faster -> pluralStringResource(R.plurals.lab_time_spent_speed_faster, change.weeksAgo, change.percent, change.weeksAgo)
-    SpeedDirection.Slower -> pluralStringResource(R.plurals.lab_time_spent_speed_slower, change.weeksAgo, change.percent, change.weeksAgo)
-    SpeedDirection.Same -> pluralStringResource(R.plurals.lab_time_spent_speed_same, change.weeksAgo, change.weeksAgo)
+internal fun changeStat(trend: SpeedTrend): Stat? {
+    val change = trend.change ?: return null
+    val since = dayLabel(trend.points.first { it.msPerWord != null }.start)
+    return when (change.direction) {
+        SpeedDirection.Faster -> Stat(stringResource(R.string.progress_percent, change.percent), stringResource(R.string.progress_faster_since, since))
+        SpeedDirection.Slower -> Stat(stringResource(R.string.progress_percent, change.percent), stringResource(R.string.progress_slower_since, since))
+        SpeedDirection.Same -> Stat(stringResource(R.string.progress_same), stringResource(R.string.progress_same_as, since))
+    }
 }
 
-/** One figure over the periods: its title and latest value, the line, and the first and last dates. */
+/** One time over the periods: its latest value and when that was, then every value as a dot. */
 @Composable
 private fun Series(
-    title: String,
-    points: List<SpeedPoint>,
+    trend: SpeedTrend,
+    today: LocalDate,
+    name: String,
     value: (SpeedPoint) -> Long?,
     format: @Composable (Long) -> String,
-    description: Int,
     color: Color,
-    height: Dp,
+    description: Int,
+    change: Stat?,
 ) {
-    val locale = LocalResources.current.uiLocale
-    val zone = ZoneId.systemDefault()
-    fun label(day: LocalDate) = shortDate(day.atStartOfDay(zone).toInstant().toEpochMilli(), locale = locale)
-    val values = points.map(value)
-    val latest = values.lastOrNull { it != null }
-    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }, verticalAlignment = Alignment.CenterVertically) {
-        Quiet(title, Modifier.weight(1f))
-        Text(latest?.let { format(it) } ?: stringResource(R.string.lab_time_spent_not_yet),
-            style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
-    }
-    if (latest == null) return
+    val latest = trend.points.last { value(it) != null }
+    val end = latest.start.plusWeeks(trend.weeksPerPoint.toLong()).minusDays(1)
+    val label = if (end < today) stringResource(R.string.progress_label_between, name, dayLabel(latest.start), dayLabel(end))
+        else stringResource(R.string.progress_label_since, name, dayLabel(latest.start))
     val thin = stringResource(R.string.lab_time_spent_speed_thin)
-    val spoken = points.zip(values).map { (point, ms) ->
-        stringResource(R.string.lab_time_spent_speed_point, label(point.start), ms?.let { format(it) } ?: thin)
+    val spoken = trend.points.map { point ->
+        stringResource(R.string.lab_time_spent_speed_point, dayLabel(point.start), value(point)?.let { format(it) } ?: thin)
     }.joinToString(", ")
     val said = stringResource(description, spoken)
-    Spacer(Modifier.height(8.dp))
-    SpeedChart(values, color, Modifier.fillMaxWidth().height(height).semantics { contentDescription = said })
-    Row(Modifier.fillMaxWidth().padding(top = 4.dp).clearAndSetSemantics { }) {
-        Text(label(points.first().start), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f))
-        Text(stringResource(R.string.lab_time_spent_this_week), style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-/**
- * A line from zero, one place per period: a dot for each period with enough data, joined only
- * to a neighbour that has one too, and a grey mark on the baseline for a thin period. Starting
- * at zero keeps a change looking as big as it is.
- */
-@Composable
-private fun SpeedChart(values: List<Long?>, color: Color, modifier: Modifier) {
-    val grid = Linguize.colors.rowDivider
-    Canvas(modifier) {
-        val max = (values.filterNotNull().maxOrNull() ?: 1L).coerceAtLeast(1L) * 1.15f
-        val dot = 3.dp.toPx()
-        val step = size.width / values.size
-        fun x(index: Int) = step * (index + 0.5f)
-        fun y(ms: Long) = size.height - ms / max * size.height
-        drawLine(grid, Offset(0f, size.height), Offset(size.width, size.height), strokeWidth = 1.dp.toPx())
-        values.forEachIndexed { index, ms ->
-            val next = values.getOrNull(index + 1)
-            if (ms != null && next != null) {
-                drawLine(color, Offset(x(index), y(ms)), Offset(x(index + 1), y(next)), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
-            }
-            if (ms != null) drawCircle(color, dot, Offset(x(index), y(ms)))
-            else drawCircle(grid, dot, Offset(x(index), size.height - dot))
-        }
-    }
+    NumberChart(
+        listOfNotNull(Stat(format(checkNotNull(value(latest))), label), change),
+        from = dayLabel(trend.points.first().start), to = stringResource(R.string.progress_this_week),
+    ) { WeekDots(trend.points.map(value), color, said) }
 }

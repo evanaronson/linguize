@@ -14,6 +14,9 @@ import com.evanaronson.linguize.R
 import com.evanaronson.linguize.core.time.SpeedTrend
 import com.evanaronson.linguize.core.time.TimeRecord
 import com.evanaronson.linguize.ui.theme.LinguizeTheme
+import java.time.Duration
+import java.time.LocalDate
+import java.time.ZoneId
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -25,9 +28,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.time.Duration
-import java.time.LocalDate
-import java.time.ZoneId
 
 /**
  * Lab, Time spent: what Speed over time says. Each check is a freshly composed section (no
@@ -55,12 +55,13 @@ class SpeedOverTimeTest {
         TimeRecord("c${ids++}", "chat", language, msPerWord * 10, 12_000, 10, 2, 1, now - weeksAgo * week, rules)
     }
 
-    @Test fun saysTheTrendAndReadsOutEveryPoint() {
+    @Test fun hasTheLatestValueWhatChangedAndEveryPoint() {
         show(SpeedTrend.of(week(7, 4_000) + week(0, 3_200), now, zone, "es"))
-        assertTrue(hasText("You're writing about 20% faster than 7 weeks ago"))
-        assertTrue(hasText(activity.getString(R.string.lab_time_spent_speed_writing)))
-        assertTrue(hasText(activity.getString(R.string.lab_time_spent_speed_review)))
-        assertFalse("Scoped: no most-written line", texts().any { it.contains("the language you write most") })
+        assertTrue(texts().toString(), hasText("3.2 s"))
+        assertTrue(hasText("Time to type a word, since Nov 9"))
+        assertTrue(hasText("20%"))
+        assertTrue(hasText("Faster since Sep 21"))
+        assertTrue(hasText("Time to review a change, since Nov 9"))
 
         val writing = descriptions().single { it.startsWith("Writing, seconds per word by week, lower is faster: ") }
         assertTrue(writing, writing.contains(": 4.0 s, "))
@@ -68,33 +69,30 @@ class SpeedOverTimeTest {
         assertEquals("Six thin weeks between", 6, Regex("too few messages").findAll(writing).count())
         val review = descriptions().single { it.startsWith("Reviewing, seconds per change by week, lower is faster: ") }
         assertTrue(review, review.endsWith(": 6 s"))
-        assertTrue(hasText(activity.getString(R.string.lab_time_spent_speed_thin_legend)))
     }
 
-    @Test fun aboutTheSameAndSlower() {
+    @Test fun theSameAndSlower() {
         show(SpeedTrend.of(week(4, 4_000) + week(0, 4_200), now, zone, "es"))
-        assertTrue(hasText("About the same speed as 4 weeks ago"))
+        assertTrue(hasText("Same"))
+        assertTrue(hasText("As on Oct 12"))
         show(SpeedTrend.of(week(4, 4_000) + week(0, 5_000), now, zone, "es"))
-        assertTrue(hasText("You're writing about 25% slower than 4 weeks ago"))
+        assertTrue(hasText("25%"))
+        assertTrue(hasText("Slower since Oct 12"))
     }
 
-    @Test fun saysNothingWithoutEnough() {
+    @Test fun aValueFromBeforeThisWeekSaysWhichWeek() {
+        show(SpeedTrend.of(week(2, 3_000), now, zone, "es"))
+        assertTrue(texts().toString(), hasText("Time to type a word, Oct 26 to Nov 1"))
+    }
+
+    @Test fun saysNoChangeWithoutEnough() {
         show(SpeedTrend.of(week(0, 3_000), now, zone, "es"))
-        assertFalse(texts().any { it.startsWith("You're writing") || it.startsWith("About the same") })
+        assertFalse(texts().any { "since Sep" in it || it.startsWith("As on") || it.endsWith("%") })
         assertTrue("The point still shows", descriptions().any { it.endsWith(": 3.0 s") })
     }
 
-    @Test fun underLinguizeNamesTheLanguageAndTheLeftOutRows() {
-        show(SpeedTrend.of(week(6, 9_000, rules = 1) + week(0, 3_000, language = "ca"), now, zone, null))
-        assertTrue(hasText(activity.getString(R.string.lab_time_spent_speed_dominant, "Catalan")))
-        assertFalse("v1 Spanish rows don't make Spanish the language", hasText(activity.getString(R.string.lab_time_spent_speed_left_out)))
-
-        show(SpeedTrend.of(week(6, 9_000, rules = 1) + week(0, 3_000), now, zone, "es"))
-        assertTrue(hasText(activity.getString(R.string.lab_time_spent_speed_left_out)))
-    }
-
     @Test fun emptyUntilAWeekHasEnough() {
-        show(SpeedTrend.of(emptyList(), now, zone, null))
+        show(SpeedTrend.of(emptyList(), now, zone, "es"))
         assertTrue(hasText(activity.getString(R.string.lab_time_spent_speed_empty_title)))
         assertTrue(hasText(activity.getString(R.string.lab_time_spent_speed_empty)))
         assertTrue(descriptions().none { it.startsWith("Writing,") })
@@ -105,7 +103,7 @@ class SpeedOverTimeTest {
     private fun show(trend: SpeedTrend) {
         // Keyed, so each show is a fresh composition.
         val generation = ++shows
-        compose.show { LinguizeTheme(dark = false) { key(generation) { SpeedOverTime(trend) } } }
+        compose.show { LinguizeTheme(dark = false) { key(generation) { SpeedOverTime(trend, LocalDate.of(2026, 11, 11)) } } }
     }
 
     private fun texts(): List<String> = nodes().flatMap { node ->

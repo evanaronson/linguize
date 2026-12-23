@@ -202,7 +202,7 @@ internal sealed interface Screen {
 }
 
 private val Screen.acceptsScope: Boolean
-    get() = this in listOf(Screen.Patterns, Screen.Words, Screen.Conjugations, Screen.Phrasebook, Screen.TimeSpent, Screen.Translations) ||
+    get() = this in listOf(Screen.Progress, Screen.Patterns, Screen.Words, Screen.Conjugations, Screen.Phrasebook, Screen.TimeSpent, Screen.Translations) ||
         this is Screen.PatternDetail
 
 /** The view to draw; its scope remains part of the route's saved identity. */
@@ -233,6 +233,7 @@ internal fun Screen.effectiveLanguage(appLanguage: String?): String? = when (thi
 /** A block is captured only under Auto; unscoped/legacy routes continue to follow the app. */
 internal fun progressDestination(view: ProgressView, appLanguage: String?, block: String?): Screen {
     val page = when (view) {
+        ProgressView.Language -> Screen.Progress
         ProgressView.Words -> Screen.Words
         ProgressView.Conjugations -> Screen.Conjugations
         ProgressView.Patterns -> Screen.Patterns
@@ -298,7 +299,10 @@ internal data class Navigation private constructor(private val screens: List<Scr
 
     /** Only an actual app-language transition clears block overrides; restoration never calls this. */
     fun afterLanguageChange(): Navigation =
-        if (screens.any { it is Screen.Scoped }) Navigation(screens.map { it.destination }) else this
+        if (screens.any { it is Screen.Scoped }) {
+            // A language's Progress over the tab becomes the tab, which is there already.
+            Navigation(screens.map { it.destination }.fold(emptyList()) { path, screen -> if (path.lastOrNull() == screen) path else path + screen })
+        } else this
 
     companion object {
         fun restore(saved: List<String>?): Navigation {

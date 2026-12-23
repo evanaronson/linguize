@@ -91,10 +91,7 @@ UNCONVERTED = frozenset((
     # Progress, time, conjugations, translations and per-app voice.
     "ui/appvoice/AppVoiceChip.kt",
     "ui/conjugations/ConjugationsScreen.kt",
-    "ui/progress/ProgressScreen.kt",
     "ui/reliance/TranslationRelianceScreen.kt",
-    "ui/time/SpeedOverTime.kt",
-    "ui/time/TimeSpentScreen.kt",
     # Notes.
     "ui/home/NotesScreen.kt",
 ))

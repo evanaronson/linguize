@@ -89,8 +89,12 @@ fun ChartAxis(start: String, end: String) {
 @Composable
 fun ChartLegend(color: Color, text: String) {
     Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(LegendDot).background(color, CircleShape).clearAndSetSemantics { })
+        ChartDot(color)
         Spacer(Modifier.width(8.dp))
         Quiet(text)
     }
 }
+
+/** The dot of a series' colour, beside its name. Decoration. */
+@Composable
+fun ChartDot(color: Color) = Box(Modifier.size(LegendDot).background(color, CircleShape).clearAndSetSemantics { })

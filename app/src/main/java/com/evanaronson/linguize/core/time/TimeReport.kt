@@ -85,7 +85,16 @@ data class TimeReport(
     val defaultBasis: EstimateBasis,
     /** Writing and review speed by week, in one language ([SpeedTrend]). */
     val speed: SpeedTrend,
+    /** All the time of each day that has any, in the phone's time zone. */
+    val days: Map<LocalDate, Long>,
+    /** [msPerWord] of this week's messages of [WritingEstimator.MIN_WORDS_PER_MESSAGE] words or more; null with none. */
+    val msPerWordThisWeek: Long?,
+    /** The day this was worked out on, in the same time zone. */
+    val today: LocalDate,
 ) {
+    /** The Monday this week starts on. */
+    val monday: LocalDate get() = weeks.last().start
+
     val isEmpty: Boolean get() = allTime.isEmpty
 
     companion object {
@@ -139,6 +148,12 @@ data class TimeReport(
                 changesAccepted = records.sumOf { it.changesAccepted },
                 defaultBasis = estimator.basis(null),
                 speed = speed,
+                days = entries.groupBy { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }
+                    .mapValues { (_, day) -> day.sumOf { it.totals.totalMs } }.filterValues { it > 0 },
+                msPerWordThisWeek = msPerWord(records.filter {
+                    it.words >= WritingEstimator.MIN_WORDS_PER_MESSAGE && weekOf(it.at, zone) == thisMonday
+                }),
+                today = today,
             )
         }
 

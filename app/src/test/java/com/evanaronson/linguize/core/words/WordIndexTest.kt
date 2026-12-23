@@ -368,4 +368,18 @@ class WordIndexTest {
         assertTrue("vespre,vespre,,,0,1,0,2026-11-02,2026-11-02" in lines)
         assertEquals(4, lines.size)
     }
+
+    @Test
+    fun newWordsAreThoseFirstUsedRightSinceThen() {
+        val text = "Vull casa perque"
+        val ca = build(
+            utterance("a", "Vull anar", day("2026-10-01")),
+            utterance("b", text, day("2026-11-03"), corrected = listOf(span(text, "perque"))),
+        ).language("ca")!!
+        assertEquals(WordLevel.Forms, ca.usualLevel)
+        assertEquals(3, ca.known())
+        assertEquals(1, ca.newSince(day("2026-11-02")))
+        assertEquals(1, ca.newSince(day("2026-11-03")))
+        assertEquals(0, ca.newSince(day("2026-11-04")))
+    }
 }

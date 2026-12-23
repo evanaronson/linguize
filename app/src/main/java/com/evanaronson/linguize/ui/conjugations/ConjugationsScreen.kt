@@ -13,17 +13,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import com.evanaronson.linguize.ui.components.EvidenceFailureNotice
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -44,18 +45,18 @@ import com.evanaronson.linguize.core.conjugations.VerbList
 import com.evanaronson.linguize.core.morphology.Person
 import com.evanaronson.linguize.ui.components.CardNote
 import com.evanaronson.linguize.ui.components.CardTextPadding
+import com.evanaronson.linguize.ui.components.CountedPageMenu
 import com.evanaronson.linguize.ui.components.EmptyCard
+import com.evanaronson.linguize.ui.components.EvidenceFailureNotice
 import com.evanaronson.linguize.ui.components.ListRow
 import com.evanaronson.linguize.ui.components.PageLoading
+import com.evanaronson.linguize.ui.components.Quiet
 import com.evanaronson.linguize.ui.components.RowDivider
 import com.evanaronson.linguize.ui.components.ScreenColumn
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
-import com.evanaronson.linguize.ui.components.uiLocale
-import com.evanaronson.linguize.ui.components.Quiet
 import com.evanaronson.linguize.ui.components.StatRow
-import com.evanaronson.linguize.ui.progress.HowItsCounted
-import com.evanaronson.linguize.ui.progress.ScopeHeader
+import com.evanaronson.linguize.ui.components.uiLocale
 import com.evanaronson.linguize.ui.language.scopeLanguageName
 import com.evanaronson.linguize.ui.theme.Linguize
 import java.time.format.DateTimeFormatter
@@ -92,7 +93,6 @@ fun ConjugationsScreen(
         // Lab, Language scope: the language is the app's, switched in the top bar.
         val report = state.report
         // Lab, Progress IA: the language, then a summary, as on every page Progress opens.
-        ScopeHeader(state.shown)
         if (state.failed) EvidenceFailureNotice(report != null, model::refresh)
         when {
             state.shown !in CONJUGATION_LANGUAGES -> EmptyCard(stringResource(R.string.lab_lang_generic_conjugations_unavailable, scopeLanguageName(state.shown)), null)
@@ -106,7 +106,7 @@ fun ConjugationsScreen(
                 onOpenVerb = { onOpenVerb(report.language, it) },
             )
         }
-        HowItsCounted(listOf(stringResource(R.string.lab_conjugations_how_body)))
+        CountedPageMenu(listOf(stringResource(R.string.lab_conjugations_how_body)))
     }
 }
 

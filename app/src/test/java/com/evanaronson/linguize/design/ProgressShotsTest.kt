@@ -1,34 +1,27 @@
 package com.evanaronson.linguize.design
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import com.evanaronson.linguize.App
+import com.evanaronson.linguize.R
 import com.evanaronson.linguize.core.chat.ReplyRead
 import com.evanaronson.linguize.core.corpus.Utterance
 import com.evanaronson.linguize.core.time.TimeRecord
 import com.evanaronson.linguize.data.phrasebook.PhraseDraft
 import com.evanaronson.linguize.data.phrasebook.PhrasebookStore
-import com.evanaronson.linguize.history.SessionDetail
 import com.evanaronson.linguize.history.SessionText
-import com.evanaronson.linguize.history.patterns.FakePatternHistory
 import com.evanaronson.linguize.testing.OwnComposition
-import com.evanaronson.linguize.ui.components.CardTextPadding
-import com.evanaronson.linguize.ui.components.ChartLegend
 import com.evanaronson.linguize.ui.components.EmptyCard
 import com.evanaronson.linguize.ui.components.PageLoading
 import com.evanaronson.linguize.ui.components.ScreenColumn
-import com.evanaronson.linguize.ui.components.SectionCard
-import com.evanaronson.linguize.ui.components.StatRow
-import com.evanaronson.linguize.ui.components.StatTile
 import com.evanaronson.linguize.ui.conjugations.ConjugationsViewModel
 import com.evanaronson.linguize.ui.language.LanguageOption
-import com.evanaronson.linguize.ui.progress.HowItsCounted
+import com.evanaronson.linguize.ui.progress.Place
+import com.evanaronson.linguize.ui.progress.Places
 import com.evanaronson.linguize.ui.progress.ProgressScreen
-import com.evanaronson.linguize.ui.progress.ScopeHeader
-import com.evanaronson.linguize.ui.theme.Linguize
+import com.evanaronson.linguize.ui.progress.ProvideLanguageOrder
+import com.evanaronson.linguize.ui.progress.ScopeHeading
 import com.evanaronson.linguize.ui.words.WordsViewModel
 import java.io.File
 import java.io.IOException
@@ -83,7 +76,7 @@ class ProgressShotsTest {
         language: String?,
         height: Int = ScreenShots.PHONE,
         source: () -> (suspend () -> List<Utterance>) = { { emptyList() } },
-        checks: List<SessionDetail> = emptyList(),
+        inside: Boolean = false,
         records: List<TimeRecord> = emptyList(),
         history: suspend () -> List<SessionText>? = { null },
         reads: suspend () -> List<ReplyRead> = { emptyList() },
@@ -95,9 +88,9 @@ class ProgressShotsTest {
             val read = remember { source() }
             val words = remember { models.words(source = read) }
             val conjugations = remember { models.conjugations(read).also { shown = Shown(words, it) } }
-            val patterns = remember { models.patterns(FakePatternHistory(checks)) }
             CompositionLocalProvider(LocalViewModelStoreOwner provides remember { time.owner(records, history, reads) }) {
-                ProgressScreen(patterns, words, conjugations, language, remember { MutableStateFlow(options) }) { _, _ -> }
+                val choices = remember { MutableStateFlow(options) }
+                ProvideLanguageOrder(words, choices) { ProgressScreen(words, conjugations, language, choices, inside) { _, _ -> } }
             }
         }
     }
@@ -115,13 +108,23 @@ class ProgressShotsTest {
 
     @Test fun oneLanguage() {
         phrasebook(*phrases)
-        draw("progress-spanish", "es", source = { { all } }, checks = Writing.checks(), records = TimeModels.records,
+        draw("progress-spanish", "es", 1200, source = { { all } }, records = TimeModels.records,
             history = { TimeModels.older }, reads = { TimeModels.replies(1, 2, 2, 3, 5, 6, 6, 7) })
+    }
+
+    /** The page a language's card opens: the top bar names it. */
+    @Test fun aLanguagesPage() = draw("progress-catalan-page", "ca", 1200, source = { { all } }, records = TimeModels.records,
+        history = { TimeModels.older }, inside = true)
+
+    /** Phrases but no writing: a page all the same, or its Phrasebook couldn't be reached. */
+    @Test fun onlyPhrases() {
+        phrasebook(PhraseDraft("ça va", "ça marche", null, "fr"))
+        draw("progress-only-phrases", null)
     }
 
     @Test fun everyLanguage() {
         phrasebook(*phrases)
-        draw("progress-all-languages", null, 1300, source = { { all } }, checks = Writing.checks(), records = TimeModels.records,
+        draw("progress-all-languages", null, 1500, source = { { all } }, records = TimeModels.records,
             history = { TimeModels.older },
             reads = { TimeModels.replies(1, 2, 2, 3, 5, 6, 6, 7) + TimeModels.replies(2, each = 4, language = "ca") })
     }
@@ -155,18 +158,12 @@ class ProgressShotsTest {
 
     @Test fun pieces() = ScreenShots.draw("progress-pieces", 1000) {
         ScreenColumn {
-            ScopeHeader("es")
-            SectionCard(contentPadding = CardTextPadding) {
-                StatRow("312" to "words", "1,204" to "dictionary words", "18" to "a label long enough to wrap")
-                StatTile("7", "days", Modifier)
-                ChartLegend(Linguize.colors.proof, "All your words: 312")
-                ChartLegend(MaterialTheme.colorScheme.onSurface, "Of the top 1,000: 118")
-            }
-            ScopeHeader(null)
+            ScopeHeading("Progress of every language", first = true)
             EmptyCard("Nothing yet", "How it fills.")
             EmptyCard("Not for this language", null)
+            ScopeHeading("French", LanguageOption("fr"))
+            Places(listOf(Place(R.drawable.ic_progress_words, "One place", "A line about it that takes up more than the width it has") {}))
             PageLoading("Reading your writing…")
-            HowItsCounted(listOf("One short paragraph.", "And another, long enough that it takes up more than one line of the card."))
         }
     }
 }

@@ -140,4 +140,23 @@ class TimeReportTest {
         )
         assertEquals(listOf("deleted"), TimeSweep.orphans(records, setOf("kept"), now))
     }
+
+    @Test fun eachDayHasAllItsTimeAndDaysWithNoneAreLeftOut() {
+        val report = TimeReport.of(
+            listOf(chat("a", 60_000, 20, review = 5_000), chat("b", 30_000, 10, language = "ca"), chat("c", 10_000, 5, at = now - 3 * day), chat("d", 0, 5, at = now - day)),
+            now, zone,
+        )
+        val today = LocalDate.of(2026, 11, 11)
+        assertEquals(mapOf(today to 95_000L, today.minusDays(3) to 10_000L), report.days)
+        assertEquals(LocalDate.of(2026, 11, 9), report.monday)
+    }
+
+    @Test fun thisWeeksTimeToTypeAWordNeedsAMeasuredMessageOfThreeWords() {
+        // Monday is two days ago, so three days ago is last week.
+        val lastWeek = chat("old", 90_000, 10, at = now - 3 * day)
+        assertNull(TimeReport.of(listOf(lastWeek, menu("m", 20), chat("short", 9_000, 2)), now, zone, "es").msPerWordThisWeek)
+        val report = TimeReport.of(listOf(lastWeek, chat("a", 30_000, 10, at = now - 2 * day)), now, zone, "es")
+        assertEquals(3_000L, report.msPerWordThisWeek)
+    }
+
 }

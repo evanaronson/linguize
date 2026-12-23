@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Progress and the pages it opens. A number's label says what it is and has no number in it. -->
+<resources>
+    <!-- Every page of numbers. -->
+    <string name="progress_more_stats">More stats</string>
+    <string name="progress_fewer_stats">Fewer stats</string>
+    <string name="progress_show_all">Show all %1$s</string>
+    <string name="progress_more_options">More options</string>
+    <string name="progress_close">Close</string>
+    <string name="progress_all_languages">All languages</string>
+    <string name="progress_this_week">This week</string>
+    <string name="progress_all_time">All time</string>
+    <string name="progress_last_8_weeks">Last 8 weeks</string>
+    <string name="progress_last_4_weeks">Last 4 weeks</string>
+    <string name="progress_4_weeks_before">4 weeks before</string>
+    <string name="progress_percent">%1$d%%</string>
+    <string name="progress_of">%1$s of %2$s</string>
+    <string name="progress_not_yet">Not yet</string>
+    <string name="progress_since">Since %1$s</string>
+    <string name="progress_same">Same</string>
+
+    <!-- The Progress tab, and one language's page. -->
+    <string name="progress_explore">Explore</string>
+    <string name="progress_words_about">Words you know and what’s next</string>
+    <string name="progress_patterns_about">Mistakes you keep making</string>
+    <string name="progress_conjugations_about">Verb forms you use and miss</string>
+    <string name="progress_phrasebook_about">Phrases you saved to use again</string>
+    <string name="progress_time_per_day">Time per day</string>
+    <string name="progress_total_words">Total unique words</string>
+    <!-- %1$s: "Catalan 278, Spanish 214". -->
+    <string name="progress_words_description">Total unique words: %1$s</string>
+    <string name="progress_time_spent">Time spent</string>
+    <string name="progress_new_words">New words</string>
+    <string name="progress_time_to_type">Time to type a word</string>
+    <string name="progress_verb_forms">Verb forms used</string>
+    <string name="progress_replies_all_time">Replies translated, all time</string>
+    <string name="progress_open_language">Open %1$s</string>
+    <string name="progress_days_description">Time per day since %1$s. Practised on %2$d of %3$d days.</string>
+    <string name="progress_less">Less</string>
+    <string name="progress_more">More</string>
+    <string name="progress_empty_title">Nothing to show yet</string>
+    <string name="progress_empty">Write in Chat, or check text in another app. How your writing is going will show here.</string>
+    <string name="progress_open_chat">Open Chat</string>
+
+    <!-- Time spent. -->
+    <plurals name="progress_messages">
+        <item quantity="one">Message</item>
+        <item quantity="other">Messages</item>
+    </plurals>
+    <string name="progress_writing">Writing</string>
+    <string name="progress_writing_estimated">Writing, estimated</string>
+    <string name="progress_estimated_writing">Estimated writing</string>
+    <string name="progress_reviewing">Reviewing</string>
+    <string name="progress_split_description">Writing %1$s, of it %2$s estimated, and reviewing %3$s</string>
+    <string name="progress_weeks_description">Writing and reviewing by week from %1$s: %2$s</string>
+    <string name="progress_typical">Typical time, all time</string>
+    <string name="progress_time_message">Time for a message</string>
+    <string name="progress_time_change">Time to review a change</string>
+    <!-- %1$s: "Time to type a word", %2$s and %3$s: dates. -->
+    <string name="progress_label_since">%1$s, since %2$s</string>
+    <string name="progress_label_between">%1$s, %2$s to %3$s</string>
+    <string name="progress_faster_since">Faster since %1$s</string>
+    <string name="progress_slower_since">Slower since %1$s</string>
+    <string name="progress_same_as">As on %1$s</string>
+    <string name="progress_how_time_writing">Writing in the chat is timed from your first letter to Send. A pause counts for up to 30 seconds.</string>
+    <string name="progress_how_time_review">Reviewing is timed while a result is on screen, for up to 2 minutes if you leave it.</string>
+    <string name="progress_how_time_estimate">Writing in other apps can\'t be timed, so it\'s estimated from your speed in the chat.</string>
+    <string name="progress_how_time_estimate_speed">Writing in other apps can\'t be timed, so it\'s estimated from your speed in the chat. Speed over time leaves estimates out, and has no point for a week with too few messages.</string>
+    <string name="progress_how_time_typical">Typical means the middle one, so one slow message doesn\'t change it.</string>
+    <string name="progress_how_time_limits">Only messages you sent or put back count, while History is on. Deleting one takes its time away.</string>
+</resources>

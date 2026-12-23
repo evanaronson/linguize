@@ -75,6 +75,9 @@ data class ConjugationReport(
 
     val usedGridCells: Int get() = gridCells.count { cells[it] != null }
 
+    /** Grid cells used at [from] or later. */
+    fun gridCellsUsedSince(from: Long): Int = gridCells.count { (cells[it]?.lastUsed ?: return@count false) >= from }
+
     val isEmpty: Boolean get() = cells.isEmpty() && tried.isEmpty()
 }
 

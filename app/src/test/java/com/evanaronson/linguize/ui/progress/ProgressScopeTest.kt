@@ -18,11 +18,11 @@ import com.evanaronson.linguize.llm.lab.PatternsPrompt
 import com.evanaronson.linguize.ui.conjugations.ConjugationsState
 import com.evanaronson.linguize.ui.phrasebook.inLanguage
 import com.evanaronson.linguize.ui.words.WordsState
+import java.time.ZoneOffset
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import java.time.ZoneOffset
 
 /** Lab, Language scope: every Progress section shows only the app's current language. Fake data in Catalan and Spanish. */
 class ProgressScopeTest {
@@ -100,6 +100,8 @@ class ProgressScopeTest {
         assertEquals(30_000L, catalan.allTime.totalMs)
         assertEquals(listOf("ca"), catalan.languages.map { it.language })
         assertEquals(1, TimeReport.of(records, now, ZoneOffset.UTC, language = "es").thisWeek.messages)
-        assertEquals(3, TimeReport.of(records, now, ZoneOffset.UTC).allTime.messages)
+        val all = TimeReport.of(records, now, ZoneOffset.UTC)
+        assertEquals(3, all.allTime.messages)
+        assertEquals(setOf("ca", "es"), all.languages.map { it.language }.toSet())
     }
 }

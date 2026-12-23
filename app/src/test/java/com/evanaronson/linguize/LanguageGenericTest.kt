@@ -26,7 +26,8 @@ import com.evanaronson.linguize.llm.chat.ChatPrompt
 import com.evanaronson.linguize.ui.conjugations.CONJUGATION_LANGUAGES
 import com.evanaronson.linguize.ui.conjugations.ConjugationsState
 import com.evanaronson.linguize.ui.language.AppLanguage
-import com.evanaronson.linguize.ui.progress.progressLanguages
+import com.evanaronson.linguize.ui.progress.ProgressContent
+import com.evanaronson.linguize.ui.progress.progressContent
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
@@ -155,12 +156,12 @@ class LanguageGenericTest {
     }
 
     @Test fun progressAndTheTabsHaveEmptyStatesForFrench() {
-        // Under Linguize with no data yet: a French writer's blocks are French.
-        assertEquals(listOf("fr"), progressLanguages(null, emptyList(), listOf("fr")))
-        // With data, the languages that have some (as before): French appears once it has any.
-        assertEquals(listOf("es"), progressLanguages(null, listOf("es"), listOf("fr", "es")))
-        assertEquals(listOf("fr", "es"), progressLanguages(null, listOf("es", "fr"), listOf("fr", "es")))
-        assertEquals(listOf("fr"), progressLanguages("fr", listOf("es"), listOf("ca", "es")))
+        // Nothing written, in any language or in French: Progress says so.
+        assertEquals(ProgressContent.Nothing, progressContent(null, emptyList(), listOf("fr")))
+        assertEquals(ProgressContent.Nothing, progressContent("fr", listOf("es"), listOf("ca", "es")))
+        // French appears once it has any.
+        assertEquals(ProgressContent.One("es"), progressContent(null, listOf("es"), listOf("fr", "es")))
+        assertEquals(ProgressContent.All(listOf("fr", "es")), progressContent(null, listOf("es", "fr"), listOf("fr", "es")))
         // Chat: no conversations; History and phrases: nothing kept.
         val spanish = ConversationSummary(Conversation("1", "Hola", "es", 0, 0), "Hola", 1)
         assertTrue(ChatStart.inLanguage(listOf(spanish), "fr").isEmpty())

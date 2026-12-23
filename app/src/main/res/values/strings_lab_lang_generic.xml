@@ -2,5 +2,5 @@
 <resources>
     <!-- Lab, language-generic: any language works; some views exist only for Spanish and Catalan so far. -->
     <!-- %1$s: a language's name, "French". -->
-    <string name="lab_lang_generic_conjugations_unavailable">Your conjugations isn\'t available for %1$s yet. It covers Spanish and Catalan.</string>
+    <string name="lab_lang_generic_conjugations_unavailable">Conjugations aren\'t available for %1$s yet. They cover Spanish and Catalan.</string>
 </resources>

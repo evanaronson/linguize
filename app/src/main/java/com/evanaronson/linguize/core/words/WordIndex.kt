@@ -180,6 +180,15 @@ data class LanguageWords(
      */
     val morphology: Boolean get() = words.any { word -> word.lexemes.any { it.pos != Pos.Unknown } }
 
+    /** What a word is where no level is chosen: a lexeme, or a form where morphology isn't known. */
+    val usualLevel: WordLevel get() = if (morphology) WordLevel.Lexemes else WordLevel.Forms
+
+    /** Words of [level] used right at least once: "Total unique words". */
+    fun known(level: WordLevel = usualLevel): Int = rows(level).count { it.known }
+
+    /** Words of [level] first used right at [from] or later: "New words". */
+    fun newSince(from: Long, level: WordLevel = usualLevel): Int = rows(level).count { (it.firstRightAt ?: return@count false) >= from }
+
     /** Forms that count toward more than one lexeme. */
     val ambiguousForms: Int get() = words.count { it.ambiguous }
 

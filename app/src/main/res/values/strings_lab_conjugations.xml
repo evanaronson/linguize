@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Lab: Your conjugations. Verb forms counted from what the writer typed. -->
-    <string name="lab_conjugations_title">Your conjugations</string>
+    <string name="lab_conjugations_title">Conjugations</string>
     <string name="lab_conjugations_home_summary">Which verb tenses you use in Spanish and Catalan</string>
     <string name="lab_conjugations_open">Open your conjugations</string>
     <string name="lab_conjugations_loading">Counting your verbs</string>

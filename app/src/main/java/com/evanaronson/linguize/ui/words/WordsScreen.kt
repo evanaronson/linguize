@@ -7,11 +7,10 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,14 +22,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -41,6 +39,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
@@ -48,7 +47,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.evanaronson.linguize.R
@@ -69,28 +67,28 @@ import com.evanaronson.linguize.core.words.WordRow
 import com.evanaronson.linguize.core.words.WordSort
 import com.evanaronson.linguize.data.vocabgaps.BundledDecks
 import com.evanaronson.linguize.ui.components.ButtonKind
-import com.evanaronson.linguize.ui.components.FilterDropdown
-import androidx.compose.foundation.layout.FlowRow
 import com.evanaronson.linguize.ui.components.CardNote
-import com.evanaronson.linguize.ui.components.LinguizeButton
+import com.evanaronson.linguize.ui.components.ChartLegend
+import com.evanaronson.linguize.ui.components.CountedPageMenu
+import com.evanaronson.linguize.ui.components.EmptyCard
 import com.evanaronson.linguize.ui.components.EvidenceFailureNotice
+import com.evanaronson.linguize.ui.components.FilterDropdown
+import com.evanaronson.linguize.ui.components.LinguizeButton
 import com.evanaronson.linguize.ui.components.LinguizeTextField
+import com.evanaronson.linguize.ui.components.PageLoading
 import com.evanaronson.linguize.ui.components.Quiet
 import com.evanaronson.linguize.ui.components.RowDivider
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
-import com.evanaronson.linguize.ui.components.cardSegment
-import com.evanaronson.linguize.ui.components.ChartLegend
-import com.evanaronson.linguize.ui.components.EmptyCard
-import com.evanaronson.linguize.ui.components.PageLoading
-import com.evanaronson.linguize.ui.components.shortDate
 import com.evanaronson.linguize.ui.components.StatTile
+import com.evanaronson.linguize.ui.components.cardSegment
+import com.evanaronson.linguize.ui.components.rememberMyLanguages
+import com.evanaronson.linguize.ui.components.shortDate
 import com.evanaronson.linguize.ui.components.uiLocale
 import com.evanaronson.linguize.ui.copyToClipboard
 import com.evanaronson.linguize.ui.openExternal
 import com.evanaronson.linguize.ui.text.displayName
-import com.evanaronson.linguize.ui.progress.HowItsCounted
-import com.evanaronson.linguize.ui.progress.ScopeHeader
+import com.evanaronson.linguize.ui.text.labelResource
 import com.evanaronson.linguize.ui.theme.Linguize
 import java.time.LocalDate
 import java.time.ZoneId
@@ -219,7 +217,7 @@ internal fun languageLabel(code: String?): String {
 @Composable
 private fun Header(words: LanguageWords, coverage: DeckCoverage?, deckFailed: Boolean, level: WordLevel) {
     // Lab, Progress IA: the language, then a summary, as on every page Progress opens.
-    words.language?.let { ScopeHeader(it) } ?: SectionHeader(languageLabel(null))
+    if (words.language == null) SectionHeader(languageLabel(null))
     SectionCard(contentPadding = cardPadding) {
         if (words.words.isEmpty()) {
             Text(stringResource(R.string.lab_vocab_gaps_empty_title, languageLabel(words.language)), style = MaterialTheme.typography.titleSmall)
@@ -526,7 +524,7 @@ internal fun formsLine(forms: List<String>, ambiguous: Set<String>): String {
 
 @Composable
 private fun HowItWorks(morphology: Boolean) {
-    HowItsCounted(
+    CountedPageMenu(
         listOfNotNull(
             stringResource(R.string.lab_words_how),
             stringResource(R.string.lab_words_how_tried),

@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -97,7 +98,7 @@ class HomeActivity : ComponentActivity() {
                 val languageSelector: @Composable () -> Unit = {
                     com.evanaronson.linguize.ui.language.LanguageSwitch(appLanguage, onAddLanguages = {
                         navigation = navigation.open(Screen.Languages)
-                    }) { code ->
+                    }, everyLanguage = if (current == Screen.Progress) stringResource(R.string.progress_all_languages) else null) { code ->
                         if (code != appLanguage.current.value) {
                             appLanguage.select(code)
                             navigation = navigation.afterLanguageSwitch()
@@ -108,13 +109,16 @@ class HomeActivity : ComponentActivity() {
                 com.evanaronson.linguize.ui.components.KeyboardBackHandler()
                 com.evanaronson.linguize.ui.components.NavigationBackHandler(enabled = navigation.parent != null, onBack = ::back)
                 val saved = rememberNavigationStateHolder(navigation)
+                val pageMenu = remember { com.evanaronson.linguize.ui.components.PageMenuState() }
+                androidx.compose.runtime.CompositionLocalProvider(com.evanaronson.linguize.ui.components.LocalPageMenu provides pageMenu) {
+                com.evanaronson.linguize.ui.progress.ProvideLanguageOrder(words, appLanguage.options) {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     topBar = {
                         // Lab, Consistency: one bar for every page. A conversation draws the same bar with its
                         // own title, which only it knows.
                         if (current !is Screen.ChatThread) AppNavigation(
-                            bar = current.topBar(current.title()),
+                            bar = route.topBar(current.title(), route.numbersOf(scopedLanguage)),
                             onBack = ::back,
                             backLabel = navigation.parent?.title() ?: stringResource(R.string.app_name),
                             onOpenSettings = openSettings,
@@ -124,7 +128,7 @@ class HomeActivity : ComponentActivity() {
                     bottomBar = {
                         // Typing (the Notes editor, the chat composer) gets the room while the keyboard is up.
                         // The app opens into a conversation, so the other tabs stay one tap away there too.
-                        if ((current.isTab || current is Screen.ChatThread || current is Screen.Note) && !imeVisible()) AppTabs(navigation.tab) { navigation = navigation.open(it) }
+                        if ((route.isTab || current is Screen.ChatThread || current is Screen.Note) && !imeVisible()) AppTabs(navigation.tab) { navigation = navigation.open(it) }
                     },
                 ) { padding ->
                     Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
@@ -132,7 +136,8 @@ class HomeActivity : ComponentActivity() {
                             when (current) {
                                 Screen.Notes -> NotesScreen { navigation = navigation.open(Screen.Note(it)) }
                                 Screen.Progress -> com.evanaronson.linguize.ui.progress.ProgressScreen(
-                                    patterns, words, conjugations, language, appLanguage.options,
+                                    words, conjugations, scopedLanguage, appLanguage.options, inside = !route.isTab,
+                                    onOpenChat = { navigation = navigation.open(Screen.Chat) },
                                 ) { view, block ->
                                     navigation = navigation.open(progressDestination(view, language, block))
                                 }
@@ -221,6 +226,8 @@ class HomeActivity : ComponentActivity() {
                         }
                     }
                 }
+                }
+                }
             }
         }
     }
@@ -288,6 +295,16 @@ class HomeActivity : ComponentActivity() {
  */
 internal fun Screen.topBar(title: String, subtitle: String? = null): TopBar =
     if (isTab) TopBar.Root else TopBar.Page(title, subtitle, languageSelector = this is Screen.Note)
+
+/** Under the title of every page of numbers: whose they are, [language]'s or all languages'. */
+@Composable
+private fun Screen.numbersOf(language: String?): String? = when (destination) {
+    Screen.Progress, Screen.TimeSpent, Screen.Translations, Screen.Patterns, is Screen.PatternDetail, Screen.Phrasebook ->
+        language?.let { com.evanaronson.linguize.ui.language.scopeLanguageName(it) } ?: stringResource(R.string.progress_all_languages)
+    Screen.Words, is Screen.WordDetail, Screen.Conjugations, is Screen.ConjugationCell, is Screen.ConjugationVerbs ->
+        language?.let { com.evanaronson.linguize.ui.language.scopeLanguageName(it) }
+    else -> null
+}
 
 /** A page's title in the navigation bar, and in "Back to …"; a tab's name (its bar shows the wordmark). */
 @Composable

@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
-import com.evanaronson.linguize.R
 import com.evanaronson.linguize.core.EditKind
 import com.evanaronson.linguize.core.chat.ChatChange
 import com.evanaronson.linguize.core.chat.ChatMessage
@@ -19,9 +18,10 @@ import com.evanaronson.linguize.core.time.TimeTotals
 import com.evanaronson.linguize.testing.OwnComposition
 import com.evanaronson.linguize.ui.chat.ChatCorrections
 import com.evanaronson.linguize.ui.theme.LinguizeTheme
+import com.evanaronson.linguize.ui.time.MessageTimes
+import java.time.Duration
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,7 +29,6 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.time.Duration
 
 /**
  * Lab, Time spent: a check saved before Time spent shows its writing estimated and says its review
@@ -79,20 +78,14 @@ class OlderChecksLineTest {
         assertTrue(texts().toString(), texts().contains("Writing about 40 s (estimated), review not timed"))
     }
 
-    @Test fun totalsSayHowManyMessagesReviewDoesntCover() {
-        val totals = TimeTotals(
-            messages = 8, measuredWritingMs = 60_000, estimatedWritingMs = 120_000, reviewMs = 30_000,
-            estimatedMessages = 3, reviewUntimedMessages = 3,
+    @Test fun aPeriodSaysItsTimeItsMessagesAndWhatItWas() {
+        val totals = TimeTotals(messages = 8, measuredWritingMs = 60_000, estimatedWritingMs = 120_000, reviewMs = 30_000, estimatedMessages = 3)
+        show { TimeSplit(totals) }
+        assertEquals(
+            listOf("4 min", "Time spent", "8", "Messages", "Writing", "3 min", "Estimated writing", "2 min", "Reviewing", "30 s"),
+            texts(),
         )
-        show { Totals(totals) }
-        assertTrue(texts().toString(), texts().contains("8 messages"))
-        assertTrue(texts().toString(), texts().contains("Writing: 3 min"))
-        assertTrue(texts().toString(), texts().contains("1 min measured, 2 min estimated"))
-        assertTrue(texts().toString(), texts().contains("Reviewing: 30 s"))
-        assertTrue(texts().toString(), texts().contains("Not timed for 3 older messages"))
-        assertEquals("Not timed for 1 older message", activity.resources.getQuantityString(R.plurals.lab_time_spent_review_untimed, 1, 1))
-
-        show { Totals(totals.copy(estimatedWritingMs = 0, estimatedMessages = 0, reviewUntimedMessages = 0)) }
-        assertFalse(texts().toString(), texts().any { it.startsWith("Not timed") })
+        show { TimeSplit(totals.copy(messages = 1)) }
+        assertTrue(texts().toString(), "Message" in texts())
     }
 }

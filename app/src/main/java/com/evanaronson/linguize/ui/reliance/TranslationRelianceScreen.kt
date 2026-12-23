@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +36,7 @@ import com.evanaronson.linguize.core.chat.TranslationReliance
 import com.evanaronson.linguize.core.chat.WeekShare
 import com.evanaronson.linguize.ui.components.CardTextPadding
 import com.evanaronson.linguize.ui.components.ChartLegend
+import com.evanaronson.linguize.ui.components.CountedPageMenu
 import com.evanaronson.linguize.ui.components.EmptyCard
 import com.evanaronson.linguize.ui.components.PageLoading
 import com.evanaronson.linguize.ui.components.Quiet
@@ -43,8 +45,6 @@ import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
 import com.evanaronson.linguize.ui.components.shortDate
 import com.evanaronson.linguize.ui.components.uiLocale
-import com.evanaronson.linguize.ui.progress.HowItsCounted
-import com.evanaronson.linguize.ui.progress.ScopeHeader
 import com.evanaronson.linguize.ui.theme.Linguize
 import java.time.ZoneId
 
@@ -90,13 +90,12 @@ fun TranslationRelianceScreen(language: String?) {
     LaunchedEffect(model) { model.refresh() }
     val report = state.report(language)
     ScreenColumn {
-        ScopeHeader(language)
         when {
             report == null -> PageLoading(stringResource(R.string.lab_reliance_title))
             report.isEmpty -> EmptyCard(stringResource(R.string.lab_reliance_empty_title), stringResource(R.string.lab_reliance_empty))
             else -> Report(report)
         }
-        HowItsCounted(
+        CountedPageMenu(
             listOf(
                 stringResource(R.string.lab_reliance_how_needed),
                 stringResource(R.string.lab_reliance_how_screen),

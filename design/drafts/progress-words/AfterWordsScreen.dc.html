@@ -36,7 +36,7 @@ body{margin:0}
     <div class="section-card text-card" style="margin-top: 8px">
       <sc-if value="{{unwritten}}" hint-placeholder-val="{{ false }}"><p class="t-title-small">{{unwritten}}</p><p class="quiet" style="padding-top: 2px">Text you write in checks and chats will count here.</p></sc-if>
       <sc-if value="{{total}}" hint-placeholder-val="{{ true }}">
-        <dc-import name="NumberChart" stats="{{total}}" lines="{{lines}}" from="{{from}}" to="{{to}}" spoken="Words used by each day" hint-size="288px,170px"></dc-import>
+        <dc-import name="NumberChart" stats="{{total}}" lines="{{lines}}" from="{{from}}" to="{{to}}" spoken="Total unique words by each day" hint-size="288px,170px"></dc-import>
       </sc-if>
       <sc-if value="{{milestones.length}}" hint-placeholder-val="{{ true }}">
         <div class="after-words"><p class="t-title-small">{{ofDeck}}</p><sc-for list="{{milestones}}" as="milestone" hint-placeholder-count="2"><dc-import name="WordsMilestone" top="{{milestone.top}}" used="{{milestone.used}}" all="{{milestone.all}}" hint-size="288px,32px"></dc-import></sc-for></div>
@@ -162,7 +162,7 @@ class Component extends DCLogic {
       theme: LZ.theme(this), languageName: LZ.words.languageLabel(language), list: this.list, toast,
       start: this.start, actions: [{ name: 'Decks', act: open({ dialog: 'decks' }) }, ...(words.morphology ? [{ name: 'Count by', act: open({ dialog: 'count' }) }] : []),
         { name: 'Export CSV', act: open({ sharing: `linguize-words-${language}-2026-11-17.csv` }) }],
-      unwritten: total ? null : `No ${LZ.words.languageLabel(language)} words yet`, total: total ? [{ value: String(total), label: total === 1 ? 'Word used' : 'Words used' }, { value: String(words.fresh ?? 0), label: 'New this month' }] : null,
+      unwritten: total ? null : `No ${LZ.words.languageLabel(language)} words yet`, total: total ? [{ value: String(total), label: 'Total unique words' }, { value: String(words.fresh ?? 0), label: 'New this month' }] : null,
       lines: [{ series: 'series-measured', name: 'All your words', filled: true, points: shown.growth.map(({ day, words: count }) => ({ day, count })) }, ...(view.more && topName ? [{ series: 'series-review', name: topName, points: shown.growth.map(({ day, top }) => ({ day, count: top })) }] : [])],
       from: shown.growth[0] && LZ.dates.shortDate(shown.growth[0].day), to: LZ.dates.shortDate(LZ.now),
       more: view.more, toggleMore: () => this.set({ more: !view.more, page: view.page }),

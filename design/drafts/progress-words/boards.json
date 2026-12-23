@@ -5,7 +5,7 @@
  "rows": [
   {"row": "Try it", "why": "On Progress and on each language, tap anything with an arrow.",
    "boards": [{"file": "Main", "title": "Before"}, {"file": "AfterMain", "title": "After"}]},
-  {"row": "1. All languages", "why": "Time spent is one block now, this week and all time in the same picture. The words chart opens too. The Phrasebook is gone from here.",
+  {"row": "1. All languages", "why": "Each header says what its chart counts: time per week, and the total of unique words so far. Both open. The Phrasebook is gone from here.",
    "boards": [{"file": "ProgressScreen", "title": "Before"}, {"file": "AfterProgressScreen", "title": "After"}]},
   {"row": "Four ways to show time", "why": "A is in the After above. Every bar or square is time. Messages are the numbers next to it. Pick one, or say what to mix.",
    "boards": [{"file": "OverviewBars", "title": "A. A bar for every week, this week in red"}, {"file": "OverviewZoom", "title": "B. This week, day by day, out of all time"}, {"file": "OverviewCalendar", "title": "C. A square for every day"}, {"file": "OverviewSwitch", "title": "D. One at a time, with a switch"}]},

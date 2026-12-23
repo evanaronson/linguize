@@ -32,7 +32,7 @@ body{margin:0}
   <dc-import name="StatsBar" title="Words" subtitle="All languages" page="words" hint-size="360px,64px"></dc-import>
   <div class="scroll"><div class="screen-column">
     <div style="height: 8px"></div>
-    <div class="section-card text-card"><p class="t-title-small" style="padding-bottom: 12px">Words used</p><dc-import name="WordLines" languages="{{codes}}" height="160" hint-size="288px,190px"></dc-import></div>
+    <div class="section-card text-card"><p class="t-title-small" style="padding-bottom: 12px">Total unique words</p><dc-import name="WordLines" languages="{{codes}}" height="160" hint-size="288px,190px"></dc-import></div>
     <h2 class="section-header t-label-large"><span>By language</span></h2>
     <div class="language-cards"><sc-for list="{{languages}}" as="of" hint-placeholder-count="2"><div class="section-card text-card"><div class="language-card"><span class="language-card__name"><dc-import name="LanguageIcon" code="{{of.code}}" variety="{{of.variety}}" hint-size="24px,24px"></dc-import><span class="t-title-medium">{{of.name}}</span></span><dc-import name="Stats" stats="{{of.stats}}" size="medium" hint-size="288px,108px"></dc-import></div></div></sc-for></div>
   </div></div>

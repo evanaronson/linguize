@@ -64,6 +64,7 @@ body{margin:0}
 // goes back out. There is no language selector: it stays on Chat, Notes and History, and nothing here changes it.
 // With one language in use there is only its page. language: a board's own. state: 'nothing yet'.
 const SERIES = ['series-measured', 'series-review', 'series-estimated', 'series-none'];
+const was = (stats) => stats.map((stat) => (stat.label === 'Total unique words' ? { ...stat, label: 'Words used' } : stat));
 class Component extends DCLogic {
   componentDidMount() { this.off = LZ.watch(this); }
   componentWillUnmount() { this.off(); }
@@ -99,9 +100,9 @@ class Component extends DCLogic {
     return {
       theme: LZ.theme(this), nothing: !written, written, openSettings: () => LZ.nav.open('settings'), openChat: () => LZ.nav.open('lab_chat'), openPhrasebook,
       scope: { code: language, variety: varieties[language], name: language ? name(language) : 'All languages', out: chosen && used.length > 1 ? () => LZ.nav.open('progress') : null },
-      top: written ? LZ.after.top(language) : [], lines, from: lines.length > 0 && LZ.dates.shortDate(Math.min(...lines.map(({ points }) => points[0]?.day ?? LZ.now))), to: LZ.dates.shortDate(LZ.now),
+      top: written ? was(LZ.after.top(language)) : [], lines, from: lines.length > 0 && LZ.dates.shortDate(Math.min(...lines.map(({ points }) => points[0]?.day ?? LZ.now))), to: LZ.dates.shortDate(LZ.now),
       pages: !written ? [] : !language ? all : [...this.pages(language), ...(used.length === 1 ? [phrasebook] : [])],
-      languages: written && !language && used.map((code) => ({ code, variety: varieties[code], name: name(code), top: LZ.after.top(code), open: () => LZ.nav.open(`scoped:${code}:progress`) })),
+      languages: written && !language && used.map((code) => ({ code, variety: varieties[code], name: name(code), top: was(LZ.after.top(code)), open: () => LZ.nav.open(`scoped:${code}:progress`) })),
     };
   }
 }

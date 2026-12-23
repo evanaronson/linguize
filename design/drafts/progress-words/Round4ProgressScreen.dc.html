@@ -75,6 +75,7 @@ body{margin:0}
 // the top. One language has the numbers that only mean something there, each opening its page, and a way back to all.
 // With one language in use there is only its page. state: 'nothing yet'.
 const SERIES = ['series-measured', 'series-review', 'series-estimated', 'series-none'];
+const was = (stats) => stats.map((stat) => (stat.label === 'Total unique words' ? { ...stat, label: 'Words used' } : stat));
 class Component extends DCLogic {
   componentDidMount() {
     this.off = LZ.watch(this);
@@ -114,9 +115,9 @@ class Component extends DCLogic {
       theme: LZ.theme(this), scroll: (node) => { this.page = node; }, nothing: !written, written,
       scope: { code: language ?? '', variety: varieties[language], name: language ? name(language) : 'All languages', out: chosen && used.length > 1 ? () => this.choose(null) : null },
       practice: written ? LZ.after.practice(language) : [], openTime: open('lab_time_spent'),
-      words: written && language ? LZ.after.wordFields(language) : null, lines, openWords: language ? open('words') : null,
+      words: written && language ? was(LZ.after.wordFields(language)) : null, lines, openWords: language ? open('words') : null,
       from: lines.length > 0 && LZ.dates.shortDate(Math.min(...lines.map(({ points }) => points[0]?.day ?? LZ.now))), to: LZ.dates.shortDate(LZ.now),
-      languages: written && !language && used.map((code) => ({ code, variety: varieties[code], name: name(code), stats: [LZ.after.wordFields(code)[0], LZ.after.fixFields(code)[0]], choose: () => this.choose(code) })),
+      languages: written && !language && used.map((code) => ({ code, variety: varieties[code], name: name(code), stats: [was(LZ.after.wordFields(code))[0], LZ.after.fixFields(code)[0]], choose: () => this.choose(code) })),
       yours: language && `Your ${name(language)}`, measures: written && language && this.measures(language, open),
       phrases: String(saved), openPhrasebook: () => LZ.nav.open('phrasebook'), openChat: () => LZ.nav.open('lab_chat'),
     };

@@ -42,7 +42,7 @@ body{margin:0}
         <sc-if value="{{top}}" hint-placeholder-val="{{ false }}"><dc-import name="Stats" stats="{{top}}" hint-size="288px,120px"></dc-import><div style="height: 16px"></div></sc-if>
         <sc-if value="{{frames}}" hint-placeholder-val="{{ true }}">
           <hr class="row-divider">
-          <button class="part" onClick="{{openTime}}"><span class="part__title"><span class="t-title-small grow">Time spent</span><span class="chevron" aria-hidden="true"></span></span><sc-if value="{{still}}" hint-placeholder-val="{{ true }}"><dc-import name="TimeFrames" view="{{view}}" hint-size="288px,220px"></dc-import></sc-if></button>
+          <button class="part" onClick="{{openTime}}"><span class="part__title"><span class="t-title-small grow">{{timeTitle}}</span><span class="chevron" aria-hidden="true"></span></span><sc-if value="{{still}}" hint-placeholder-val="{{ true }}"><dc-import name="TimeFrames" view="{{view}}" hint-size="288px,220px"></dc-import></sc-if></button>
           <sc-if value="{{frames.list}}" hint-placeholder-val="{{ false }}"><div class="frame-switch" role="group" aria-label="Time shown"><sc-for list="{{frames.list}}" as="one" hint-placeholder-count="3"><button class="t-label-large" aria-pressed="{{one.on}}" onClick="{{one.pick}}">{{one.name}}</button></sc-for></div><div class="part part--under"><dc-import name="TimeFrames" view="switch" frame="{{frame}}" hint-size="288px,170px"></dc-import></div></sc-if>
         </sc-if>
         <hr class="row-divider">
@@ -69,6 +69,8 @@ body{margin:0}
 // nothing here changes it. With one language in use there is only its page.
 // To build: a language with phrases but no messages needs its card too, or its Phrasebook can't be reached.
 // view: how time spent is drawn (TimeFrames). language: a board's own. state: 'nothing yet'.
+// A header says what its chart counts: a week's time in each bar, or the unique words so far.
+const TIME = { bars: 'Time per week', zoom: 'Time per day and week', calendar: 'Time per day', switch: 'Time spent' };
 const FRAMES = [['week', 'Week'], ['month', 'Month'], ['all', 'All time']];
 class Component extends DCLogic {
   constructor(props) {
@@ -105,7 +107,7 @@ class Component extends DCLogic {
       scope: { code: language, variety: varieties[language], name: language ? name(language) : 'All languages', out: chosen && used.length > 1 ? () => LZ.nav.open('progress') : null },
       top: written && language ? LZ.after.top(language) : null,
       view, still: view !== 'switch', frame, frames: every && { list: view === 'switch' ? FRAMES.map(([id, text]) => ({ name: text, on: String(id === frame), pick: () => this.setState({ frame: id }) })) : null }, openTime: () => LZ.nav.open('lab_time_spent'),
-      wordsTitle: language ? 'Words' : 'Words used', codes: language ? [language] : used, openWords: () => LZ.nav.open(language ? `scoped:${language}:words` : 'words'),
+      timeTitle: TIME[view], wordsTitle: 'Total unique words', codes: language ? [language] : used, openWords: () => LZ.nav.open(language ? `scoped:${language}:words` : 'words'),
       pages: written && language ? this.pages(language) : [],
       languages: every && used.map((code) => ({ code, variety: varieties[code], name: name(code), top: LZ.after.top(code), open: () => LZ.nav.open(`scoped:${code}:progress`) })),
     };

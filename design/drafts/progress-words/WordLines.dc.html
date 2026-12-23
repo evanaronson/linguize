@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Words used over time</title>
+<title>Total unique words over time</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="generated/tokens.css">
 <link rel="stylesheet" href="generated/motion.css">
@@ -67,7 +67,7 @@ class Component extends DCLogic {
       return { code, variety: varieties[code], words: String(count), place: { top: `${n(top)}px` } };
     });
     return { draw, area: { width: `${width}px`, height: `${height}px` }, ends, under: { width: `${width}px` }, from: LZ.dates.shortDate(first), to: LZ.dates.shortDate(LZ.now),
-      spoken: `Words used: ${lines.map(({ code, points }) => `${LZ.language(code).english} ${points.at(-1).count}`).join(', ')}` };
+      spoken: `Total unique words: ${lines.map(({ code, points }) => `${LZ.language(code).english} ${points.at(-1).count}`).join(', ')}` };
   }
 }
 </script>

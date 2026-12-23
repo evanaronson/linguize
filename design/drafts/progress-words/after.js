@@ -135,7 +135,7 @@
     wordFields(language) {
       const { distinct, fresh } = LZ.words.index(language);
       const words = distinct.x || distinct.f;
-      return [{ value: String(words), label: words === 1 ? 'Word used' : 'Words used' }, { value: String(fresh ?? 0), label: 'New this month' }];
+      return [{ value: String(words), label: 'Total unique words' }, { value: String(fresh ?? 0), label: 'New this month' }];
     },
     /** How many replies in the chat needed their translation: a share once there are enough, and lately when that can be told. */
     replyFields({ replies, needed, percent, trend }) {

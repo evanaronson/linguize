@@ -37,7 +37,7 @@ body{margin:0}
 const LOOKS = { large: 't-headline-small', medium: 't-title-large', small: 't-title-medium' };
 class Component extends DCLogic {
   renderVals() {
-    const { stats = [{ value: '278', label: 'Words used' }, { value: '34', label: 'New this month' }], title, size = 'large' } = this.props;
+    const { stats = [{ value: '278', label: 'Total unique words' }, { value: '34', label: 'New this month' }], title, size = 'large' } = this.props;
     return { stats: stats.filter(Boolean), title, look: LOOKS[size] };
   }
 }

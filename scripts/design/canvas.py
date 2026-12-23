@@ -233,7 +233,7 @@ def draft_index(record):
     plan = json.loads((DRAFTS / draft / "boards.json").read_text())
     pages, boards, notes = [], {}, {}
     for back, part in enumerate([plan, *plan.get("earlier", [])]):
-        page, left = f"round-{back}" if back else "round", 0
+        page, left = part["round"].lower().replace(" ", "-") if back else "round", 0
         pages.append({"id": page, "name": part.get("round", "Round 1")})
         for number, row in enumerate(part["rows"]):
             sizes = [size(board["file"], draft) for board in row["boards"]]

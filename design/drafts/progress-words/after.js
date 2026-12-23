@@ -1,5 +1,4 @@
-// What the new Progress and Words show that today's don't: how much is fixed over time, the words of every language
-// together, and a Words page that starts on the words used, newest first. Counted from the same samples as today's (data-progress.js, data-conjugations.js).
+// What the new Progress and Words show that today's don't: how much is fixed over time, and a Words page that starts on the words used, newest first. Counted from the same samples as today's (data-progress.js, data-conjugations.js).
 (() => {
   const LZ = (window.LZ ??= {});
   LZ.home = 'AfterMain.dc.html';
@@ -12,7 +11,7 @@
   const month = (at) => new Date(at).toLocaleDateString('en-US', { month: 'long' });
 
   LZ.after = {
-    /** Fixes, not rewordings, for each 100 words written, in this language or in all: the last six times four weeks, oldest
+    /** Fixes, not rewordings, for each 100 words written in this language (or, for round 2, in all): the last six times four weeks, oldest
         first, with null where under 50 words were written. now is the last of them and before the first. */
     fixes(language) {
       const checks = LZ.messages.all().filter((check) => !language || check.language === language);
@@ -25,12 +24,6 @@
       });
       const first = periods.findIndex(({ rate }) => rate !== null);
       return { rates: periods.map(({ rate }) => rate), now: periods[5].rate, before: first < 5 && first >= 0 ? periods[first].rate : null, since: first >= 0 ? month(periods[first].start) : null, start: periods[0].start };
-    },
-    /** The words used by the end of each day something was new, over these languages together: [{ day, words }]. */
-    growth(languages) {
-      const each = languages.map((language) => LZ.words.shown({ language, level: 'x' }).growth);
-      return [...new Set(each.flatMap((points) => points.map((point) => point.day)))].sort((a, b) => a - b)
-        .map((day) => ({ day, words: each.reduce((sum, points) => sum + (points.findLast((point) => point.day <= day)?.words ?? 0), 0) }));
     },
     month,
     /** "down from 8 in June", or null with nothing to compare. */
@@ -51,6 +44,10 @@
         'Reviewing is timed while a result is on screen, for up to 2 minutes if you leave it.',
         "Writing in other apps can't be timed, so it's estimated from your speed in the chat. Speed over time leaves estimates out.",
         "Typical means the middle one, so one slow message doesn't change it.",
+        'Only messages you sent or put back count, while History is on. Deleting one takes its time away.'],
+      timeAll: ['Writing in the chat is timed from your first letter to Send. A pause counts for up to 30 seconds.',
+        'Reviewing is timed while a result is on screen, for up to 2 minutes if you leave it.',
+        "Writing in other apps can't be timed, so it's estimated from your speed in the chat.",
         'Only messages you sent or put back count, while History is on. Deleting one takes its time away.'],
       translations: ['A reply needed its translation if you looked at it for 2.5 seconds or more.',
         'Each reply you answered counts once. Replies from before Linguize measured this are left out.',

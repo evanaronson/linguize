@@ -29,7 +29,7 @@ body{margin:0}
 </style>
 </helmet>
 <div class="phone" data-theme="{{theme}}">
-  <dc-import name="StatsBar" title="Time spent" subtitle="{{scope}}" page="time" start="{{start}}" hint-size="360px,64px"></dc-import>
+  <dc-import name="StatsBar" title="Time spent" subtitle="{{scope}}" page="{{how}}" start="{{start}}" hint-size="360px,64px"></dc-import>
   <div class="scroll"><div class="screen-column">
     <div style="height: 8px"></div>
     <sc-if value="{{off}}" hint-placeholder-val="{{ false }}"><div class="section-card text-card" style="margin-bottom: 8px"><p class="quiet" data-str="lab_time_spent_history_off">History is off, so new messages aren't timed.</p></div></sc-if>
@@ -48,20 +48,22 @@ body{margin:0}
         <div class="section-card">
           <sc-for list="{{languages}}" as="row" hint-placeholder-count="2">
             <sc-if value="{{row.divided}}" hint-placeholder-val="{{ false }}"><hr class="row-divider"></sc-if>
-            <div class="list-row"><span class="list-row__text"><span class="t-body-large">{{row.name}}</span><span class="t-body-medium muted pre-line">{{row.summary}}</span></span></div>
+            <button class="list-row" onClick="{{row.open}}"><span class="list-row__text"><span class="t-body-large">{{row.name}}</span><span class="t-body-medium muted">{{row.summary}}</span></span><dc-import name="ProgressBars" values="{{row.bars}}" label="{{row.name}}" width="56" height="24" hint-size="56px,24px"></dc-import></button>
           </sc-for>
         </div>
       </sc-if>
 
+      <sc-if value="{{speed}}" hint-placeholder-val="{{ true }}">
       <h2 class="section-header t-label-large"><span data-str="lab_time_spent_speed">Speed over time</span></h2>
       <dc-import name="TimeSpentSpeed" trend="{{speed}}" hint-size="328px,450px"></dc-import>
+      </sc-if>
     </sc-if>
   </div></div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["","menu","how"],"default":""},"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["timed","nothing yet","loading","history off","older only"],"default":"timed"},"language":{"editor":"text","default":""},"route":{"editor":null},"$preview":{"width":360,"height":1228}}'>
-// The new Time spent: the total with its last eight weeks, the rest of its numbers behind More stats, then each language and
-// speed over time. The app's language decides what is counted; Auto counts everything,
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["","menu","how"],"default":""},"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["timed","nothing yet","loading","history off","older only"],"default":"timed"},"language":{"editor":"text","default":""},"route":{"editor":null},"$preview":{"width":360,"height":800}}'>
+// The new Time spent: the total with its last eight weeks, and the rest of its numbers behind More stats. Every language
+// together shows what adds up, then each language, which opens its own Time spent with averages and speed over time. The app's language decides what is counted; Auto counts everything,
 // and shows the speed of the language written most in the chat.
 // state: 'nothing yet', 'loading', 'history off', 'older only' (nothing timed in the chat yet).
 class Component extends DCLogic {
@@ -83,18 +85,15 @@ class Component extends DCLogic {
       loading: state === 'loading', empty: empty && state !== 'loading', report: !empty && state !== 'loading',
       start: this.props.start, total: duration(LZ.time.whole(report.all)), totalText: `in all, ${duration(LZ.time.whole(report.week))} this week`,
       legend: [{ series: 'series-measured', text: LZ.s('lab_time_spent_measured') }, { series: 'series-estimated', text: LZ.s('lab_time_spent_estimated') }],
-      stats: [{ title: 'Typical', stats: [stat(report.perMessage === null ? notYet : duration(report.perMessage), 'a message'), stat(report.perWord === null ? notYet : perWord(report.perWord), 'a word in the chat'), stat(report.perChange === null ? notYet : duration(report.perChange), 'a change reviewed')] },
-        { title: 'This week', stats: split(report.week) }, { title: 'All time', stats: split(report.all) }],
+      stats: [language && { title: 'Typical', stats: [stat(report.perMessage === null ? notYet : duration(report.perMessage), 'a message'), stat(report.perWord === null ? notYet : perWord(report.perWord), 'a word in the chat'), stat(report.perChange === null ? notYet : duration(report.perChange), 'a change reviewed')] },
+        { title: 'This week', stats: split(report.week) }, { title: 'All time', stats: split(report.all) }].filter(Boolean),
       untimed: report.all.untimed > 0 && LZ.plural('lab_time_spent_review_untimed', report.all.untimed, report.all.untimed),
-      languages: report.languages.length > 0 && report.languages.map((it, index) => ({ divided: index > 0, name: LZ.language(it.code).english, summary: [
-        LZ.s('lab_time_spent_language_summary', duration(LZ.time.whole(it)), LZ.plural('lab_time_spent_messages', it.messages, it.messages)),
-        it.perWord !== null && `${LZ.s('lab_time_spent_per_word')}: ${perWord(it.perWord)}`,
-        it.basis && LZ.s(`lab_time_spent_basis_${it.basis}`),
-      ].filter(Boolean).join('\n') })),
+      languages: !language && report.languages.length > 0 && report.languages.map((it, index) => ({ divided: index > 0, name: LZ.language(it.code).english, bars: LZ.after.bars(LZ.time.report(it.code).weeks.map(LZ.time.whole)),
+        summary: LZ.s('lab_time_spent_language_summary', duration(LZ.time.whole(it)), LZ.plural('lab_time_spent_messages', it.messages, it.messages)), open: () => LZ.nav.open(`scoped:${it.code}:lab_time_spent`) })),
       measured: report.weeks.map((week) => (week.messages ? (week.measured + week.review) / most : null)), estimated: report.weeks.map((week) => week.estimated / most),
       firstWeek: LZ.dates.shortDate(report.weeks[0].start),
       weeksSpoken: LZ.s('lab_time_spent_weeks_description', LZ.dates.shortDate(report.weeks[0].start), duration(LZ.time.whole(report.week))),
-      speed: report.speed,
+      speed: language && report.speed, how: language ? 'time' : 'timeAll',
     };
   }
 }

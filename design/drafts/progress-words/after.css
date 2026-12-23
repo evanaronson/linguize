@@ -14,6 +14,9 @@
 .number-chart { width: 100%; display: flex; flex-direction: column; }
 .number-chart__chart { margin-top: 12px; }
 .number-chart__legend { padding-top: 8px; display: flex; flex-direction: column; }
+.number-chart__heading { padding-bottom: 12px; display: flex; align-items: center; gap: 12px; }
+.number-chart__note { padding-top: 12px; }
+.language-cards { width: 100%; display: flex; flex-direction: column; gap: 8px; }
 .number-lead { width: 100%; padding: 12px 0 16px; }
 .more-stats { width: 100%; padding-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .more-stats__title { grid-column: 1 / -1; }

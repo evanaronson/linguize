@@ -90,7 +90,7 @@ class Component extends DCLogic {
     super(props);
     this.state = { showing: props.state ?? 'page' };
   }
-  get language() { return this.props.language === 'all' ? null : this.props.language || LZ.patterns.language(); }
+  get language() { return this.props.language || LZ.patterns.language() || LZ.messages.found()[0]; }
   componentDidMount() {
     this.off = LZ.watch(this);
     const { showing } = this.state;
@@ -126,7 +126,7 @@ class Component extends DCLogic {
     const alone = showing === 'none' ? 2 : showing === 'empty' ? 0 : report.unpatterned.length;
     return {
       theme: LZ.theme(this), loading: showing === 'loading', failed: showing === 'failed', page, failedKept: showing === 'failed-kept',
-      retry: () => this.retry(), languageName: language ? LZ.language(language).english : 'All languages',
+      retry: () => this.retry(), languageName: LZ.language(language).english,
       empty: nothing, found: !nothing, historyOff: !settings.historyEnabled || !!props.off,
       start: props.start, fixes: { value: fixes.now === null ? '–' : String(fixes.now), label: ['fixes per 100 words', LZ.after.change(fixes)].filter(Boolean).join(', '), bars: LZ.after.bars(fixes.rates), from: LZ.dates.shortDate(fixes.start), to: LZ.dates.shortDate(LZ.now) },
       stats: [{ stats: [{ value: String(report.patterns.length), label: report.patterns.length === 1 ? 'pattern' : 'patterns' }, { value: String(report.counted), label: `checks since ${LZ.dates.shortDate(report.since ?? LZ.now)}` }] }],

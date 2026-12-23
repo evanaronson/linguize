@@ -100,8 +100,9 @@ DESIGN_SYSTEM = "https://claude.ai/artifact/3VqYWCoVKABdunABdjtm4v"
 GAP, ROW_GAP, SECTION_GAP = 80, 200, 480
 # Headings read from far out, where a whole page is in view: a screen's, and a row's. Each is (text size, room for it).
 SECTION, ROW = (144, 240), (64, 250)
-# A draft's rows: where the reason and the boards start, under the heading.
-WHY_TOP, BOARDS_TOP = 100, 300
+# A draft's rows: where the reason and the boards start, under the heading. Zoomed out, a board's name needs 220 above it.
+WHY_TOP, BOARDS_TOP = 100, 540
+PARTS_WIDTH = 6000
 MAP_WIDTH, MAP_LINE = 1704, 516
 WINDOW = 1.6
 
@@ -234,7 +235,7 @@ def draft_index(record):
         sizes = [size(board["file"], draft) for board in row["boards"]]
         wide = sum(width + GAP for width, _ in sizes) - GAP
         notes[f"row-{number}"] = {"x": left, "y": 0, "text": row["row"], "kind": "title1", "size": 56, "maxW": wide, "page": "round"}
-        notes[f"why-{number}"] = {"x": left, "y": WHY_TOP, "w": min(wide, 800), "text": row["why"], "size": 24, "page": "round"}
+        notes[f"why-{number}"] = {"x": left, "y": WHY_TOP, "w": min(wide, 800), "text": row["why"], "size": 28, "page": "round"}
         x = left
         for board, (width, height) in zip(row["boards"], sizes):
             boards[f"{board['file']}.dc.html"] = {"x": x, "y": BOARDS_TOP, "w": width, "h": height, "title": board["title"], "page": "round", "is_interactive": True}
@@ -261,9 +262,23 @@ def draft_files(record):
             text = content.decode()
             waiting += [f"{part}.dc.html" for part in re.findall(r'<dc-import name="(\w+)"', text)]
             waiting += [path.removeprefix("./") for path in re.findall(r'<(?:link rel="stylesheet" href|script src)="([^"]+)"', text)]
+    add_parts(index, sorted(name for name in files if name.endswith(".dc.html") and name not in index["boards"]), draft)
     files[TOKENS] = (CANVAS / "generated/tokens.json").read_bytes()
     files["canvas.json"] = (json.dumps(index, indent=1, ensure_ascii=False) + "\n").encode()
     return files
+
+
+def add_parts(index, names, draft):
+    """A canvas shows every board it holds, so the ones the two phones are made of get a page of their own."""
+    index["pages"].append({"id": "parts", "name": "Parts, nothing to look at"})
+    x = y = tallest = 0
+    for name in names:
+        width, height = size(name.removesuffix(".dc.html"), draft)
+        if x and x + width > PARTS_WIDTH:
+            x, y, tallest = 0, y + tallest + 2 * GAP, 0
+        index["boards"][name] = {"x": x, "y": y, "w": width, "h": height, "page": "parts", "is_interactive": True}
+        x, tallest = x + width + GAP, max(tallest, height)
+    index["order"] = list(index["boards"])
 
 
 def sections(rows):

@@ -50,7 +50,8 @@ class CanvasTest(unittest.TestCase):
                            f"{canvas.SOURCES}/ui/words/WordsScreen.kt": "fun Words() {}\n"}.items():
             (self.root / path).parent.mkdir(parents=True, exist_ok=True)
             (self.root / path).write_text(text)
-        for name, path in {"ROOT": ".", "CANVAS": "design/canvas", "STAGE": "design/.runtime/publish", "RECORDS": "design/canvases"}.items():
+        for name, path in {"ROOT": ".", "CANVAS": "design/canvas", "STAGE": "design/.runtime/publish", "RECORDS": "design/canvases",
+                           "DRAFTS": "design/drafts"}.items():
             patch = mock.patch.object(canvas, name, (self.root / path).resolve())
             patch.start()
             self.addCleanup(patch.stop)
@@ -153,6 +154,25 @@ class CanvasTest(unittest.TestCase):
         self.on_canvas("generated/icons.css", "changed")
         canvas.pull("reference", self.there)
         self.assertIn("../fonts/A.woff2", (self.root / "design/canvas/generated/icons.css").read_text())
+
+    def test_a_draft_sends_todays_app_the_new_one_and_only_what_they_use(self):
+        for path, text in {"design/canvas/Main.dc.html": '<head></head>LZ.nav.startApp();<dc-import name="WordsScreen">' + board("app"),
+                           "design/canvas/WordsScreen.dc.html": '<link rel="stylesheet" href="kit.css">' + board("today"),
+                           "design/canvas/generated/tokens.json": "{}",
+                           "design/drafts/words/AfterWordsScreen.dc.html": board("new"),
+                           "design/drafts/words/after.css": "", "design/drafts/words/after.js": "",
+                           "design/drafts/words/boards.json": json.dumps({"title": "Words", "start": "progress", "rows": [
+                               {"row": "Try it", "why": "Why", "boards": [{"file": "Main", "title": "Before"}, {"file": "AfterMain", "title": "After"}]}]}),
+                           "design/canvases/words.json": json.dumps({"url": "https://example.com", "createdAt": "2026-01-01T00:00:00Z", "draft": "words", "assets": {}})}.items():
+            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / path).write_text(text)
+        files = canvas.canvas_files(canvas.load("words"))
+        self.assertIn(b'name="WordsScreen"', files["Main.dc.html"])
+        self.assertIn(b'name="AfterWordsScreen"', files["AfterMain.dc.html"])
+        self.assertIn("kit.css", files)
+        self.assertNotIn("Words.dc.html", files)
+        pages = {name: place["page"] for name, place in json.loads(files["canvas.json"])["boards"].items()}
+        self.assertEqual({"Main.dc.html": "round", "AfterMain.dc.html": "round", "WordsScreen.dc.html": "parts", "AfterWordsScreen.dc.html": "parts"}, pages)
 
     def test_affected_names_the_prototypes_of_changed_kotlin(self):
         canvas.affected("reference")

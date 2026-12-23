@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -101,7 +102,7 @@ class CanvasTest(unittest.TestCase):
         self.to_send()
         self.assertTrue(any(line.startswith("Upload design/canvas/fonts/A.woff2") for line in self.printed))
 
-    def test_the_apps_picture_sits_beside_its_prototype(self):
+    def test_the_apps_pictures_have_a_page_of_their_own(self):
         picture = self.root / "app/build/screens/words-light.png"
         picture.parent.mkdir(parents=True)
         picture.write_bytes(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" + (1080).to_bytes(4, "big") + (2400).to_bytes(4, "big"))
@@ -113,7 +114,29 @@ class CanvasTest(unittest.TestCase):
         self.assertIn('src="/_blob/cd34"', (canvas.STAGE / "project/App-Words.dc.html").read_text())
         boards = json.loads((canvas.STAGE / "project/canvas.json").read_text())["boards"]
         self.assertEqual((360, 800), (boards["App-Words.dc.html"]["w"], boards["App-Words.dc.html"]["h"]))
-        self.assertGreater(boards["App-Words.dc.html"]["x"], boards["Words.dc.html"]["x"])
+        self.assertEqual(("app", "real"), (boards["Words.dc.html"]["page"], boards["App-Words.dc.html"]["page"]))
+
+    def test_a_page_is_screens_with_rows_and_the_map_shows_each_screen_as_it_normally_looks(self):
+        main = '<!doctype html>\n<html>\n<head>\n<title>Linguize</title>\n<link rel="stylesheet" href="kit.css">\n</head>\n' + board("main")
+        for name, text in {"Main": main, "Chats": board("chats").replace('"$preview"', '"state":{"default":"a \\"list\\""},"openRow":{"default":""},"$preview"'),
+                           "ChatsEmpty": board("none"), "Thread": board("thread"), "Drawn": board("piece")}.items():
+            (self.root / f"design/canvas/{name}.dc.html").write_text(text)
+        for area, rows in {"app": [{"section": "Use the app", "row": "Click", "boards": [{"file": "Main", "title": "The app"}]}],
+                           "chat": [{"section": "Chats", "row": "The screen", "boards": [{"file": "Chats", "title": "Chats"}]},
+                                    {"row": "Empty", "boards": [{"file": "ChatsEmpty", "title": "None"}]},
+                                    {"section": "A chat", "row": "The screen", "boards": [{"file": "Thread", "title": "A chat"}]}],
+                           "words": [{"section": "Words", "row": "The screen", "boards": [{"file": "Words", "title": "Words"}]}],
+                           "pieces": [{"section": "Pieces", "row": "Drawn", "boards": [{"file": "Drawn", "title": "Drawn"}]}]}.items():
+            (self.root / f"design/boards/{area}.json").write_text(json.dumps(rows))
+        self.to_send()
+        drawn = (canvas.STAGE / "project/Map.dc.html").read_text()
+        self.assertEqual(["Chats", "Thread", "Words"], re.findall(r'<a class="map__screen" href="(\w+).dc.html"', drawn))
+        self.assertIn('name="Chats" dark="{{dark}}" state="a &quot;list&quot;" hint-size', drawn)
+        index = json.loads((canvas.STAGE / "project/canvas.json").read_text())
+        self.assertEqual(["Start here", "Chat", "Progress › Words", "Extra: pieces"], [page["name"] for page in index["pages"]])
+        self.assertEqual("app", index["boards"]["Map.dc.html"]["page"])
+        texts = [note["text"] for note in sorted(index["notes"].values(), key=lambda note: (note["x"], note["y"])) if note["page"] == "chat"]
+        self.assertEqual(["Chats", "The screen", "Empty", "A chat", "The screen"], texts)
 
     def test_an_edit_on_the_canvas_is_taken(self):
         self.on_canvas("Words.dc.html", board("one\nTWO\nthree\nfour\nfive"))

@@ -15,7 +15,7 @@ the pictures its tests draw are the check.
 | `design/canvas/generated/` | Colours, type, wording, icons, languages and motion, written from the app by `scripts/design/generate.py`. Never edit |
 | `design/canvas/proto.js` | `LZ.nav` (routes, back), `LZ.store` (what the writer changed), `LZ.watch`, `LZ.notify` (snackbar), `LZ.theme` |
 | `design/canvas/data.js`, `data-<area>.js`, `<area>.css` | Sample content and an area's own styles |
-| `design/boards/<area>.json` | An area's boards: title, row, size, and the Kotlin files each mirrors |
+| `design/boards/<area>.json` | A page of the canvas: its screens, their rows of boards, and the Kotlin files each mirrors |
 
 ## A screen
 
@@ -67,9 +67,16 @@ classes, in `app/build/screens`.
 
 ## `design/boards/<area>.json`
 
-    [{"row": "Words", "boards": [
+A file is a page of the canvas: a part of the app, in the app's own order (`PAGES` in `canvas.py`). A `section` is a screen,
+and its rows are always in this order: **The screen** (first the board of how it normally looks, which the map on the first
+page also shows), then rows of its own if it needs them, **Menus and actions**, and **Empty, loading and failed**. A title says
+what is different ("Loading"), not the screen again. A part that is no screen goes on `pieces`, what Android draws on `phone`.
+
+    [{"section": "Words", "row": "The screen", "boards": [
       {"file": "WordsScreen", "title": "Words", "sources": ["ui/words/WordsScreen.kt", "ui/words/WordDecks.kt"]},
-      {"file": "WordsEmpty", "title": "Words, nothing yet"}]}]
+      {"file": "WordsSpanish", "title": "Spanish"}]},
+     {"row": "Empty, loading and failed", "boards": [
+      {"file": "WordsEmpty", "title": "Nothing yet"}]}]
 
 ## The writer in the samples
 

@@ -8,10 +8,13 @@
     python3 scripts/design/canvas.py uploaded [NAME] FILE ID records a font's or picture's upload
 
 NAME is a record in design/canvases (reference if left out). Each design/boards/<area>.json is a page of the
-canvas; its rows and boards keep their order.
+canvas; its rows and boards keep their order. A "section" starts a screen, whose first board is the screen as it normally
+looks. The first page's map shows that board of every section, and the last page the app's own pictures: both are made here.
 """
 import hashlib
+import html
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -52,16 +55,57 @@ class Component extends DCLogic {{}}
 </body>
 </html>
 """
-PAGES = [("app", "The app"), ("card", "Check card"), ("chat", "Chat"), ("history", "Notes and history"), ("progress", "Progress"),
-         ("conjugations", "Conjugations and patterns"), ("settings", "Settings"), ("parts", "Shared parts")]
+MAP = """<!doctype html>
+<html lang="en">
+<head>
+{head}
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{{margin:0}}
+</style>
+</helmet>
+<div class="map" data-theme="{{{{theme}}}}">
+{parts}
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{{"dark":{{"editor":"boolean","default":false}},"$preview":{{"width":{width},"height":{height}}}}}'>
+// Not a design to edit: canvas.py makes this from design/boards. Its styles are in map.css.
+class Component extends DCLogic {{ renderVals() {{ return {{ dark: LZ.theme(this) === 'dark', theme: LZ.theme(this) }}; }} }}
+</script>
+</body>
+</html>
+"""
+MAP_SCREEN = """<a class="map__screen" href="{file}.dc.html"><span class="map__frame" aria-hidden="true" inert=""><span class="map__drawn{look}">\
+<dc-import name="{file}" dark="{{{{dark}}}}"{props} hint-size="{width}px,800px"></dc-import></span></span><span class="t-title-medium">{name}</span></a>"""
+# In the app's own order: what it's for, its four tabs with Progress's larger views under it, and Settings.
+PAGES = [("app", "Start here"), ("card", "Check card"), ("chat", "Chat"), ("notes", "Notes"), ("progress", "Progress"),
+         ("words", "Progress › Words"), ("conjugations", "Progress › Conjugations"), ("patterns", "Progress › Patterns"),
+         ("history", "History"), ("settings", "Settings"), ("pieces", "Extra: pieces"), ("phone", "Extra: the phone")]
+PICTURES = ("real", "Extra: the real app")
+NOT_FEATURES = {"app", "pieces", "phone"}
+GUIDE = """Start with the first phone. It’s the whole app, and everything in it works.
+
+The pages follow the app: one page for each part. A big heading is a screen. Its first row is the screen as it normally looks. The rows under it are its menus, and what it shows when something is empty, loading or failed.
+
+You can skip the pages named Extra."""
 # The owner's Linguize design system. The tokens sent are the app's own (generated/tokens.json), not a copy of its.
 DESIGN_SYSTEM = "https://claude.ai/artifact/3VqYWCoVKABdunABdjtm4v"
-GAP, ROW_GAP, TITLE = 80, 200, 260
+GAP, ROW_GAP, SECTION_GAP = 80, 200, 480
+# Headings read from far out, where a whole page is in view: a screen's, and a row's. Each is (text size, room for it).
+SECTION, ROW = (144, 240), (64, 250)
+MAP_WIDTH, MAP_LINE = 1704, 516
+WINDOW = 1.6
+
+
+def board_source(name):
+    return (CANVAS / f"{name}.dc.html").read_text()
 
 
 def size(name):
-    source = (CANVAS / f"{name}.dc.html").read_text()
-    match = re.search(r'"\$preview":\{"width":(\d+),"height":(\d+)\}', source)
+    match = re.search(r'"\$preview":\{"width":(\d+),"height":(\d+)\}', board_source(name))
     if not match:
         raise SystemExit(f"{name}.dc.html has no $preview size")
     return int(match.group(1)), int(match.group(2))
@@ -88,26 +132,128 @@ def png_size(content):
 def canvas_index(record):
     created_at = record["createdAt"]
     boards, order, notes, pages = {}, [], {}, []
-    for area, title, rows in areas():
+
+    def page(area, title, rows):
+        """Rows of (section or None, heading, [(file, title, size, whether it works)]). A section's rows make a block, and the
+        blocks go beside each other, then under, so that a page is about as wide as a window is for its height."""
         pages.append({"id": area, "name": title})
-        y = 0
-        for at, row in enumerate(rows):
-            x, tallest, y = 0, 0, y + TITLE
-            for board in row["boards"]:
-                shown = [(board["file"], board["title"], size(board["file"]))]
-                if picture := record["assets"].get(shot_path(board.get("app"))):
-                    shown.append((f"App-{board['file']}", "In the app", picture["size"]))
-                for file, name, (width, height) in shown:
-                    boards[f"{file}.dc.html"] = {
-                        "x": x, "y": y, "w": max(40, width), "h": max(40, height), "title": name, "page": area, "is_interactive": True}
-                    order.append(f"{file}.dc.html")
-                    x += max(width, 240) + GAP
-                    tallest = max(tallest, height)
-            notes[f"{area}-{at}"] = {"x": 0, "y": y - TITLE + 10, "text": row["row"], "kind": "title1", "maxW": max(x - GAP, 900), "page": area}
-            y += tallest + ROW_GAP
+        blocks = []
+        for row in rows:
+            blocks.append([row]) if row[0] or not blocks else blocks[-1].append(row)
+        sizes = [(max([sum(max(width, 240) + GAP for _, _, (width, _), _ in shown) - GAP for _, _, shown in block]
+                      + [len(section or "") * SECTION[0] * 0.6 for section, *_ in block] + [len(heading) * ROW[0] * 0.6 for _, heading, _ in block]),
+                  SECTION[1] + sum(ROW[1] + max(height for _, _, (_, height), _ in shown) + ROW_GAP for _, _, shown in block)) for block in blocks]
+
+        def lines(across):
+            return [range(at, min(at + across, len(blocks))) for at in range(0, len(blocks), across)]
+
+        def shape(across):
+            wide = max(sum(sizes[at][0] + SECTION_GAP for at in line) for line in lines(across))
+            tall = sum(max(sizes[at][1] for at in line) + SECTION_GAP for line in lines(across))
+            nearly_empty = len(lines(across)[-1]) * 2 < across
+            return abs(math.log(wide / tall / WINDOW)) + (1 if nearly_empty else 0)
+
+        top, named = 0, 0
+        for line in lines(min(range(1, len(blocks) + 1), key=shape)):
+            left = 0
+            for at in line:
+                y, wide = top, math.ceil(sizes[at][0])
+                for section, heading, shown in blocks[at]:
+                    if section:
+                        notes[f"{area}-{named}-screen"] = {"x": left, "y": y, "text": section, "kind": "title1", "size": SECTION[0], "maxW": wide, "page": area}
+                        y += SECTION[1]
+                    notes[f"{area}-{named}"] = {"x": left, "y": y, "text": heading, "kind": "title1", "size": ROW[0], "maxW": wide, "page": area}
+                    named += 1
+                    x, y = left, y + ROW[1]
+                    for file, name, (width, height), works in shown:
+                        if file:
+                            boards[f"{file}.dc.html"] = {"x": x, "y": y, "w": max(40, width), "h": max(40, height), "title": name, "page": area} | (
+                                {"is_interactive": True} if works else {})
+                            order.append(f"{file}.dc.html")
+                        else:
+                            notes[f"{area}-guide"] = {"x": x, "y": y, "w": width, "text": name, "size": 24, "page": area}
+                        x += max(width, 240) + GAP
+                    y += max(height for _, _, (_, height), _ in shown) + ROW_GAP
+                left += wide + SECTION_GAP
+            top += math.ceil(max(sizes[at][1] for at in line)) + SECTION_GAP
+
+    pictures = []
+    for area, title, rows in areas():
+        shown = [(row.get("section"), row["row"], [(board["file"], board["title"], size(board["file"]), True) for board in row["boards"]])
+                 for row in rows]
+        if area == "app" and has_map():
+            shown[0][2].append((None, GUIDE, (560, 760), False))
+            shown.append(("Map of the app", "Each screen, under the part of the app it belongs to", [("Map", "Map", (MAP_WIDTH, map_height()), True)]))
+        page(area, title, shown)
+        of_page = []
+        for section, boards_of in sections(rows):
+            drawn = [(f"App-{board['file']}", board["title"], picture["size"], False) for board in boards_of
+                     if (picture := record["assets"].get(shot_path(board.get("app"))))]
+            if drawn:
+                of_page.append((None if of_page else title, section, drawn))
+        pictures += of_page
+    if pictures:
+        page(*PICTURES, pictures)
     return {"v": 3, "createdOnFiles": {"v": 1, "at": created_at}, "title": "Linguize app prototype",
             "launch": {"view": "canvas", "page": "app"}, "pages": pages, "boards": boards, "order": order, "notes": notes,
             "designSystems": [{"title": "Linguize", "namespace": "linguize", "artifact": DESIGN_SYSTEM, "version": None, "copiedAt": created_at}]}
+
+
+def sections(rows):
+    """A page's screens: [(name, its boards)]. The first board is the screen as it normally looks."""
+    found = []
+    for row in rows:
+        if "section" in row or not found:
+            found.append((row.get("section", row["row"]), []))
+        found[-1][1].extend(row["boards"])
+    return found
+
+
+def map_lines():
+    """The map's lines: [[(page title, its screens)]]. Progress's larger views share the line under it."""
+    lines = []
+    for area, title, rows in areas():
+        if area in NOT_FEATURES:
+            continue
+        part = (title, [(name, boards[0]["file"]) for name, boards in sections(rows)])
+        if " › " in title and lines and " › " in lines[-1][0][0]:
+            lines[-1].append(part)
+        else:
+            lines.append([part])
+    return lines
+
+
+def has_map():
+    return (CANVAS / "Main.dc.html").exists()
+
+
+def map_height():
+    return len(map_lines()) * MAP_LINE + 48
+
+
+def own_props(name):
+    """What a board shows by itself, as attributes: an import isn't given its data-props."""
+    props = json.loads(html.unescape(re.search(r"data-props='([^']*)'", board_source(name)).group(1)))
+    given = {key: prop["default"] for key, prop in props.items() if key not in ("dark", "$preview") and prop.get("default") not in (None, "", False)}
+    return "".join(f' {re.sub("([A-Z])", lambda letter: "-" + letter[0].lower(), key)}="{html.escape(value)}"' for key, value in given.items())
+
+
+def app_map():
+    head = board_source("Main").split("<head>\n")[1].split("\n</head>")[0]
+    head = re.sub(r"<title>.*</title>", "<title>Map</title>", head).replace('<link rel="stylesheet" href="kit.css">', '<link rel="stylesheet" href="kit.css">\n<link rel="stylesheet" href="map.css">')
+    parts = []
+    for line in map_lines():
+        under = " map__line--under" if " › " in line[0][0] else ""
+        parts.append(f'<div class="map__line{under}">')
+        for title, screens in line:
+            parts.append(f'<section class="map__part"><h2 class="t-headline-small">{title.split(" › ")[-1]}</h2><div class="map__screens">')
+            for name, file in screens:
+                # A card without a phone round it takes the phone's own styles from here.
+                look = ("" if '<div class="phone' in board_source(file) else " phone") + ("" if size(file)[0] == 360 else " map__drawn--alone")
+                parts.append(MAP_SCREEN.format(file=file, name=name, width=size(file)[0], look=look, props=own_props(file)))
+            parts.append("</div></section>")
+        parts.append("</div>")
+    return MAP.format(head=head, parts="\n".join(parts), width=MAP_WIDTH, height=map_height())
 
 
 def shot_path(picture):
@@ -148,6 +294,8 @@ def canvas_files(record):
         if picture := record["assets"].get(shot_path(shot)):
             width, height = picture["size"]
             files[f"App-{board}.dc.html"] = PICTURE.format(title=shot, id=picture["id"], shot=shot, width=width, height=height).encode()
+    if has_map():
+        files["Map.dc.html"] = app_map().encode()
     files["canvas.json"] = (json.dumps(canvas_index(record), indent=1, ensure_ascii=False) + "\n").encode()
     return files
 
@@ -203,7 +351,7 @@ def pull(name, folder):
     mine = canvas_files(record)
     for path in sorted(folder.rglob("*")):
         name_there = str(path.relative_to(folder))
-        if not path.is_file() or name_there.startswith(("ds/", "App-")):
+        if not path.is_file() or name_there.startswith(("ds/", "App-", "Map.dc.html")):
             continue
         theirs = path.read_bytes()
         if digest(theirs) in (record["files"].get(name_there), digest(mine.get(name_there, b""))):

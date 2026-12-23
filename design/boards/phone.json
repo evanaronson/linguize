@@ -1,0 +1,15 @@
+[
+  {"section": "Around Linguize", "row": "The home screen", "boards": [
+    {"file": "PhoneHome", "title": "Home screen", "sources": ["ui/quicktile/QuickLaunch.kt", "menu/ClipboardTileService.kt"]},
+    {"file": "PhoneHomeShortcuts", "title": "The icon held"},
+    {"file": "PhoneIcon", "title": "The icon"}]},
+  {"row": "Another app", "boards": [
+    {"file": "PhoneMessages", "title": "A conversation", "sources": ["menu/CheckActivity.kt", "accessibility/LinguizeAccessibilityService.kt"]},
+    {"file": "PhoneMessagesList", "title": "Its conversations"},
+    {"file": "PhoneMessagesSelected", "title": "The draft selected"},
+    {"file": "PhoneMessagesMessage", "title": "A message selected"},
+    {"file": "PhoneMessagesShare", "title": "Sharing a message"},
+    {"file": "PhoneSelection", "title": "Selection menu"}]},
+  {"row": "The phone’s settings", "boards": [
+    {"file": "AccessibilityPhone", "title": "Accessibility"},
+    {"file": "AccessibilityAppInfo", "title": "App info"}]}]

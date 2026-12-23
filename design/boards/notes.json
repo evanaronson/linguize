@@ -1,0 +1,25 @@
+[
+  {"section": "Notes", "row": "The screen", "boards": [
+    {"file": "NotesScreen", "title": "Notes", "app": "notes-list", "sources": ["ui/home/NotesScreen.kt", "ui/notes/NoteEditor.kt", "ui/notes/NotesLayout.kt", "ui/notes/NotesViewModel.kt"]}]},
+  {"row": "Menus and actions", "boards": [
+    {"file": "NotesDeleted", "title": "A note deleted"},
+    {"file": "NotesDeletedLast", "title": "The last note deleted"}]},
+  {"row": "Empty, loading and failed", "boards": [
+    {"file": "NotesEmpty", "title": "No notes yet"},
+    {"file": "NotesReadFailed", "title": "Couldn’t read notes"},
+    {"file": "NotesDeleteFailed", "title": "Couldn’t delete"},
+    {"file": "NotesRestoreFailed", "title": "Couldn’t bring a note back"}]},
+  {"section": "A note", "row": "The screen", "boards": [
+    {"file": "NoteScreen", "title": "A note", "app": "note-saved", "sources": ["ui/home/NotesScreen.kt", "ui/notes/NoteEditor.kt", "ui/notes/NotesLayout.kt", "ui/notes/NoteLanguage.kt", "ui/notes/NoteSamples.kt", "ui/notes/NotesViewModel.kt"]},
+    {"file": "NoteNew", "title": "A new note"},
+    {"file": "NoteSample", "title": "First start, with the sample"}]},
+  {"row": "Checking it", "boards": [
+    {"file": "NoteChecking", "title": "Checking"},
+    {"file": "NoteChecked", "title": "Checked", "app": "note-checked"},
+    {"file": "NoteClean", "title": "Nothing to change"},
+    {"file": "NoteBlank", "title": "Nothing to check"}]},
+  {"row": "Empty, loading and failed", "boards": [
+    {"file": "NoteNoKey", "title": "No API key"},
+    {"file": "NoteCheckFailed", "title": "Couldn’t check"},
+    {"file": "NoteOpenFailed", "title": "Couldn’t open"},
+    {"file": "NoteSaveFailed", "title": "Couldn’t save"}]}]

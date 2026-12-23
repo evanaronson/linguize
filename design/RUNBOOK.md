@@ -46,7 +46,7 @@ the canvas (Artifact, `action: "read"`, with `path`) and copy it to `design/.run
 3. Draw the real screen (`ScreenShots`, see [docs/testing.md](../docs/testing.md)) and compare:
    `python3 scripts/design/diff.py APP.png PROTOTYPE.png OUT.png`. Fix the app until only text smoothing is left.
 
-The canvas shows the real screen beside each main prototype: `"app"` in `design/boards/*.json` names its picture, and
+The canvas's last page shows the real screen of each main prototype: `"app"` in `design/boards/*.json` names its picture, and
 `canvas.py prepare` uses the ones in `app/build/screens`. Run the `*ShotsTest` classes first to renew them.
 
 ## After changing a screen in the app

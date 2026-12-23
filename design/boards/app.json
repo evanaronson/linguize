@@ -1,5 +1,4 @@
 [
-  {"row": "Click through the app", "boards": [
-    {"file": "Main", "title": "Linguize", "sources": ["ui/home/HomeActivity.kt", "ui/home/Navigation.kt"]},
-    {"file": "FirstRun", "title": "The first time: no key, nothing written", "sources": ["ui/home/ChatStart.kt"]}]}
-]
+  {"section": "Use the app", "row": "Click through it", "boards": [
+    {"file": "Main", "title": "The whole app", "sources": ["ui/home/HomeActivity.kt", "ui/home/Navigation.kt"]},
+    {"file": "FirstRun", "title": "The app just installed", "sources": ["ui/home/ChatStart.kt"]}]}]

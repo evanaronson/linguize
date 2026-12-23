@@ -1,56 +1,60 @@
 [
-  {"row": "Settings", "boards": [
+  {"section": "Settings", "row": "The screen", "boards": [
     {"file": "SettingsScreen", "title": "Settings", "app": "settings-set-up", "sources": ["ui/settings/SettingsScreen.kt", "ui/settings/ModelSection.kt", "ui/settings/HistorySection.kt", "ui/settings/StartOnSettings.kt", "ui/settings/TypeToAcceptSetting.kt", "ui/settings/OpenSourceNotices.kt", "ui/language/LanguagesScreen.kt", "ui/appvoice/AppVoiceScreens.kt", "ui/memory/MemoryEntry.kt", "ui/home/HomeActivity.kt"]},
-    {"file": "SettingsNoKey", "title": "No key yet"},
-    {"file": "SettingsKeyUnreadable", "title": "The key can't be read"},
-    {"file": "SettingsKeyNotSaved", "title": "The key wasn't saved"},
-    {"file": "SettingsConnectionFailed", "title": "The test failed"},
     {"file": "SettingsTypeToAccept", "title": "Type to accept on"}]},
-  {"row": "One choice of Settings", "boards": [
+  {"row": "Empty, loading and failed", "boards": [
+    {"file": "SettingsNoKey", "title": "No API key"},
+    {"file": "SettingsKeyUnreadable", "title": "Couldn’t read the key"},
+    {"file": "SettingsKeyNotSaved", "title": "Couldn’t save the key"},
+    {"file": "SettingsConnectionFailed", "title": "The test failed"}]},
+  {"section": "Service and model", "row": "The screen", "boards": [
     {"file": "SettingsChoiceScreen", "title": "Service", "app": "settings-page-service", "sources": ["ui/settings/SettingsScreen.kt", "ui/settings/ModelSection.kt", "ui/settings/StartOnSettings.kt", "ui/components/Sections.kt"]},
-    {"file": "SettingsModel", "title": "Model"},
+    {"file": "SettingsModel", "title": "Model"}]},
+  {"row": "Empty, loading and failed", "boards": [
+    {"file": "SettingsModelNoKey", "title": "No API key"},
+    {"file": "SettingsModelLoading", "title": "Loading"},
+    {"file": "SettingsModelFailed", "title": "Couldn’t load"}]},
+  {"section": "Checking and writing", "row": "The screen", "boards": [
     {"file": "SettingsSuggest", "title": "What to suggest"},
     {"file": "SettingsWriting", "title": "Writing in"},
     {"file": "SettingsRegister", "title": "Register"},
-    {"file": "SettingsPunctuation", "title": "Punctuation"},
-    {"file": "SettingsMenu", "title": "Show in selection menu"},
-    {"file": "SettingsPosition", "title": "Position"},
-    {"file": "SettingsStart", "title": "Start on"}]},
-  {"row": "The Model page", "boards": [
-    {"file": "SettingsModelLoading", "title": "Loading"},
-    {"file": "SettingsModelFailed", "title": "Couldn't load"},
-    {"file": "SettingsModelNoKey", "title": "No key yet"}]},
-  {"row": "Languages", "boards": [
+    {"file": "SettingsPunctuation", "title": "Punctuation"}]},
+  {"section": "Languages", "row": "The screen", "boards": [
     {"file": "LanguagesScreen", "title": "Languages", "app": "languages", "sources": ["ui/language/LanguagesScreen.kt", "ui/language/AddLanguages.kt", "core/language/LanguageCatalog.kt", "core/language/MyLanguages.kt"]},
-    {"file": "LanguagesSearching", "title": "Searching"},
-    {"file": "LanguagesNoMatch", "title": "No match"},
     {"file": "LanguagesSuggested", "title": "One suggested"},
-    {"file": "LanguagesLastOne", "title": "The last one stays"},
-    {"file": "LanguagesFull", "title": "The list is full"}]},
-  {"row": "Per-app voice", "boards": [
+    {"file": "LanguagesFull", "title": "The list is full"},
+    {"file": "LanguagesLastOne", "title": "The last one stays"}]},
+  {"row": "Menus and actions", "boards": [
+    {"file": "LanguagesSearching", "title": "Searching"},
+    {"file": "LanguagesNoMatch", "title": "Nothing found"}]},
+  {"section": "Per-app voice", "row": "The screen", "boards": [
     {"file": "AppVoiceListScreen", "title": "Per-app voice", "app": "app-voice-list", "sources": ["ui/appvoice/AppVoiceScreens.kt", "ui/appvoice/AppVoiceSettingsViewModel.kt"]},
-    {"file": "AppVoiceNoRules", "title": "No rules"},
-    {"file": "AppVoiceEmpty", "title": "No apps yet"},
-    {"file": "AppVoiceResetting", "title": "Resetting all rules"},
     {"file": "AppVoiceRuleScreen", "title": "One app", "app": "app-voice-page-rule", "sources": ["ui/appvoice/AppVoiceScreens.kt"]},
     {"file": "AppVoiceNoRule", "title": "One app, no rule"}]},
-  {"row": "What Linguize knows", "boards": [
-    {"file": "MemoryScreen", "title": "What Linguize knows", "app": "memory-list", "sources": ["ui/memory/MemoryScreen.kt", "ui/memory/MemoryViewModel.kt"]},
-    {"file": "MemoryEmpty", "title": "Nothing yet"},
-    {"file": "MemoryOff", "title": "Off"},
-    {"file": "MemoryNoteOpen", "title": "A note's actions"},
+  {"row": "Menus and actions", "boards": [
+    {"file": "AppVoiceResetting", "title": "Resetting all rules"}]},
+  {"row": "Empty, loading and failed", "boards": [
+    {"file": "AppVoiceNoRules", "title": "No rules"},
+    {"file": "AppVoiceEmpty", "title": "No apps yet"}]},
+  {"section": "What Linguize knows", "row": "The screen", "boards": [
+    {"file": "MemoryScreen", "title": "What Linguize knows", "app": "memory-list", "sources": ["ui/memory/MemoryScreen.kt", "ui/memory/MemoryViewModel.kt"]}]},
+  {"row": "Menus and actions", "boards": [
+    {"file": "MemoryNoteOpen", "title": "A note open"},
     {"file": "MemoryAdding", "title": "Adding a note"},
     {"file": "MemoryEditing", "title": "Editing a note"},
     {"file": "MemoryDeleted", "title": "A note deleted"},
-    {"file": "MemoryForgetting", "title": "Forgetting everything"},
-    {"file": "MemoryNotSaved", "title": "A change not saved"},
-    {"file": "MemoryNoteNotSaved", "title": "A note not saved"},
-    {"file": "MemoryNotRestored", "title": "A note not restored"},
-    {"file": "MemoryLoadFailed", "title": "Notes couldn't be loaded"},
-    {"file": "MemoryEditor", "title": "A note, being written", "sources": ["ui/memory/MemoryScreen.kt"]}]},
-  {"row": "Accessibility button and notices", "boards": [
+    {"file": "MemoryForgetting", "title": "Forgetting everything"}]},
+  {"row": "Empty, loading and failed", "boards": [
+    {"file": "MemoryEmpty", "title": "Nothing yet"},
+    {"file": "MemoryOff", "title": "Off"},
+    {"file": "MemoryLoadFailed", "title": "Couldn’t load"},
+    {"file": "MemoryNotSaved", "title": "Couldn’t save a change"},
+    {"file": "MemoryNoteNotSaved", "title": "Couldn’t save a note"},
+    {"file": "MemoryNotRestored", "title": "Couldn’t bring a note back"}]},
+  {"section": "In other apps", "row": "The screen", "boards": [
     {"file": "AccessibilitySetupScreen", "title": "Accessibility button", "app": "home-accessibility-setup", "sources": ["ui/home/AccessibilitySetup.kt"]},
-    {"file": "AccessibilityPhone", "title": "The phone's Accessibility settings"},
-    {"file": "AccessibilityAppInfo", "title": "The phone's App info"},
-    {"file": "NoticesScreen", "title": "Open-source notices", "app": "settings-notices", "sources": ["ui/settings/OpenSourceNotices.kt"]}]}
-]
+    {"file": "SettingsMenu", "title": "Show in selection menu"},
+    {"file": "SettingsPosition", "title": "Position"}]},
+  {"section": "App and about", "row": "The screen", "boards": [
+    {"file": "SettingsStart", "title": "Start on"},
+    {"file": "NoticesScreen", "title": "Open-source notices", "app": "settings-notices", "sources": ["ui/settings/OpenSourceNotices.kt"]}]}]

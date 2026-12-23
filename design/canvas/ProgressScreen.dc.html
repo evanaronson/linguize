@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="generated/icons.css">
 <link rel="stylesheet" href="kit.css">
 <link rel="stylesheet" href="progress.css">
+<link rel="stylesheet" href="numbers.css">
 <script src="generated/strings.js"></script>
 <script src="generated/languages.js"></script>
 <script src="generated/motion.js"></script>
@@ -18,6 +19,7 @@
 <script src="data-history.js"></script>
 <script src="data-conjugations.js"></script>
 <script src="data-progress.js"></script>
+<script src="numbers.js"></script>
 </head>
 <body>
 <x-dc>
@@ -27,121 +29,96 @@ body{margin:0}
 </style>
 </helmet>
 <div class="phone" data-theme="{{theme}}">
-  <dc-import name="AppBar" root="true" hint-size="360px,64px"></dc-import>
-  <div class="scroll"><div class="screen-column">
+  <sc-if value="{{tab}}" hint-placeholder-val="{{ true }}"><dc-import name="AppBar" root="true" every="true" hint-size="360px,64px"></dc-import></sc-if>
+  <sc-if value="{{inside}}" hint-placeholder-val="{{ false }}"><dc-import name="AppBar" title="{{title}}" subtitle="{{inside}}" hint-size="360px,64px"></dc-import></sc-if>
+  <div class="scroll" ref="{{scroller}}"><div class="screen-column">
     <sc-if value="{{failure}}" hint-placeholder-val="{{ false }}"><dc-import name="ProgressEvidenceFailure" kept="{{kept}}" on-retry="{{retry}}" hint-size="328px,100px"></dc-import></sc-if>
+    <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><div class="page-loading" role="status"><span class="spinner"></span><span class="quiet" data-str="lab_home_ia_progress">Progress</span></div></sc-if>
+    <sc-if value="{{nothing}}" hint-placeholder-val="{{ false }}">
+      <div class="section-card text-card" style="margin-top: 8px"><p data-str="progress_empty_title" class="t-title-small">Nothing to show yet</p><p data-str="progress_empty" class="quiet" style="padding-top: 2px">Write in Chat, or check text in another app. How your writing is going will show here.</p><button data-str="progress_open_chat" class="button button--tonal" style="margin-top: 12px" onClick="{{openChat}}">Open Chat</button></div>
+    </sc-if>
 
-    <h2 class="section-header t-label-large"><span data-str="lab_ia_progress_this_week">This week</span></h2>
-    <button class="section-card text-card time-headline" aria-label="{{time.spoken}}" onClick="{{openTime}}">
-      <sc-if value="{{time.empty}}" hint-placeholder-val="{{ false }}">
-        <span class="t-title-small" data-str="lab_time_spent_empty_title">Nothing timed yet</span>
-        <span class="quiet" style="padding-top: 2px" data-str="lab_ia_progress_time_empty">Time you spend writing and reviewing shows here.</span>
+    <sc-if value="{{written}}" hint-placeholder-val="{{ true }}">
+      <sc-if value="{{scope}}" hint-placeholder-val="{{ false }}">
+        <sc-if value="{{tab}}" hint-placeholder-val="{{ true }}"><dc-import name="ScopeHeading" title="{{scope.name}}" code="{{scope.code}}" variety="{{scope.variety}}" first="true" hint-size="328px,48px"></dc-import></sc-if>
+        <h3 class="section-header t-label-large"><span data-str="progress_explore">Explore</span></h3>
+        <dc-import name="Places" places="{{places}}" hint-size="328px,280px"></dc-import>
+        <h3 class="section-header t-label-large"><span data-str="progress_this_week">This week</span></h3>
+        <div class="section-card text-card"><dc-import name="Stats" stats="{{top}}" hint-size="288px,120px"></dc-import></div>
+        <dc-import name="Feature" title="{{names.time}}" stats="{{time}}" days="true" of="{{scope.code}}" on-open="{{openTime}}" hint-size="328px,260px"></dc-import>
+        <dc-import name="Feature" title="{{names.words}}" words="{{codes}}" hint-size="328px,200px"></dc-import>
+        <dc-import name="Feature" title="{{names.translations}}" stats="{{translations}}" on-open="{{openTranslations}}" hint-size="328px,92px"></dc-import>
       </sc-if>
-      <sc-if value="{{time.total}}" hint-placeholder-val="{{ true }}">
-        <span class="time-headline__row"><span class="col grow"><span class="t-headline-small stat-value">{{time.total}}</span><span class="quiet">{{time.caption}}</span></span>
-          <dc-import name="ProgressBars" values="{{time.weeks}}" width="96" height="36" hint-size="96px,36px"></dc-import></span>
-      </sc-if>
-    </button>
 
-    <sc-for list="{{blocks}}" as="block" hint-placeholder-count="2">
-      <sc-if value="{{block.brand}}" hint-placeholder-val="{{ true }}">
-        <h2 class="block-heading"><dc-import name="LanguageIcon" code="{{block.code}}" variety="{{block.variety}}" hint-size="24px,24px"></dc-import><span class="t-title-medium">{{block.brand}}</span></h2>
+      <sc-if value="{{every}}" hint-placeholder-val="{{ true }}">
+        <dc-import name="ScopeHeading" title="{{names.every}}" code="" first="true" hint-size="328px,48px"></dc-import>
+        <dc-import name="Feature" title="{{names.time}}" stats="{{time}}" days="true" on-open="{{openTime}}" hint-size="328px,260px"></dc-import>
+        <dc-import name="Feature" title="{{names.words}}" words="{{codes}}" hint-size="328px,200px"></dc-import>
       </sc-if>
-      <sc-if value="{{block.single}}" hint-placeholder-val="{{ false }}"><h2 class="section-header t-label-large"><span data-str="lab_home_ia_your_writing">Your writing</span></h2></sc-if>
-      <div class="section-card">
-        <button class="list-row" title="{{block.openWords}}" onClick="{{block.words}}"><span class="list-row__text"><span class="t-body-large" data-str="lab_words_title">Words</span><span class="t-body-medium muted">{{block.wordsSummary}}</span></span></button>
-        <hr class="row-divider">
-        <sc-if value="{{block.conjugates}}" hint-placeholder-val="{{ true }}">
-          <button class="list-row" title="{{block.openConjugations}}" onClick="{{block.conjugations}}"><span class="list-row__text"><span class="t-body-large" data-str="lab_conjugations_title">Your conjugations</span><span class="t-body-medium muted">{{block.conjugationsSummary}}</span></span></button>
-          <hr class="row-divider">
-        </sc-if>
-        <button class="list-row" title="{{block.openPatterns}}" onClick="{{block.patterns}}"><span class="list-row__text"><span class="t-body-large" data-str="lab_patterns_title">Your patterns</span><span class="t-body-medium muted">{{block.patternsSummary}}</span></span>
-          <sc-if value="{{block.buckets}}" hint-placeholder-val="{{ false }}"><dc-import name="ProgressBars" values="{{block.buckets}}" width="56" height="24" hint-size="56px,24px"></dc-import></sc-if></button>
-        <hr class="row-divider">
-        <button class="list-row" title="{{block.openTranslations}}" onClick="{{block.translations}}"><span class="list-row__text"><span class="t-body-large" data-str="lab_reliance_title">Translations</span><span class="t-body-medium muted">{{block.translationsSummary}}</span></span></button>
-      </div>
-    </sc-for>
 
-    <h2 class="section-header t-label-large"><span data-str="lab_ia_progress_saved">Saved by you</span></h2>
-    <div class="section-card">
-      <button class="list-row" onClick="{{openPhrasebook}}"><span class="list-row__text"><span class="t-body-large" data-str="lab_phrasebook_title">Phrasebook</span><sc-if value="{{phrases}}" hint-placeholder-val="{{ true }}"><span class="t-body-medium muted">{{phrases}}</span></sc-if></span></button>
-    </div>
+      <sc-if value="{{languages}}" hint-placeholder-val="{{ true }}">
+        <div class="language-group"><sc-for list="{{languages}}" as="of" hint-placeholder-count="2">
+          <div class="language-group"><dc-import name="ScopeHeading" title="{{of.name}}" code="{{of.code}}" variety="{{of.variety}}" hint-size="328px,48px"></dc-import><h3 class="section-header t-label-large"><span data-str="progress_this_week">This week</span></h3><div class="section-card text-card"><button class="open-card" aria-label="{{of.spoken}}" onClick="{{of.open}}"><span class="chevron" aria-hidden="true"></span><dc-import name="Stats" stats="{{of.top}}" hint-size="288px,108px"></dc-import></button></div></div>
+        </sc-for></div>
+      </sc-if>
+    </sc-if>
   </div></div>
-  <dc-import name="AppTabs" tab="progress" hint-size="360px,80px"></dc-import>
+  <sc-if value="{{tab}}" hint-placeholder-val="{{ true }}"><dc-import name="AppTabs" tab="progress" hint-size="360px,80px"></dc-import></sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["written","nothing yet","loading","failed","failed, kept","phrasebook unread"],"default":"written"},"language":{"editor":"text","default":""},"$preview":{"width":360,"height":1080}}'>
-// ProgressScreen in ui/progress/ProgressScreen.kt: this week's time, the views of what the writer has written, and the
-// Phrasebook. With a language chosen at the top there is one card of views; under Linguize (Auto) there is a card for each
-// language, under its icon and brand name, and its pages open in that language (scoped:ca:words). Everything is counted
-// in data-progress.js, data-conjugations.js and data-history.js.
-// state: 'nothing yet', 'loading', 'failed', 'failed, kept' (what was read before stays), 'phrasebook unread'.
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["written","nothing yet","loading","failed","failed, kept"],"default":"written"},"language":{"editor":"text","default":""},"route":{"editor":null},"$preview":{"width":360,"height":1164}}'>
+// ProgressScreen in ui/progress/ProgressScreen.kt. It follows the app's one language selector, in the top bar: under All
+// languages it is every language, else the one chosen. A language's card is a step in, not a choice: it opens that language's
+// page (scoped:es:progress), with Back to return, and the selector, Chat, Notes and History stay as they were. With one
+// language in use there is only its page. Two levels of header: whose numbers these are (ScopeHeading), then the header above
+// each group. A language starts with its places to go (Places) and its week, then has the same time and words cards as all
+// languages, of its own, and Translations. An arrow is on everything that opens, and only there.
+// language: a board's own. state: 'nothing yet', 'loading', 'failed', 'failed, kept' (what was read before stays).
 class Component extends DCLogic {
-  state = { state: this.props.state ?? 'written' };
-  componentDidMount() {
-    this.off = LZ.watch(this);
-    if (this.props.language) LZ.store.set({ language: this.props.language });
+  constructor(props) {
+    super(props);
+    this.state = { state: props.state ?? 'written' };
+    if (props.language) LZ.store.set({ language: props.language });
   }
+  componentDidMount() { this.off = LZ.watch(this); this.was = LZ.store.get('language', null); }
   componentWillUnmount() { this.off(); clearTimeout(this.timer); }
-  time(language, blank, loading) {
-    const { all, week, weeks } = LZ.time.report(language);
-    const empty = blank || all.messages === 0;
-    if (loading || empty) return { empty: !loading, spoken: loading ? LZ.s('lab_time_spent_open') : null };
-    const seconds = (of) => Math.floor(LZ.time.whole(of) / 1000);
-    const total = LZ.time.duration(LZ.time.whole(week));
-    const caption = LZ.plural('lab_ia_progress_time_caption', week.messages, week.messages);
-    const most = Math.max(1, ...weeks.map(seconds));
-    return { total, caption, weeks: weeks.map((it) => (seconds(it) ? seconds(it) / most : null)), spoken: LZ.s('lab_ia_progress_time_description', total, caption) };
+  /** Another language is another page, so it starts at the top. */
+  componentDidUpdate() {
+    const language = LZ.store.get('language', null);
+    if (this.was !== undefined && this.was !== language && this.list) this.list.scrollTop = 0;
+    this.was = language;
   }
-  /** "Written accents, ser and estar and 4 more". */
-  patterns(language) {
-    const { patterns = [] } = LZ.patterns.report(language);
-    if (!patterns.length) return null;
-    const [first, second] = patterns.slice(0, 2).map(({ kind }) => LZ.patterns.kind(kind));
-    const lower = second && second[0].toLowerCase() + second.slice(1);
-    const most = Math.max(1, ...patterns[0].buckets);
-    return { buckets: patterns[0].buckets.map((times) => (times ? times / most : null)),
-      summary: patterns.length === 1 ? LZ.s('lab_patterns_home_one', first) : patterns.length === 2 ? LZ.s('lab_patterns_home_two', first, lower)
-        : LZ.plural('lab_patterns_home_more', patterns.length - 2, first, lower, patterns.length - 2) };
-  }
-  block(code, labelled, blank) {
-    const name = LZ.language(code).english;
-    const open = (page) => () => LZ.nav.open(labelled ? `scoped:${code}:${page}` : page);
-    const label = (resource) => (labelled ? LZ.s('lab_consistency_progress_open_in', LZ.s(resource), name) : LZ.s(resource));
-    const { distinct, fresh } = LZ.words.index(code);
-    const words = LZ.plural('lab_ia_progress_words', distinct.f, distinct.f);
-    const conjugates = LZ.conjugations.covers(code);
-    const { used, of } = conjugates ? LZ.conjugations.report(code) : {};
-    const patterns = labelled || blank ? null : this.patterns(code);
-    const varieties = LZ.store.get('varieties', LZ.data.varieties);
-    return {
-      code, variety: varieties[code], brand: labelled ? LZ.language(code).brand : null, single: !labelled, conjugates,
-      wordsSummary: blank || !distinct.f ? LZ.s('lab_words_history_summary') : fresh ? LZ.plural('lab_ia_progress_words_new', fresh, words, fresh) : words,
-      conjugationsSummary: blank || !used ? LZ.s('lab_conjugations_home_summary') : LZ.plural('lab_conjugations_cells_used', of, used, of),
-      patternsSummary: patterns?.summary ?? LZ.s('lab_patterns_history_summary'), buckets: patterns?.buckets,
-      translationsSummary: (!blank && LZ.reliance.summary(LZ.reliance.report(code))) || LZ.s('lab_reliance_row_empty'),
-      words: open('words'), conjugations: open('conjugations'), patterns: open('patterns'), translations: open('lab_translation_reliance'),
-      openWords: label('lab_words_open'), openConjugations: label('lab_conjugations_open'), openPatterns: label('lab_patterns_open'), openTranslations: label('lab_reliance_open'),
-    };
+  /** Where one language's pages are, by what the writer finds there. */
+  places(language) {
+    return [
+      { icon: 'ic-progress-words', name: LZ.s('lab_words_title'), about: LZ.s('progress_words_about'), page: 'words' },
+      { icon: 'ic-progress-patterns', name: LZ.s('lab_patterns_title'), about: LZ.s('progress_patterns_about'), page: 'patterns' },
+      LZ.conjugations.covers(language) && { icon: 'ic-progress-conjugations', name: LZ.s('lab_conjugations_title'), about: LZ.s('progress_conjugations_about'), page: 'conjugations' },
+      { icon: 'ic-star', name: LZ.s('lab_phrasebook_title'), about: LZ.s('progress_phrasebook_about'), page: 'phrasebook' },
+    ].filter(Boolean).map(({ page, ...it }) => ({ ...it, open: () => LZ.nav.open(`scoped:${language}:${page}`) }));
   }
   renderVals() {
+    const { route = '' } = this.props;
     const { state } = this.state;
-    const blank = ['nothing yet', 'loading', 'failed'].includes(state);
-    const language = LZ.store.get('language', null);
-    const mine = LZ.store.get('languages', LZ.data.languages);
-    const saved = state === 'nothing yet' ? [] : LZ.phrases.all();
-    // Under Linguize: the writer's own languages that have something, then any other; all of theirs until one does.
-    const found = blank ? [] : [...new Set([...LZ.messages.found(), ...saved.map((phrase) => phrase.language)])].filter(Boolean);
-    const inUse = [...mine.filter((code) => found.includes(code)), ...found.filter((code) => !mine.includes(code)).sort()];
-    const blocks = language ? [language] : inUse.length ? inUse : mine;
-    const phrases = saved.filter((phrase) => !language || phrase.language === language).length;
+    const later = (next, wait) => { this.timer = setTimeout(() => this.setState({ state: next }), wait); };
+    const varieties = LZ.store.get('varieties', LZ.data.varieties);
+    const used = ['nothing yet', 'loading', 'failed'].includes(state) ? [] : LZ.numbers.languages(LZ.phrases.all().map((phrase) => phrase.language));
+    const inside = route.startsWith('scoped:') ? route.split(':')[1] : null;
+    const chosen = inside ?? LZ.store.get('language', null);
+    const language = chosen ?? (used.length === 1 ? used[0] : null);
+    const written = language ? used.includes(language) : used.length > 0;
+    const every = written && !language;
+    const name = (code) => LZ.language(code).english;
+    const time = LZ.time.report(language);
+    const spent = (sum) => LZ.time.duration(LZ.time.whole(sum));
     return {
-      theme: LZ.theme(this), failure: state.startsWith('failed'), kept: state === 'failed, kept',
-      retry: () => { this.setState({ state: 'loading' }); this.timer = setTimeout(() => this.setState({ state: 'written' }), 700); },
-      time: this.time(language, state === 'nothing yet', state === 'loading'), openTime: () => LZ.nav.open('lab_time_spent'),
-      blocks: blocks.map((code) => this.block(code, !language, blank)),
-      phrases: state === 'phrasebook unread' ? null : phrases ? LZ.plural('lab_phrasebook_count', phrases, phrases) : LZ.s('lab_home_ia_phrasebook_summary'),
-      openPhrasebook: () => LZ.nav.open('phrasebook'),
+      theme: LZ.theme(this), tab: !inside, inside: inside && name(inside), title: LZ.s('lab_home_ia_progress'), loading: state === 'loading', failure: state.startsWith('failed'), kept: state === 'failed, kept', retry: () => { this.setState({ state: 'loading' }); later('written', 700); },
+      names: { every: LZ.s('progress_all_languages'), time: LZ.s('progress_time_per_day'), words: LZ.s('progress_total_words'), translations: LZ.s('lab_reliance_title') },
+      nothing: !written && !['loading', 'failed'].includes(state), written, every, scroller: (node) => { this.list = node; }, openChat: () => LZ.nav.open('lab_chat'),
+      scope: written && language ? { code: language, variety: varieties[language], name: name(language) } : null,
+      top: written && language ? LZ.numbers.top(language) : [], places: written && language ? this.places(language) : [], translations: written && language ? LZ.numbers.replyFields(LZ.reliance.report(language)).slice(0, 1).map((field) => ({ ...field, label: LZ.s('progress_replies_all_time') })) : [], openTranslations: () => LZ.nav.open(`scoped:${language}:lab_translation_reliance`),
+      time: [{ value: spent(time.all), label: LZ.s('progress_all_time') }, { value: spent(time.week), label: LZ.s('progress_this_week') }], openTime: () => LZ.nav.open(language ? `scoped:${language}:lab_time_spent` : 'lab_time_spent'), codes: language ? [language] : used,
+      languages: every && used.map((code) => ({ code, variety: varieties[code], name: name(code), top: LZ.numbers.top(code), spoken: LZ.s('progress_open_language', name(code)), open: () => LZ.nav.open(`scoped:${code}:progress`) })),
     };
   }
 }

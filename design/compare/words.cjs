@@ -73,7 +73,6 @@ const long = 'y luego seguimos hablando de todo lo que pasó durante el viaje '.
 
 /** The app's test drawing leaves a menu's shadow out. */
 const SHADOWLESS = '.menu { box-shadow: none !important; }';
-const SQUEEZED = 'a word squeezed to a few letters a line, which breaks a letter apart';
 const TODAY = "today's date, which the app's test covers up";
 
 module.exports = [
@@ -90,9 +89,10 @@ module.exports = [
   words('language-unknown', 'language=', { writing: [said('a', null, 'Bon dia, how are you?', LATER)], more: NO_DECKS }),
   words('history-off', 'language=fr&state=history off', { writing: french(LATER, MINUTE) }),
   words('failed-kept', 'state=failed, kept'),
-  words('new-this-month', 'query=xyz', { writing: spanish(Date.UTC(2026, 10, 17, 14, 20), 0), ignore: [{ box: [70, 1498, 20, 2], why: 'a line cut by the edge of the picture' }] }),
-  words('short-deck', '', { writing: spanish(LATER, MINUTE).slice(0, 4), more: bundled(DECK), ignore: [{ box: [110, 3973, 24, 38], why: SQUEEZED }] }),
-  words('used', 'filter=used'),
+  words('short-deck', '', { writing: spanish(LATER, MINUTE).slice(0, 4), more: bundled(DECK) }),
+  words('all', 'filter=all'),
+  words('more-stats', 'more=true'),
+  words('show-all', '', { after: (page) => page.click('.words-list ~ .show-all, .show-all:last-of-type') }),
   words('not-yet', 'filter=not_yet'),
   words('not-yet-short', 'filter=not_yet', { writing: spanish(LATER, MINUTE).slice(0, 4), more: bundled(DECK) }),
   words('all-used', 'filter=not_yet', { more: bundled('casa,n;hermana,n;ser,v', SPELLED) }),
@@ -104,17 +104,19 @@ module.exports = [
   words('sort-az', 'sort=az'),
   words('menu-show', 'menu=show', { css: SHADOWLESS }),
   words('menu-sort', 'menu=sort', { css: SHADOWLESS }),
-  words('menu-count-by', 'menu=count by', { css: SHADOWLESS }),
+  dialog(words('count-by', 'dialog=count by')),
+  dialog(words('how', 'dialog=how')),
+  dialog(words('decks', 'dialog=decks', { more: IMPORTED })),
+  dialog(words('decks-bundled', 'dialog=decks')),
+  dialog({ app: 'words-decks-imported', board: 'WordsDecksDialog', query: 'message=1,250 words imported', data: `(LZ) => { LZ.data.importedDecks = []; ${NO_DECKS} }` }),
+  dialog({ app: 'words-decks-import-failed', board: 'WordsDecksDialog', query: "message=Linguize couldn't find a word column in this file", data: `(LZ) => { LZ.data.importedDecks = []; ${NO_DECKS} }` }),
   words('storage-notices', '', { board: 'WordsStorageNotices', query: '', data: null }),
-  words('import-results', '', { board: 'WordsImportResults', query: '', data: null }),
   words('milestones', '', { board: 'WordsMilestones', query: '', data: null }),
-  words('chart', '', { writing: spanish(LATER), ignore: [{ box: [223, 768, 102, 20], why: TODAY }, { box: [110, 1269, 24, 32], why: SQUEEZED }] }),
-  words('chart-no-deck', '', { writing: spanish(LATER), more: NO_DECKS, ignore: [{ box: [223, 371, 102, 20], why: TODAY }] }),
-  words('imported-decks', 'filter=tried', { more: IMPORTED }),
-  words('menu-deck', 'filter=tried&menu=deck', { more: IMPORTED, css: SHADOWLESS }),
+  words('chart', 'more=true', { writing: spanish(LATER) }),
+  words('chart-no-deck', '', { writing: spanish(LATER), more: NO_DECKS }),
   words('imported-chosen', 'deck=travel', { more: IMPORTED }),
   words('deck-failed', 'language=fr&state=deck unread', { writing: french(LATER, MINUTE), more: "LZ.data.importedDecks = [{ id: 'cuisine', name: 'Mots de cuisine', language: 'fr', rows: 'four,n' }];" }),
-  words('decks-unreadable', 'state=decks unread', { ignore: [{ box: [55, 1024, 80, 38], why: SQUEEZED }] }),
+  words('decks-unreadable', 'state=decks unread'),
   dialog(words('import', 'dialog=import', { more: "LZ.data.deckFile = { name: 'My deck', rows: 'mercado' };" })),
   dialog(words('import-saving', 'dialog=import saving', { more: "LZ.data.deckFile = { name: 'A deck with quite a long name of its own', rows: 'mercado' }; LZ.store.set({ languages: ['es', 'ca', 'fr'] });" })),
   dialog(words('import-failed', 'dialog=import failed', { more: "LZ.data.deckFile = { name: 'A deck with quite a long name of its own', rows: 'mercado' }; LZ.store.set({ languages: ['es', 'ca', 'fr'] });" })),
@@ -136,6 +138,7 @@ module.exports = [
     said('d', 'es', `${long}gracias ${long}`, START + 3 * DAY),
   ] }),
   word('many-contexts', 'f:gracias', { writing: Array.from({ length: 35 }, (_, at) => said(`${at}`, 'es', `Gracias por el mensaje ${at}.`, START + at * DAY)) }),
+  word('used', 'x:w:casa/n', { more: bundled(DECK) }),
   word('gone', 'x:maleta/n'),
   { ...word('failed', 'x:casa/n'), query: 'state=failed' },
 ];

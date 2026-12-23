@@ -33,7 +33,7 @@ body{margin:0}
     <h1 class="app-bar__title app-bar__title--root" aria-label="Linguize"><i class="ic ic-wordmark"></i></h1>
   </sc-if>
   <sc-if value="{{selector}}" hint-placeholder-val="{{ false }}">
-    <dc-import name="LanguageSwitch" hint-size="52px,48px"></dc-import>
+    <dc-import name="LanguageSwitch" every="{{every}}" hint-size="52px,48px"></dc-import>
   </sc-if>
   <sc-if value="{{root}}" hint-placeholder-val="{{ false }}">
     <button class="icon-button" data-str-label="settings" aria-label="Settings" onClick="{{openSettings}}"><i class="ic ic-settings"></i></button>
@@ -41,15 +41,16 @@ body{margin:0}
   {{children}}
 </header>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"root":{"editor":"boolean","default":true},"title":{"editor":"text","default":"Words"},"subtitle":{"editor":"text","default":""},"selector":{"editor":"boolean","default":false},"onBack":{"editor":null},"$preview":{"width":360,"height":64}}'>
+<script type="text/x-dc" data-dc-script data-props='{"root":{"editor":"boolean","default":true},"title":{"editor":"text","default":"Words"},"subtitle":{"editor":"text","default":""},"selector":{"editor":"boolean","default":false},"every":{"editor":"boolean","default":false},"onBack":{"editor":null},"$preview":{"width":360,"height":64}}'>
 // AppNavigation in ui/components/AppNavigation.kt. Two kinds: root (a tab: wordmark, language selector, Settings) and a
-// page (Back and its title). selector: a page that keeps the language selector (a note). onBack: overrides going back.
+// page (Back and its title). selector: a page that keeps the language selector (a note). every: Progress, whose selector has
+// All languages in place of Linguize. onBack: overrides going back.
 class Component extends DCLogic {
   renderVals() {
-    const { title, subtitle, selector, onBack, children } = this.props;
+    const { title, subtitle, selector, every, onBack, children } = this.props;
     const root = this.props.root === true || this.props.root === 'true' || (this.props.root === undefined && title === undefined);
     return {
-      root, page: !root, title: title ?? '', subtitle: subtitle || null, selector: root || selector === true || selector === 'true',
+      root, every, page: !root, title: title ?? '', subtitle: subtitle || null, selector: root || selector === true || selector === 'true',
       backLabel: LZ.s('back_to', LZ.s('app_name')), back: onBack ?? (() => LZ.nav.back()),
       openSettings: () => LZ.nav.open('settings'), children: children ?? null,
     };

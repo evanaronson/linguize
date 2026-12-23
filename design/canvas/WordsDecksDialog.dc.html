@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Decks</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="scrim" onClick="{{close}}">
+  <div class="dialog" role="dialog" aria-modal="true" aria-label="{{title}}" onClick="{{stay}}">
+    <h2 class="dialog__title" data-str="progress_decks">Decks</h2>
+    <p class="quiet">{{about}}</p>
+    <div role="radiogroup"><sc-for list="{{decks}}" as="deck" hint-placeholder-count="2">
+      <div class="row fill"><button class="list-row grow" role="radio" aria-checked="{{deck.chosen}}" onClick="{{deck.pick}}"><span class="radio"></span><span class="list-row__text"><span class="t-body-large">{{deck.name}}</span><span class="t-body-medium muted">{{deck.size}}</span></span></button><sc-if value="{{deck.remove}}" hint-placeholder-val="{{ false }}"><button class="button button--destructive" data-str="lab_vocab_gaps_delete_deck" aria-label="{{deck.spoken}}" onClick="{{deck.remove}}">Delete</button></sc-if></div>
+    </sc-for></div>
+    <sc-if value="{{none}}" hint-placeholder-val="{{ false }}"><p class="quiet" style="padding-top: 8px" data-str="lab_vocab_gaps_import_caption">A CSV or tab-separated file with a word column. Anki exports work too.</p></sc-if>
+    <sc-if value="{{message}}" hint-placeholder-val="{{ false }}"><p class="quiet" style="padding-top: 8px" role="status">{{message}}</p></sc-if>
+    <div class="dialog__buttons" style="padding-top: 24px"><button class="button button--text" data-str="lab_vocab_gaps_import" onClick="{{add}}">Import a deck</button><button class="button button--text" data-str="progress_close" onClick="{{close}}">Close</button></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"decks":{"editor":null},"chosen":{"editor":"text","default":""},"message":{"editor":"text","default":""},"onChoose":{"editor":null},"onDelete":{"editor":null},"onImport":{"editor":null},"onClose":{"editor":null},"$preview":{"width":360,"height":800}}'>
+// DecksDialog in ui/words/WordDecks.kt: the decks a language's words can be compared with. A tap chooses one, and an imported one
+// can be deleted. message: what came of the last import.
+class Component extends DCLogic {
+  renderVals() {
+    const { decks = LZ.words.shown({ language: 'ca' }).decks, chosen = decks[0]?.id, message, onChoose, onDelete, onImport, onClose } = this.props;
+    return {
+      title: LZ.s('progress_decks'), about: LZ.s(decks.length ? 'progress_decks_about' : 'lab_vocab_gaps_no_decks'), none: decks.every((deck) => deck.bundled), message,
+      decks: decks.map((deck) => ({ name: deck.bundled ? LZ.s('lab_vocab_gaps_bundled_deck') : deck.name, size: LZ.plural('lab_vocab_gaps_deck_size', deck.size, deck.size.toLocaleString('en-US')), chosen: deck.id === chosen,
+        pick: () => onChoose?.(deck.id), spoken: LZ.s('lab_vocab_gaps_delete_deck_description', deck.name), remove: deck.bundled ? null : () => onDelete?.(deck.id) })),
+      add: () => onImport?.(), close: () => onClose?.(), stay: (event) => event.stopPropagation(),
+    };
+  }
+}
+</script>
+</body>
+</html>

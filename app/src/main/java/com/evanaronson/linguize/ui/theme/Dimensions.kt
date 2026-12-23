@@ -29,15 +29,8 @@ object Sizes {
     /** An icon on a line of text. */
     val iconInText = 18.dp
 
-    /** A page's one large chart. */
-    val chartHeight = 120.dp
-
     /** A chart of weeks. */
     val weeklyChartHeight = 96.dp
-
-    /** A sparkline at the end of a row. */
-    val sparklineWidth = 56.dp
-    val sparklineHeight = 24.dp
 
     /** What a chart draws for a time with nothing to count. */
     val emptyBar = 2.dp

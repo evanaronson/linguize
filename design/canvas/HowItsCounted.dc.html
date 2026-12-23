@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How it is counted</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<link rel="stylesheet" href="numbers.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+<script src="numbers.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="scrim" onClick="{{close}}">
+  <div class="dialog" role="dialog" aria-modal="true" data-str-label="lab_ia_progress_how" aria-label="How it's counted" onClick="{{stay}}">
+    <h2 data-str="lab_ia_progress_how" class="dialog__title">How it's counted</h2>
+    <sc-for list="{{lines}}" as="line" hint-placeholder-count="4"><p class="quiet dialog__line">{{line}}</p></sc-for>
+    <div class="dialog__buttons" style="padding-top: 12px"><button data-str="progress_close" class="button button--text" onClick="{{close}}">Close</button></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"page":{"editor":"enum","options":["words","time","translations","conjugations","patterns"],"default":"words"},"onClose":{"editor":null},"$preview":{"width":360,"height":800}}'>
+// How a page's numbers are made: at most five short lines, from LZ.numbers.how. The same on every page of numbers.
+class Component extends DCLogic {
+  renderVals() {
+    const { page = 'words', onClose } = this.props;
+    return { lines: LZ.numbers.how[page], close: onClose ?? (() => {}), stay: (event) => event.stopPropagation() };
+  }
+}
+</script>
+</body>
+</html>

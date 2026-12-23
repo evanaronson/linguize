@@ -8,6 +8,8 @@
 <link rel="stylesheet" href="generated/motion.css">
 <link rel="stylesheet" href="generated/icons.css">
 <link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<link rel="stylesheet" href="numbers.css">
 <script src="generated/strings.js"></script>
 <script src="generated/languages.js"></script>
 <script src="generated/motion.js"></script>
@@ -114,14 +116,15 @@ body{margin:0}
     </div>
     <button class="footer-row"><span class="list-row__text"><span class="t-label-large">Footer</span><span class="t-body-small muted" style="padding-top: 2px">Subtitle</span></span><span class="chevron"></span></button>
   </div></div>
-  <h2 class="section-header t-label-large"><span>Figures and charts</span></h2>
+  <h2 class="section-header t-label-large"><span>Numbers and charts</span></h2>
   <div class="section-card text-card">
-    <div class="stat-row"><div class="stat-tile"><span class="stat-value t-headline-small">312</span><span class="quiet">words</span></div><div class="stat-tile"><span class="stat-value t-headline-small">48</span><span class="quiet">checks</span></div></div>
-    <div class="sparkline"><i style="height: 6px"></i><i style="height: 15px"></i><i class="sparkline__none"></i><i style="height: 9px"></i><i style="height: 24px"></i></div>
-    <div class="chart-dates t-label-medium"><span>First</span><span>Last</span></div>
-    <p class="chart-legend"><i class="chart-legend__dot" style="background: var(--proof)"></i><span class="quiet">Words</span></p>
+    <dc-import name="Stats" stats="{{three}}"></dc-import>
+    <dc-import name="NumberChart" stats="{{one}}" bars="{{bars}}" from="First" to="Last" legend="{{legend}}" spoken="Bars"></dc-import>
+    <dc-import name="MoreStats" groups="{{more}}" open="true"></dc-import>
   </div>
-</div>
+  <h2 class="section-header t-label-large"><span>A list of numbers</span><span class="column-name">Uses</span></h2>
+  <div class="section-card"><dc-import name="NumberRow" title="A row with a number" about="What it is" value="12" on-open="{{nothing}}"></dc-import><dc-import name="NumberRow" title="One that stays" value="3 of 8" divided="true"></dc-import></div>
+  <dc-import name="ShowAll" count="1204" what="rows"></dc-import>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":3200}}'>
@@ -132,6 +135,8 @@ class Component extends DCLogic {
     const { first, second } = this.state;
     return {
       theme: LZ.theme(this), yes: true, noop: () => undefined, sample: 'Una frase', wrong: 'Wrong',
+      three: [{ value: '312', label: 'Words' }, { value: '48', label: 'Checks' }, { value: '7 min', label: 'Time spent' }], one: [{ value: '1,204', label: 'Dictionary entries' }], bars: [0.2, 0.5, null, 0.3, 1],
+      legend: [{ series: 'series-measured', text: 'Words' }, { series: 'series-review', text: 'Checks' }], more: [{ stats: [{ value: '6', label: 'Small' }, { value: '2', label: 'Beside it' }] }, { title: 'A group', stats: [{ value: '4', label: 'By itself' }] }], nothing: () => {},
       first: String(first), second: String(second),
       toggleFirst: () => this.setState({ first: !first }), toggleSecond: () => this.setState({ second: !second }),
     };

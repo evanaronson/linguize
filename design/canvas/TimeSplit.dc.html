@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Writing and reviewing</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<link rel="stylesheet" href="numbers.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+<script src="numbers.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="time-split">
+  <dc-import name="Stats" stats="{{top}}" hint-size="288px,60px"></dc-import>
+  <div class="time-split__bar {{barLook}}" role="img" aria-label="{{spoken}}"><sc-for list="{{parts}}" as="part" hint-placeholder-count="3"><i class="{{part.series}}" style="{{part.size}}"></i></sc-for></div>
+  <sc-for list="{{rows}}" as="row" hint-placeholder-count="3"><div class="time-split__row"><span class="grow time-split__name {{row.look}}"><i class="chart-legend__dot {{row.series}}"></i><span class="t-body-large">{{row.name}}</span></span><b class="t-title-medium">{{row.value}}</b></div></sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"language":{"editor":"text","default":""},"frame":{"editor":"enum","options":["week","all"],"default":"week"},"older":{"editor":"boolean","default":false},"$preview":{"width":288,"height":220}}'>
+// Time in one language or in all, for this week or for all time (frame): how long and how many messages, one bar split into
+// writing (timed, then estimated) and reviewing, and a row for each colour with its time at the end. One language's week also has how long a word took, as on Progress.
+class Component extends DCLogic {
+  renderVals() {
+    const { language, frame = 'week', older = false } = this.props;
+    const report = LZ.time.report(language || null, older === true || older === 'true');
+    const of = frame === 'all' ? report.all : report.week;
+    const { duration, whole } = LZ.time;
+    const writing = of.measured + of.estimated;
+    const parts = ['measured', 'estimated', 'review'].filter((key) => of[key] > 0).map((key) => ({ series: `series-${key}`, size: { flex: `${of[key]} 0 0` } }));
+    return {
+      top: [{ value: duration(whole(of)), label: LZ.s('progress_time_spent') }, { value: String(of.messages), label: LZ.plural('progress_messages', of.messages) }, language && frame === 'week' && LZ.numbers.week(language).speed].filter(Boolean),
+      parts, barLook: parts.length ? '' : 'time-split__bar--empty',
+      // Writing is all of it. What was estimated is a part of that, so it stands under it and says so.
+      rows: [{ series: 'series-measured', name: LZ.s('progress_writing'), look: '', value: duration(writing) }, { series: 'series-estimated', name: LZ.s('progress_estimated_writing'), look: 'time-split__name--part', value: duration(of.estimated) },
+        { series: 'series-review', name: LZ.s('progress_reviewing'), look: '', value: duration(of.review) }],
+      spoken: LZ.s('progress_split_description', duration(writing), duration(of.estimated), duration(of.review)),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -148,13 +148,22 @@ class ComponentShotsTest {
                 SuccessLine("Accepted, quietly", quiet = true)
                 ProgressBar("Checking")
             }
-            SectionHeader("Figures and charts")
-            SectionCard(contentPadding = CardTextPadding) {
-                StatRow("312" to "words", "48" to "checks")
-                Sparkline(listOf(2, 5, 0, 3, 8), Modifier.width(Sizes.sparklineWidth).height(Sizes.sparklineHeight))
-                ChartAxis("First", "Last")
-                ChartLegend(Linguize.colors.proof, "Words")
+            SectionHeader("Numbers and charts")
+            SectionCard(contentPadding = MoreStatsCardPadding) {
+                Stats(listOf(Stat("312", "Words"), Stat("48", "Checks"), Stat("7 min", "Time spent")))
+                NumberChart(
+                    listOf(Stat("1,204", "Dictionary entries")), "First", "Last",
+                    listOf(Linguize.colors.proof to "Words", MaterialTheme.colorScheme.onSurface to "Checks"),
+                ) { TimeBars(listOf(0.2f, 0.5f, null, 0.3f, 1f), Linguize.colors.proof, "Bars") }
+                MoreStats(listOf(Stat("6", "Small"), Stat("2", "Beside it")), true, {}, listOf(StatGroup("A group", listOf(Stat("4", "By itself")))))
             }
+            SectionHeader("A list of numbers", "Uses")
+            SectionCard {
+                NumberRow("A row with a number", about = "What it is", value = "12", onOpen = {})
+                RowDivider()
+                NumberRow("One that stays", value = "3 of 8")
+            }
+            ShowAll(1_204, "rows") {}
         }
     }
 

@@ -290,11 +290,6 @@
         taken && LZ.plural('accepted_count', taken),
       ]);
     },
-    timeLine(check) {
-      if (!check.time) return null;
-      const [writing, reviewing] = check.time.map((seconds) => seconds !== null && LZ.dates.duration(seconds));
-      return LZ.s(!reviewing ? 'lab_time_spent_message_estimated_untimed' : check.measured ? 'lab_time_spent_message' : 'lab_time_spent_message_estimated', writing, reviewing);
-    },
     join,
   });
 

@@ -227,15 +227,10 @@
 .card__edge { width: 100%; height: 1px; flex: none; margin: 0; border: 0; background: var(--outline-variant); }
 
 /* ---- Figures and charts (Charts.kt) ---- */
-.stat-row { width: 100%; display: flex; }
-.stat-tile { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .stat-value { font-weight: 500; }
 .chart-legend { padding: 2px 0; display: flex; align-items: center; gap: 8px; }
 .chart-legend__dot { flex: none; width: 10px; height: 10px; border-radius: 50%; }
 .chart-dates { width: 100%; padding-top: 4px; display: flex; justify-content: space-between; color: var(--on-surface-variant); }
-.sparkline { width: 56px; height: 24px; display: flex; align-items: flex-end; gap: 3px; }
-.sparkline > * { flex: 1; min-height: 2px; border-radius: 2px; background: var(--proof); }
-.sparkline > .sparkline__none { height: 2px; border-radius: 0; background: var(--row-divider); }
 
 /* ---- Material's progress spinner ---- */
 /* A round-ended arc that grows and shrinks while it turns, with a push every 1.5 s. */

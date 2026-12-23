@@ -1,28 +1,34 @@
 [
   {"section": "Your patterns", "row": "The screen", "boards": [
-    {"file": "PatternsScreen", "title": "Every language", "app": "patterns-all-languages", "sources": ["ui/patterns/PatternsScreen.kt", "ui/patterns/PatternLabels.kt", "ui/patterns/PatternsEntry.kt"]},
-    {"file": "PatternsCatalan", "title": "Catalan"},
-    {"file": "PatternsSpanish", "title": "Spanish"}]},
+    {"file": "PatternsScreen", "title": "Catalan", "app": "patterns-ask", "sources": ["ui/patterns/PatternsScreen.kt", "ui/patterns/PatternLabels.kt", "ui/patterns/PatternsEntry.kt"]},
+    {"file": "PatternsSpanish", "title": "Spanish"},
+    {"file": "PatternsHow", "title": "How it’s counted"}
+  ]},
   {"row": "Explaining them", "boards": [
     {"file": "PatternsExplaining", "title": "Explaining"},
     {"file": "PatternsExplained", "title": "Explained"},
     {"file": "PatternsExplainedOutdated", "title": "Explained, newer checks since"},
     {"file": "PatternsExplainFailed", "title": "Couldn’t explain"},
-    {"file": "PatternsNoKey", "title": "No API key"}]},
+    {"file": "PatternsNoKey", "title": "No API key"}
+  ]},
   {"row": "Empty, loading and failed", "boards": [
     {"file": "PatternsEmpty", "title": "No checks yet"},
     {"file": "PatternsNoneRecurring", "title": "Nothing recurring yet"},
     {"file": "PatternsHistoryOff", "title": "History off"},
     {"file": "PatternsLoading", "title": "Loading"},
     {"file": "PatternsFailed", "title": "Couldn’t load"},
-    {"file": "PatternsFailedKept", "title": "Couldn’t refresh"}]},
+    {"file": "PatternsFailedKept", "title": "Couldn’t refresh"}
+  ]},
   {"section": "One pattern", "row": "The screen", "boards": [
     {"file": "PatternDetailScreen", "title": "Written accents", "app": "pattern-exact", "sources": ["ui/patterns/PatternDetailScreen.kt"]},
     {"file": "PatternInferred", "title": "Grouped by Linguize"},
     {"file": "PatternSeveralBases", "title": "Grouped in two ways"},
-    {"file": "PatternOther", "title": "Not grouped"}]},
+    {"file": "PatternOther", "title": "Not grouped"}
+  ]},
   {"row": "Empty, loading and failed", "boards": [
     {"file": "PatternOtherEmpty", "title": "Everything grouped"},
     {"file": "PatternMissing", "title": "No longer there"},
     {"file": "PatternLoading", "title": "Loading"},
-    {"file": "PatternFailed", "title": "Couldn’t load"}]}]
+    {"file": "PatternFailed", "title": "Couldn’t load"}
+  ]}
+]

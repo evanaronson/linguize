@@ -36,8 +36,8 @@ body{margin:0}
 class Component extends DCLogic {
   renderVals() {
     const { top = 100, used = 50, all } = this.props;
-    const name = LZ.s(all === true || all === 'true' ? 'lab_vocab_gaps_all' : 'lab_vocab_gaps_top', top);
-    return { name, share: LZ.s('lab_vocab_gaps_used_of', used, top), width: `${top ? (used / top) * 100 : 0}%`, spoken: LZ.s('lab_vocab_gaps_bar_description', name, used, top) };
+    const name = LZ.s(all === true || all === 'true' ? 'lab_vocab_gaps_all' : 'lab_vocab_gaps_top', top.toLocaleString('en-US'));
+    return { name, share: LZ.s('lab_vocab_gaps_used_of', used.toLocaleString('en-US'), top.toLocaleString('en-US')), width: `${top ? (used / top) * 100 : 0}%`, spoken: LZ.s('lab_vocab_gaps_bar_description', name, used, top) };
   }
 }
 </script>

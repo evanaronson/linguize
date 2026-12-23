@@ -8,17 +8,21 @@
 <link rel="stylesheet" href="generated/motion.css">
 <link rel="stylesheet" href="generated/icons.css">
 <link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<link rel="stylesheet" href="history.css">
+<link rel="stylesheet" href="numbers.css">
 <script src="generated/strings.js"></script>
 <script src="generated/languages.js"></script>
 <script src="generated/motion.js"></script>
 <script src="proto.js"></script>
+<script src="card.js"></script>
 <script src="data.js"></script>
-<link rel="stylesheet" href="card.css">
-<link rel="stylesheet" href="history.css">
+<script src="data-card.js"></script>
 <script src="data-settings.js"></script>
 <script src="data-history.js"></script>
-<script src="card.js"></script>
-<script src="data-card.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+<script src="numbers.js"></script>
 </head>
 <body>
 <x-dc>
@@ -28,12 +32,12 @@ body{margin:0}
 </style>
 </helmet>
 <div class="phone" data-theme="{{theme}}">
-  <dc-import name="AppBar" title="Phrasebook" data-str-title="lab_phrasebook_title" hint-size="360px,64px"></dc-import>
+  <dc-import name="AppBar" title="Phrasebook" subtitle="{{languageName}}" hint-size="360px,64px"></dc-import>
   <div class="scroll">
     <div class="screen-column">
       <sc-if value="{{problem}}" hint-placeholder-val="{{ false }}"><div class="section-card"><p class="quiet" style="padding: 12px 0">{{problem}}</p><sc-if value="{{retry}}" hint-placeholder-val="{{ true }}"><button class="button button--text" data-str="retry" onClick="{{retry}}">Retry</button></sc-if></div></sc-if>
       <sc-if value="{{searchable}}" hint-placeholder-val="{{ true }}">
-        <div class="field" style="margin-top: 8px"><span class="field__box t-body-medium"><input type="search" enterkeyhint="search" data-str-placeholder="lab_phrasebook_search" placeholder="Search phrases" aria-label="Search phrases" value="{{query}}" onInput="{{search}}"></span></div>
+        <div class="field" style="margin-top: 8px"><span class="field__box t-body-medium"><input type="search" enterkeyhint="search" data-str-placeholder="lab_phrasebook_search" placeholder="Search phrases" data-str-label="lab_phrasebook_search" aria-label="Search phrases" value="{{query}}" onInput="{{search}}"></span></div>
       </sc-if>
       <sc-if value="{{ready}}" hint-placeholder-val="{{ true }}">
         <div class="section-header section-header--action"><h2 class="t-label-large">{{count}}</h2><sc-if value="{{canAdd}}" hint-placeholder-val="{{ true }}"><button class="button button--text" data-str="lab_phrasebook_add" onClick="{{add}}">Add phrase</button></sc-if></div>
@@ -43,12 +47,6 @@ body{margin:0}
           <label class="field"><span class="field__label t-label-medium" data-str="lab_phrasebook_field_phrase">Phrase</span><span class="field__box t-body-large"><textarea rows="1" maxlength="300" placeholder="How a native would say it" data-str-placeholder="lab_phrasebook_field_phrase_hint" value="{{draft.phrase}}" onInput="{{type.phrase}}"></textarea></span></label>
           <label class="field"><span class="field__label t-label-medium" data-str="lab_phrasebook_field_replaced">Instead of</span><span class="field__box t-body-medium"><textarea rows="1" maxlength="300" placeholder="What you used to write (optional)" data-str-placeholder="lab_phrasebook_field_replaced_hint" value="{{draft.replaced}}" onInput="{{type.replaced}}"></textarea></span></label>
           <label class="field"><span class="field__label t-label-medium" data-str="lab_phrasebook_field_meaning">Meaning or note</span><span class="field__box t-body-medium"><textarea rows="1" placeholder="In your own language (optional)" data-str-placeholder="lab_phrasebook_field_meaning_hint" value="{{draft.meaning}}" onInput="{{type.meaning}}"></textarea></span></label>
-          <p class="add-phrase__language t-label-medium muted" data-str="lab_phrasebook_field_language">Language</p>
-          <div role="radiogroup" aria-label="Language">
-            <sc-for list="{{languages}}" as="option" hint-placeholder-count="2">
-              <button class="list-row" role="radio" aria-checked="{{option.chosen}}" onClick="{{option.pick}}"><span class="radio"></span><span class="list-row__text t-body-large">{{option.name}}</span></button>
-            </sc-for>
-          </div>
           <div class="end-buttons"><button class="button button--text" data-str="cancel" onClick="{{cancel}}">Cancel</button><button class="button button--filled" data-str="lab_phrasebook_save" disabled="{{invalid}}" onClick="{{save}}">Save phrase</button></div>
         </div>
         <div style="flex: none; height: 8px"></div>
@@ -56,7 +54,7 @@ body{margin:0}
       <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div class="section-card" style="margin-top: 8px; padding: 16px 20px"><h2 class="t-title-small" data-str="lab_ia_progress_phrasebook_empty">No phrases yet</h2><p class="quiet" style="padding-top: 2px" data-str="lab_ia_progress_phrasebook_empty_hint">Tap the star on a fix or rewording to save it.</p></div></sc-if>
       <sc-if value="{{noMatch}}" hint-placeholder-val="{{ false }}"><div class="section-card"><p class="quiet" style="padding: 14px 0" data-str="lab_phrasebook_no_match">No phrases match</p></div></sc-if>
       <sc-for list="{{sections}}" as="section" hint-placeholder-count="2">
-        <h2 class="section-header t-label-large"><span>{{section.title}}</span></h2>
+        <sc-if value="{{section.title}}" hint-placeholder-val="{{ false }}"><h2 class="section-header t-label-large"><span>{{section.title}}</span></h2></sc-if>
         <div class="section-card">
           <sc-for list="{{section.phrases}}" as="phrase" hint-placeholder-count="4">
             <sc-if value="{{phrase.divided}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"></sc-if>
@@ -90,8 +88,8 @@ body{margin:0}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["list","open","adding","no-match","empty","deleted","load-failed","save-failed","delete-failed","restore-failed"],"default":"list"},"language":{"editor":"text","default":""},"$preview":{"width":360,"height":1424}}'>
-// PhrasebookScreen in ui/phrasebook/PhrasebookScreen.kt: saved phrases by language; search, add one by hand, copy, delete
-// with Undo, open the check it came from, and export them all. The language selector at the top of the tabs filters it.
+// PhrasebookScreen in ui/phrasebook/PhrasebookScreen.kt: one language's saved phrases; search, add one by hand, copy,
+// delete with Undo, open the check it came from, and export them all.
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -104,7 +102,6 @@ class Component extends DCLogic {
   }
   componentDidMount() {
     this.off = LZ.watch(this);
-    if (this.props.language) LZ.store.set({ language: this.props.language });
   }
   componentWillUnmount() { this.off(); clearTimeout(this.timer); }
   remove(phrase) {
@@ -126,9 +123,10 @@ class Component extends DCLogic {
   renderVals() {
     const { query, open, draft, failed, hidden, toast, sharing, bare } = this.state;
     const unread = failed === 'load';
-    const language = LZ.store.get('language', null);
+    // The language it was opened from. A phrase saved without one is in every language's, under Other.
+    const language = this.props.language || LZ.nav.block || LZ.messages.found()[0];
     const everything = bare ? [] : LZ.phrases.all().filter((phrase) => phrase.id !== hidden);
-    const scoped = everything.filter((phrase) => !language || phrase.language === language);
+    const scoped = everything.filter((phrase) => phrase.language === language || phrase.language === null);
     const byLanguage = (phrases) => [...new Set(['ca', 'es', ...phrases.map((it) => it.language)])].sort((one, other) => (one === null) - (other === null))
       .map((code) => ({ code, title: code ? LZ.language(code).english : LZ.s('lab_phrasebook_other_language'), phrases: phrases.filter((it) => it.language === code) }))
       .filter((section) => section.phrases.length);
@@ -144,11 +142,9 @@ class Component extends DCLogic {
       problem: failed ? LZ.s(`lab_phrasebook_${failed}_failed`) : null,
       // A phrase that couldn't be saved has its own Save.
       retry: failed === 'save' ? null : () => { this.setState({ failed: null }); if (failed === 'delete') this.remove(everything[0]); },
-      ready: !unread, searchable: !unread && scoped.length > 0, count: LZ.plural('lab_phrasebook_count', scoped.length),
+      languageName: LZ.language(language).english, ready: !unread, searchable: !unread && scoped.length > 0, count: LZ.plural('lab_phrasebook_count', scoped.length),
       canAdd: !draft, adding: Boolean(draft), add: () => this.setState({ draft: { phrase: '', replaced: '', meaning: '', language: null } }),
       draft: draft ?? {}, type: { phrase: type('phrase'), replaced: type('replaced'), meaning: type('meaning') },
-      languages: [...new Set([...mine, chosen])].map((code) => ({ name: LZ.language(code).english, chosen: String(code === chosen),
-        pick: () => this.setState({ draft: { ...draft, language: code } }) })),
       cancel: () => this.setState({ draft: null }), invalid: !draft?.phrase.trim(),
       save: () => {
         LZ.phrases.add({ id: `mine-${LZ.phrases.all().length}-${draft.phrase}`, phrase: tidy(draft.phrase), replaced: tidy(draft.replaced),
@@ -157,7 +153,7 @@ class Component extends DCLogic {
         say(LZ.s('lab_phrasebook_added'));
       },
       empty: !unread && scoped.length === 0, noMatch: !unread && scoped.length > 0 && sections.length === 0,
-      sections: unread ? [] : sections.map((section) => ({ title: section.title, phrases: section.phrases.map((phrase, index) => ({
+      sections: unread ? [] : sections.map((section) => ({ title: section.code === language ? null : section.title, phrases: section.phrases.map((phrase, index) => ({
         id: phrase.id, divided: index > 0, phrase: phrase.phrase, meaning: phrase.meaning, open: open === phrase.id,
         insteadOf: phrase.replaced ? LZ.s('lab_phrasebook_instead_of', phrase.replaced) : null,
         meta: LZ.saved.join([LZ.s(from[phrase.source]), phrase.app, LZ.dates.shortDate(phrase.at)]),
@@ -170,7 +166,7 @@ class Component extends DCLogic {
       })) })),
       stay: (event) => event.stopPropagation(), toast, snackbar: this.snackbar(),
       export: () => this.setState({ sharing: true }), sharing, closeShare: () => this.setState({ sharing: false }), shareHeading: LZ.s('lab_phrasebook_export_chooser'),
-      exported: [LZ.s('lab_phrasebook_export_heading'), ...byLanguage(everything).flatMap((section) => [section.title,
+      exported: [LZ.s('lab_phrasebook_export_heading'), ...byLanguage(scoped).flatMap((section) => [section.title,
         ...section.phrases.map((it) => [it.phrase, it.replaced && LZ.s('lab_phrasebook_instead_of', it.replaced), it.meaning].filter(Boolean).join('\n'))])].join('\n\n'),
     };
   }

@@ -4,7 +4,7 @@
 //
 //   LZ.messages.all(language)       every one, oldest first, with its time; LZ.messages.found() is the languages written in
 //   LZ.words.index(language)        core/words/WordIndex.kt: forms, lexemes, lemmas and totals
-//   LZ.words.shown(view)            a Words page's rows, coverage and chart for LZ.words.view(language, level)
+//   LZ.words.shown(view)            a Words page's rows, coverage and chart: { language, level, deck, sort }
 //   LZ.words.context(use)           the sentence around one use
 //   LZ.time.report(language)        core/time/TimeReport.kt and SpeedTrend.kt
 //   LZ.reliance.report(language)    core/chat/TranslationReliance.kt
@@ -399,22 +399,10 @@
     return { groups: groups.filter(([, words]) => words.length), targets: targets.sort(by(rank)).map((row) => row.lemma) };
   };
 
-  const START = { language: null, deck: null, filter: 'all', query: '', sort: null, level: null, page: 1 };
   LZ.words = {
     index, decks, size, imported, posLabel, tryNext, split,
     languageLabel: (language) => LZ.language(language)?.english ?? LZ.s('lab_words_other_language'),
     lexemeTitle: ({ lemma, pos }) => (POS[pos] ? LZ.s('lab_words_lexeme', lemma, posLabel(pos)) : lemma),
-    /** What the page shows: kept while the app is open, and started again when another language opens, on the deck it had
-        last (WordsViewModel). decks: each language's. */
-    view(language, level = null) {
-      const kept = { ...START, ...LZ.store.get('words', {}) };
-      const next = language && language !== kept.language ? { ...kept, language, deck: kept.decks?.[language] ?? null, filter: 'all', query: '', page: 1 } : kept;
-      return level ? { ...next, level } : next;
-    },
-    set(view, values) {
-      const next = { ...view, ...values };
-      LZ.store.set({ words: values.deck ? { ...next, decks: { ...next.decks, [next.language]: values.deck } } : next });
-    },
     /** deckFailed, noDecks, unwritten: a deck that can't be read, no list of decks, a language with nothing written in it. */
     shown(view, { deckFailed = false, noDecks = false, unwritten = false } = {}) {
       const language = view.language ?? LZ.messages.found()[0] ?? Object.keys(LZ.data.decks)[0] ?? null;

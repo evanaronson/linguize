@@ -2,22 +2,28 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Count by menu</title>
+<title>Decks</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="generated/tokens.css">
 <link rel="stylesheet" href="generated/motion.css">
 <link rel="stylesheet" href="generated/icons.css">
 <link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="card.css">
+<link rel="stylesheet" href="history.css">
 <link rel="stylesheet" href="progress.css">
+<link rel="stylesheet" href="numbers.css">
 <script src="generated/strings.js"></script>
 <script src="generated/languages.js"></script>
 <script src="generated/motion.js"></script>
 <script src="proto.js"></script>
+<script src="card.js"></script>
 <script src="data.js"></script>
+<script src="data-card.js"></script>
 <script src="data-settings.js"></script>
 <script src="data-history.js"></script>
 <script src="data-conjugations.js"></script>
 <script src="data-progress.js"></script>
+<script src="numbers.js"></script>
 </head>
 <body>
 <x-dc>
@@ -26,9 +32,9 @@
 body{margin:0}
 </style>
 </helmet>
-<dc-import name="WordsScreen" menu="count by" dark="{{dark}}"></dc-import>
+<dc-import name="WordsScreen" dialog="decks" dark="{{dark}}"></dc-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":1400}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":800}}'>
 class Component extends DCLogic { renderVals() { return { dark: LZ.theme(this) === 'dark' }; } }
 </script>
 </body>

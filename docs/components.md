@@ -54,9 +54,14 @@ building a row, a card or a muted line by hand.
 | `EvidenceFailureNotice` | The same for what comes from History | Nothing to show, earlier results kept |
 | `CardMessage` | The popup's whole message | Success |
 | `SuccessLine` | A check mark and what is right | Quiet |
-| **Figures and charts** | | |
-| `StatTile`, `StatRow` | A figure over what it counts, several side by side | |
-| `Sparkline` | Small bars over time | |
+| **Numbers and charts** | | |
+| `Stats` | Every number on a page, each over what it is | One, several |
+| `MoreStats` | The rest of a page's numbers, at the end of its first card | Closed, open; in groups |
+| `NumberRow` | A row of a list with its number at the end | Opens, stays; with a line about it |
+| `ColumnName` | What a list's numbers are, at the end of its `SectionHeader` | |
+| `ShowAll` | The rest of a list that shows its first few | |
+| `NumberChart` | Numbers and how they changed, around one of `StepLines`, `TimeBars` or `WeekDots` | With a key |
+| `CountedPageMenu` | The menu of a page of numbers, which ends with How it's counted | |
 | `ChartAxis`, `ChartLegend` | A chart's first and last date, its key | |
 
 ## Colours, sizes and spacing

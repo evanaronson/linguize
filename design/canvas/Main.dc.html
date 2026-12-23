@@ -8,25 +8,27 @@
 <link rel="stylesheet" href="generated/motion.css">
 <link rel="stylesheet" href="generated/icons.css">
 <link rel="stylesheet" href="kit.css">
-<link rel="stylesheet" href="settings.css">
-<link rel="stylesheet" href="chat.css">
 <link rel="stylesheet" href="card.css">
+<link rel="stylesheet" href="chat.css">
 <link rel="stylesheet" href="history.css">
-<link rel="stylesheet" href="conjugations.css">
 <link rel="stylesheet" href="progress.css">
+<link rel="stylesheet" href="conjugations.css">
+<link rel="stylesheet" href="settings.css">
+<link rel="stylesheet" href="numbers.css">
 <script src="generated/strings.js"></script>
 <script src="generated/languages.js"></script>
 <script src="generated/motion.js"></script>
 <script src="proto.js"></script>
-<script src="data.js"></script>
-<script src="data-settings.js"></script>
-<script src="data-chat.js"></script>
 <script src="card.js"></script>
+<script src="data.js"></script>
 <script src="data-card.js"></script>
+<script src="data-chat.js"></script>
+<script src="data-settings.js"></script>
 <script src="data-history.js"></script>
 <script src="data-conjugations.js"></script>
 <script src="data-progress.js"></script>
 <script src="data-new.js"></script>
+<script src="numbers.js"></script>
 </head>
 <body>
 <x-dc>
@@ -96,6 +98,7 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     if (props.newUser === true || props.newUser === 'true') LZ.newUser();
+    LZ.settings.set({ start: 'progress' });
     LZ.nav.startApp();
     this.node = null;
     this.state = { keyboard: false, upper: false, symbols: false };

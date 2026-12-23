@@ -1,29 +1,38 @@
 [
   {"section": "Your conjugations", "row": "The screen", "boards": [
     {"file": "ConjugationsScreen", "title": "Catalan", "app": "conjugations-catalan", "sources": ["ui/conjugations/ConjugationsScreen.kt", "ui/conjugations/ConjugationLabels.kt", "ui/progress/ProgressKit.kt"]},
-    {"file": "ConjugationsSpanish", "title": "Spanish"}]},
+    {"file": "ConjugationsSpanish", "title": "Spanish"},
+    {"file": "ConjugationsHow", "title": "How it’s counted"}
+  ]},
   {"row": "Empty, loading and failed", "boards": [
     {"file": "ConjugationsEmpty", "title": "Nothing written yet"},
     {"file": "ConjugationsUnavailable", "title": "A language it doesn’t cover"},
     {"file": "ConjugationsLoading", "title": "Loading"},
     {"file": "ConjugationsFailed", "title": "Couldn’t load"},
-    {"file": "ConjugationsFailedKept", "title": "Couldn’t refresh"}]},
+    {"file": "ConjugationsFailedKept", "title": "Couldn’t refresh"}
+  ]},
   {"section": "One verb form", "row": "The screen", "boards": [
     {"file": "ConjugationCellScreen", "title": "Present, jo", "app": "conjugations-cell-used", "sources": ["ui/conjugations/ConjugationCellScreen.kt"]},
     {"file": "ConjugationShared", "title": "A form that counts in part"},
     {"file": "ConjugationInfinitive", "title": "A form without a person"},
-    {"file": "ConjugationUnused", "title": "Not used yet"}]},
+    {"file": "ConjugationUnused", "title": "Not used yet"}
+  ]},
   {"row": "Empty, loading and failed", "boards": [
     {"file": "ConjugationCellLoading", "title": "Loading"},
-    {"file": "ConjugationCellFailed", "title": "Couldn’t load"}]},
+    {"file": "ConjugationCellFailed", "title": "Couldn’t load"}
+  ]},
   {"section": "Verbs you use", "row": "The screen", "boards": [
     {"file": "ConjugationVerbsScreen", "title": "Every verb", "app": "conjugations-verbs", "sources": ["ui/conjugations/ConjugationVerbs.kt"]},
     {"file": "ConjugationVerbsOfForm", "title": "The verbs of one form"},
-    {"file": "ConjugationVerbsAlphabetical", "title": "A to Z"}]},
+    {"file": "ConjugationVerbsAlphabetical", "title": "A to Z"}
+  ]},
   {"row": "Menus and actions", "boards": [
     {"file": "ConjugationVerbsSearch", "title": "Searching"},
-    {"file": "ConjugationVerbsMenu", "title": "Choosing the order"}]},
+    {"file": "ConjugationVerbsMenu", "title": "Choosing the order"}
+  ]},
   {"row": "Empty, loading and failed", "boards": [
     {"file": "ConjugationVerbsNoMatch", "title": "Nothing found"},
     {"file": "ConjugationVerbsLoading", "title": "Loading"},
-    {"file": "ConjugationVerbsFailed", "title": "Couldn’t load"}]}]
+    {"file": "ConjugationVerbsFailed", "title": "Couldn’t load"}
+  ]}
+]

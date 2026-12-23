@@ -15,6 +15,7 @@ const patterns = (app, state = 'page', { checks = CHECKS, language = 'es', data 
 const pattern = (app, kind, { checks = CHECKS, state = 'page' } = {}) => ({ app: `pattern-${app}`, board: 'PatternDetailScreen', query: `route=pattern:${kind}&language=es&state=${state}`,
   data: `(LZ) => { ${SHORT_DATE} ${history(checks)} }` });
 
+const MORE = (page) => page.click('.more-stats__toggle');
 const SHADOW = "the menu's shadow: the app's pictures cut a window over the screen off at its edge";
 
 module.exports = [
@@ -25,6 +26,7 @@ module.exports = [
   page('unavailable', { language: 'fr' }),
   page('spanish'),
   page('catalan', { language: 'ca' }),
+  { ...page('more-stats', { language: 'es' }), after: MORE },
   page('one-message', { data: writing(['es'], { few: 1 }) }),
   cell('used', 'es:present:1s'),
   cell('shared', 'es:present:1p'),
@@ -50,7 +52,9 @@ module.exports = [
   patterns('history-off', 'page', { checks: [], data: 'LZ.settings.set({ historyEnabled: false });' }),
   patterns('none-recurring', 'page', { checks: [check(20_300, 'a', [FIX.COGER]), check(20_310, 'b', [FIX.ESTA])] }),
   patterns('ask'),
-  patterns('all-languages', 'page', { language: 'all' }),
+  { app: 'patterns-all-languages', skip: 'nothing in the app opens Patterns for every language' },
+  { ...patterns('more-stats'), after: MORE },
+  patterns('fixes', 'page', { checks: Array.from({ length: 33 }, (_, at) => check(20_250 + at * 5, `Hoy esta lloviendo mucho y no quiero salir de casa ${at}`, Array(at < 16 ? 2 : 1).fill(FIX.ESTA))) }),
   patterns('exact-only', 'page', { checks: [0, 1, 2].map((day) => check(20_300 + day, `a${day}`, [FIX.ESTA])) }),
   patterns('no-key', 'page', { data: 'LZ.settings.set({ hasKey: false });' }),
   { ...patterns('explaining', 'explaining'), after: spinner(750) },

@@ -1,27 +1,34 @@
 [
   {"section": "Words", "row": "The screen", "boards": [
     {"file": "WordsScreen", "title": "Catalan", "app": "words-catalan", "sources": ["ui/words/WordsScreen.kt", "ui/words/WordLabels.kt"]},
-    {"file": "WordsSpanish", "title": "Spanish"}]},
+    {"file": "WordsSpanish", "title": "Spanish"},
+    {"file": "WordsMore", "title": "More stats open"}
+  ]},
   {"row": "Filters and order", "boards": [
-    {"file": "WordsNotYet", "title": "Words to try next"},
-    {"file": "WordsUsedWrong", "title": "Used wrong, most first"},
-    {"file": "WordsNewest", "title": "Used, newest first"},
-    {"file": "WordsForms", "title": "Counted by form"},
-    {"file": "WordsLemmas", "title": "Counted by lemma"},
-    {"file": "WordsSearch", "title": "Searching"}]},
+    {"file": "WordsNotYet", "title": "Not used yet"},
+    {"file": "WordsUsedWrong", "title": "Used wrong"},
+    {"file": "WordsAll", "title": "All, most common first"},
+    {"file": "WordsForms", "title": "Counted by spelling"},
+    {"file": "WordsLemmas", "title": "Counted by dictionary entry"},
+    {"file": "WordsSearch", "title": "Searching"}
+  ]},
   {"row": "Menus and actions", "boards": [
+    {"file": "WordsMenu", "title": "The page’s menu"},
+    {"file": "WordsCountBy", "title": "Count by"},
+    {"file": "WordsHow", "title": "How it’s counted"},
     {"file": "WordsShowMenu", "title": "Show menu"},
-    {"file": "WordsSortMenu", "title": "Sort menu"},
-    {"file": "WordsLevelMenu", "title": "Count by menu"},
-    {"file": "WordsDeckMenu", "title": "Deck menu"}]},
-  {"row": "Decks of your own", "boards": [
+    {"file": "WordsSortMenu", "title": "Sort menu"}
+  ]},
+  {"row": "Decks", "boards": [
+    {"file": "WordsDecks", "title": "Choosing a deck"},
     {"file": "WordsOwnDeck", "title": "An imported deck"},
     {"file": "WordsImport", "title": "Importing a deck"},
     {"file": "WordsImported", "title": "A deck imported"},
     {"file": "WordsDeleteDeck", "title": "Deleting a deck"},
     {"file": "WordsImportFailed", "title": "Couldn’t save the import"},
     {"file": "WordsDeckUnread", "title": "Couldn’t read a deck"},
-    {"file": "WordsDecksUnread", "title": "Couldn’t read imported decks"}]},
+    {"file": "WordsDecksUnread", "title": "Couldn’t read imported decks"}
+  ]},
   {"row": "Empty, loading and failed", "boards": [
     {"file": "WordsEmpty", "title": "Nothing yet"},
     {"file": "WordsNothingWritten", "title": "Nothing written in Catalan"},
@@ -29,13 +36,17 @@
     {"file": "WordsHistoryOff", "title": "History off"},
     {"file": "WordsLoading", "title": "Loading"},
     {"file": "WordsFailed", "title": "Couldn’t load"},
-    {"file": "WordsFailedKept", "title": "Couldn’t refresh"}]},
+    {"file": "WordsFailedKept", "title": "Couldn’t refresh"}
+  ]},
   {"section": "A word", "row": "The screen", "boards": [
     {"file": "WordDetailScreen", "title": "A word", "app": "word-lexeme", "sources": ["ui/words/WordDetailScreen.kt"]},
     {"file": "WordForm", "title": "One form, several words"},
     {"file": "WordLemma", "title": "A lemma"},
     {"file": "WordWrong", "title": "Mostly used wrong"},
-    {"file": "WordUnused", "title": "Not used yet"}]},
+    {"file": "WordUnused", "title": "Not used yet"}
+  ]},
   {"row": "Empty, loading and failed", "boards": [
     {"file": "WordGone", "title": "No longer there"},
-    {"file": "WordFailed", "title": "Couldn’t load"}]}]
+    {"file": "WordFailed", "title": "Couldn’t load"}
+  ]}
+]

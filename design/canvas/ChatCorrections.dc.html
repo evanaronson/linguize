@@ -20,6 +20,8 @@
 <script src="card.js"></script>
 <script src="data-card.js"></script>
 <script src="data-chat.js"></script>
+<link rel="stylesheet" href="numbers.css">
+<script src="numbers.js"></script>
 </head>
 <body>
 <x-dc>
@@ -31,13 +33,13 @@ body{margin:0}
 <sc-if value="{{here}}" hint-placeholder-val="{{ true }}"><div class="chat-corrections">
   <div class="chat-corrections__card">
     <dc-import name="CardRecord" text="{{text}}" changes="{{changes}}" open="{{open}}" origin="{{origin}}"></dc-import>
-    <sc-if value="{{time}}" hint-placeholder-val="{{ true }}"><p class="chat-corrections__time t-label-medium muted">{{time}}</p></sc-if>
+    <sc-if value="{{time}}" hint-placeholder-val="{{ true }}"><div class="chat-corrections__time"><dc-import name="Stats" stats="{{time}}" hint-size="250px,52px"></dc-import></div></sc-if>
   </div>
 </div></sc-if>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"message":{"editor":"json","default":{"raw":"Vull anar a la playa amb la meva germana","changes":[{"kind":"fix","from":"playa","to":"platja","why":"Playa is the Spanish word."}]}},"language":{"editor":"text","default":"ca"},"time":{"editor":"text","default":"Writing 19 s, reviewing 14 s"},"open":{"editor":"number","default":null},"shown":{"editor":"enum","options":["true","false"],"default":"true"},"$preview":{"width":328,"height":80}}'>
+<script type="text/x-dc" data-dc-script data-props='{"message":{"editor":"json","default":{"raw":"Vull anar a la playa amb la meva germana","changes":[{"kind":"fix","from":"playa","to":"platja","why":"Playa is the Spanish word."}]}},"language":{"editor":"text","default":"ca"},"time":{"editor":"json","default":[{"value":"19 s","label":"Writing"},{"value":"14 s","label":"Reviewing"}]},"open":{"editor":"number","default":null},"shown":{"editor":"enum","options":["true","false"],"default":"true"},"$preview":{"width":328,"height":80}}'>
 // ChatCorrections in ui/chat/ChatCorrections.kt: what the writer typed, with each accepted change in place, read only.
-// Tapping one shows its reason, Teach me and the star. The message's time ends the block. Once it has folded away
+// Tapping one shows its reason, Teach me and the star. The message's time ends the block, as Stats. Once it has folded away
 // (shown: "false") it's gone, so it opens again with no reason showing.
 class Component extends DCLogic {
   componentWillUnmount() { clearTimeout(this.folding); }

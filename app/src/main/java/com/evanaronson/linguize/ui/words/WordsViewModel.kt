@@ -543,7 +543,8 @@ class WordsViewModel internal constructor(
                                 pendingImport = if (picked == pickVersion) null else it.pendingImport,
                                 importMessage = if (picked == pickVersion) ImportMessage.Imported(outcome.deck.size) else it.importMessage)
                         }
-                        val selectImported = selected == scopeVersion
+                        // The page keeps its language: a deck for another one waits on that language's page.
+                        val selectImported = selected == scopeVersion && _state.value.shownLanguage.let { it == null || it == language }
                         if (selectImported) {
                             scopeVersion++
                             languageChosen = true

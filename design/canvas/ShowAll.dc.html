@@ -2,13 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>How it's counted</title>
+<title>Show all</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="generated/tokens.css">
 <link rel="stylesheet" href="generated/motion.css">
 <link rel="stylesheet" href="generated/icons.css">
 <link rel="stylesheet" href="kit.css">
 <link rel="stylesheet" href="progress.css">
+<link rel="stylesheet" href="numbers.css">
 <script src="generated/strings.js"></script>
 <script src="generated/languages.js"></script>
 <script src="generated/motion.js"></script>
@@ -18,6 +19,7 @@
 <script src="data-history.js"></script>
 <script src="data-conjugations.js"></script>
 <script src="data-progress.js"></script>
+<script src="numbers.js"></script>
 </head>
 <body>
 <x-dc>
@@ -26,18 +28,15 @@
 body{margin:0}
 </style>
 </helmet>
-<h2 class="section-header t-label-large"><span data-str="lab_ia_progress_how">How it's counted</span></h2>
-<div class="section-card text-card" style="gap: 8px">
-  <sc-for list="{{paragraphs}}" as="paragraph" hint-placeholder-count="4"><p class="quiet">{{paragraph.text}}</p></sc-for>
-</div>
+<sc-if value="{{count}}" hint-placeholder-val="{{ true }}"><button class="button button--text show-all" aria-label="{{spoken}}" onClick="{{open}}">{{text}}</button></sc-if>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"names":{"editor":"text","default":"lab_words_how lab_words_how_tried lab_words_how_accuracy"},"$preview":{"width":360,"height":270}}'>
-// HowItsCounted in ui/progress/ProgressKit.kt: the last section of a page, how its numbers are made. names: the wording's
-// resources, separated by spaces, one paragraph each.
+<script type="text/x-dc" data-dc-script data-props='{"count":{"editor":"text","default":"20"},"what":{"editor":"text","default":"words"},"onOpen":{"editor":null},"$preview":{"width":328,"height":52}}'>
+// Under a list that shows its first few: how many there are, and the rest on a tap. count: 0 hides it. what: said aloud.
 class Component extends DCLogic {
   renderVals() {
-    const names = (this.props.names ?? 'lab_words_how lab_words_how_tried').split(' ').filter(Boolean);
-    return { paragraphs: names.map((name) => ({ text: LZ.s(name) })) };
+    const { count, what = '', onOpen } = this.props;
+    const text = LZ.s('progress_show_all', Number(count || 0).toLocaleString('en-US'));
+    return { count: Number(count) || null, text, spoken: `${text} ${what}`.trim(), open: onOpen };
   }
 }
 </script>

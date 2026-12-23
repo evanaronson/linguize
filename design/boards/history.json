@@ -3,14 +3,16 @@
     {"file": "HistoryScreen", "title": "Every check", "app": "history-list", "sources": ["ui/history/HistoryScreen.kt", "ui/history/HistoryList.kt", "ui/history/RecentSection.kt", "ui/history/HistoryLabels.kt", "ui/history/AppLabels.kt", "ui/history/HistoryPager.kt", "ui/history/HistoryViewModel.kt", "ui/settings/HistorySection.kt", "ui/components/FilterDropdown.kt"]},
     {"file": "HistoryLanguage", "title": "One language"},
     {"file": "HistorySource", "title": "One source"},
-    {"file": "HistoryMore", "title": "More to load"}]},
+    {"file": "HistoryMore", "title": "More to load"}
+  ]},
   {"row": "Menus and actions", "boards": [
     {"file": "HistorySourceMenu", "title": "Choosing a source"},
     {"file": "HistorySwipe", "title": "Swiping a check away"},
     {"file": "HistoryDeleted", "title": "A check deleted"},
     {"file": "HistoryDeleteAll", "title": "Delete all"},
     {"file": "HistoryExporting", "title": "Exporting"},
-    {"file": "HistoryShareSheet", "title": "Sharing the export", "sources": ["ui/settings/HistorySection.kt"]}]},
+    {"file": "HistoryShareSheet", "title": "Sharing the export", "sources": ["ui/settings/HistorySection.kt"]}
+  ]},
   {"row": "Empty, loading and failed", "boards": [
     {"file": "HistoryEmpty", "title": "Nothing saved yet"},
     {"file": "HistoryOff", "title": "History off"},
@@ -20,21 +22,26 @@
     {"file": "HistoryLoadingMore", "title": "Loading more"},
     {"file": "HistoryLoadFailed", "title": "Couldn’t load"},
     {"file": "HistoryMoreFailed", "title": "Couldn’t load more"},
-    {"file": "HistoryDeleteIncomplete", "title": "A deletion that didn’t finish"}]},
+    {"file": "HistoryDeleteIncomplete", "title": "A deletion that didn’t finish"}
+  ]},
   {"section": "A saved check", "row": "The screen", "boards": [
-    {"file": "SessionScreen", "title": "A saved check", "app": "history-check-accepted", "sources": ["ui/history/SessionScreen.kt", "ui/history/SessionViewModel.kt", "ui/history/SavedSuggestions.kt", "ui/history/Rebuild.kt", "ui/history/RecentSection.kt", "ui/tonecheck/SavedLanding.kt", "ui/card/ChangeRecord.kt", "ui/card/Explanation.kt", "ui/card/MeaningLands.kt", "ui/time/MessageTimeLine.kt"]},
+    {"file": "SessionScreen", "title": "A saved check", "app": "history-check-accepted", "sources": ["ui/history/SessionScreen.kt", "ui/history/SessionViewModel.kt", "ui/history/SavedSuggestions.kt", "ui/history/Rebuild.kt", "ui/history/RecentSection.kt", "ui/tonecheck/SavedLanding.kt", "ui/card/ChangeRecord.kt", "ui/card/Explanation.kt", "ui/card/MeaningLands.kt", "ui/time/MessageTimeStats.kt"]},
     {"file": "SessionChat", "title": "From a conversation"},
     {"file": "SessionAsWritten", "title": "Left as written"},
     {"file": "SessionListed", "title": "Changes that no longer fit the text"},
     {"file": "SessionUnclear", "title": "Checked again, meaning unclear"},
-    {"file": "SessionWrongLanguage", "title": "Checked again, another language"}]},
+    {"file": "SessionWrongLanguage", "title": "Checked again, another language"}
+  ]},
   {"row": "Menus and actions", "boards": [
     {"file": "SessionFix", "title": "A change open"},
     {"file": "SessionMeaning", "title": "Meaning open"},
-    {"file": "SessionDelete", "title": "Deleting it"}]},
+    {"file": "SessionDelete", "title": "Deleting it"}
+  ]},
   {"row": "Empty, loading and failed", "boards": [
     {"file": "SessionLoading", "title": "Loading"},
     {"file": "SessionAttemptFailed", "title": "Checked again, failed"},
     {"file": "SessionLoadFailed", "title": "Couldn’t load"},
     {"file": "SessionDeleteFailed", "title": "Couldn’t delete"},
-    {"file": "SessionDeleted", "title": "Already deleted"}]}]
+    {"file": "SessionDeleted", "title": "Already deleted"}
+  ]}
+]

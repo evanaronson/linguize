@@ -10,16 +10,21 @@
 <link rel="stylesheet" href="kit.css">
 <link rel="stylesheet" href="card.css">
 <link rel="stylesheet" href="chat.css">
+<link rel="stylesheet" href="progress.css">
+<link rel="stylesheet" href="numbers.css">
 <script src="generated/strings.js"></script>
 <script src="generated/languages.js"></script>
 <script src="generated/motion.js"></script>
 <script src="proto.js"></script>
-<script src="data.js"></script>
-<script src="data-settings.js"></script>
-<script src="data-history.js"></script>
 <script src="card.js"></script>
+<script src="data.js"></script>
 <script src="data-card.js"></script>
 <script src="data-chat.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+<script src="numbers.js"></script>
 </head>
 <body>
 <x-dc>
@@ -112,7 +117,7 @@ body{margin:0}
       <button class="menu__item" role="menuitem" onClick="{{menu.copy}}"><span data-str="lab_chat_copy">Copy message</span></button>
       <sc-if value="{{menu.copyTranslation}}" hint-placeholder-val="{{ false }}"><button class="menu__item" role="menuitem" onClick="{{menu.copyTranslation}}"><span data-str="lab_chat_copy_translation">Copy translation</span></button></sc-if>
       <sc-if value="{{menu.edit}}" hint-placeholder-val="{{ true }}"><button class="menu__item" role="menuitem" disabled="{{menu.busy}}" onClick="{{menu.edit}}"><span data-str="lab_chat_edit_sent">Edit message</span></button></sc-if>
-      <sc-if value="{{menu.time}}" hint-placeholder-val="{{ false }}"><hr class="row-divider"><p class="message-menu__time t-label-medium muted">{{menu.time}}</p></sc-if>
+      <sc-if value="{{menu.time}}" hint-placeholder-val="{{ false }}"><hr class="row-divider"><div class="message-menu__time"><dc-import name="Stats" stats="{{menu.time}}" hint-size="200px,52px"></dc-import></div></sc-if>
     </div>
   </sc-if>
 
@@ -376,7 +381,7 @@ class Component extends DCLogic {
   /** What the message took, while its check is in History. */
   timeOf({ session, time }) {
     const check = session ? LZ.saved.get(session) : time && { time, measured: true };
-    return check && LZ.saved.timeLine(check);
+    return check && LZ.numbers.messageTime(check);
   }
 
   renderVals() {

@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="generated/icons.css">
 <link rel="stylesheet" href="kit.css">
 <link rel="stylesheet" href="progress.css">
+<link rel="stylesheet" href="numbers.css">
 <script src="generated/strings.js"></script>
 <script src="generated/languages.js"></script>
 <script src="generated/motion.js"></script>
@@ -18,6 +19,7 @@
 <script src="data-history.js"></script>
 <script src="data-conjugations.js"></script>
 <script src="data-progress.js"></script>
+<script src="numbers.js"></script>
 </head>
 <body>
 <x-dc>
@@ -26,86 +28,84 @@
 body{margin:0}
 </style>
 </helmet>
-<div class="phone" data-theme="{{theme}}">
-  <dc-import name="AppBar" title="{{title}}" hint-size="360px,64px"></dc-import>
+<div class="phone time-tones" data-theme="{{theme}}">
+  <dc-import name="StatsBar" title="Time spent" subtitle="{{scope}}" page="{{how}}" start="{{start}}" hint-size="360px,64px"></dc-import>
   <div class="scroll"><div class="screen-column">
-    <h2 class="section-header t-label-large"><span>{{scope}}</span></h2>
     <sc-if value="{{off}}" hint-placeholder-val="{{ false }}"><div class="section-card text-card" style="margin-bottom: 8px"><p class="quiet" data-str="lab_time_spent_history_off">History is off, so new messages aren't timed.</p></div></sc-if>
     <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><div class="page-loading" role="status"><span class="spinner"></span><span class="quiet" data-str="lab_time_spent_title">Time spent</span></div></sc-if>
     <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
       <div class="section-card text-card" style="margin-top: 8px"><p class="t-title-small" data-str="lab_time_spent_empty_title">Nothing timed yet</p><p class="quiet" style="padding-top: 2px" data-str="lab_time_spent_empty">Send a message in the chat, or put a checked message back in another app, and the time shows here.</p></div>
     </sc-if>
     <sc-if value="{{report}}" hint-placeholder-val="{{ true }}">
-      <dc-import name="TimeSpentTotals" totals="{{week}}" period="{{thisWeek}}" hint-size="328px,160px"></dc-import>
-      <h2 class="section-header t-label-large"><span data-str="lab_time_spent_all_time">All time</span></h2>
-      <dc-import name="TimeSpentTotals" totals="{{all}}" hint-size="328px,180px"></dc-import>
+      <h2 class="section-header t-label-large"><span data-str="progress_this_week">This week</span></h2>
+      <div class="section-card text-card"><dc-import name="TimeSplit" language="{{code}}" frame="week" older="{{older}}" hint-size="288px,220px"></dc-import></div>
+      <h2 class="section-header t-label-large"><span data-str="progress_all_time">All time</span></h2>
+      <div class="section-card text-card"><dc-import name="TimeSplit" language="{{code}}" frame="all" older="{{older}}" hint-size="288px,220px"></dc-import></div>
+      <h2 class="section-header t-label-large"><span data-str="progress_last_8_weeks">Last 8 weeks</span></h2>
+      <div class="section-card text-card"><dc-import name="TimeWeeks" language="{{code}}" hint-size="288px,170px"></dc-import></div>
 
-      <h2 class="section-header t-label-large"><span data-str="lab_time_spent_averages">Averages</span></h2>
-      <div class="section-card">
-        <div class="list-row"><span class="list-row__text"><span class="t-body-large" data-str="lab_time_spent_per_message">Per message</span><span class="t-body-medium muted">{{perMessage}}</span></span></div>
-        <hr class="row-divider">
-        <div class="list-row"><span class="list-row__text"><span class="t-body-large" data-str="lab_time_spent_per_word">Per word, writing in the chat</span><span class="t-body-medium muted">{{perWord}}</span></span></div>
-        <hr class="row-divider">
-        <div class="list-row"><span class="list-row__text"><span class="t-body-large" data-str="lab_time_spent_per_change">Per change reviewed</span><span class="t-body-medium muted">{{perChange}}</span></span></div>
-      </div>
-
-      <sc-if value="{{languages}}" hint-placeholder-val="{{ true }}">
-        <h2 class="section-header t-label-large"><span data-str="lab_time_spent_languages">By language</span></h2>
-        <div class="section-card">
-          <sc-for list="{{languages}}" as="row" hint-placeholder-count="2">
-            <sc-if value="{{row.divided}}" hint-placeholder-val="{{ false }}"><hr class="row-divider"></sc-if>
-            <div class="list-row"><span class="list-row__text"><span class="t-body-large">{{row.name}}</span><span class="t-body-medium muted pre-line">{{row.summary}}</span></span></div>
-          </sc-for>
-        </div>
+      <sc-if value="{{typical}}" hint-placeholder-val="{{ false }}">
+        <h2 class="section-header t-label-large"><span data-str="progress_typical">Typical time, all time</span></h2>
+        <div class="section-card text-card"><dc-import name="Stats" stats="{{typical}}" hint-size="288px,108px"></dc-import></div>
       </sc-if>
 
-      <h2 class="section-header t-label-large"><span data-str="lab_time_spent_weeks">Last 8 weeks</span></h2>
-      <div class="section-card text-card">
-        <dc-import name="ProgressBars" values="{{measured}}" over="{{estimated}}" label="{{weeksSpoken}}" width="288" height="96" gap="6" round="6" hint-size="288px,96px"></dc-import>
-        <div class="chart-dates t-label-medium" aria-hidden="true"><span>{{firstWeek}}</span><span data-str="lab_time_spent_this_week">This week</span></div>
-        <div class="chart-legend" style="margin-top: 12px"><i class="chart-legend__dot series-measured"></i><span class="quiet" data-str="lab_time_spent_measured">Measured</span></div>
-        <div class="chart-legend"><i class="chart-legend__dot series-estimated"></i><span class="quiet" data-str="lab_time_spent_estimated">Estimated</span></div>
-      </div>
-
-      <h2 class="section-header t-label-large"><span data-str="lab_time_spent_speed">Speed over time</span></h2>
-      <dc-import name="TimeSpentSpeed" trend="{{speed}}" hint-size="328px,450px"></dc-import>
+      <sc-if value="{{speed}}" hint-placeholder-val="{{ true }}">
+        <h2 class="section-header t-label-large"><span data-str="lab_time_spent_speed">Speed over time</span></h2>
+        <div class="section-card text-card">
+          <sc-if value="{{speed.none}}" hint-placeholder-val="{{ false }}"><p class="t-title-small" data-str="lab_time_spent_speed_empty_title">Not enough to tell yet</p><p class="quiet" style="padding-top: 2px" data-str="lab_time_spent_speed_empty">Send 5 messages of 3 words or more in a week, in the chat.</p></sc-if>
+          <sc-if value="{{speed.writing}}" hint-placeholder-val="{{ true }}"><dc-import name="NumberChart" stats="{{speed.writing.stats}}" dots="{{speed.writing.dots}}" from="{{speed.from}}" to="{{speed.to}}" spoken="{{speed.writing.spoken}}" hint-size="288px,170px"></dc-import></sc-if>
+          <sc-if value="{{speed.review}}" hint-placeholder-val="{{ true }}"><div style="height: 24px"></div><dc-import name="NumberChart" stats="{{speed.review.stats}}" dots="{{speed.review.dots}}" series="series-review" from="{{speed.from}}" to="{{speed.to}}" spoken="{{speed.review.spoken}}" hint-size="288px,170px"></dc-import></sc-if>
+        </div>
+      </sc-if>
     </sc-if>
-    <dc-import name="ProgressHowItsCounted" names="lab_time_spent_how_writing lab_time_spent_how_review lab_time_spent_how_estimate lab_time_spent_how_older lab_time_spent_how_averages lab_time_spent_how_speed lab_time_spent_how_limits" hint-size="328px,700px"></dc-import>
   </div></div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["timed","nothing yet","loading","history off","older only"],"default":"timed"},"language":{"editor":"text","default":""},"route":{"editor":null},"$preview":{"width":360,"height":2660}}'>
-// TimeSpentScreen in ui/time/TimeSpentScreen.kt: this week and all time split into writing and reviewing, averages, each
-// language, the last eight weeks, and speed over time. The app's language decides what is counted; Auto counts everything,
-// and shows the speed of the language written most in the chat.
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["","menu","how"],"default":""},"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["timed","nothing yet","loading","history off","older only"],"default":"timed"},"language":{"editor":"text","default":""},"route":{"editor":null},"$preview":{"width":360,"height":864}}'>
+// TimeSpentScreen in ui/time/TimeSpentScreen.kt, for every language or for one: this week and all time, each with its time, its messages and a bar split
+// into writing and reviewing, then the last eight weeks split the same way. One language also has how long a message, a word
+// and a change take, and how that changed, which mean nothing across languages. Nothing here is by language: a language's
+// time is in that language.
 // state: 'nothing yet', 'loading', 'history off', 'older only' (nothing timed in the chat yet).
 class Component extends DCLogic {
   componentDidMount() { this.off = LZ.watch(this); }
   componentWillUnmount() { this.off(); }
+  /** How long a word and a change take, by week, or none: true with too little to tell. */
+  speed({ points, change, every }) {
+    const { duration, perWord } = LZ.time;
+    const of = (key, text, label, spoken) => {
+      const dots = points.map((point) => point[key]);
+      const at = dots.findLastIndex((value) => value !== null);
+      if (at < 0) return null;
+      // The number is the last dot's, which is a week or two, so it says which.
+      const start = new Date(points[at].start);
+      const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + every * 7 - 1).getTime();
+      const from = LZ.dates.shortDate(points[at].start);
+      const said = points.map((point) => LZ.s('lab_time_spent_speed_point', LZ.dates.shortDate(point.start), point[key] === null ? LZ.s('lab_time_spent_speed_thin') : text(point[key]))).join(', ');
+      return { dots, spoken: LZ.s(`lab_time_spent_speed_${spoken}_${every === 2 ? 'two_weeks' : 'weeks'}`, said),
+        stats: [{ value: text(dots[at]), label: end >= LZ.now ? LZ.s('progress_label_since', label, from) : LZ.s('progress_label_between', label, from, LZ.dates.shortDate(end)) }] };
+    };
+    const [writing, review] = [of('word', perWord, LZ.s('progress_time_to_type'), 'writing'), of('change', duration, LZ.s('progress_time_change'), 'review')];
+    if (!writing && !review) return { none: true };
+    if (writing && change) writing.stats.push({ value: change.direction === 'same' ? LZ.s('progress_same') : LZ.s('progress_percent', change.percent), label: LZ.s({ faster: 'progress_faster_since', slower: 'progress_slower_since', same: 'progress_same_as' }[change.direction], LZ.dates.shortDate(LZ.now - change.weeksAgo * 7 * 86_400_000)) });
+    return { writing, review, to: LZ.s('progress_this_week'), from: LZ.dates.shortDate(points[0].start) };
+  }
   renderVals() {
     const { state = 'timed', route = '', language: shown } = this.props;
-    const language = shown || (route.startsWith('scoped:') ? route.split(':')[1] : LZ.store.get('language', null));
+    const language = shown || (route.startsWith('scoped:') ? route.split(':')[1] : null);
     const { duration, perWord } = LZ.time;
     const report = LZ.time.report(language, state === 'older only');
     const empty = state === 'nothing yet' || report.all.messages === 0;
-    const most = Math.max(1, ...report.weeks.map(LZ.time.whole));
     const notYet = LZ.s('lab_time_spent_not_yet');
+    const stat = (value, label) => ({ value, label });
     return {
-      theme: LZ.theme(this), title: LZ.s('lab_time_spent_title'), scope: language ? LZ.language(language).english : LZ.s('lab_ia_progress_all_languages'),
+      theme: LZ.theme(this), title: LZ.s('lab_time_spent_title'), scope: language ? LZ.language(language).english : LZ.s('progress_all_languages'),
       off: state === 'history off' || LZ.settings?.get().historyEnabled === false,
       loading: state === 'loading', empty: empty && state !== 'loading', report: !empty && state !== 'loading',
-      week: report.week, all: report.all, thisWeek: LZ.s('lab_ia_progress_stat_this_week'),
-      perMessage: report.perMessage === null ? notYet : duration(report.perMessage), perWord: report.perWord === null ? notYet : perWord(report.perWord),
-      perChange: report.perChange === null ? notYet : duration(report.perChange),
-      languages: report.languages.length > 0 && report.languages.map((it, index) => ({ divided: index > 0, name: LZ.language(it.code).english, summary: [
-        LZ.s('lab_time_spent_language_summary', duration(LZ.time.whole(it)), LZ.plural('lab_time_spent_messages', it.messages, it.messages)),
-        it.perWord !== null && `${LZ.s('lab_time_spent_per_word')}: ${perWord(it.perWord)}`,
-        it.basis && LZ.s(`lab_time_spent_basis_${it.basis}`),
-      ].filter(Boolean).join('\n') })),
-      measured: report.weeks.map((week) => (week.messages ? (week.measured + week.review) / most : null)), estimated: report.weeks.map((week) => week.estimated / most),
-      firstWeek: LZ.dates.shortDate(report.weeks[0].start),
-      weeksSpoken: LZ.s('lab_time_spent_weeks_description', LZ.dates.shortDate(report.weeks[0].start), duration(LZ.time.whole(report.week))),
-      speed: report.speed,
+      start: this.props.start, code: language ?? '',
+      typical: language && [stat(report.perMessage === null ? notYet : duration(report.perMessage), LZ.s('progress_time_message')), stat(report.perWord === null ? notYet : perWord(report.perWord), LZ.s('progress_time_to_type')), stat(report.perChange === null ? notYet : duration(report.perChange), LZ.s('progress_time_change'))],
+      older: state === 'older only',
+      speed: language && this.speed(report.speed), how: language ? 'time' : 'timeAll',
     };
   }
 }

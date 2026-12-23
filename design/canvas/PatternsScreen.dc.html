@@ -2,22 +2,25 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Your patterns</title>
+<title>Patterns</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="generated/tokens.css">
 <link rel="stylesheet" href="generated/motion.css">
 <link rel="stylesheet" href="generated/icons.css">
 <link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<link rel="stylesheet" href="conjugations.css">
+<link rel="stylesheet" href="numbers.css">
 <script src="generated/strings.js"></script>
 <script src="generated/languages.js"></script>
 <script src="generated/motion.js"></script>
 <script src="proto.js"></script>
 <script src="data.js"></script>
-<link rel="stylesheet" href="conjugations.css">
 <script src="data-settings.js"></script>
 <script src="data-history.js"></script>
 <script src="data-conjugations.js"></script>
 <script src="data-progress.js"></script>
+<script src="numbers.js"></script>
 </head>
 <body>
 <x-dc>
@@ -26,35 +29,26 @@
 body{margin:0}
 </style>
 </helmet>
-<div class="phone" data-theme="{{theme}}">
-  <dc-import name="AppBar" title="Your patterns" hint-size="360px,64px"></dc-import>
+<div class="phone {{tone}}" data-theme="{{theme}}">
+  <dc-import name="StatsBar" title="Patterns" subtitle="{{languageName}}" page="patterns" start="{{start}}" hint-size="360px,64px"></dc-import>
   <div class="scroll">
     <div class="screen-column">
       <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><div class="conjugations-loading" role="status"><span class="spinner"></span><p class="quiet" data-str="lab_patterns_loading">Loading your patterns</p></div></sc-if>
       <sc-if value="{{failed}}" hint-placeholder-val="{{ false }}"><div class="fill" style="padding: 12px 20px"><p class="quiet" data-str="history_load_failed">Couldn't load your checks.</p><button class="button button--text" data-str="retry" onClick="{{retry}}">Retry</button></div></sc-if>
       <sc-if value="{{page}}" hint-placeholder-val="{{ true }}">
-        <h2 class="section-header t-label-large"><span>{{languageName}}</span></h2>
+        <div style="height: 8px"></div>
         <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
           <div style="height: 8px"></div>
           <div class="section-card conjugations-card"><p class="t-title-small" data-str="lab_patterns_empty_title">No patterns yet</p><p class="quiet" style="padding-top: 2px" data-str="lab_patterns_empty">Patterns appear once the same kind of fix shows up in 2 saved checks.</p></div>
         </sc-if>
         <sc-if value="{{found}}" hint-placeholder-val="{{ true }}">
-          <div class="section-card conjugations-card">
-            <div class="conjugations-stats">
-              <div><p class="t-headline-small">{{patternCount}}</p><p class="quiet" data-str="lab_ia_progress_stat_patterns">patterns</p></div>
-              <div><p class="t-headline-small">{{checkCount}}</p><p class="quiet" data-str="lab_ia_progress_stat_checks">checks counted</p></div>
-            </div>
-            <p class="quiet" style="padding-top: 12px">{{since}}</p>
+          <h2 class="section-header t-label-large"><span data-str="progress_fixes">Fixes per 100 words</span></h2>
+          <div class="section-card text-card">
+            <dc-import name="NumberChart" stats="{{fixes.stats}}" bars="{{fixes.bars}}" from="{{fixes.from}}" to="{{fixes.to}}" spoken="{{fixes.spoken}}" hint-size="288px,170px"></dc-import>
+            <dc-import name="MoreStats" groups="{{stats}}" hint-size="288px,60px"></dc-import>
           </div>
-          <sc-if value="{{inferred}}" hint-placeholder-val="{{ true }}"><p class="card-note t-body-medium" data-str="lab_patterns_inferred_note">Linguize groups the fixes itself, so treat the groups as hints.</p></sc-if>
-          <h2 class="section-header t-label-large"><span data-str="lab_patterns_recurring">Recurring</span></h2>
-          <div class="section-card">
-            <sc-for list="{{patterns}}" as="pattern" hint-placeholder-count="6">
-              <sc-if value="{{pattern.divided}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"></sc-if>
-              <button class="list-row" key="{{pattern.kind}}" onClick="{{pattern.open}}"><span class="list-row__text"><span class="t-body-large">{{pattern.name}}</span><span class="t-body-medium muted">{{pattern.summary}}</span></span><span class="patterns-chart" aria-hidden="true"><sc-for list="{{pattern.bars}}" as="bar" hint-placeholder-count="6"><i class="{{bar.look}}" style="height: {{bar.height}}"></i></sc-for></span></button>
-            </sc-for>
-          </div>
-          <p class="card-note t-body-medium" data-str="lab_patterns_trend_caveat">Based only on checks you saved. Different kinds of text can change it too.</p>
+          <h2 class="section-header t-label-large"><span data-str="progress_patterns_about">Mistakes you keep making</span><span data-str="progress_times" class="column-name">Times</span></h2>
+          <div class="section-card"><sc-for list="{{patterns}}" as="pattern" hint-placeholder-count="6"><dc-import name="NumberRow" key="{{pattern.kind}}" title="{{pattern.name}}" about="{{pattern.lately}}" value="{{pattern.times}}" divided="{{pattern.divided}}" on-open="{{pattern.open}}" hint-size="288px,68px"></dc-import></sc-for></div>
           <h2 class="section-header t-label-large"><span data-str="lab_patterns_explain_header">Explain my patterns</span></h2>
           <div class="section-card conjugations-card">
             <sc-if value="{{explanation}}" hint-placeholder-val="{{ false }}">
@@ -72,33 +66,28 @@ body{margin:0}
           </div>
         </sc-if>
         <sc-if value="{{others}}" hint-placeholder-val="{{ true }}">
-          <h2 class="section-header t-label-large"><span data-str="lab_patterns_not_grouped">Not grouped</span></h2>
-          <div class="section-card"><button class="list-row" onClick="{{openOthers}}"><span class="list-row__text"><span class="t-body-large">{{others}}</span><span class="t-body-medium muted" data-str="lab_patterns_not_grouped_summary">Seen in only one check, or no rule matched</span></span></button></div>
+          <h2 class="section-header t-label-large"><span data-str="lab_patterns_not_grouped">Not grouped</span><span data-str="progress_times" class="column-name">Times</span></h2>
+          <div class="section-card"><dc-import name="NumberRow" title="{{other.title}}" about="{{other.about}}" value="{{others}}" on-open="{{openOthers}}" hint-size="288px,68px"></dc-import></div>
         </sc-if>
         <sc-if value="{{failedKept}}" hint-placeholder-val="{{ false }}"><div class="fill" style="padding: 12px 20px"><p class="quiet" data-str="history_load_failed">Couldn't load your checks.</p><button class="button button--text" data-str="retry" onClick="{{retry}}">Retry</button></div></sc-if>
-        <h2 class="section-header t-label-large"><span data-str="lab_ia_progress_how">How it's counted</span></h2>
-        <div class="section-card conjugations-card" style="gap: 8px">
-          <p class="quiet" data-str="lab_patterns_how_counting">Only fixes you accepted and put back count. A text checked again counts once, and reused answers don't count.</p>
-          <p class="quiet" data-str="lab_patterns_how_deleting">Deleting a check removes it from here, and deletes any explanation that used it.</p>
-          <p class="quiet" data-str="lab_patterns_how_version">Analyser patterns-v1. Reads your 400 newest checks at most.</p>
-        </div>
       </sc-if>
       <sc-if value="{{historyOff}}" hint-placeholder-val="{{ false }}"><p class="card-note t-body-medium" data-str="history_off">History is off. New checks aren't saved.</p></sc-if>
     </div>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["page","loading","failed","failed-kept","empty","none","explaining","explained","outdated","explain-failed","explain-reason"],"default":"page"},"language":{"editor":"text","default":""},"off":{"editor":"boolean","default":false},"noKey":{"editor":"boolean","default":false},"$preview":{"width":360,"height":1902}}'>
-// PatternsScreen in ui/patterns/PatternsScreen.kt: the fixes that keep coming back, for the language the selector shows or
-// every language with Auto-detect, and what the model makes of them when asked.
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["","menu","how"],"default":""},"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["page","loading","failed","failed-kept","empty","none","explaining","explained","outdated","explain-failed","explain-reason"],"default":"page"},"language":{"editor":"text","default":""},"off":{"editor":"boolean","default":false},"noKey":{"editor":"boolean","default":false},"$preview":{"width":360,"height":1668}}'>
+// PatternsScreen in ui/patterns/PatternsScreen.kt: how many fixes there are and how that changed, then the fixes that keep coming back, for one
+// language, and what the model makes of them when asked.
 // state: 'loading', 'failed', 'failed-kept' (the last results stay), 'empty', 'none' (nothing seen twice), 'explaining',
 // 'explained', 'outdated', 'explain-failed' or 'explain-reason'. off, no-key: Settings that way. language: a board's own.
+const LATELY = { fewer: LZ.s('progress_lately_fewer'), more: LZ.s('progress_lately_more'), steady: LZ.s('progress_lately_same'), unknown: LZ.s('progress_lately_unknown') };
 class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = { showing: props.state ?? 'page' };
   }
-  get language() { return this.props.language === 'all' ? null : this.props.language || LZ.patterns.language(); }
+  get language() { return this.props.language || LZ.nav.block || LZ.messages.found()[0]; }
   componentDidMount() {
     this.off = LZ.watch(this);
     const { showing } = this.state;
@@ -125,6 +114,7 @@ class Component extends DCLogic {
     const nothing = showing === 'empty' || showing === 'none' || !report.patterns.length;
     const page = showing !== 'loading' && showing !== 'failed';
     const settings = LZ.settings.get();
+    const fixes = LZ.numbers.fixes(language);
     const provider = (service) => LZ.s(LZ.settings.services[service].name);
     const explanation = nothing ? null : kit.explanation(language);
     const explaining = showing === 'explaining' || kit.explaining;
@@ -132,19 +122,19 @@ class Component extends DCLogic {
     const open = (kind) => LZ.nav.open(LZ.nav.block ? `scoped:${LZ.nav.block}:pattern:${kind}` : `pattern:${kind}`);
     const alone = showing === 'none' ? 2 : showing === 'empty' ? 0 : report.unpatterned.length;
     return {
-      theme: LZ.theme(this), loading: showing === 'loading', failed: showing === 'failed', page, failedKept: showing === 'failed-kept',
-      retry: () => this.retry(), languageName: language ? LZ.language(language).english : LZ.s('lab_ia_progress_all_languages'),
+      theme: LZ.theme(this), tone: LZ.numbers.tone(this.language), loading: showing === 'loading', failed: showing === 'failed', page, failedKept: showing === 'failed-kept',
+      retry: () => this.retry(), languageName: LZ.language(language).english,
       empty: nothing, found: !nothing, historyOff: !settings.historyEnabled || !!props.off,
-      patternCount: String(report.patterns.length), checkCount: String(report.counted),
-      since: nothing ? null : LZ.s('lab_ia_progress_since', LZ.dates.shortDate(report.since)),
-      inferred: report.patterns.some((pattern) => pattern.bases.some((basis) => basis !== 'exact')),
+      start: props.start, fixes: { stats: LZ.numbers.fixFields(language).map((field, at) => (at === 0 ? { ...field, label: LZ.s('progress_last_4_weeks') } : field)), bars: fixes.rates.some((rate) => rate !== null) && LZ.numbers.bars(fixes.rates),
+        spoken: LZ.s('progress_fixes_description', LZ.dates.shortDate(fixes.start), fixes.rates.map((rate) => rate ?? LZ.s('progress_too_few_words')).join(', ')), from: LZ.dates.shortDate(fixes.start), to: LZ.dates.shortDate(LZ.now) },
+      stats: [{ stats: [{ value: String(report.patterns.length), label: LZ.plural('progress_patterns', report.patterns.length) }, { value: String(report.counted), label: LZ.s('progress_checks_counted') }, { value: LZ.dates.shortDate(report.since ?? LZ.now), label: LZ.s('progress_counted_since') }] }],
       patterns: report.patterns.map((pattern, at) => ({
-        kind: pattern.kind, divided: at > 0, name: kit.kind(pattern.kind), bars: kit.bars(pattern.buckets), open: () => open(pattern.kind),
-        summary: LZ.s('lab_patterns_row_summary', kit.times(pattern), kit.trend(pattern.trend)),
+        kind: pattern.kind, divided: at > 0, name: kit.kind(pattern.kind), open: () => open(pattern.kind),
+        times: String(pattern.examples.length), lately: pattern.trend === 'unknown' ? LATELY.unknown : `${LATELY[pattern.trend]} lately`,
       })),
       explanation: explanation && {
         summary: explanation.summary, tips: explanation.tips.map(([kind, text]) => ({ name: kit.kind(kind), text })), outdated: explanation.outdated,
-        by: LZ.plural('lab_patterns_explained_by', explanation.ids.length, provider(explanation.service), LZ.dates.shortDate(explanation.at), explanation.ids.length),
+        by: LZ.s('progress_explained_by', provider(explanation.service), LZ.dates.shortDate(explanation.at)),
       },
       explainFailure: showing === 'explain-failed' ? { title: LZ.s('failure_timeout') }
         : showing === 'explain-reason' ? { title: LZ.s('failure_bad_response'), message: LZ.s('message_invalid_reply') } : null,
@@ -152,7 +142,7 @@ class Component extends DCLogic {
       ask: !explaining && canExplain && !explanation, again: !explaining && canExplain && !!explanation, cannotAsk: showing === 'failed-kept',
       sends: LZ.s('lab_patterns_explain_sends', provider(settings.service)),
       explain: () => this.explain(), forget: () => kit.forget(), openSettings: () => LZ.nav.open('settings'),
-      others: alone ? LZ.plural('lab_patterns_other_fixes', alone) : null, openOthers: () => open('other'),
+      others: alone ? String(alone) : null, other: { title: LZ.s('progress_other_fixes'), about: LZ.s('lab_patterns_not_grouped_summary') }, openOthers: () => open('other'),
     };
   }
 }

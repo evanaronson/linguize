@@ -5,7 +5,7 @@
  "rows": [
   {"row": "Try it", "why": "On Progress and on each language, tap anything with an arrow.",
    "boards": [{"file": "Main", "title": "Before"}, {"file": "AfterMain", "title": "After"}]},
-  {"row": "1. All languages", "why": "Two levels: All languages holds the time and the words, and By language holds each language. Each language card shows this week: time spent, new words, time to type a word, and verb forms used.",
+  {"row": "1. All languages", "why": "Two levels: All languages, Catalan and Spanish say whose numbers these are, and under each is what its cards show. Each language card shows this week: time spent, new words, time to type a word, and verb forms used.",
    "boards": [{"file": "ProgressScreen", "title": "Before"}, {"file": "AfterProgressScreen", "title": "After"}]},
   {"row": "Four ways to show time", "why": "A is in the After above. Every bar or square is time. Pick one, or say what to mix.",
    "boards": [{"file": "OverviewBars", "title": "A. A bar for every week, this week in red"}, {"file": "OverviewZoom", "title": "B. This week, day by day, out of all time"}, {"file": "OverviewCalendar", "title": "C. A square for every day"}, {"file": "OverviewSwitch", "title": "D. One at a time, with a switch"}]},

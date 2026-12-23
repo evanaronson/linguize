@@ -39,9 +39,8 @@
 .open-card > .chevron { position: absolute; top: 4px; right: 0; }
 .open-card__value { margin-bottom: 12px; }
 .frame-switch + .open-card { margin-top: 16px; }
-/* A language under By language: its flag and name are its card's header. */
+/* A language on the overview: its heading, This week, and its card. */
 .language-group { width: 100%; }
-.language-group__name { display: flex; align-items: center; gap: 8px; }
 .block-heading + .section-header { padding-top: 4px; min-height: 30px; }
 .block-heading .button { margin-inline-end: 8px; }
 .time-split b { font-weight: 500; }

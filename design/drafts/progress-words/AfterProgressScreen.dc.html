@@ -56,9 +56,8 @@ body{margin:0}
       </sc-if>
 
       <sc-if value="{{languages}}" hint-placeholder-val="{{ true }}">
-        <h2 class="block-heading"><span class="t-title-medium grow">By language</span><span class="t-label-large muted column-name">This week</span></h2>
         <div class="language-group"><sc-for list="{{languages}}" as="of" hint-placeholder-count="2">
-          <div class="language-group"><h3 class="section-header t-label-large"><span class="language-group__name"><dc-import name="LanguageIcon" code="{{of.code}}" variety="{{of.variety}}" hint-size="24px,24px"></dc-import>{{of.name}}</span></h3><div class="section-card text-card"><button class="open-card" aria-label="{{of.spoken}}" onClick="{{of.open}}"><span class="chevron" aria-hidden="true"></span><dc-import name="Stats" stats="{{of.top}}" size="medium" hint-size="288px,108px"></dc-import></button></div></div>
+          <div class="language-group"><h2 class="block-heading"><dc-import name="LanguageIcon" code="{{of.code}}" variety="{{of.variety}}" hint-size="24px,24px"></dc-import><span class="t-title-medium grow">{{of.name}}</span></h2><h3 class="section-header t-label-large"><span>This week</span></h3><div class="section-card text-card"><button class="open-card" aria-label="{{of.spoken}}" onClick="{{of.open}}"><span class="chevron" aria-hidden="true"></span><dc-import name="Stats" stats="{{of.top}}" size="medium" hint-size="288px,108px"></dc-import></button></div></div>
         </sc-for></div>
       </sc-if>
     </sc-if>
@@ -66,9 +65,10 @@ body{margin:0}
   <dc-import name="AppTabs" tab="progress" hint-size="360px,80px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["written","nothing yet"],"default":"written"},"view":{"editor":"enum","options":["bars","zoom","calendar","switch"],"default":"bars"},"language":{"editor":"text","default":""},"route":{"editor":null},"$preview":{"width":360,"height":1054}}'>
-// The new Progress has two levels of header: a heading (All languages, By language, or the language on its own page), then
-// the header above each card (SectionHeader): Time per week, Total unique words, or a language. An arrow is on everything that opens,
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["written","nothing yet"],"default":"written"},"view":{"editor":"enum","options":["bars","zoom","calendar","switch"],"default":"bars"},"language":{"editor":"text","default":""},"route":{"editor":null},"$preview":{"width":360,"height":1070}}'>
+// The new Progress has two levels of header: whose numbers these are (All languages, or a language under its flag), then the
+// header above each card (SectionHeader), such as Time per week or This week. A language's own page starts the same way.
+// An arrow is on everything that opens,
 // and only there. It opens on all languages: the time per week, which opens Time spent, the total unique words of each
 // language, which opens nothing, then a card for each language with its own top stats. A card opens that language
 // (scoped:es:progress), under its flag and name as on today's Progress: the same top stats, its words, then its

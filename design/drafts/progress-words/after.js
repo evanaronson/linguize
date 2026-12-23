@@ -127,23 +127,22 @@
       if (!language) return time;
       return [...LZ.after.wordFields(language), LZ.after.fixFields(language)[0], time[0]];
     },
-    /** A language's top stats, on its card and on its own page. All four are of the last 4 weeks, so the period is named once,
-        above them: new words, verb forms used, how long a word takes to write, and how many replies needed their translation. */
+    /** A language's top stats, on its card and on its own page, all of this week (Monday to now), which the heading says once.
+        A word's time needs one timed chat message of 3 words or more. */
     top(language) {
-      const from = LZ.now - 28 * DAY;
-      const lately = ({ at }) => at > from && at <= LZ.now;
+      const { week, weeks } = LZ.time.report(language);
+      const from = weeks.at(-1).start;
+      const lately = ({ at }) => at >= from && at <= LZ.now;
       const { points } = LZ.after.line(language);
-      const words = (points.at(-1)?.count ?? 0) - (points.findLast(({ day }) => day <= from)?.count ?? 0);
+      const words = (points.at(-1)?.count ?? 0) - (points.findLast(({ day }) => day < from)?.count ?? 0);
       const forms = new Set(LZ.writing.all().filter((check) => check.language === language && lately(check))
         .flatMap(({ units }) => units.filter((unit) => !unit.corrected).flatMap(({ readings }) => readings.map(({ cell }) => cell))).filter((cell) => cell.includes(':')));
       const timed = LZ.time.records().filter((record) => record.language === language && lately(record) && record.writing !== null && record.words >= 3);
-      const enough = timed.length >= 5 && timed.reduce((sum, record) => sum + record.words, 0) >= 30;
-      const replies = LZ.reliance.reads().filter((read) => read.language === language && lately(read));
       return [
+        { value: LZ.time.duration(LZ.time.whole(week)), label: 'Time spent' },
         { value: String(words), label: 'New words' },
+        { value: timed.length ? LZ.time.perWord(middle(timed)) : 'Not yet', label: 'Time to type a word' },
         LZ.conjugations.covers(language) && { value: String(forms.size), label: 'Verb forms used' },
-        { value: enough ? LZ.time.perWord(middle(timed)) : 'Not yet', label: 'To write a word' },
-        { value: replies.length >= 10 ? `${Math.round((replies.filter((read) => read.needed).length * 100) / replies.length)}%` : 'Not yet', label: 'Replies translated' },
       ].filter(Boolean);
     },
     /** The words used in a language, by day, as one line for NumberChart. */

@@ -39,7 +39,7 @@ body{margin:0}
     <sc-if value="{{written}}" hint-placeholder-val="{{ true }}">
       <div class="section-card scope-card">
         <div class="scope"><sc-if value="{{scope.code}}" hint-placeholder-val="{{ false }}"><dc-import name="LanguageIcon" code="{{scope.code}}" variety="{{scope.variety}}" hint-size="24px,24px"></dc-import></sc-if><span class="t-title-medium grow">{{scope.name}}</span><sc-if value="{{scope.out}}" hint-placeholder-val="{{ false }}"><button class="button button--text" onClick="{{scope.out}}">All languages</button></sc-if></div>
-        <sc-if value="{{top}}" hint-placeholder-val="{{ false }}"><dc-import name="Stats" title="Last 4 weeks" stats="{{top}}" hint-size="288px,148px"></dc-import><div style="height: 16px"></div></sc-if>
+        <sc-if value="{{top}}" hint-placeholder-val="{{ false }}"><dc-import name="Stats" title="This week" stats="{{top}}" hint-size="288px,148px"></dc-import><div style="height: 16px"></div></sc-if>
         <sc-if value="{{frames}}" hint-placeholder-val="{{ true }}">
           <hr class="row-divider">
           <button class="part" onClick="{{openTime}}"><span class="part__title"><span class="t-title-small grow">{{timeTitle}}</span><span class="chevron" aria-hidden="true"></span></span><sc-if value="{{still}}" hint-placeholder-val="{{ true }}"><dc-import name="TimeFrames" view="{{view}}" hint-size="288px,220px"></dc-import></sc-if></button>
@@ -52,7 +52,7 @@ body{margin:0}
       </div>
 
       <sc-if value="{{languages}}" hint-placeholder-val="{{ true }}">
-        <h2 class="section-header t-label-large"><span>By language</span><span class="column-name">Last 4 weeks</span></h2>
+        <h2 class="section-header t-label-large"><span>By language</span><span class="column-name">This week</span></h2>
         <div class="language-cards"><sc-for list="{{languages}}" as="of" hint-placeholder-count="2">
           <div class="section-card text-card"><button class="language-card" onClick="{{of.open}}"><span class="language-card__name"><dc-import name="LanguageIcon" code="{{of.code}}" variety="{{of.variety}}" hint-size="24px,24px"></dc-import><span class="t-title-medium grow">{{of.name}}</span><span class="chevron" aria-hidden="true"></span></span><dc-import name="Stats" stats="{{of.top}}" size="medium" hint-size="288px,108px"></dc-import></button></div>
         </sc-for></div>

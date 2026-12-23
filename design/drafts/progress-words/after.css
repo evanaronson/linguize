@@ -34,13 +34,13 @@
 .scope-card__pages { width: 100%; padding-top: 16px; }
 .language-cards { width: 100%; display: flex; flex-direction: column; gap: 8px; }
 .language-card { width: 100%; display: flex; flex-direction: column; gap: 12px; }
-/* A part of a card that opens: its name and an arrow, then its picture. */
-.part { width: 100%; padding: 12px 0 16px; display: flex; flex-direction: column; }
-.part__title { width: 100%; min-height: 32px; margin-bottom: 4px; display: flex; align-items: center; }
-.part--under { padding-top: 12px; }
-.part b, .time-split b { font-weight: 500; }
-.scope-card__period { padding-top: 16px; }
-.part__count { margin-right: 12px; }
+/* A card that opens as a whole, with its arrow at the top. Its header is above the card. */
+.open-card { position: relative; width: 100%; display: flex; flex-direction: column; }
+.open-card > .chevron { position: absolute; top: 4px; right: 0; }
+.open-card__value { margin-bottom: 12px; }
+.frame-switch + .open-card { margin-top: 16px; }
+.block-heading .button { margin-inline-end: 8px; }
+.time-split b { font-weight: 500; }
 /* Time spent in two frames (TimeFrames): this week picked out in colour, the rest quiet. */
 .frames { width: 100%; display: flex; flex-direction: column; }
 .frames__row { display: flex; align-items: baseline; justify-content: space-between; }

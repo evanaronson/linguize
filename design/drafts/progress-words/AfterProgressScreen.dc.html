@@ -37,19 +37,22 @@ body{margin:0}
     </sc-if>
 
     <sc-if value="{{written}}" hint-placeholder-val="{{ true }}">
-      <div class="section-card scope-card">
-        <div class="scope"><sc-if value="{{scope.code}}" hint-placeholder-val="{{ false }}"><dc-import name="LanguageIcon" code="{{scope.code}}" variety="{{scope.variety}}" hint-size="24px,24px"></dc-import></sc-if><span class="t-title-medium grow">{{scope.name}}</span><sc-if value="{{scope.out}}" hint-placeholder-val="{{ false }}"><button class="button button--text" onClick="{{scope.out}}">All languages</button></sc-if></div>
-        <sc-if value="{{top}}" hint-placeholder-val="{{ false }}"><dc-import name="Stats" title="This week" stats="{{top}}" hint-size="288px,148px"></dc-import><div style="height: 16px"></div></sc-if>
-        <sc-if value="{{frames}}" hint-placeholder-val="{{ true }}">
-          <hr class="row-divider">
-          <button class="part" onClick="{{openTime}}"><span class="part__title"><span class="t-title-small grow">{{timeTitle}}</span><span class="chevron" aria-hidden="true"></span></span><sc-if value="{{still}}" hint-placeholder-val="{{ true }}"><dc-import name="TimeFrames" view="{{view}}" hint-size="288px,220px"></dc-import></sc-if></button>
-          <sc-if value="{{frames.list}}" hint-placeholder-val="{{ false }}"><div class="frame-switch" role="group" aria-label="Time shown"><sc-for list="{{frames.list}}" as="one" hint-placeholder-count="3"><button class="t-label-large" aria-pressed="{{one.on}}" onClick="{{one.pick}}">{{one.name}}</button></sc-for></div><div class="part part--under"><dc-import name="TimeFrames" view="switch" frame="{{frame}}" hint-size="288px,170px"></dc-import></div></sc-if>
-        </sc-if>
-        <hr class="row-divider">
-        <sc-if value="{{openWords}}" hint-placeholder-val="{{ false }}"><p class="t-title-small scope-card__period">All time</p><button class="part" onClick="{{openWords}}"><span class="part__title"><span class="t-title-small grow">{{wordsTitle}}</span><span class="t-title-medium part__count">{{wordsCount}}</span><span class="chevron" aria-hidden="true"></span></span><dc-import name="WordLines" languages="{{codes}}" hint-size="288px,130px"></dc-import></button></sc-if>
-        <sc-if value="{{wordsOnly}}" hint-placeholder-val="{{ true }}"><div class="part"><span class="part__title"><span class="t-title-small grow">{{wordsTitle}}</span></span><dc-import name="WordLines" languages="{{codes}}" hint-size="288px,130px"></dc-import></div></sc-if>
-        <sc-for list="{{pages}}" as="page" hint-placeholder-count="2"><dc-import name="NumberRow" title="{{page.title}}" about="{{page.about}}" value="{{page.value}}" divided="true" on-open="{{page.open}}" hint-size="288px,68px"></dc-import></sc-for>
-      </div>
+      <sc-if value="{{scope}}" hint-placeholder-val="{{ false }}">
+        <h2 class="block-heading"><dc-import name="LanguageIcon" code="{{scope.code}}" variety="{{scope.variety}}" hint-size="24px,24px"></dc-import><span class="t-title-medium grow">{{scope.name}}</span><sc-if value="{{scope.out}}" hint-placeholder-val="{{ false }}"><button class="button button--text" onClick="{{scope.out}}">All languages</button></sc-if></h2>
+        <h2 class="section-header t-label-large"><span>This week</span></h2>
+        <div class="section-card text-card"><dc-import name="Stats" stats="{{top}}" hint-size="288px,120px"></dc-import></div>
+        <h2 class="section-header t-label-large"><span>Total unique words</span></h2>
+        <div class="section-card text-card"><button class="open-card" onClick="{{openWords}}"><span class="chevron" aria-hidden="true"></span><span class="t-headline-small stat-value open-card__value">{{wordsCount}}</span><dc-import name="WordLines" languages="{{codes}}" hint-size="288px,130px"></dc-import></button></div>
+        <h2 class="section-header t-label-large"><span>All time</span></h2>
+        <div class="section-card"><sc-for list="{{pages}}" as="page" hint-placeholder-count="5"><dc-import name="NumberRow" title="{{page.title}}" about="{{page.about}}" value="{{page.value}}" divided="{{page.divided}}" on-open="{{page.open}}" hint-size="288px,68px"></dc-import></sc-for></div>
+      </sc-if>
+
+      <sc-if value="{{every}}" hint-placeholder-val="{{ true }}">
+        <h2 class="section-header t-label-large"><span>{{timeTitle}}</span></h2>
+        <div class="section-card text-card"><sc-if value="{{frames}}" hint-placeholder-val="{{ false }}"><div class="frame-switch" role="group" aria-label="Time shown"><sc-for list="{{frames}}" as="one" hint-placeholder-count="3"><button class="t-label-large" aria-pressed="{{one.on}}" onClick="{{one.pick}}">{{one.name}}</button></sc-for></div></sc-if><button class="open-card" onClick="{{openTime}}"><span class="chevron" aria-hidden="true"></span><dc-import name="TimeFrames" view="{{view}}" frame="{{frame}}" hint-size="288px,190px"></dc-import></button></div>
+        <h2 class="section-header t-label-large"><span>Total unique words</span></h2>
+        <div class="section-card text-card"><dc-import name="WordLines" languages="{{codes}}" hint-size="288px,130px"></dc-import></div>
+      </sc-if>
 
       <sc-if value="{{languages}}" hint-placeholder-val="{{ true }}">
         <h2 class="section-header t-label-large"><span>By language</span><span class="column-name">This week</span></h2>
@@ -62,10 +65,11 @@ body{margin:0}
   <dc-import name="AppTabs" tab="progress" hint-size="360px,80px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["written","nothing yet"],"default":"written"},"view":{"editor":"enum","options":["bars","zoom","calendar","switch"],"default":"bars"},"language":{"editor":"text","default":""},"route":{"editor":null},"$preview":{"width":360,"height":1060}}'>
-// The new Progress. An arrow is on everything that opens, and only there. It opens on all languages: one card with the time
-// per week, which opens Time spent, and the total unique words of each language, which opens nothing, then a card for each
-// language with its own top stats. A card opens that language (scoped:es:progress), which has the same top stats, then its
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["written","nothing yet"],"default":"written"},"view":{"editor":"enum","options":["bars","zoom","calendar","switch"],"default":"bars"},"language":{"editor":"text","default":""},"route":{"editor":null},"$preview":{"width":360,"height":1012}}'>
+// The new Progress. Every group has its header above its own card (SectionHeader), and an arrow is on everything that opens,
+// and only there. It opens on all languages: the time per week, which opens Time spent, the total unique words of each
+// language, which opens nothing, then a card for each language with its own top stats. A card opens that language
+// (scoped:es:progress), under its flag and name as on today's Progress: the same top stats, its words, then its
 // pages. All languages, or Back, goes back out. What belongs to one language, like its words and its Phrasebook, is only
 // there. There is no language selector: it stays on Chat, Notes and History, and nothing here changes it. With one language
 // in use there is only its page.
@@ -91,7 +95,7 @@ class Component extends DCLogic {
       { title: 'Translations', about: replies.label, value: replies.value, page: 'lab_translation_reliance' },
       { title: 'Time spent', about: 'Writing and reviewing', value: LZ.after.practice(language)[2].value, page: 'lab_time_spent' },
       { title: 'Phrasebook', about: 'Phrases saved', value: String(LZ.phrases.all().filter((phrase) => phrase.language === language).length), page: 'phrasebook' },
-    ].filter(Boolean).map(({ page, ...row }) => ({ ...row, open: () => LZ.nav.open(`scoped:${language}:${page}`) }));
+    ].filter(Boolean).map(({ page, ...row }, at) => ({ ...row, divided: at > 0, open: () => LZ.nav.open(`scoped:${language}:${page}`) }));
   }
   renderVals() {
     const { state, language: shown, route = '', view = 'bars' } = this.props;
@@ -105,10 +109,9 @@ class Component extends DCLogic {
     const name = (code) => LZ.language(code).english;
     return {
       theme: LZ.theme(this), nothing: !written, written, openSettings: () => LZ.nav.open('settings'), openChat: () => LZ.nav.open('lab_chat'),
-      scope: { code: language, variety: varieties[language], name: language ? name(language) : 'All languages', out: chosen && used.length > 1 ? () => LZ.nav.open('progress') : null },
-      top: written && language ? LZ.after.top(language) : null,
-      view, still: view !== 'switch', frame, frames: every && { list: view === 'switch' ? FRAMES.map(([id, text]) => ({ name: text, on: String(id === frame), pick: () => this.setState({ frame: id }) })) : null }, openTime: () => LZ.nav.open('lab_time_spent'),
-      timeTitle: TIME[view], wordsTitle: 'Total unique words', wordsCount: language ? LZ.after.wordFields(language)[0].value : '', codes: language ? [language] : used, openWords: language ? () => LZ.nav.open(`scoped:${language}:words`) : null, wordsOnly: !language,
+      scope: written && language ? { code: language, variety: varieties[language], name: name(language), out: chosen && used.length > 1 ? () => LZ.nav.open('progress') : null } : null,
+      top: written && language ? LZ.after.top(language) : [], wordsCount: language ? LZ.after.wordFields(language)[0].value : '', openWords: () => LZ.nav.open(`scoped:${language}:words`), codes: language ? [language] : used,
+      every, view, frame, timeTitle: TIME[view], frames: view === 'switch' ? FRAMES.map(([id, text]) => ({ name: text, on: String(id === frame), pick: () => this.setState({ frame: id }) })) : null, openTime: () => LZ.nav.open('lab_time_spent'),
       pages: written && language ? this.pages(language) : [],
       languages: every && used.map((code) => ({ code, variety: varieties[code], name: name(code), top: LZ.after.top(code), open: () => LZ.nav.open(`scoped:${code}:progress`) })),
     };

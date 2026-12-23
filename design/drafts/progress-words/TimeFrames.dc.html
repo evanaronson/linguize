@@ -30,8 +30,7 @@ body{margin:0}
 </helmet>
 <span class="frames">
   <sc-if value="{{both}}" hint-placeholder-val="{{ true }}">
-    <span class="frames__row t-label-medium muted"><span>All time</span><span>This week</span></span>
-    <span class="frames__row"><span class="t-headline-small stat-value">{{all.time}}</span><span class="t-headline-small stat-value">{{week.time}}</span></span>
+    <dc-import name="Stats" stats="{{stats}}" hint-size="288px,52px"></dc-import>
   </sc-if>
   <sc-if value="{{one}}" hint-placeholder-val="{{ false }}"><span class="frames__row"><sc-if value="{{one.name}}" hint-placeholder-val="{{ false }}"><span class="frames__name t-label-medium muted">{{one.name}}</span></sc-if></span><span class="frames__row frames__row--one"><span class="t-headline-small stat-value">{{one.time}}</span></span></sc-if>
   <svg class="chart frames__chart" style="{{area}}" role="img" aria-label="{{spoken}}"><g ref="{{draw}}"></g></svg>
@@ -113,7 +112,7 @@ class Component extends DCLogic {
       else node.setAttribute('d', d);
       return node;
     }));
-    return { all, week, both: view === 'bars' || view === 'calendar', under: view === 'zoom',
+    return { all, stats: [{ value: all.time, label: 'All time' }, { value: week.time, label: 'This week' }], both: view === 'bars' || view === 'calendar', under: view === 'zoom',
       one: view === 'zoom' ? { name: 'This week', ...week } : view === 'switch' ? { name: null, ...words(total) } : null, dates: dates ?? null,
       area: { width: `${WIDTH}px`, height: `${Math.ceil(height)}px` }, draw, spoken: `This week ${week.time}. All time ${all.time}.` };
   }

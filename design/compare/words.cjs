@@ -63,6 +63,8 @@ const words = (app, query = '', { writing = spanish(LATER, MINUTE), more, ...res
   { app: `words-${app}`, board: 'WordsScreen', query: /language=|state=nothing/.test(query) ? query : `language=es&${query}`, data: over(writing, more), ...rest });
 const word = (app, key, { writing = spanish(), more = NO_DECKS, language = 'es', ...rest } = {}) => (
   { app: `word-${app}`, board: 'WordDetailScreen', query: `word=${encodeURIComponent(`${key.slice(0, 2)}${language}:${key.slice(2)}`)}`, data: over(writing, more), ...rest });
+/** A part drawn by itself has no phone around it to say which theme it is in. */
+const THEMED = "document.documentElement.dataset.theme = /[?&]dark/.test(location.search) ? 'dark' : 'light';";
 /** The picture of a dialog is its window alone, as wide as the phone. */
 const dialog = (it) => ({ ...it, css: '.scrim { padding: 0 !important; background: #000 !important; } .dialog { max-width: none !important; }' });
 
@@ -105,8 +107,8 @@ module.exports = [
   dialog(words('how', 'dialog=how', { ignore: [{ box: [24, 300, 312, 40], why: 'the app breaks a line after the slash of a name, a web page before it' }] })),
   dialog(words('decks', 'dialog=decks', { more: IMPORTED })),
   dialog(words('decks-bundled', 'dialog=decks')),
-  dialog({ app: 'words-decks-imported', board: 'WordsDecksDialog', query: 'message=Imported 1,250 words', data: `(LZ) => { LZ.data.importedDecks = []; ${NO_DECKS} }` }),
-  dialog({ app: 'words-decks-import-failed', board: 'WordsDecksDialog', query: "message=Linguize couldn't find a word column in this file", data: `(LZ) => { LZ.data.importedDecks = []; ${NO_DECKS} }` }),
+  dialog({ app: 'words-decks-imported', board: 'WordsDecksDialog', query: 'message=Imported 1,250 words', data: `(LZ) => { ${THEMED} LZ.data.importedDecks = []; ${NO_DECKS} }` }),
+  dialog({ app: 'words-decks-import-failed', board: 'WordsDecksDialog', query: "message=Linguize couldn't find a word column in this file", data: `(LZ) => { ${THEMED} LZ.data.importedDecks = []; ${NO_DECKS} }` }),
   words('storage-notices', '', { board: 'WordsStorageNotices', query: '', data: null }),
   words('milestones', '', { board: 'WordsMilestones', query: '', data: null }),
   words('chart', 'more=true', { writing: spanish(LATER) }),

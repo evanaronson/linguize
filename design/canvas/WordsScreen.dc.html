@@ -165,7 +165,10 @@ class Component extends DCLogic {
     const common = Boolean(deck?.bundled);
     const total = words.distinct[level];
     const month = new Date(new Date(LZ.now).getFullYear(), new Date(LZ.now).getMonth(), 1).getTime();
-    const fresh = (growth.at(-1)?.words ?? 0) - (growth.findLast(({ day }) => day < month)?.words ?? 0);
+    const since = (start) => (growth.at(-1)?.words ?? 0) - (growth.findLast(({ day }) => day < start)?.words ?? 0);
+    const today = new Date(LZ.now);
+    const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7)).getTime();
+    const fresh = since(month);
     const number = (value) => value.toLocaleString('en-US');
     const stat = (value, label) => ({ value: number(value), label: LZ.s(label) });
     const series = LZ.numbers.series(language);
@@ -175,7 +178,7 @@ class Component extends DCLogic {
     const wrong = LZ.words.arrange({ ...shown, sort: 'most_misused' }, { filter: 'tried', query: '' });
     return {
       unwritten: written ? null : LZ.s('progress_no_words', LZ.words.languageLabel(language)), deckFailed,
-      week: written && [LZ.numbers.week(language).words], total: written && [stat(total, 'progress_total_words')],
+      week: written && [stat(since(monday), 'progress_new_words')], total: written && [stat(total, 'progress_total_words')],
       lines: [{ series, name: LZ.s('progress_all_your_words'), filled: true, points: growth.map(({ day, words: count }) => ({ day, count })) },
         ...(view.more && cover ? [{ series: series === 'series-review' ? 'series-measured' : 'series-review', name: topName, points: growth.map(({ day, top }) => ({ day, count: top })) }] : [])],
       from, to: LZ.dates.shortDate(Math.max(LZ.now, growth.at(-1)?.day ?? 0)), growthSpoken: growth[0] && LZ.s('progress_growth_description', from, number(total)),

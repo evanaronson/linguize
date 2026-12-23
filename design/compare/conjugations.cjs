@@ -46,6 +46,7 @@ module.exports = [
   verbs('failed', '&state=failed'),
   { ...verbs('menu', '&state=menu'), ignore: [{ box: [143, 136, 3, 163], why: SHADOW }, { box: [16, 296, 130, 3], why: SHADOW }] },
   verbs('az', '&sort=az'),
+  verbs('forms', '&sort=forms'),
   verbs('search', '&query=com'),
   verbs('no-match', '&query=xyz'),
   { app: 'conjugations-titles', skip: 'five titles of the bar one under another; the bar of conjugations-cell-* and -verbs-* says them' },

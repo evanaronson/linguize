@@ -232,7 +232,7 @@ private fun Numbers(words: LanguageWords, coverage: DeckCoverage?, deckFailed: B
     val total = remember(words, level) { words.known(level) }
     if (words.words.isNotEmpty()) {
         val monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-        val fresh = remember(words, monday) { words.newSince(since(monday)) }
+        val fresh = remember(words, monday, level) { words.newSince(since(monday), level) }
         SectionHeader(stringResource(R.string.progress_this_week))
         SectionCard(contentPadding = CardTextPadding) { Stats(listOf(Stat(fresh.grouped(), stringResource(R.string.progress_new_words)))) }
         SectionHeader(stringResource(R.string.progress_all_time))

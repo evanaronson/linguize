@@ -131,7 +131,7 @@
   "WordsYourDecks.dc.html": "d7b525fa5e28d4acf19ac0c95618ebc4c1b9216376b278bace8f6c8229c73a32",
   "AfterProgressEmpty.dc.html": "73f44db9b10410b81e86b03003952e04874e96bc95fa608eebccc5683b8dc764",
   "AfterProgressScreen.dc.html": "c8b3248be3d509806cd3e613c563026ef72fc59a9ce8c2bd8388a7eb9ace15e9",
-  "TimeFrames.dc.html": "9f6dc03dfaa496915c97d381136731b96344dc5ce63c3b4284b0a96662a28fe3",
+  "TimeFrames.dc.html": "96eaeb985d9f6c0e98424a5c1733c64eb42fddd53585c40f0da51f8ca6fcf62c",
   "ProgressEmpty.dc.html": "75f01ebe083341426a9e30deaad3e41eb6e186c129fb9aba0c0d1258f952da20",
   "ProgressScreen.dc.html": "3399b4f42ad157b89590c45440ee0fa68c2afaaad3eeb7e9af6bbc09bd1b0aa5",
   "ProgressEvidenceFailure.dc.html": "c6a0a63247bd597c2223881f7df2887fb32072733e7556424d230e1f220a2a98",
@@ -232,10 +232,10 @@
   "Main.dc.html": "33586dce1a8d1813e2b3370b73fc0937cb2d5a8e3a9fda5c0ffcb7732697bdab",
   "ConjugationVerbsScreen.dc.html": "dfddfc882eddee2342a3972f7e6efcfc39a5bafad621ff604b3c5577aefd76ec",
   "ds/linguize/tokens.json": "d9744ffe95b60e35af068da195833cff083014c32c50348162df840f9647deb0",
-  "canvas.json": "e83a0615c0f60d78ab5ba93d44f06782f76bb466bcd36a71f6fe1b0e0c815798"
+  "canvas.json": "921b8196a87d911ea820fcac5fd237e5fa54de692acfb396c1ebb4110c8c6808"
  },
  "url": "https://claude.ai/artifact/9QfDJBiw2sKtuBrQjcBizn",
  "createdAt": "2026-12-23T13:22:41Z",
  "draft": "progress-words",
- "commit": "c19710c04d51ec5a8482b2f3dc2e22273cc2a9bb"
+ "commit": "e138c80d001c845b5dc255fb437196b2482231eb"
 }

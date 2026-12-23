@@ -3,9 +3,10 @@
 For a Claude Code session. `design/canvas/` holds a web page for every screen of the app, and
 [Linguize app prototype](https://claude.ai/artifact/KEBVSZQUDfd8bD3VZu1MzP) shows them on a claude.ai Design canvas, where
 they can be clicked through and edited. A canvas can't read or write the repo, so a session moves the files, and only
-when asked: **update** sends the repo to the canvas, **save** brings the canvas to the repo.
+when the owner asks or is about to look: **update** sends the repo to the canvas, **save** brings the canvas to the repo.
 
-The app is the truth. A new idea is tried on the canvas first, saved, then built in Kotlin.
+The app is the truth. A new feature or redesign is tried on the canvas first, saved, then built in Kotlin. A bug is fixed
+in the app first.
 
 ## Once per session
 
@@ -51,9 +52,15 @@ The canvas's last page shows the real screen of each main prototype: `"app"` in 
 
 ## After changing a screen in the app
 
-`python3 scripts/design/canvas.py affected` lists the prototypes whose Kotlin source changed since the canvas was last updated.
-Bring those up to date in the same branch, then update the canvas once it's merged. CI can't do this step, as it has no
-Claude; it does fail when generated files are old, a board's wording isn't the app's, or a screen has no board.
+1. If wording, colours, sizes or motion changed: `python3 scripts/design/generate.py`, then
+   `python3 scripts/design/check_boards.py`. CI runs both, and fails when generated files are old, a board's wording isn't the
+   app's, or a screen has no board.
+2. If the screen looks the same, stop here.
+3. Otherwise change its prototype in the same branch, draw its pictures again
+   (`./gradlew testDebugUnitTest --tests '*WordsShotsTest'`), and compare only those: `node scripts/design/compare.cjs words-used`.
+
+The canvas can wait. Before it is next updated or designed on, `python3 scripts/design/canvas.py affected` lists the
+prototypes whose Kotlin source changed since the last update, to check that none was missed.
 
 ## Try something without touching this canvas
 
@@ -61,6 +68,8 @@ Create a Design canvas (Artifact `quickstart`, `intent: "design"`), add `design/
 `createdAt` time, and use the same steps with NAME: `canvas.py prepare NAME`. Its first update asks for the fonts and flags.
 
 ## Whole-app check
+
+About 10 minutes, so only before a branch that changes screens goes to `main`. A full test run draws the pictures first.
 
 `node scripts/design/compare.cjs [area]` lays each prototype over the app's own picture of the same state (`app/build/screens`,
 drawn by the `*ShotsTest` classes), light and dark, and lists what differs by more than 2 dp or in colour. The states are in

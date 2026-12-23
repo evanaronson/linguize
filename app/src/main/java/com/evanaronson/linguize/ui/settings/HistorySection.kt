@@ -3,7 +3,6 @@ package com.evanaronson.linguize.ui.settings
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
-import android.content.res.Resources
 import android.widget.Toast
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
@@ -23,7 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.error
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -32,7 +33,11 @@ import com.evanaronson.linguize.ui.components.ButtonKind
 import com.evanaronson.linguize.ui.components.LinguizeButton
 import com.evanaronson.linguize.ui.components.ListCard
 import com.evanaronson.linguize.ui.components.ListRow
+import com.evanaronson.linguize.ui.components.SectionHeader
+import com.evanaronson.linguize.ui.components.Stat
+import com.evanaronson.linguize.ui.components.Stats
 import com.evanaronson.linguize.ui.components.SwitchRow
+import com.evanaronson.linguize.ui.components.grouped
 import com.evanaronson.linguize.ui.components.shortDate
 import com.evanaronson.linguize.ui.components.uiLocale
 import com.evanaronson.linguize.ui.openExternal
@@ -51,22 +56,30 @@ internal fun HistorySwitch(state: SettingsState, settings: SettingsViewModel) {
     })
 }
 
-/** "12 checks since Oct 3": the History page's header. */
-@Composable
-internal fun keptHistoryTitle(settings: SettingsViewModel): String? {
-    val resources = LocalResources.current
-    val kept by settings.history.collectAsState()
-    return kept?.let { keptLabel(resources, it) }
-}
-
-/** Export and Delete all, as the last card of the History page. */
+/**
+ * What the phone keeps, with Export and Delete all: the end of the History page. The numbers cover every language and
+ * source, as the two actions do, so they sit with them rather than over a list they don't describe.
+ */
 @Composable
 internal fun HistoryDataCard(settings: SettingsViewModel) {
     val kept by settings.history.collectAsState()
     val count = kept?.count ?: 0
     var confirmingClear by rememberSaveable { mutableStateOf(false) }
 
+    val resources = LocalResources.current
+    val since = kept?.since?.let { shortDate(it, locale = resources.uiLocale) }
+
+    SectionHeader(stringResource(R.string.history_kept_title))
     ListCard(
+        if (count == 0 || since == null) null else ({
+            Stats(
+                listOf(
+                    Stat(count.grouped(), pluralStringResource(R.plurals.history_kept_checks, count)),
+                    Stat(since, stringResource(R.string.history_kept_oldest)),
+                ),
+                Modifier.padding(vertical = 14.dp),
+            )
+        }),
         {
             val enabled = count > 0 && !settings.exporting
             ListRow(
@@ -85,7 +98,6 @@ internal fun HistoryDataCard(settings: SettingsViewModel) {
                 )
             }
         },
-        modifier = Modifier.padding(top = 16.dp),
     )
 
     if (confirmingClear) {
@@ -117,14 +129,6 @@ internal fun HistoryExportEffect(settings: SettingsViewModel) {
         if (exported == null || !inFront) return@LaunchedEffect
         settings.takeExport()?.let { share(context, it) }
     }
-}
-
-/** Count and date are formatted together so translations can reorder them; null with nothing kept. */
-private fun keptLabel(resources: Resources, kept: KeptHistory): String? {
-    val since = kept.since
-    return if (kept.count == 0 || since == null) null else
-        resources.getQuantityString(R.plurals.saved_checks_since, kept.count,
-            kept.count, shortDate(since, locale = resources.uiLocale))
 }
 
 /** Offers the exported file through the share sheet. */

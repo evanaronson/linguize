@@ -238,10 +238,13 @@
         <item quantity="one">%1$d accepted</item>
         <item quantity="other">%1$d accepted</item>
     </plurals>
-    <plurals name="saved_checks_since">
-        <item quantity="one">%1$d check since %2$s</item>
-        <item quantity="other">%1$d checks since %2$s</item>
+    <!-- What History keeps, at its end. -->
+    <string name="history_kept_title">Saved on this phone</string>
+    <plurals name="history_kept_checks">
+        <item quantity="one">Check</item>
+        <item quantity="other">Checks</item>
     </plurals>
+    <string name="history_kept_oldest">Oldest</string>
     <string name="message_input_too_long">Linguize checks up to %1$,d characters at a time.</string>
     <string name="message_invalid_key">The saved key contains invalid characters. Paste the key again in settings.</string>
     <string name="message_empty_reply">The result came back empty.</string>

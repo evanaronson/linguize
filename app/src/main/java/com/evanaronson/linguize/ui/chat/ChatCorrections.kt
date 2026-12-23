@@ -4,8 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -26,11 +25,12 @@ import com.evanaronson.linguize.ui.card.RecordedChange
 import com.evanaronson.linguize.ui.card.recordPassages
 import com.evanaronson.linguize.ui.components.RowDivider
 import com.evanaronson.linguize.ui.components.SectionCard
+import com.evanaronson.linguize.ui.components.Stats
 import com.evanaronson.linguize.ui.phrasebook.PhraseOrigin
 import com.evanaronson.linguize.ui.phrasebook.ProvidePhraseOrigin
 import com.evanaronson.linguize.ui.teachme.LessonSource
 import com.evanaronson.linguize.ui.teachme.LocalLessonSource
-import com.evanaronson.linguize.ui.time.messageTimeLine
+import com.evanaronson.linguize.ui.time.messageTimeStats
 
 /** Marks the block a corrected bubble opens, for tests of its size. */
 internal const val CHANGES_TAG = "lab_chat_changes"
@@ -97,21 +97,11 @@ internal fun ChatCorrections(message: ChatMessage, language: String?, modifier: 
                 ChangeRecord(passages, spoken = stringResource(R.string.lab_chat_changes_you_wrote, message.raw))
             }
         }
-        // Lab, Time spent: the message's time, last and quiet; nothing when none was recorded.
-        messageTimeLine(message.sessionId)?.let { time ->
+        // Lab, Time spent: the message's time, last; nothing when none was recorded.
+        messageTimeStats(message.sessionId)?.let { time ->
             Spacer(Modifier.height(10.dp))
             RowDivider()
-            MessageTimeText(time, Modifier.padding(top = 8.dp))
+            Stats(time, Modifier.padding(top = 8.dp))
         }
     }
-}
-
-/** Marks a message's time line, for tests. */
-internal const val MESSAGE_TIME_TAG = "lab_chat_message_time"
-
-/** One message's time ([messageTimeLine]), in quiet type. */
-@Composable
-internal fun MessageTimeText(time: String, modifier: Modifier = Modifier) {
-    Text(time, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.semantics { testTag = MESSAGE_TIME_TAG })
 }

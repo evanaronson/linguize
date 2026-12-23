@@ -14,6 +14,9 @@ import com.evanaronson.linguize.data.time.TimeStore
 import com.evanaronson.linguize.history.HistoryStore
 import com.evanaronson.linguize.history.SessionDetailResult
 import com.evanaronson.linguize.history.SessionText
+import com.evanaronson.linguize.ui.components.Stat
+import com.evanaronson.linguize.ui.components.Stats
+import com.evanaronson.linguize.ui.time.MessageTimes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -59,21 +62,16 @@ fun rememberMessageTime(sessionId: String?): MessageTime? {
 }
 
 /**
- * One message's time as one quiet line: "Writing 1 min 20 s, reviewing 35 s", for another
- * app "Writing about 40 s (estimated), reviewing 35 s", and for an older check, whose review
- * wasn't timed, "Writing about 40 s (estimated), review not timed".
+ * What one message took, for [Stats][com.evanaronson.linguize.ui.components.Stats]: its writing, which says so when
+ * it's an estimate, and its review, unless it's an older check, whose review wasn't timed. Null when there's
+ * nothing to show.
  */
 @Composable
-fun messageTimeText(time: MessageTime): String {
-    val writing = duration(time.writingMs, precise = true)
-    // Only an older check has no review time, and its writing time is always estimated.
-    val review = time.reviewMs ?: return stringResource(R.string.lab_time_spent_message_estimated_untimed, writing)
-    return stringResource(
-        if (time.writingEstimated) R.string.lab_time_spent_message_estimated else R.string.lab_time_spent_message,
-        writing, duration(review, precise = true),
+fun messageTimeStats(sessionId: String?): List<Stat>? {
+    val time = rememberMessageTime(sessionId) ?: return null
+    return listOfNotNull(
+        Stat(duration(time.writingMs, precise = true),
+            stringResource(if (time.writingEstimated) R.string.progress_writing_estimated else R.string.progress_writing)),
+        time.reviewMs?.let { Stat(duration(it, precise = true), stringResource(R.string.progress_reviewing)) },
     )
 }
-
-/** [rememberMessageTime] as its line; null when there's nothing to show. */
-@Composable
-fun messageTimeLine(sessionId: String?): String? = rememberMessageTime(sessionId)?.let { messageTimeText(it) }

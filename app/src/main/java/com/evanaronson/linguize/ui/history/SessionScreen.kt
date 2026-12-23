@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.error
 import androidx.compose.ui.unit.dp
 import com.evanaronson.linguize.R
 import com.evanaronson.linguize.core.Assumption
@@ -30,27 +32,27 @@ import com.evanaronson.linguize.core.Verdict
 import com.evanaronson.linguize.history.Origin
 import com.evanaronson.linguize.history.Outcome
 import com.evanaronson.linguize.history.SessionRecord
-import com.evanaronson.linguize.ui.card.AssumptionList
+import com.evanaronson.linguize.ui.card.MeaningLandsSection
+import com.evanaronson.linguize.ui.card.meaningOutline
 import com.evanaronson.linguize.ui.components.ButtonKind
 import com.evanaronson.linguize.ui.components.CardNote
 import com.evanaronson.linguize.ui.components.LinguizeButton
 import com.evanaronson.linguize.ui.components.ListCard
 import com.evanaronson.linguize.ui.components.ListRow
 import com.evanaronson.linguize.ui.components.Quiet
-import com.evanaronson.linguize.ui.card.MeaningLandsSection
-import com.evanaronson.linguize.ui.card.meaningOutline
-import com.evanaronson.linguize.ui.components.rememberDisclosureState
 import com.evanaronson.linguize.ui.components.ScreenColumn
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
-import com.evanaronson.linguize.ui.teachme.LessonSource
-import com.evanaronson.linguize.ui.teachme.LocalLessonSource
+import com.evanaronson.linguize.ui.components.Stats
 import com.evanaronson.linguize.ui.components.TextBlock
-import com.evanaronson.linguize.ui.text.titleResource
+import com.evanaronson.linguize.ui.components.rememberDisclosureState
 import com.evanaronson.linguize.ui.phrasebook.PhraseOrigin
 import com.evanaronson.linguize.ui.phrasebook.ProvidePhraseOrigin
-import com.evanaronson.linguize.ui.time.messageTimeLine
+import com.evanaronson.linguize.ui.teachme.LessonSource
+import com.evanaronson.linguize.ui.teachme.LocalLessonSource
+import com.evanaronson.linguize.ui.text.titleResource
 import com.evanaronson.linguize.ui.theme.Alphas
+import com.evanaronson.linguize.ui.time.messageTimeStats
 
 private val BlockPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp)
 
@@ -185,21 +187,20 @@ private fun SavedMeaning(sessionId: String, reviewed: CheckResult.Reviewed, sett
 
 @Composable
 private fun SessionDetails(session: SessionRecord, appLabel: String?, onOpenConversation: (() -> Unit)? = null) {
-    val time = rememberTimeFormat()
     val resources = LocalResources.current
-    SectionHeader(relativeDate(resources, session.startedAt, System.currentTimeMillis(), time, alwaysTime = true))
+    SectionHeader(relativeDate(resources, session.startedAt, System.currentTimeMillis(), rememberTimeFormat(), alwaysTime = true))
     val target = stringResource(R.string.history_target_language,
         targetLanguageLabel(resources, session.targetLanguage, session.requestedLanguage))
     val detected = session.detectedLanguage?.takeIf { it != session.targetLanguage }?.let {
         stringResource(R.string.history_detected_language, detectedLanguageLabel(resources, it))
     }
     val details = listOfNotNull(target, detected).joinToString("\n")
-    // Lab, Time spent: the message's time as one more quiet line; nothing when none was recorded.
-    val spent = messageTimeLine(session.id)
-    val summary = listOfNotNull(details.takeIf { appLabel != null }, spent).joinToString("\n").ifEmpty { null }
+    // Lab, Time spent: what the message took; nothing when none was recorded.
+    val time = messageTimeStats(session.id)
     // A chat message also offers its conversation: an extra, not a different kind of page.
     ListCard(
-        { ListRow(appLabel ?: details, summary) },
+        { ListRow(appLabel ?: details, details.takeIf { appLabel != null }) },
+        time?.let { stats -> { Stats(stats, Modifier.padding(vertical = 14.dp)) } },
         onOpenConversation?.let { open ->
             {
                 ListRow(stringResource(R.string.lab_chat_open_conversation), onClick = open,

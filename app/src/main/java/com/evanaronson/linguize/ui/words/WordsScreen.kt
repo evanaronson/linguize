@@ -358,7 +358,7 @@ private fun Controls(query: String, searching: Boolean, filter: WordFilter, sort
                 )
             }
             if (filter != WordFilter.NotYet) ColumnName(
-                stringResource(if (filter == WordFilter.Tried) R.string.progress_times_wrong else R.string.progress_uses), Modifier.padding(end = 20.dp, bottom = 16.dp),
+                stringResource(if (filter == WordFilter.Tried) R.string.progress_times_wrong else R.string.progress_uses), Modifier.padding(end = 20.dp, bottom = 14.dp),
             )
         }
     }

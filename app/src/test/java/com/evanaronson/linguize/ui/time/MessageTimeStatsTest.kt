@@ -5,6 +5,7 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.BroadcastFrameClock
@@ -12,12 +13,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Recomposer
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsOwner
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
-import com.evanaronson.linguize.R
 import com.evanaronson.linguize.core.EditKind
 import com.evanaronson.linguize.core.chat.ChatChange
 import com.evanaronson.linguize.core.chat.ChatMessage
@@ -25,6 +26,8 @@ import com.evanaronson.linguize.core.chat.SentCheck
 import com.evanaronson.linguize.core.time.MessageTime
 import com.evanaronson.linguize.ui.chat.ChatCorrections
 import com.evanaronson.linguize.ui.theme.LinguizeTheme
+import com.evanaronson.linguize.ui.time.MessageTimes
+import java.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -39,17 +42,16 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.time.Duration
 
 /**
- * Lab, Time spent: one message's time, as a quiet line where the message is looked at. Measured
+ * Lab, Time spent: one message's time, as numbers where the message is looked at. Measured
  * writing and review for a chat message, the writing labelled estimated for another app, and
  * nothing when no time was recorded. Each case is a fresh composition; the time is read in an
  * effect, so the frame clock is driven until it settles before anything is asserted.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
-class MessageTimeLineTest {
+class MessageTimeStatsTest {
     private val times = MessageTimes { id ->
         when (id) {
             "chat" -> MessageTime(80_000, writingEstimated = false, reviewMs = 35_000)
@@ -58,19 +60,24 @@ class MessageTimeLineTest {
         }
     }
 
+    @Composable
+    private fun Time(sessionId: String?) {
+        val stats = messageTimeStats(sessionId) ?: return Text("none")
+        Column { stats.forEach { Text("${it.value} ${it.label}") } }
+    }
+
     private fun corrected(sessionId: String?) = ChatMessage(
         "w1", "c1", fromWriter = true, raw = "Com estas?", text = "Com estàs?",
         changes = listOf(ChatChange(EditKind.Fix, 4, 9, "estas", "estàs", "Accent marks the verb.")),
         check = SentCheck.Corrected, at = 1, sessionId = sessionId,
     )
 
-    @Test fun aChatMessagesCorrectionsEndWithItsMeasuredTime() = show({ Column { ChatCorrections(corrected("chat"), "ca") } }) { root, activity ->
-        assertEquals("Writing 1 min 20 s, reviewing 35 s", activity.getString(R.string.lab_time_spent_message, "1 min 20 s", "35 s"))
-        assertTrue(texts(root).toString(), texts(root).contains("Writing 1 min 20 s, reviewing 35 s"))
+    @Test fun aChatMessagesCorrectionsEndWithItsMeasuredTime() = show({ Column { ChatCorrections(corrected("chat"), "ca") } }) { root, _ ->
+        assertEquals(listOf("1 min 20 s", "Writing", "35 s", "Reviewing"), texts(root).takeLast(4))
     }
 
-    @Test fun anotherAppsCheckSaysItsWritingIsEstimated() = show({ Text(messageTimeLine("menu") ?: "none") }) { root, _ ->
-        assertTrue(texts(root).toString(), texts(root).contains("Writing about 40 s (estimated), reviewing 35 s"))
+    @Test fun anotherAppsCheckSaysItsWritingIsEstimated() = show({ Time("menu") }) { root, _ ->
+        assertEquals(listOf("40 s Writing, estimated", "35 s Reviewing"), texts(root))
     }
 
     @Test fun nothingShowsWhenNoTimeWasRecorded() {
@@ -80,7 +87,7 @@ class MessageTimeLineTest {
             assertTrue(texts(root).contains("Com estas estàs?"))
         }
         // History off: no session to look up.
-        show({ Text(messageTimeLine(null) ?: "none") }) { root, _ -> assertTrue(texts(root).contains("none")) }
+        show({ Time(null) }) { root, _ -> assertTrue(texts(root).contains("none")) }
     }
 
     @Test fun oneMessagesDurationKeepsItsSeconds() {

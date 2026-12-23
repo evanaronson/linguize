@@ -78,7 +78,7 @@ import java.time.format.TextStyle
 import java.time.temporal.TemporalAdjusters
 
 /** The tense column's share of a grid row; each person column is 1. */
-private const val LABEL_WEIGHT = 1.9f
+private const val LABEL_WEIGHT = 2.2f
 /** Three Other forms cells span the six person columns. */
 private const val OTHER_CELL_WEIGHT = 2f
 private const val TRIED_SHOWN = 10

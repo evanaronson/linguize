@@ -10,6 +10,8 @@ import com.evanaronson.linguize.core.language.LanguageScope
 import com.evanaronson.linguize.data.phrasebook.Phrase
 import com.evanaronson.linguize.data.phrasebook.PhraseDraft
 import com.evanaronson.linguize.data.phrasebook.PhrasebookStore
+import java.io.IOException
+import java.text.Normalizer
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,8 +22,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.IOException
-import java.text.Normalizer
 
 /** Phrases of one language, newest first; [language] is null for phrases saved without one. */
 data class PhraseSection(val language: String?, val phrases: List<Phrase>)
@@ -49,9 +49,12 @@ fun filterPhrases(phrases: List<Phrase>, query: String): List<Phrase> {
     }
 }
 
-/** Lab, Language scope: the phrases in [language] (null: all). A phrase with no language shows only under all. */
+/**
+ * Lab, Language scope: the phrases in [language] (null: all). A phrase saved without a language shows in every
+ * one, since no language's page would have it otherwise.
+ */
 fun inLanguage(phrases: List<Phrase>, language: String?): List<Phrase> =
-    phrases.filter { LanguageScope.keeps(it.language, language) }
+    phrases.filter { it.language == null || LanguageScope.keeps(it.language, language) }
 
 /** Sections in the order the language pickers list languages, then any others, then unknown. */
 fun groupByLanguage(phrases: List<Phrase>): List<PhraseSection> {
@@ -216,8 +219,8 @@ class PhrasebookViewModel internal constructor(
         if (deleted.value == phrase && phrase.id !in pendingRestores) deleted.value = null
     }
 
-    /** The phrases to export: every saved phrase, by language, regardless of the search. */
-    fun allSections(): List<PhraseSection> = groupByLanguage(store.phrases.value.orEmpty())
+    /** The phrases to export: all of the language shown, regardless of the search. */
+    fun allSections(): List<PhraseSection> = groupByLanguage(inLanguage(store.phrases.value.orEmpty(), language.value))
 
     companion object {
         fun factory(store: PhrasebookStore): ViewModelProvider.Factory = viewModelFactory {

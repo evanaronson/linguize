@@ -112,8 +112,8 @@ class PatternsShotsTest {
     @Test fun moreStats() = page("patterns-more-stats", 1900) { compose.press(R.string.progress_more_stats) }
 
     /** Enough written over the last months for a rate, and for a change. */
-    @Test fun fixesOverTime() = page("patterns-fixes", 1900, checks = List(24) {
-        check("a$it", 20_250 + it * 3, *Array(if (it < 12) 2 else 1) { fix("esta", "está") }, text = "Hoy esta lloviendo mucho y no quiero salir de casa $it")
+    @Test fun fixesOverTime() = page("patterns-fixes", 1900, checks = List(33) {
+        check("a$it", 20_250 + it * 5, *Array(if (it < 16) 2 else 1) { fix("esta", "está") }, text = "Hoy esta lloviendo mucho y no quiero salir de casa $it")
     })
 
     @Test fun everyLanguage() = page("patterns-all-languages", 1900, language = null)

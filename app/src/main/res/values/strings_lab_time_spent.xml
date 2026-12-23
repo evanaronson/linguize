@@ -80,12 +80,6 @@
     <string name="lab_time_spent_how_averages">Averages show a typical message (the median), so one slow message doesn\'t skew them. Totals include every message. Per message leaves out older checks, whose review wasn\'t timed.</string>
     <string name="lab_time_spent_how_limits">Only messages you sent or put back count, and only while History is on. Thinking before you type and reading replies aren\'t counted. Deleting a message from History deletes its time, older checks included.</string>
 
-    <!-- One message's time, under it in the chat and on its History page. -->
-    <string name="lab_time_spent_message">Writing %1$s, reviewing %2$s</string>
-    <string name="lab_time_spent_message_estimated">Writing about %1$s (estimated), reviewing %2$s</string>
-    <!-- An older check, saved before Time spent: its review wasn't timed. -->
-    <string name="lab_time_spent_message_estimated_untimed">Writing about %1$s (estimated), review not timed</string>
-
     <string name="lab_time_spent_empty_title">Nothing timed yet</string>
     <string name="lab_time_spent_empty">Send a message in the chat, or put a checked message back in another app, and the time shows here.</string>
     <string name="lab_time_spent_history_off">History is off, so new messages aren\'t timed.</string>

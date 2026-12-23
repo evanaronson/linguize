@@ -83,19 +83,19 @@ class SessionChatLinkTest {
         }
     }
 
-    // Lab, Time spent: the message's time is one more quiet line under its details.
+    // Lab, Time spent: the message's time is in the card of its details.
 
     @Test fun aChatMessagesPageShowsItsMeasuredTime() {
         val times = MessageTimes { if (it == "check") MessageTime(80_000, writingEstimated = false, reviewMs = 35_000) else null }
         show(Origin.Chat, mutableListOf(), times = times) { root, _, _ ->
-            assertTrue(textContains(root, "Writing 1 min 20 s, reviewing 35 s"))
+            for (part in listOf("1 min 20 s", "Writing", "35 s", "Reviewing")) assertTrue(part, hasText(root, part))
         }
     }
 
     @Test fun anotherAppsPageSaysItsWritingIsEstimated() {
         val times = MessageTimes { if (it == "check") MessageTime(40_000, writingEstimated = true, reviewMs = 35_000) else null }
         show(Origin.Menu, mutableListOf(), times = times) { root, _, _ ->
-            assertTrue(textContains(root, "Writing about 40 s (estimated), reviewing 35 s"))
+            for (part in listOf("40 s", "Writing, estimated", "35 s", "Reviewing")) assertTrue(part, hasText(root, part))
         }
     }
 

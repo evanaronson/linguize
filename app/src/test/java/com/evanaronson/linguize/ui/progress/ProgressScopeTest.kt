@@ -77,14 +77,14 @@ class ProgressScopeTest {
         assertNull(ConjugationsState(language = "ca").report)
     }
 
-    @Test fun thePhrasebookShowsTheCurrentLanguagesPhrasesAndUnknownOnlyUnderAll() {
+    @Test fun thePhrasebookShowsTheCurrentLanguagesPhrasesAndTheOnesWithNoLanguage() {
         val phrases = listOf(
             Phrase("1", "me va bien", language = "es", createdAt = 1),
             Phrase("2", "està", language = "ca", createdAt = 2),
             Phrase("3", "vale", language = null, createdAt = 3),
         )
-        assertEquals(listOf("2"), inLanguage(phrases, "ca").map { it.id })
-        assertEquals(listOf("1"), inLanguage(phrases, "es").map { it.id })
+        assertEquals(listOf("2", "3"), inLanguage(phrases, "ca").map { it.id })
+        assertEquals(listOf("1", "3"), inLanguage(phrases, "es").map { it.id })
         assertEquals(3, inLanguage(phrases, null).size)
     }
 

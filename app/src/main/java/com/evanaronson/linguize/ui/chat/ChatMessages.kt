@@ -66,16 +66,13 @@ import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextDirection
-import com.evanaronson.linguize.core.language.KeyboardLanguage
-import com.evanaronson.linguize.ui.components.keyboardHint
-import com.evanaronson.linguize.ui.components.rememberKeyboardTag
-import com.evanaronson.linguize.ui.components.withLanguage
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.evanaronson.linguize.R
 import com.evanaronson.linguize.core.CheckResult
 import com.evanaronson.linguize.core.chat.ChatMessage
 import com.evanaronson.linguize.core.chat.SentCheck
+import com.evanaronson.linguize.core.language.KeyboardLanguage
 import com.evanaronson.linguize.llm.CheckFailure
 import com.evanaronson.linguize.ui.card.CardActions
 import com.evanaronson.linguize.ui.card.CardState
@@ -83,17 +80,21 @@ import com.evanaronson.linguize.ui.card.CheckViewModel
 import com.evanaronson.linguize.ui.card.Failure
 import com.evanaronson.linguize.ui.card.ResultCard
 import com.evanaronson.linguize.ui.components.ButtonKind
-import com.evanaronson.linguize.ui.motion.Motion
 import com.evanaronson.linguize.ui.components.LinguizeButton
-import com.evanaronson.linguize.ui.components.Quiet
 import com.evanaronson.linguize.ui.components.NavigationBackHandler
 import com.evanaronson.linguize.ui.components.ProgressBar
-import com.evanaronson.linguize.ui.components.tracksFieldFocus
-import com.evanaronson.linguize.ui.copyToClipboard
-import com.evanaronson.linguize.ui.text.titleResource
+import com.evanaronson.linguize.ui.components.Quiet
 import com.evanaronson.linguize.ui.components.RowDivider
+import com.evanaronson.linguize.ui.components.Stats
+import com.evanaronson.linguize.ui.components.keyboardHint
+import com.evanaronson.linguize.ui.components.rememberKeyboardTag
+import com.evanaronson.linguize.ui.components.tracksFieldFocus
+import com.evanaronson.linguize.ui.components.withLanguage
+import com.evanaronson.linguize.ui.copyToClipboard
+import com.evanaronson.linguize.ui.motion.Motion
+import com.evanaronson.linguize.ui.text.titleResource
 import com.evanaronson.linguize.ui.theme.Linguize
-import com.evanaronson.linguize.ui.time.messageTimeLine
+import com.evanaronson.linguize.ui.time.messageTimeStats
 
 private val BubbleMax = 300.dp
 
@@ -236,11 +237,11 @@ internal fun MessageBubble(
                     DropdownMenuItem(text = { Text(editLabel) }, onClick = { menu = false; action() }, enabled = canEdit)
                 }
                 // Lab, Time spent: a clean message has no corrections block, so its time sits
-                // here, under the actions, quiet (a corrected one shows it in its block).
+                // here, under the actions (a corrected one shows it in its block).
                 if (mine && !corrections) {
-                    messageTimeLine(message.sessionId)?.let { time ->
+                    messageTimeStats(message.sessionId)?.let { time ->
                         RowDivider()
-                        MessageTimeText(time, Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+                        Stats(time, Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
                     }
                 }
             }

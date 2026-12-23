@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -19,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -30,24 +32,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.evanaronson.linguize.R
 import com.evanaronson.linguize.ui.components.ButtonKind
 import com.evanaronson.linguize.ui.components.FilterDropdown
-import com.evanaronson.linguize.ui.language.scopeLanguageName
 import com.evanaronson.linguize.ui.components.LinguizeButton
 import com.evanaronson.linguize.ui.components.Quiet
 import com.evanaronson.linguize.ui.components.RowDivider
 import com.evanaronson.linguize.ui.components.ScreenColumn
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
-import com.evanaronson.linguize.ui.components.cardSegment
 import com.evanaronson.linguize.ui.components.SwipeToDelete
+import com.evanaronson.linguize.ui.components.cardSegment
+import com.evanaronson.linguize.ui.language.scopeLanguageName
 import com.evanaronson.linguize.ui.settings.HistoryDataCard
 import com.evanaronson.linguize.ui.settings.HistoryExportEffect
 import com.evanaronson.linguize.ui.settings.SettingsViewModel
-import com.evanaronson.linguize.ui.settings.keptHistoryTitle
 import kotlinx.coroutines.flow.collect
 
 /**
@@ -93,10 +95,7 @@ fun HistoryScreen(
         }.collect { cursor -> if (cursor != null) history.loadMore() }
     }
 
-    // Lab, IA History: the count covers every language and source, like Export and Delete all,
-    // so it sits with them at the end rather than over a list it doesn't describe.
     val kept by settings.history.collectAsState()
-    val title = keptHistoryTitle(settings)
     val hasData = (kept?.count ?: 0) > 0
     Box(Modifier.fillMaxSize()) {
         // Don't lay out an empty LazyColumn over a restored scroll position while loading.
@@ -112,7 +111,7 @@ fun HistoryScreen(
                     }
                     else -> Unit
                 }
-                if (hasData) HistoryData(settings, title)
+                if (hasData) HistoryDataCard(settings)
             }
         } else {
             val now = System.currentTimeMillis()
@@ -164,7 +163,7 @@ fun HistoryScreen(
                         }
                     }
                 }
-                if (hasData) item(key = "history-data", contentType = "data") { HistoryData(settings, title) }
+                if (hasData) item(key = "history-data", contentType = "data") { HistoryDataCard(settings) }
             }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))

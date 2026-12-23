@@ -1,7 +1,5 @@
 package com.evanaronson.linguize.ui.patterns
 
-import androidx.compose.runtime.setValue
-import java.time.format.TextStyle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +17,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -52,6 +51,7 @@ import com.evanaronson.linguize.ui.components.ScreenColumn
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
 import com.evanaronson.linguize.ui.components.Stat
+import com.evanaronson.linguize.ui.components.Stats
 import com.evanaronson.linguize.ui.components.TimeBars
 import com.evanaronson.linguize.ui.components.grouped
 import com.evanaronson.linguize.ui.components.shortDate
@@ -64,6 +64,7 @@ import com.evanaronson.linguize.ui.theme.Sizes
 import com.evanaronson.linguize.ui.theme.Strokes
 import java.time.Instant
 import java.time.ZoneId
+import java.time.format.TextStyle
 
 /**
  * Your patterns: recurring groups of fixes from saved checks, an optional explanation, and
@@ -149,7 +150,7 @@ private fun Numbers(report: PatternReport, fixes: FixRate, language: String?) {
         val from = shortDate(fixes.start, locale = locale)
         val tooFew = stringResource(R.string.progress_too_few_words)
         val description = stringResource(R.string.progress_fixes_description, from, fixes.rates.map { it?.grouped() ?: tooFew }.joinToString(", "))
-        NumberChart(stats, from, shortDate(fixes.start + FixRate.PERIODS * FixRate.PERIOD_MS, locale = locale)) {
+        if (fixes.rates.all { it == null }) Stats(stats) else NumberChart(stats, from, shortDate(fixes.start + FixRate.PERIODS * FixRate.PERIOD_MS, locale = locale)) {
             val most = fixes.rates.maxOf { it ?: 0 }.coerceAtLeast(1)
             TimeBars(fixes.rates.map { rate -> rate?.let { it.toFloat() / most } }, languageColor(language), description)
         }

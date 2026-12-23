@@ -1,8 +1,5 @@
 package com.evanaronson.linguize.ui.phrasebook
 
-import com.evanaronson.linguize.core.language.LanguageCodes
-import com.evanaronson.linguize.core.language.Languages
-import com.evanaronson.linguize.ui.components.rememberMyLanguages
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
@@ -18,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,6 +36,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
@@ -54,12 +51,13 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.evanaronson.linguize.R
 import com.evanaronson.linguize.core.Language
+import com.evanaronson.linguize.core.language.LanguageCodes
+import com.evanaronson.linguize.core.language.Languages
 import com.evanaronson.linguize.data.phrasebook.Phrase
 import com.evanaronson.linguize.data.phrasebook.PhraseDraft
 import com.evanaronson.linguize.data.phrasebook.PhraseSource
 import com.evanaronson.linguize.data.phrasebook.PhrasebookStore
 import com.evanaronson.linguize.ui.components.ButtonKind
-import com.evanaronson.linguize.ui.components.ChoiceRow
 import com.evanaronson.linguize.ui.components.EmptyCard
 import com.evanaronson.linguize.ui.components.LinguizeButton
 import com.evanaronson.linguize.ui.components.LinguizeTextField
@@ -70,8 +68,9 @@ import com.evanaronson.linguize.ui.components.RowDivider
 import com.evanaronson.linguize.ui.components.ScreenColumn
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
-import com.evanaronson.linguize.ui.components.shortDate
 import com.evanaronson.linguize.ui.components.SwipeToDelete
+import com.evanaronson.linguize.ui.components.rememberMyLanguages
+import com.evanaronson.linguize.ui.components.shortDate
 import com.evanaronson.linguize.ui.components.uiLocale
 import com.evanaronson.linguize.ui.copyToClipboard
 import com.evanaronson.linguize.ui.history.AppLabels
@@ -82,8 +81,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Saved phrases by language: search, add one by hand, copy, delete with Undo, and export
- * them all as text. [onOpenCheck] opens the saved check a phrase came from.
+ * One language's saved phrases ([language]; null is every language's): search, add one by hand, copy, delete with
+ * Undo, and export them all as text. [onOpenCheck] opens the saved check a phrase came from.
  */
 @Composable
 fun PhrasebookScreen(model: PhrasebookViewModel, language: String?, onOpenCheck: (String) -> Unit) {
@@ -136,7 +135,7 @@ fun PhrasebookScreen(model: PhrasebookViewModel, language: String?, onOpenCheck:
             }
             if (adding) {
                 AddPhrase(
-                    initialLanguage = current.language ?: current.sections.firstOrNull()?.language,
+                    language = current.language ?: current.sections.firstOrNull()?.language,
                     onSave = { draft ->
                         model.add(draft) { saved ->
                             if (saved) {
@@ -161,7 +160,8 @@ fun PhrasebookScreen(model: PhrasebookViewModel, language: String?, onOpenCheck:
             }
             current.sections.forEach { section ->
                 key(section.language) {
-                    SectionHeader(sectionTitle(section.language))
+                    // The page is one language's, so only what has another needs its name.
+                    if (current.language == null || section.language != current.language) SectionHeader(sectionTitle(section.language))
                     SectionCard {
                         section.phrases.forEachIndexed { index, phrase ->
                             key(phrase.id) {
@@ -295,15 +295,14 @@ private fun PhraseRow(
     }
 }
 
-/** Typing in a phrase heard or read elsewhere. */
+/** Typing in a phrase heard or read elsewhere, in the page's [language]. */
 @Composable
-private fun AddPhrase(initialLanguage: String?, onSave: (PhraseDraft) -> Unit, onCancel: () -> Unit) {
+private fun AddPhrase(language: String?, onSave: (PhraseDraft) -> Unit, onCancel: () -> Unit) {
     var phrase by rememberSaveable { mutableStateOf("") }
     var replaced by rememberSaveable { mutableStateOf("") }
     var meaning by rememberSaveable { mutableStateOf("") }
-    val mine = rememberMyLanguages()
-    var language by rememberSaveable { mutableStateOf(Language.forCode(initialLanguage)?.code ?: mine.first().code) }
-    val draft = PhraseDraft(phrase, replaced, meaning, language, PhraseSource.Manual)
+    val saved = language ?: rememberMyLanguages().first().code
+    val draft = PhraseDraft(phrase, replaced, meaning, saved, PhraseSource.Manual)
     val sentences = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
     SectionCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 16.dp)) {
         LinguizeTextField(phrase, { phrase = it.take(PhrasebookStore.MAX_PHRASE) },
@@ -317,14 +316,6 @@ private fun AddPhrase(initialLanguage: String?, onSave: (PhraseDraft) -> Unit, o
         LinguizeTextField(meaning, { meaning = it },
             label = stringResource(R.string.lab_phrasebook_field_meaning),
             placeholder = stringResource(R.string.lab_phrasebook_field_meaning_hint), keyboardOptions = sentences)
-        Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.lab_phrasebook_field_language), style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Column(Modifier.selectableGroup()) {
-            (mine + listOfNotNull(Language.forCode(language))).distinct().forEach { option ->
-                ChoiceRow(option.displayName(), null, selected = language == option.code, onClick = { language = option.code })
-            }
-        }
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
             LinguizeButton(stringResource(R.string.cancel), onCancel, ButtonKind.Text)
             LinguizeButton(stringResource(R.string.lab_phrasebook_save), { onSave(draft) }, ButtonKind.Filled, enabled = draft.isValid)

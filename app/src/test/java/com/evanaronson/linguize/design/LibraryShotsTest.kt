@@ -116,7 +116,7 @@ class LibraryShotsTest {
         name: String,
         saved: List<PhraseDraft> = phrases,
         height: Int = PHONE,
-        language: String? = null,
+        language: String? = "es",
         prepare: Phrases.() -> Unit = {},
         after: OwnComposition.(Phrases) -> Unit = {},
     ) {
@@ -127,7 +127,7 @@ class LibraryShotsTest {
             saved.forEach(store::save)
             Phrases(file, keep(PhrasebookViewModel(store, Dispatchers.Unconfined))).apply(prepare)
         }
-        val named = saved.any { it.app != null && (language == null || it.language == language) }
+        val named = saved.any { it.app != null && it.language == language }
         ScreenShots.draw(name, height, after = {
             // The app's name is looked up off the main thread.
             if (named) it.await("From a rewording, WhatsApp")
@@ -139,24 +139,23 @@ class LibraryShotsTest {
 
     @Test fun phrasebookList() = phrasebook("phrasebook-list", height = 1100)
 
-    @Test fun phrasebookInOneLanguage() = phrasebook("phrasebook-language", language = "ca")
+    @Test fun phrasebookInOneLanguage() = phrasebook("phrasebook-language", height = 1100, language = "ca")
 
     @Test fun phraseOpen() = phrasebook("phrasebook-open", height = 1100) { press("me va bien") }
 
-    @Test fun phraseOpenAddedByHand() = phrasebook("phrasebook-open-manual") { press("fins ara") }
+    @Test fun phraseOpenAddedByHand() = phrasebook("phrasebook-open-manual", language = "ca") { press("fins ara") }
 
-    @Test fun phraseSearch() = phrasebook("phrasebook-search", phrases.filter { it.app == null }) { type("esta") }
+    @Test fun phraseSearch() = phrasebook("phrasebook-search", phrases.filter { it.app == null }, language = "ca") { type("esta") }
 
     @Test fun phraseSearchWithoutResults() = phrasebook("phrasebook-search-none", phrases.filter { it.app == null }) { type("zzz") }
 
-    @Test fun phraseAdding() = phrasebook("phrasebook-adding", emptyList(), 900) { press("Add phrase") }
+    @Test fun phraseAdding() = phrasebook("phrasebook-adding", emptyList()) { press("Add phrase") }
 
     @Test fun phraseAdded() = phrasebook("phrasebook-adding-filled", height = 1500) {
         press("Add phrase")
         type("ens veiem", index = 1)
         type("fins després", index = 2)
         type("See you", index = 3)
-        press("Spanish")
     }
 
     @Test fun phraseSaveFailed() = phrasebook("phrasebook-save-failed", emptyList(), 1000) {
@@ -174,11 +173,11 @@ class LibraryShotsTest {
         model.undoDelete()
     })
 
-    @Test fun phraseDeleted() = phrasebook("phrasebook-deleted") { it.model.delete("phrase1") }
+    @Test fun phraseDeleted() = phrasebook("phrasebook-deleted", language = "ca") { it.model.delete("phrase1") }
 
     @Test fun phrasebookLoadFailed() {
         val model = keep(PhrasebookViewModel(PhrasebookStore(folder.newFolder()), Dispatchers.Unconfined))
-        ScreenShots.draw("phrasebook-load-failed") { PhrasebookScreen(model, null, onOpenCheck = {}) }
+        ScreenShots.draw("phrasebook-load-failed") { PhrasebookScreen(model, "es", onOpenCheck = {}) }
     }
 
     @Test fun savePhraseButtons() {

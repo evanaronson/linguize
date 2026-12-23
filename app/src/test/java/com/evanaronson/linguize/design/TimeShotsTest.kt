@@ -1,8 +1,11 @@
 package com.evanaronson.linguize.design
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import com.evanaronson.linguize.App
 import com.evanaronson.linguize.core.chat.ReplyRead
@@ -11,18 +14,19 @@ import com.evanaronson.linguize.core.time.SpeedTrend
 import com.evanaronson.linguize.core.time.TimeRecord
 import com.evanaronson.linguize.core.time.TimeTotals
 import com.evanaronson.linguize.history.SessionText
-import com.evanaronson.linguize.ui.components.CardNote
 import com.evanaronson.linguize.ui.components.CardTextPadding
+import com.evanaronson.linguize.ui.components.ListCard
 import com.evanaronson.linguize.ui.components.ScreenColumn
 import com.evanaronson.linguize.ui.components.SectionCard
 import com.evanaronson.linguize.ui.components.SectionHeader
+import com.evanaronson.linguize.ui.components.Stats
 import com.evanaronson.linguize.ui.reliance.TranslationRelianceScreen
 import com.evanaronson.linguize.ui.time.LocalMessageTimes
 import com.evanaronson.linguize.ui.time.MessageTimes
 import com.evanaronson.linguize.ui.time.SpeedOverTime
 import com.evanaronson.linguize.ui.time.TimeSpentScreen
 import com.evanaronson.linguize.ui.time.TimeSplit
-import com.evanaronson.linguize.ui.time.messageTimeLine
+import com.evanaronson.linguize.ui.time.messageTimeStats
 import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlinx.coroutines.awaitCancellation
@@ -134,7 +138,7 @@ class TimeShotsTest {
     @Composable
     private fun MessageLine(time: MessageTime) {
         CompositionLocalProvider(LocalMessageTimes provides remember { MessageTimes { time } }) {
-            messageTimeLine("message")?.let { CardNote(it) }
+            messageTimeStats("message")?.let { ListCard({ Stats(it, Modifier.padding(vertical = 14.dp)) }) }
         }
     }
 

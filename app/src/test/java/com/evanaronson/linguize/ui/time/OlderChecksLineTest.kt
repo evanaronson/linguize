@@ -61,21 +61,14 @@ class OlderChecksLineTest {
 
     private fun texts() = compose.nodes().flatMap { node -> node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } }
 
-    @Test fun anOlderCheckSaysItsWritingIsEstimatedAndItsReviewWasntTimed() {
-        show { Text(messageTimeLine("old") ?: "none") }
-        assertTrue(texts().toString(), texts().contains("Writing about 40 s (estimated), review not timed"))
-        show { Text(messageTimeLine("menu") ?: "none") }
-        assertTrue(texts().toString(), texts().contains("Writing about 40 s (estimated), reviewing 35 s"))
-    }
-
-    @Test fun anOlderChatMessagesCorrectionsEndWithTheLine() {
+    @Test fun anOlderChatMessagesCorrectionsEndWithItsEstimatedWritingAlone() {
         val message = ChatMessage(
             "w1", "c1", fromWriter = true, raw = "Com estas?", text = "Com estàs?",
             changes = listOf(ChatChange(EditKind.Fix, 4, 9, "estas", "estàs", "Accent marks the verb.")),
             check = SentCheck.Corrected, at = 1, sessionId = "old",
         )
         show { Column { ChatCorrections(message, "ca") } }
-        assertTrue(texts().toString(), texts().contains("Writing about 40 s (estimated), review not timed"))
+        assertEquals(listOf("40 s", "Writing, estimated"), texts().takeLast(2))
     }
 
     @Test fun aPeriodSaysItsTimeItsMessagesAndWhatItWas() {

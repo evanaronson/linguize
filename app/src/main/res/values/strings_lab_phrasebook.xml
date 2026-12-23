@@ -23,7 +23,6 @@
     <string name="lab_phrasebook_field_replaced_hint">What you used to write (optional)</string>
     <string name="lab_phrasebook_field_meaning">Meaning or note</string>
     <string name="lab_phrasebook_field_meaning_hint">In your own language (optional)</string>
-    <string name="lab_phrasebook_field_language">Language</string>
     <string name="lab_phrasebook_save">Save phrase</string>
     <string name="lab_phrasebook_added">Phrase saved</string>
 

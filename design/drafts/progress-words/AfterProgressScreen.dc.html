@@ -39,9 +39,12 @@ body{margin:0}
     <sc-if value="{{written}}" hint-placeholder-val="{{ true }}">
       <sc-if value="{{scope}}" hint-placeholder-val="{{ false }}">
         <dc-import name="ScopeHeading" title="{{scope.name}}" code="{{scope.code}}" variety="{{scope.variety}}" on-out="{{scope.out}}" first="true" hint-size="328px,48px"></dc-import>
+        <h3 class="section-header t-label-large"><span>Explore</span></h3>
+        <dc-import name="Places" places="{{places}}" hint-size="328px,280px"></dc-import>
         <h3 class="section-header t-label-large"><span>This week</span></h3>
         <div class="section-card text-card"><dc-import name="Stats" stats="{{top}}" hint-size="288px,120px"></dc-import></div>
-        <sc-for list="{{features}}" as="it" hint-placeholder-count="6"><dc-import name="Feature" title="{{it.title}}" stats="{{it.stats}}" rows="{{it.rows}}" shares="{{it.shares}}" bars="{{it.bars}}" from="{{it.from}}" to="{{it.to}}" words="{{it.words}}" days="{{it.days}}" of="{{it.of}}" on-open="{{it.open}}" hint-size="328px,260px"></dc-import></sc-for>
+        <h3 class="section-header t-label-large"><span>All time</span></h3>
+        <div class="section-card"><sc-for list="{{measures}}" as="it" hint-placeholder-count="2"><dc-import name="NumberRow" title="{{it.title}}" about="{{it.about}}" value="{{it.value}}" divided="{{it.divided}}" on-open="{{it.open}}" hint-size="288px,68px"></dc-import></sc-for></div>
       </sc-if>
 
       <sc-if value="{{every}}" hint-placeholder-val="{{ true }}">
@@ -64,8 +67,8 @@ body{margin:0}
 // The new Progress follows the app's one language selector, in the top bar: under Linguize it is every language, else the one
 // chosen. A language's card on the overview chooses it there too, and All languages goes back to Linguize, so the selector
 // always says what the page shows. With one language in use there is only its page.
-// Two levels of header: whose numbers these are (ScopeHeading), then the header above each card. A language has its week, then
-// each of its features with a first look at what is in it (Feature). An arrow is on everything that opens, and only there.
+// Two levels of header: whose numbers these are (ScopeHeading), then the header above each group. A language starts with
+// its places to go (Places), then its numbers in white cards. An arrow is on everything that opens, and only there.
 // To build: a language with phrases but no messages needs its page too, or its Phrasebook can't be reached.
 // language: a board's own. state: 'nothing yet'.
 class Component extends DCLogic {
@@ -80,24 +83,22 @@ class Component extends DCLogic {
     LZ.store.set({ language });
     if (this.list) this.list.scrollTop = 0;
   }
-  /** What one language has, each with its number and a first look at what is in it. */
-  features(language) {
-    const { patterns } = LZ.patterns.report(language);
-    const forms = LZ.conjugations.covers(language) && LZ.conjugations.report(language);
-    const reliance = LZ.reliance.report(language);
-    const read = reliance.weeks.some(({ percent }) => percent !== null);
-    const phrases = LZ.phrases.all().filter((phrase) => phrase.language === language).sort((a, b) => b.at - a.at);
+  /** Where one language's pages are, by what the writer finds there. */
+  places(language) {
     return [
-      { title: 'Words', stats: LZ.after.wordFields(language).slice(0, 1), words: [language], page: 'words' },
-      { title: 'Your patterns', stats: [{ value: String(patterns.length), label: 'Fixes that keep coming back' }],
-        rows: patterns.slice(0, 3).map(({ kind, examples, pairs }) => ({ title: LZ.patterns.kind(kind), about: `${pairs[0].from} → ${pairs[0].to}`, value: String(examples.length) })), page: 'patterns' },
-      forms && { title: 'Your conjugations', stats: [{ value: LZ.s('lab_ia_progress_stat_of', forms.used, forms.of), label: 'Verb forms used' }], shares: LZ.after.tensesUsed(language), page: 'conjugations' },
-      { title: 'Translations', stats: LZ.after.replyFields(reliance).slice(0, 1), bars: read && reliance.weeks.map(({ percent }) => (percent === null ? null : percent / 100)),
-        from: read && LZ.dates.shortDate(reliance.weeks[0].start), to: read && 'This week', page: 'lab_translation_reliance' },
-      { title: 'Time spent', stats: [{ value: LZ.after.practice(language)[2].value, label: 'Writing and reviewing' }], days: true, of: language, page: 'lab_time_spent' },
-      { title: 'Phrasebook', stats: [{ value: String(phrases.length), label: phrases.length === 1 ? 'Phrase saved' : 'Phrases saved' }],
-        rows: phrases.slice(0, 2).map(({ phrase, replaced }) => ({ title: phrase, about: replaced ? `Instead of ${replaced}` : '', value: '' })), page: 'phrasebook' },
+      { icon: 'ic-words', name: 'Words', about: 'Words you know and what’s next', page: 'words' },
+      { icon: 'ic-patterns', name: 'Patterns', about: 'Mistakes you keep making', page: 'patterns' },
+      LZ.conjugations.covers(language) && { icon: 'ic-conjugations', name: 'Conjugations', about: 'Verb forms you use and miss', page: 'conjugations' },
+      { icon: 'ic-star', name: 'Phrasebook', about: 'Phrases you saved to use again', page: 'phrasebook' },
     ].filter(Boolean).map(({ page, ...it }) => ({ ...it, open: () => LZ.nav.open(`scoped:${language}:${page}`) }));
+  }
+  /** What is only measured: a number, with its detail behind it. */
+  measures(language) {
+    const [replies] = LZ.after.replyFields(LZ.reliance.report(language));
+    return [
+      { title: 'Time spent', about: 'Writing and reviewing', value: LZ.after.practice(language)[2].value, page: 'lab_time_spent' },
+      { title: 'Translations', about: replies.label, value: replies.value, page: 'lab_translation_reliance' },
+    ].map(({ page, ...it }, at) => ({ ...it, divided: at > 0, open: () => LZ.nav.open(`scoped:${language}:${page}`) }));
   }
   renderVals() {
     const { state } = this.props;
@@ -113,7 +114,7 @@ class Component extends DCLogic {
     return {
       theme: LZ.theme(this), nothing: !written, written, every, scroller: (node) => { this.list = node; }, openChat: () => LZ.nav.open('lab_chat'),
       scope: written && language ? { code: language, variety: varieties[language], name: name(language), out: used.length > 1 ? () => this.choose(null) : null } : null,
-      top: written && language ? LZ.after.top(language) : [], features: written && language ? this.features(language) : [],
+      top: written && language ? LZ.after.top(language) : [], places: written && language ? this.places(language) : [], measures: written && language ? this.measures(language) : [],
       time: [{ value: spent(time.all), label: 'All time' }, { value: spent(time.week), label: 'This week' }], openTime: () => LZ.nav.open('lab_time_spent'), codes: used,
       languages: every && used.map((code) => ({ code, variety: varieties[code], name: name(code), top: LZ.after.top(code), spoken: [name(code), ...LZ.after.top(code).map(({ value, label }) => `${label}, ${value}`)].join('. '), open: () => this.choose(code) })),
     };

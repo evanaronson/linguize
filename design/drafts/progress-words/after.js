@@ -115,15 +115,6 @@
       return [{ value: duration(whole(week)), label: 'Time this week' }, { value: String(week.messages), label: `${messages(week.messages)} this week` },
         { value: duration(whole(all)), label: 'Time in all' }, { value: String(all.messages), label: `${messages(all.messages)} in all` }];
     },
-    /** A tense's forms, used and of how many, for the tenses used most: [{ name, used, of }]. */
-    tensesUsed(language, count = 3) {
-      const kit = LZ.conjugations;
-      const { cells } = kit.report(language);
-      return kit.TENSES[language].map((tense) => {
-        const forms = kit.PERSONS.map((person) => `${tense}:${person}`).filter((cell) => cell !== 'imperative:1s');
-        return { name: kit.tense(tense, language), used: forms.filter((cell) => cells.has(cell)).length, of: forms.length };
-      }).filter(({ used }) => used > 0).sort((a, b) => b.used - a.used).slice(0, count);
-    },
     /** The languages with words of the writer's: the ones chosen in Settings first, in their order. */
     languages() {
       const [mine, found] = [LZ.store.get('languages', LZ.data.languages), LZ.messages.found()];

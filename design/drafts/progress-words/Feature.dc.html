@@ -33,23 +33,17 @@ body{margin:0}
   <button class="feature__open" aria-label="{{spoken}}" disabled="{{still}}" onClick="{{open}}"><sc-if value="{{arrow}}" hint-placeholder-val="{{ true }}"><span class="chevron" aria-hidden="true"></span></sc-if></button>
   <sc-if value="{{stats}}" hint-placeholder-val="{{ true }}"><dc-import name="Stats" stats="{{stats}}" hint-size="288px,52px"></dc-import></sc-if>
   <sc-if value="{{words}}" hint-placeholder-val="{{ false }}"><div class="feature__more"><dc-import name="WordLines" languages="{{words}}" hint-size="288px,130px"></dc-import></div></sc-if>
-  <sc-if value="{{days}}" hint-placeholder-val="{{ false }}"><div class="feature__more"><dc-import name="TimeDays" language="{{of}}" hint-size="288px,136px"></dc-import></div></sc-if>
-  <sc-if value="{{bars}}" hint-placeholder-val="{{ false }}"><div class="feature__more"><dc-import name="NumberChart" bars="{{bars}}" from="{{from}}" to="{{to}}" spoken="{{title}}" hint-size="288px,110px"></dc-import></div></sc-if>
-  <sc-if value="{{shares}}" hint-placeholder-val="{{ false }}"><div class="feature__more milestone-bars"><sc-for list="{{shares}}" as="share" hint-placeholder-count="3"><div class="milestone-bar"><div class="milestone-bar__label t-body-medium"><span>{{share.name}}</span><span class="muted">{{share.text}}</span></div><div class="milestone-bar__track"><div class="milestone-bar__used" style="{{share.size}}"></div></div></div></sc-for></div></sc-if>
-  <sc-if value="{{rows}}" hint-placeholder-val="{{ false }}"><div class="feature__rows"><sc-for list="{{rows}}" as="row" hint-placeholder-count="3"><dc-import name="NumberRow" title="{{row.title}}" about="{{row.about}}" value="{{row.value}}" divided="true" hint-size="288px,68px"></dc-import></sc-for></div></sc-if>
+  <sc-if value="{{days}}" hint-placeholder-val="{{ false }}"><div class="feature__more"><dc-import name="TimeDays" hint-size="288px,136px"></dc-import></div></sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"title":{"editor":"text","default":"Your patterns"},"stats":{"editor":null},"rows":{"editor":null},"shares":{"editor":null},"bars":{"editor":null},"from":{"editor":"text","default":""},"to":{"editor":"text","default":""},"words":{"editor":null},"days":{"editor":"boolean","default":false},"of":{"editor":"text","default":""},"onOpen":{"editor":null},"$preview":{"width":328,"height":300}}'>
-// A page of its own, shown on the page before it: its header, its number, and a first look at what is in it. The whole card
-// opens it, with an arrow at the top. Every feature of a language, and the time on the overview, is one of these.
-// stats: as Stats. Then one look: rows ([{ title, about, value }]), shares ([{ name, used, of }]), bars (0 to 1, null for
-// none, with from and to), words (languages, as WordLines) or days (TimeDays, of one language or of all).
+<script type="text/x-dc" data-dc-script data-props='{"title":{"editor":"text","default":"Time per day"},"stats":{"editor":null},"words":{"editor":null},"days":{"editor":"boolean","default":false},"onOpen":{"editor":null},"$preview":{"width":328,"height":300}}'>
+// A number and its picture in one card, under its header: words (languages, as WordLines) or days (TimeDays). onOpen: the
+// whole card opens its page, with an arrow at the top.
 class Component extends DCLogic {
   renderVals() {
-    const { title = 'Your patterns', stats, rows, shares, bars, from, to, words, days, of, onOpen } = this.props;
+    const { title = 'Time per day', stats, words, days, onOpen } = this.props;
     const list = (stats ?? []).filter(Boolean);
-    return { title, stats: list.length ? list : null, rows: rows?.length ? rows : null, bars: bars || null, from, to, words: words || null, days: String(days) === 'true', of,
-      shares: shares?.length ? shares.map(({ name, used, of: all }) => ({ name, text: LZ.s('lab_ia_progress_stat_of', used, all), size: { width: `${(used / all) * 100}%` } })) : null,
+    return { title, stats: list.length ? list : null, words: words || null, days: String(days) === 'true',
       spoken: [title, ...list.map(({ value, label }) => `${label}, ${value}`)].join('. '), open: onOpen || null, arrow: Boolean(onOpen), still: !onOpen };
   }
 }

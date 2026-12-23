@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Time, this week and in all</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<link rel="stylesheet" href="after.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+<script src="after.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="places"><sc-for list="{{places}}" as="place" hint-placeholder-count="4"><button class="place" onClick="{{place.open}}"><span class="place__top"><i class="ic {{place.icon}}"></i><span class="chevron" aria-hidden="true"></span></span><span class="t-title-medium">{{place.name}}</span><span class="t-body-medium muted">{{place.about}}</span></button></sc-for></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"places":{"editor":null},"$preview":{"width":328,"height":280}}'>
+// Places to go, two beside each other: an icon, the page's own title, and what is there for the writer. No numbers, and not a
+// white card: a white card is what the writer did, and a tile is somewhere to go. places: [{ icon, name, about, open }].
+const SAMPLE = [['ic-words', 'Words', 'Words you know and what’s next'], ['ic-star', 'Phrasebook', 'Phrases you saved to use again']];
+class Component extends DCLogic {
+  renderVals() {
+    return { places: this.props.places ?? SAMPLE.map(([icon, name, about]) => ({ icon, name, about, open: null })) };
+  }
+}
+</script>
+</body>
+</html>

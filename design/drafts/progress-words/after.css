@@ -67,7 +67,13 @@
 .feature__open > .chevron { position: absolute; top: 20px; right: 20px; }
 .feature__more { width: 100%; padding-top: 16px; }
 .feature__open + .feature__more { padding-top: 0; }
-.feature__rows { width: 100%; margin: 12px 0 -12px; }
+/* Places to go (Places): the colour of a tonal button, not of a card. Its icons are drawn as the app's own are. */
+.places { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.place { min-height: 132px; padding: 16px; border-radius: 24px; background: var(--secondary-container); color: var(--on-secondary-container); display: flex; flex-direction: column; text-align: start; }
+.place__top { width: 100%; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+.ic-words { width: 24px; height: 24px; --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M3,18L8,6L13,18M4.7,14H11.3M21,11.5V18M21,14.8A2.9,3.2 0 1 1 15.2,14.8A2.9,3.2 0 1 1 21,14.8'/%3E%3C/svg%3E"); }
+.ic-patterns { width: 24px; height: 24px; --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M4,11V10A3.5,3.5 0 0 1 7.5,6.5H20M17,3.5L20,6.5L17,9.5M20,13V14A3.5,3.5 0 0 1 16.5,17.5H4M7,14.5L4,17.5L7,20.5'/%3E%3C/svg%3E"); }
+.ic-conjugations { width: 24px; height: 24px; --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M6,4H18A2,2 0 0 1 20,6V18A2,2 0 0 1 18,20H6A2,2 0 0 1 4,18V6A2,2 0 0 1 6,4ZM4,9.3H20M4,14.7H20M10,4V20'/%3E%3C/svg%3E"); }
 /* The words used, with a flag and a number where each line ends. */
 .word-lines { position: relative; display: block; width: 288px; }
 .word-lines__end { position: absolute; right: 0; width: 64px; height: 28px; display: flex; align-items: center; gap: 8px; }

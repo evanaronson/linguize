@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>A number and how it has changed</title>
+<title>Numbers and how they have changed</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="generated/tokens.css">
 <link rel="stylesheet" href="generated/motion.css">
@@ -29,38 +29,54 @@ body{margin:0}
 </style>
 </helmet>
 <button class="number-chart" title="{{opens}}" disabled="{{still}}" onClick="{{open}}">
-  <sc-if value="{{heading}}" hint-placeholder-val="{{ false }}"><span class="number-chart__heading"><dc-import name="LanguageIcon" code="{{flag}}" variety="{{variety}}" hint-size="24px,24px"></dc-import><span class="t-title-medium">{{heading}}</span></span></sc-if>
-  <span class="t-headline-small stat-value">{{value}}</span><span class="t-body-medium muted">{{label}}</span>
-  <sc-if value="{{line}}" hint-placeholder-val="{{ true }}"><svg class="chart number-chart__chart" style="{{size}}" role="img" aria-label="{{spoken}}"><path class="chart__base" ref="{{line.base}}"></path><path class="chart__area" ref="{{line.area}}"></path><path class="chart__line series-measured" ref="{{line.words}}"></path><path class="chart__line series-review" ref="{{line.top}}"></path></svg></sc-if>
-  <sc-if value="{{bars}}" hint-placeholder-val="{{ false }}"><span class="number-chart__chart"><dc-import name="ProgressBars" values="{{bars}}" over="{{over}}" label="{{spoken}}" width="{{width}}" height="{{height}}" gap="{{gap}}" round="6" least="2" hint-size="288px,80px"></dc-import></span></sc-if>
+  <sc-if value="{{stats}}" hint-placeholder-val="{{ true }}"><dc-import name="Stats" stats="{{stats}}" title="{{title}}" size="{{size}}" hint-size="288px,52px"></dc-import></sc-if>
+  <sc-if value="{{drawn}}" hint-placeholder-val="{{ true }}"><svg class="chart number-chart__chart" style="{{area}}" role="img" aria-label="{{spoken}}"><g ref="{{draw}}"></g></svg></sc-if>
+  <sc-if value="{{bars}}" hint-placeholder-val="{{ false }}"><span class="number-chart__chart"><dc-import name="ProgressBars" values="{{bars}}" over="{{over}}" label="{{spoken}}" width="288" height="80" gap="6" round="6" least="2" hint-size="288px,80px"></dc-import></span></sc-if>
   <sc-if value="{{from}}" hint-placeholder-val="{{ false }}"><span class="chart-dates t-label-medium" aria-hidden="true"><span>{{from}}</span><span>{{to}}</span></span></sc-if>
-  <sc-if value="{{note}}" hint-placeholder-val="{{ false }}"><span class="t-body-medium number-chart__note">{{note}}</span></sc-if>
   <sc-if value="{{legend.length}}" hint-placeholder-val="{{ false }}"><span class="number-chart__legend"><sc-for list="{{legend}}" as="of" hint-placeholder-count="2"><span class="chart-legend"><i class="chart-legend__dot {{of.series}}"></i><span class="quiet">{{of.text}}</span></span></sc-for></span></sc-if>
 </button>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"value":{"editor":"text","default":"513"},"label":{"editor":"text","default":"words used"},"points":{"editor":null},"second":{"editor":"boolean","default":false},"bars":{"editor":null},"over":{"editor":null},"from":{"editor":"text","default":""},"to":{"editor":"text","default":""},"legend":{"editor":null},"note":{"editor":"text","default":""},"heading":{"editor":"text","default":""},"flag":{"editor":"text","default":""},"variety":{"editor":"text","default":""},"spoken":{"editor":"text","default":""},"opens":{"editor":"text","default":""},"onOpen":{"editor":null},"$preview":{"width":288,"height":160}}'>
-// One number, what it counts and how it has changed: the start of Progress and of every page of numbers. points: a line
-// that steps up, [{ day, words, top }], with top as a second line when second is on. bars: heights from 0 to 1, or null for
-// a time with nothing, with over on top of them. from and to: the dates under the chart. legend: [{ series, text }].
-// note: a line under it. heading, flag and variety: the language it is about, where a page shows several. onOpen: a tap
-// opens what is behind the number.
+<script type="text/x-dc" data-dc-script data-props='{"stats":{"editor":null},"title":{"editor":"text","default":""},"size":{"editor":"enum","options":["large","medium","small"],"default":"large"},"lines":{"editor":null},"dots":{"editor":null},"series":{"editor":"text","default":"series-measured"},"bars":{"editor":null},"over":{"editor":null},"from":{"editor":"text","default":""},"to":{"editor":"text","default":""},"legend":{"editor":null},"spoken":{"editor":"text","default":""},"opens":{"editor":"text","default":""},"onOpen":{"editor":null},"$preview":{"width":288,"height":160}}'>
+// Numbers and, under them, how they have changed: the start of Progress and of every page of numbers. stats: as in Stats.
+// One chart: lines that step up, [{ series, name, points: [{ day, count }] }], on the same scale, filled when there is one
+// and named in a legend when there are more; or dots, a value for each week or null, joined to a neighbour that has one; or
+// bars, heights from 0 to 1 or null, with over on top of them. from and to: the dates under it. legend: [{ series, text }].
+// onOpen: a tap opens what is behind the numbers.
+const [WIDTH, HEIGHT] = [288, 80];
+const n = (value) => Number(value.toFixed(2));
 class Component extends DCLogic {
-  line(width, height) {
-    const { points, second } = this.props;
-    if (!points || points.length < 2) return null;
-    const day = (at) => new Date(at).setHours(0, 0, 0, 0);
-    const [first, last] = [points[0], points.at(-1)];
-    const end = Math.max(day(LZ.now), last.day, first.day + 86_400_000);
-    const n = (value) => Number(value.toFixed(2));
-    const steps = (key) => `M0 ${height}${points.map((point) => `H${n(((point.day - first.day) / (end - first.day)) * width)}V${n(height - (point[key] / last.words) * (height - 4))}`).join('')}H${width}`;
-    const draw = (d) => (path) => path?.setAttribute('d', d);
-    return { base: draw(`M0 ${height}H${width}`), area: draw(`${steps('words')}V${height}H0z`), words: draw(steps('words')), top: draw(second ? steps('top') : '') };
+  /** The shapes of the lines, or of the dots: [look, series, d]. */
+  shapes() {
+    const { dots, series = 'series-measured' } = this.props;
+    const lines = (this.props.lines ?? []).filter(({ points }) => points?.length > 1);
+    const base = ['chart__base', '', `M0 ${HEIGHT}H${WIDTH}`];
+    if (dots?.some((value) => value !== null)) {
+      const most = Math.max(...dots) * 1.15;
+      const x = (at) => n((WIDTH / dots.length) * (at + 0.5));
+      const y = (value) => n(HEIGHT - (value / most) * HEIGHT);
+      return [base, ['chart__line chart__line--round', series, dots.map((value, at) => (value !== null && dots[at + 1] != null ? `M${x(at)} ${y(value)}L${x(at + 1)} ${y(dots[at + 1])}` : '')).join('')],
+        ['chart__fill', series, dots.map((value, at) => (value === null ? '' : `M${n(x(at) - 3)} ${y(value)}a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z`)).join('')]];
+    }
+    if (!lines.length) return null;
+    const first = Math.min(...lines.map(({ points }) => points[0].day));
+    const end = Math.max(new Date(LZ.now).setHours(0, 0, 0, 0), first + 86_400_000);
+    const most = Math.max(1, ...lines.map(({ points }) => points.at(-1).count));
+    const x = (day) => n(((day - first) / (end - first)) * WIDTH);
+    const steps = (points) => `M${x(points[0].day)} ${HEIGHT}${points.map(({ day, count }) => `H${x(day)}V${n(HEIGHT - (count / most) * (HEIGHT - 4))}`).join('')}H${WIDTH}`;
+    const filled = lines.length === 1 || lines[0].filled;
+    return [base, filled && ['chart__area', '', `${steps(lines[0].points)}V${HEIGHT}H0z`], ...lines.map((line) => ['chart__line', line.series, steps(line.points)])].filter(Boolean);
   }
   renderVals() {
-    const { value, label, bars, over = [], from, to, legend = [], note, heading, flag, variety, spoken, opens, onOpen } = this.props;
-    const [width, height, gap] = [288, 80, 6];
-    return { value, label, line: this.line(width, height), bars: bars || null, over, from, to, legend, note, heading, flag, variety, width, height, gap, spoken: spoken || label,
-      size: { width: `${width}px`, height: `${height}px` }, still: !onOpen, open: onOpen, opens: onOpen ? opens : null };
+    const { stats, title, size = 'large', lines = [], bars, over = [], from, to, legend, spoken, opens, onOpen } = this.props;
+    const shapes = this.shapes();
+    const draw = (group) => group?.replaceChildren(...(shapes ?? []).map(([look, series, d]) => {
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('class', `${look} ${series}`);
+      path.setAttribute('d', d);
+      return path;
+    }));
+    return { stats: stats || null, title, size, drawn: Boolean(shapes), draw, area: { width: `${WIDTH}px`, height: `${HEIGHT}px` }, bars: bars || null, over, from, to, spoken,
+      legend: legend ?? (lines.length > 1 ? lines.map(({ series, name }) => ({ series, text: name })) : []), still: !onOpen, open: onOpen, opens: onOpen ? opens : null };
   }
 }
 </script>

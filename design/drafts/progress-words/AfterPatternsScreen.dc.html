@@ -43,16 +43,11 @@ body{margin:0}
         </sc-if>
         <sc-if value="{{found}}" hint-placeholder-val="{{ true }}">
           <div class="section-card text-card">
-            <dc-import name="NumberChart" value="{{fixes.value}}" label="{{fixes.label}}" bars="{{fixes.bars}}" from="{{fixes.from}}" to="{{fixes.to}}" spoken="Fixes per 100 words, every 4 weeks" hint-size="288px,170px"></dc-import>
+            <dc-import name="NumberChart" stats="{{fixes.stats}}" bars="{{fixes.bars}}" from="{{fixes.from}}" to="{{fixes.to}}" spoken="Fixes per 100 words, every 4 weeks" hint-size="288px,170px"></dc-import>
             <dc-import name="MoreStats" groups="{{stats}}" hint-size="288px,60px"></dc-import>
           </div>
-          <h2 class="section-header t-label-large"><span data-str="lab_patterns_recurring">Recurring</span></h2>
-          <div class="section-card">
-            <sc-for list="{{patterns}}" as="pattern" hint-placeholder-count="6">
-              <sc-if value="{{pattern.divided}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"></sc-if>
-              <button class="list-row" key="{{pattern.kind}}" onClick="{{pattern.open}}"><span class="list-row__text"><span class="t-body-large">{{pattern.name}}</span><span class="t-body-medium muted">{{pattern.summary}}</span></span><span class="patterns-chart" aria-hidden="true"><sc-for list="{{pattern.bars}}" as="bar" hint-placeholder-count="6"><i class="{{bar.look}}" style="height: {{bar.height}}"></i></sc-for></span></button>
-            </sc-for>
-          </div>
+          <h2 class="section-header t-label-large"><span data-str="lab_patterns_recurring">Recurring</span><span class="column-name">Times</span></h2>
+          <div class="section-card"><sc-for list="{{patterns}}" as="pattern" hint-placeholder-count="6"><dc-import name="NumberRow" key="{{pattern.kind}}" title="{{pattern.name}}" about="{{pattern.lately}}" bars="{{pattern.bars}}" value="{{pattern.times}}" divided="{{pattern.divided}}" on-open="{{pattern.open}}" hint-size="288px,68px"></dc-import></sc-for></div>
           <h2 class="section-header t-label-large"><span data-str="lab_patterns_explain_header">Explain my patterns</span></h2>
           <div class="section-card conjugations-card">
             <sc-if value="{{explanation}}" hint-placeholder-val="{{ false }}">
@@ -70,8 +65,8 @@ body{margin:0}
           </div>
         </sc-if>
         <sc-if value="{{others}}" hint-placeholder-val="{{ true }}">
-          <h2 class="section-header t-label-large"><span data-str="lab_patterns_not_grouped">Not grouped</span></h2>
-          <div class="section-card"><button class="list-row" onClick="{{openOthers}}"><span class="list-row__text"><span class="t-body-large">{{others}}</span><span class="t-body-medium muted" data-str="lab_patterns_not_grouped_summary">Seen in only one check, or no rule matched</span></span></button></div>
+          <h2 class="section-header t-label-large"><span data-str="lab_patterns_not_grouped">Not grouped</span><span class="column-name">Times</span></h2>
+          <div class="section-card"><dc-import name="NumberRow" title="Other fixes" about="Seen in only one check, or no rule matched" value="{{others}}" on-open="{{openOthers}}" hint-size="288px,68px"></dc-import></div>
         </sc-if>
         <sc-if value="{{failedKept}}" hint-placeholder-val="{{ false }}"><div class="fill" style="padding: 12px 20px"><p class="quiet" data-str="history_load_failed">Couldn't load your checks.</p><button class="button button--text" data-str="retry" onClick="{{retry}}">Retry</button></div></sc-if>
       </sc-if>
@@ -81,10 +76,11 @@ body{margin:0}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["","menu","how"],"default":""},"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["page","loading","failed","failed-kept","empty","none","explaining","explained","outdated","explain-failed","explain-reason"],"default":"page"},"language":{"editor":"text","default":""},"off":{"editor":"boolean","default":false},"noKey":{"editor":"boolean","default":false},"$preview":{"width":360,"height":1668}}'>
-// The new Your patterns: how many fixes there are and how that changed, then the fixes that keep coming back, for the language the selector shows or
-// every language with Auto-detect, and what the model makes of them when asked.
+// The new Your patterns: how many fixes there are and how that changed, then the fixes that keep coming back, for one
+// language, and what the model makes of them when asked.
 // state: 'loading', 'failed', 'failed-kept' (the last results stay), 'empty', 'none' (nothing seen twice), 'explaining',
 // 'explained', 'outdated', 'explain-failed' or 'explain-reason'. off, no-key: Settings that way. language: a board's own.
+const LATELY = { fewer: 'Less often', more: 'More often', steady: 'The same', unknown: 'Too early to tell' };
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -128,15 +124,15 @@ class Component extends DCLogic {
       theme: LZ.theme(this), loading: showing === 'loading', failed: showing === 'failed', page, failedKept: showing === 'failed-kept',
       retry: () => this.retry(), languageName: LZ.language(language).english,
       empty: nothing, found: !nothing, historyOff: !settings.historyEnabled || !!props.off,
-      start: props.start, fixes: { value: fixes.now === null ? '–' : String(fixes.now), label: ['fixes per 100 words', LZ.after.change(fixes)].filter(Boolean).join(', '), bars: LZ.after.bars(fixes.rates), from: LZ.dates.shortDate(fixes.start), to: LZ.dates.shortDate(LZ.now) },
-      stats: [{ stats: [{ value: String(report.patterns.length), label: report.patterns.length === 1 ? 'pattern' : 'patterns' }, { value: String(report.counted), label: `checks since ${LZ.dates.shortDate(report.since ?? LZ.now)}` }] }],
+      start: props.start, fixes: { stats: LZ.after.fixFields(language), bars: LZ.after.bars(fixes.rates), from: LZ.dates.shortDate(fixes.start), to: LZ.dates.shortDate(LZ.now) },
+      stats: [{ stats: [{ value: String(report.patterns.length), label: report.patterns.length === 1 ? 'Pattern' : 'Patterns' }, { value: String(report.counted), label: 'Checks counted' }, { value: LZ.dates.shortDate(report.since ?? LZ.now), label: 'Counted since' }] }],
       patterns: report.patterns.map((pattern, at) => ({
-        kind: pattern.kind, divided: at > 0, name: kit.kind(pattern.kind), bars: kit.bars(pattern.buckets), open: () => open(pattern.kind),
-        summary: LZ.s('lab_patterns_row_summary', kit.times(pattern), kit.trend(pattern.trend)),
+        kind: pattern.kind, divided: at > 0, name: kit.kind(pattern.kind), bars: LZ.after.bars(pattern.buckets), open: () => open(pattern.kind),
+        times: String(pattern.examples.length), lately: pattern.trend === 'unknown' ? LATELY.unknown : `${LATELY[pattern.trend]} lately`,
       })),
       explanation: explanation && {
         summary: explanation.summary, tips: explanation.tips.map(([kind, text]) => ({ name: kit.kind(kind), text })), outdated: explanation.outdated,
-        by: LZ.plural('lab_patterns_explained_by', explanation.ids.length, provider(explanation.service), LZ.dates.shortDate(explanation.at), explanation.ids.length),
+        by: `Written by ${provider(explanation.service)} on ${LZ.dates.shortDate(explanation.at)}`,
       },
       explainFailure: showing === 'explain-failed' ? { title: LZ.s('failure_timeout') }
         : showing === 'explain-reason' ? { title: LZ.s('failure_bad_response'), message: LZ.s('message_invalid_reply') } : null,
@@ -144,7 +140,7 @@ class Component extends DCLogic {
       ask: !explaining && canExplain && !explanation, again: !explaining && canExplain && !!explanation, cannotAsk: showing === 'failed-kept',
       sends: LZ.s('lab_patterns_explain_sends', provider(settings.service)),
       explain: () => this.explain(), forget: () => kit.forget(), openSettings: () => LZ.nav.open('settings'),
-      others: alone ? LZ.plural('lab_patterns_other_fixes', alone) : null, openOthers: () => open('other'),
+      others: alone ? String(alone) : null, openOthers: () => open('other'),
     };
   }
 }

@@ -65,6 +65,8 @@ Then **one action**: Retry, Open settings, or Clarify what you mean. No button w
 
 **Counts.** Number first, singular and plural: "1 fix", "2 fixes". The same noun in headers, status lines and History.
 
+**Numbers to read.** A number someone comes to a page for has its own place and a short label: "6 min" over "Time this week". Never put it in a sentence or in helper text ("Writing and reviewing, 6 min this week"). In a list it stands at the end of the row, and the heading says what it is. Text beside numbers explains, and how a number is counted is in How it's counted. A caption about one thing can still count its parts ("2 fixes, 1 accepted").
+
 **True in every state.** A label must be true in every state it can show in, including loading, off, empty and failed. If one line can't be true in all of them, write one line per state. Before "Replace", changes are *accepted*, not put back.
 
 **No blame.** Describe what Linguize could not do, without blaming the writer or deflecting to the model: "Linguize couldn't tell what this means". "No text to check", not "Type something first".

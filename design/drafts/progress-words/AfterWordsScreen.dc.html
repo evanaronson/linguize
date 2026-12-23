@@ -34,22 +34,17 @@ body{margin:0}
     <div class="section-card text-card" style="margin-top: 8px">
       <sc-if value="{{unwritten}}" hint-placeholder-val="{{ false }}"><p class="t-title-small">{{unwritten}}</p><p class="quiet" style="padding-top: 2px">Text you write in checks and chats will count here.</p></sc-if>
       <sc-if value="{{total}}" hint-placeholder-val="{{ true }}">
-        <dc-import name="NumberChart" value="{{total}}" label="{{totalText}}" points="{{points}}" second="{{more}}" from="{{from}}" to="{{to}}" legend="{{legend}}" spoken="{{spoken}}" hint-size="288px,170px"></dc-import>
+        <dc-import name="NumberChart" stats="{{total}}" lines="{{lines}}" from="{{from}}" to="{{to}}" spoken="Words used by each day" hint-size="288px,170px"></dc-import>
       </sc-if>
       <sc-if value="{{milestones.length}}" hint-placeholder-val="{{ true }}">
         <div class="after-words"><p class="t-title-small">{{ofDeck}}</p><sc-for list="{{milestones}}" as="milestone" hint-placeholder-count="2"><dc-import name="WordsMilestone" top="{{milestone.top}}" used="{{milestone.used}}" all="{{milestone.all}}" hint-size="288px,32px"></dc-import></sc-for></div>
       </sc-if>
-      <sc-if value="{{total}}" hint-placeholder-val="{{ true }}"><dc-import name="MoreStats" groups="{{stats}}" note="{{bySpelling}}" open="{{more}}" on-toggle="{{toggleMore}}" hint-size="288px,60px"></dc-import></sc-if>
+      <sc-if value="{{total}}" hint-placeholder-val="{{ true }}"><dc-import name="MoreStats" groups="{{stats}}" open="{{more}}" on-toggle="{{toggleMore}}" hint-size="288px,60px"></dc-import></sc-if>
     </div>
 
     <sc-if value="{{wrong.length}}" hint-placeholder-val="{{ true }}">
-      <h2 class="section-header t-label-large"><span>Words you get wrong</span></h2>
-      <div class="section-card">
-        <sc-for list="{{wrong}}" as="row" hint-placeholder-count="3">
-          <sc-if value="{{row.divided}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"></sc-if>
-          <button class="after-word" title="Open word" onClick="{{row.open}}"><span class="after-word__word"><span class="t-body-large">{{row.label}}</span><span class="quiet">{{row.kind}}</span></span><span class="after-word__use t-body-medium">{{row.use}}</span></button>
-        </sc-for>
-      </div>
+      <h2 class="section-header t-label-large"><span>Words you get wrong</span><span class="column-name">Times wrong</span></h2>
+      <div class="section-card"><sc-for list="{{wrong}}" as="row" hint-placeholder-count="3"><dc-import name="NumberRow" title="{{row.label}}" about="{{row.kind}}" value="{{row.wrong}}" divided="{{row.divided}}" opens="Open word" on-open="{{row.open}}" hint-size="288px,68px"></dc-import></sc-for></div>
       <dc-import name="ShowAll" count="{{allWrong}}" what="words you get wrong" on-open="{{showWrong}}" hint-size="328px,52px"></dc-import>
     </sc-if>
 
@@ -62,15 +57,14 @@ body{margin:0}
     <h2 class="section-header t-label-large" ref="{{list}}"><span>Word list</span></h2>
     <label class="field"><span class="field__box"><input value="{{query}}" placeholder="Search words" aria-label="Search words" autocomplete="off" onInput="{{search}}"></span></label>
     <sc-if value="{{filtered}}" hint-placeholder-val="{{ true }}">
-      <div class="words-filters"><dc-import name="WordsDropdown" key="{{keys.filter}}" label="Show" options="{{filters}}" selected="{{filter}}" on-select="{{pickFilter}}" hint-size="140px,48px"></dc-import><sc-if value="{{sorts}}" hint-placeholder-val="{{ true }}"><dc-import name="WordsDropdown" key="{{keys.sort}}" label="Sort" options="{{sorts}}" selected="{{sort}}" on-select="{{pickSort}}" hint-size="140px,48px"></dc-import></sc-if></div>
+      <div class="words-filters"><dc-import name="WordsDropdown" key="{{keys.filter}}" label="Show" options="{{filters}}" selected="{{filter}}" on-select="{{pickFilter}}" hint-size="140px,48px"></dc-import><sc-if value="{{sorts}}" hint-placeholder-val="{{ true }}"><dc-import name="WordsDropdown" key="{{keys.sort}}" label="Sort" options="{{sorts}}" selected="{{sort}}" on-select="{{pickSort}}" hint-size="140px,48px"></dc-import></sc-if><sc-if value="{{column}}" hint-placeholder-val="{{ true }}"><span class="column-name t-label-large">{{column}}</span></sc-if></div>
     </sc-if>
     <sc-if value="{{searching}}" hint-placeholder-val="{{ false }}"><div style="height: 12px"></div></sc-if>
     <sc-if value="{{noMatch}}" hint-placeholder-val="{{ false }}"><div class="section-card text-card"><p class="quiet">No words match</p></div></sc-if>
     <div class="words-list">
       <sc-for list="{{rows}}" as="row" hint-placeholder-count="12">
         <div class="card-segment" key="{{row.key}}">
-          <sc-if value="{{row.divided}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"></sc-if>
-          <button class="after-word" title="{{row.opens}}" disabled="{{row.unused}}" onClick="{{row.open}}"><span class="after-word__word"><span class="t-body-large">{{row.label}}</span><sc-if value="{{row.kind}}" hint-placeholder-val="{{ true }}"><span class="quiet">{{row.kind}}</span></sc-if></span><span class="after-word__use t-body-medium {{row.tone}}">{{row.use}}</span></button>
+          <dc-import name="NumberRow" title="{{row.label}}" about="{{row.kind}}" value="{{row.number}}" divided="{{row.divided}}" opens="Open word" on-open="{{row.open}}" hint-size="288px,68px"></dc-import>
         </div>
       </sc-for>
     </div>
@@ -123,12 +117,12 @@ class Component extends DCLogic {
     clearTimeout(this.toasting);
     this.toasting = setTimeout(() => this.setState({ toast: null }), 2000);
   }
-  row(row, index, { language, level }) {
+  row(row, index, { language, level }, wrongly) {
     const { counts } = row;
     const uses = counts && counts.right + counts.wrong;
-    return { key: row.key, divided: index > 0, label: row.label, kind: [row.pos && LZ.after.kind(row.pos), row.gloss].filter(Boolean).join(', '), unused: !counts, tone: counts ? '' : 'muted',
-      use: !counts ? 'Not yet' : counts.wrong ? (uses === 1 ? 'wrong once' : `wrong ${counts.wrong} of ${uses} times`) : `${uses} ${uses === 1 ? 'use' : 'uses'}`,
-      opens: counts ? 'Open word' : null, open: () => LZ.nav.open(`word:${level}:${language}:${row.key}`) };
+    return { key: row.key, divided: index > 0, label: row.label, kind: [row.pos && LZ.after.kind(row.pos), row.gloss].filter(Boolean).join(', '),
+      wrong: counts && `${counts.wrong} of ${uses}`, number: !counts ? null : wrongly ? `${counts.wrong} of ${uses}` : String(uses),
+      open: counts && (() => LZ.nav.open(`word:${level}:${language}:${row.key}`)) };
   }
   dialog(shown, view) {
     const { dialog } = this.state;
@@ -162,12 +156,11 @@ class Component extends DCLogic {
       theme: LZ.theme(this), languageName: LZ.words.languageLabel(language), list: this.list, toast,
       start: this.start, actions: [{ name: 'Decks', act: open({ dialog: 'decks' }) }, ...(words.morphology ? [{ name: 'Count by', act: open({ dialog: 'count' }) }] : []),
         { name: 'Export CSV', act: open({ sharing: `linguize-words-${language}-2026-11-17.csv` }) }],
-      unwritten: total ? null : `No ${LZ.words.languageLabel(language)} words yet`, total: total ? String(total) : null, totalText: `${total === 1 ? 'word' : 'words'} used${words.fresh ? `, ${words.fresh} new this month` : ''}`,
-      points: shown.growth, from: shown.growth[0] && LZ.dates.shortDate(shown.growth[0].day), to: LZ.dates.shortDate(LZ.now), spoken: `Words used by each day: ${total} now`,
-      legend: view.more && topName ? [{ series: 'series-measured', text: `All your words: ${total}` }, { series: 'series-review', text: `${topName}: ${shown.growth.at(-1)?.top ?? 0}` }] : [],
+      unwritten: total ? null : `No ${LZ.words.languageLabel(language)} words yet`, total: total ? [{ value: String(total), label: total === 1 ? 'Word used' : 'Words used' }, { value: String(words.fresh ?? 0), label: 'New this month' }] : null,
+      lines: [{ series: 'series-measured', name: 'All your words', filled: true, points: shown.growth.map(({ day, words: count }) => ({ day, count })) }, ...(view.more && topName ? [{ series: 'series-review', name: topName, points: shown.growth.map(({ day, top }) => ({ day, count: top })) }] : [])],
+      from: shown.growth[0] && LZ.dates.shortDate(shown.growth[0].day), to: LZ.dates.shortDate(LZ.now),
       more: view.more, toggleMore: () => this.set({ more: !view.more, page: view.page }),
-      stats: [{ stats: [stat(words.total, 'words written'), stat(words.month, 'written this month'), ...(words.morphology ? LEVELS.filter(([id]) => id !== level).map(([id, name]) => stat(words.distinct[id], id === 'x' ? 'words, forms counted once' : name.toLowerCase())) : [])] }],
-      bySpelling: cover?.bySpelling ? LZ.plural('lab_vocab_gaps_by_spelling', cover.bySpelling, cover.bySpelling) : null,
+      stats: [{ stats: [stat(words.total, 'Words written'), stat(words.month, 'Written this month'), ...(words.morphology ? LEVELS.filter(([id]) => id !== level).map(([id, name]) => stat(words.distinct[id], id === 'x' ? 'Words, forms counted once' : name)) : []), cover?.bySpelling && stat(cover.bySpelling, 'Matched by spelling')] }],
       milestones: total && cover ? cover.milestones.filter(({ top }) => view.more || !common || top === 100 || top === 1000).map((it) => ({ ...it, all: it.top === cover.rows.length })) : [],
       ofDeck: common ? 'Of the most common words' : `Of the words in ${shown.deck?.name}`,
       unused: next.length && total ? { title: common ? "Common words you haven't used" : `Words in ${shown.deck.name} you haven't used`, words: next.join(', '), count: unusedCount, show: () => this.show('not_yet') } : null,
@@ -177,7 +170,7 @@ class Component extends DCLogic {
       filters: named(FILTERS.filter(([id]) => cover || id !== 'not_yet')), filter: view.filter, pickFilter: (filter) => this.set({ filter, sort: null }),
       sorts: view.filter === 'not_yet' ? null : named(SORTS.filter(([id]) => cover || id !== 'rank')), sort, pickSort: (value) => this.set({ sort: value }),
       keys: { filter: `filter-${view.filter}`, sort: `sort-${view.filter}-${sort}` },
-      noMatch: !list.length, showAll: !view.page && list.length > FIRST ? list.length : 0, openAll: () => this.set({ page: 1 }), rows: drawn.map((row, index) => this.row(row, index, shown)),
+      noMatch: !list.length, showAll: !view.page && list.length > FIRST ? list.length : 0, openAll: () => this.set({ page: 1 }), rows: drawn.map((row, index) => this.row(row, index, shown, !searching && view.filter === 'tried')), column: view.filter === 'tried' ? 'Times wrong' : view.filter === 'not_yet' ? null : 'Uses',
       scrolled: ({ currentTarget: it }) => { if (view.page && drawn.length < list.length && it.scrollHeight - it.scrollTop - it.clientHeight < 1800) this.set({ page: view.page + 1 }); },
       dialog: this.dialog(shown, view), close: () => this.setState({ dialog: null }), stay: (event) => event.stopPropagation(),
       importing: importing && { suggested: LZ.data.deckFile.name, languages: [...new Set([language, ...LZ.store.get('languages', LZ.data.languages)])], cancel: () => this.setState({ importing: false }),

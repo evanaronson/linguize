@@ -25,9 +25,6 @@
       const first = periods.findIndex(({ rate }) => rate !== null);
       return { rates: periods.map(({ rate }) => rate), now: periods[5].rate, before: first < 5 && first >= 0 ? periods[first].rate : null, since: first >= 0 ? month(periods[first].start) : null, start: periods[0].start };
     },
-    month,
-    /** "down from 8 in June", or null with nothing to compare. */
-    change: ({ now, before, since }) => (now === null || before === null ? null : now === before ? `the same as in ${since}` : `${now < before ? 'down' : 'up'} from ${before} in ${since}`),
     /** Heights from 0 to 1 for ProgressBars, with null for a time with nothing. */
     bars(values) {
       const most = Math.max(1, ...values);
@@ -42,14 +39,15 @@
         'The most common words come from film subtitles, so they are everyday speech. Adapted from hermitdave/FrequencyWords and doozan/spanish_data, CC BY-SA 4.0.'],
       time: ['Writing in the chat is timed from your first letter to Send. A pause counts for up to 30 seconds.',
         'Reviewing is timed while a result is on screen, for up to 2 minutes if you leave it.',
-        "Writing in other apps can't be timed, so it's estimated from your speed in the chat. Speed over time leaves estimates out.",
+        "Writing in other apps can't be timed, so it's estimated from your speed in the chat. Speed over time leaves estimates out, and has no point for a week with too few messages.",
         "Typical means the middle one, so one slow message doesn't change it.",
         'Only messages you sent or put back count, while History is on. Deleting one takes its time away.'],
       timeAll: ['Writing in the chat is timed from your first letter to Send. A pause counts for up to 30 seconds.',
         'Reviewing is timed while a result is on screen, for up to 2 minutes if you leave it.',
         "Writing in other apps can't be timed, so it's estimated from your speed in the chat.",
         'Only messages you sent or put back count, while History is on. Deleting one takes its time away.'],
-      translations: ['A reply needed its translation if you looked at it for 2.5 seconds or more.',
+      translations: ['Needing a translation is part of learning. A new topic or a new partner can raise it for a while.',
+        'A reply needed its translation if you looked at it for 2.5 seconds or more.',
         'Each reply you answered counts once. Replies from before Linguize measured this are left out.',
         'A week needs 5 replies for a bar. A change needs 20 replies in the last 4 weeks and 20 in the 4 before.',
         'Deleting a chat takes its replies away.'],
@@ -60,15 +58,41 @@
         'This is worked out on your phone. Nothing is sent anywhere.'],
       patterns: ["Fixes per 100 words counts every fix Linguize suggested, even if you didn't accept it. Rewordings don't count.",
         'A pattern is the same kind of fix in 2 checks or more. Only fixes you accepted and put back count here.',
-        'Linguize groups the fixes itself, so treat the groups as hints. Different kinds of text can change the numbers too.',
+        'Linguize groups the fixes itself, so treat the groups as hints. Only checks you saved count, and different kinds of text can change the numbers too.',
         'Your 400 newest checks count. A text checked again counts once.',
         'Deleting a check takes its fixes away, and any explanation that used it.'],
     },
-    used(language) {
+    /** The numbers that mean the same in every language, for one language or for all (null). */
+    practice(language) {
+      const { all, week } = LZ.time.report(language);
+      const { duration, whole } = LZ.time;
+      const messages = (count) => (count === 1 ? 'Message' : 'Messages');
+      return [{ value: duration(whole(week)), label: 'Time this week' }, { value: String(week.messages), label: `${messages(week.messages)} this week` },
+        { value: duration(whole(all)), label: 'Time in all' }, { value: String(all.messages), label: `${messages(all.messages)} in all` }];
+    },
+    /** The words used in a language, by day, as one line for NumberChart. */
+    line(language, series = 'series-measured', name = null) {
+      return { series, name, points: LZ.words.shown({ language, level: 'x' }).growth.map(({ day, words }) => ({ day, count: words })) };
+    },
+    /** Fixes per 100 words, and how many more or fewer that is than at the start. */
+    fixFields(language) {
+      const { now, before, since } = LZ.after.fixes(language);
+      if (now === null) return [{ value: 'Not yet', label: 'Fixes per 100 words' }];
+      const moved = before === null ? null : now - before;
+      return [{ value: String(now), label: 'Fixes per 100 words' }, moved !== null && { value: moved === 0 ? 'Same' : LZ.after.signed(moved), label: `Since ${since}` }].filter(Boolean);
+    },
+    wordFields(language) {
       const { distinct, fresh } = LZ.words.index(language);
       const words = distinct.x || distinct.f;
-      return { words, fresh, text: `${words === 1 ? 'word' : 'words'} used${fresh ? `, ${fresh} new this month` : ''}` };
+      return [{ value: String(words), label: words === 1 ? 'Word used' : 'Words used' }, { value: String(fresh ?? 0), label: 'New this month' }];
     },
+    /** How many replies in the chat needed their translation: a share once there are enough, and lately when that can be told. */
+    replyFields({ replies, needed, percent, trend }) {
+      if (!replies) return [{ value: 'Not yet', label: 'Replies translated' }];
+      return [{ value: percent === null ? `${needed} of ${replies}` : `${percent}%`, label: 'Replies translated' }, trend && { value: `${trend.now}%`, label: 'Last 4 weeks' }].filter(Boolean);
+    },
+    tenses: (verb, language) => verb.tenses.map((tense) => LZ.conjugations.tense(tense, language)).join(', '),
+    signed: (count) => (count > 0 ? `+${count}` : `−${Math.abs(count)}`),
     kind(pos) {
       const label = LZ.words.posLabel(pos);
       return KINDS[label] ?? label;

@@ -42,7 +42,7 @@ body{margin:0}
       </sc-if>
       <sc-if value="{{page}}" hint-placeholder-val="{{ true }}">
         <div class="section-card text-card">
-          <dc-import name="NumberChart" value="{{used}}" label="{{usedText}}" bars="{{growth}}" from="{{first}}" to="{{last}}" spoken="Forms used by the end of each month" hint-size="288px,170px"></dc-import>
+          <dc-import name="NumberChart" stats="{{used}}" bars="{{growth}}" from="{{first}}" to="{{last}}" spoken="Forms used by the end of each month" hint-size="288px,170px"></dc-import>
           <sc-if value="{{stats}}" hint-placeholder-val="{{ true }}"><dc-import name="MoreStats" groups="{{stats}}" hint-size="288px,60px"></dc-import></sc-if>
         </div>
         <h2 class="section-header t-label-large"><span data-str="lab_conjugations_grid">Tenses and persons</span></h2>
@@ -63,13 +63,8 @@ body{margin:0}
           </div>
         </div>
         <p class="card-note t-body-medium" data-str="lab_conjugations_grid_note">Empty cells are forms you haven't used yet. Tap a cell to see your sentences.</p>
-        <h2 class="section-header t-label-large"><span data-str="lab_conjugations_verbs">Verbs you use</span></h2>
-        <div class="section-card">
-          <sc-for list="{{verbs}}" as="verb" hint-placeholder-count="5">
-            <sc-if value="{{verb.divided}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"></sc-if>
-            <button class="list-row" key="{{verb.lemma}}" onClick="{{verb.open}}"><span class="list-row__text"><span class="t-body-large">{{verb.lemma}}</span><span class="t-body-medium muted">{{verb.summary}}</span></span></button>
-          </sc-for>
-        </div>
+        <h2 class="section-header t-label-large"><span data-str="lab_conjugations_verbs">Verbs you use</span><span class="column-name">Forms</span></h2>
+        <div class="section-card"><sc-for list="{{verbs}}" as="verb" hint-placeholder-count="5"><dc-import name="NumberRow" key="{{verb.lemma}}" title="{{verb.lemma}}" about="{{verb.tenses}}" value="{{verb.forms}}" divided="{{verb.divided}}" on-open="{{verb.open}}" hint-size="288px,68px"></dc-import></sc-for></div>
         <dc-import name="ShowAll" count="{{showAll}}" what="verbs" on-open="{{openAll}}" hint-size="328px,52px"></dc-import>
         <sc-if value="{{verbsNote}}" hint-placeholder-val="{{ false }}"><p class="card-note t-body-medium" data-str="lab_conjugations_page_verbs_note">Tap a verb to see its counts and sentences in Words.</p></sc-if>
         <sc-if value="{{tried}}" hint-placeholder-val="{{ true }}">
@@ -87,7 +82,7 @@ body{margin:0}
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["","menu","how"],"default":""},"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["page","loading","failed","failed-kept","empty"],"default":"page"},"language":{"editor":"text","default":""},"$preview":{"width":360,"height":2630}}'>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["","menu","how"],"default":""},"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["page","loading","failed","failed-kept","empty"],"default":"page"},"language":{"editor":"text","default":""},"$preview":{"width":360,"height":2614}}'>
 // The new Your conjugations: how many forms have been used and how that grew, then which tenses and persons the writer has used, of the ones
 // the language has. The language is the one the selector shows; with Auto-detect, the one written most.
 // state: 'loading', 'failed' (nothing to show), 'failed-kept' (the last results stay) or 'empty'. language: a board's own.
@@ -130,9 +125,9 @@ class Component extends DCLogic {
       retry: () => this.retry(), loading: covered && showing === 'loading',
       empty: !covered ? { title: LZ.s('lab_lang_generic_conjugations_unavailable', name) }
         : !written && !failed && showing !== 'loading' ? { title: LZ.s('lab_ia_progress_conjugations_empty'), hint: LZ.s('lab_conjugations_empty_hint') } : null,
-      start: this.props.start, used: LZ.s('lab_ia_progress_stat_of', report.used, report.of), usedText: `forms used, with ${verbs.length} ${verbs.length === 1 ? 'verb' : 'verbs'}`,
+      start: this.props.start, used: [{ value: LZ.s('lab_ia_progress_stat_of', report.used, report.of), label: 'Verb forms used' }, months.length > 1 && { value: String(months.at(-1).total - months.at(-2).total), label: 'New this month' }],
       growth: months.length > 1 && LZ.after.bars(months.map(({ total }) => total)), first: months.length > 1 && month(months[0].month, { month: 'long' }), last: months.length > 1 && month(months.at(-1).month, { month: 'long' }),
-      stats: months.length > 0 && [{ title: 'Different forms used each month', stats: months.map((point) => ({ value: String(point.cells), label: month(point.month, { month: 'long' }) })) }],
+      stats: months.length > 0 && [{ stats: [{ value: String(verbs.length), label: verbs.length === 1 ? 'Verb' : 'Verbs' }] }, { title: 'Different forms used each month', stats: months.map((point) => ({ value: String(point.cells), label: month(point.month, { month: 'long' }) })) }],
       persons: page ? conjugations.PERSONS.map((person) => ({ name: conjugations.pronoun(person, language) })) : [],
       rows: page ? conjugations.TENSES[language].map((tense) => ({
         tense, name: conjugations.tense(tense, language),
@@ -141,7 +136,7 @@ class Component extends DCLogic {
       })) : [],
       others: page ? conjugations.NON_FINITE.map((tense) => this.cell(tense, report,
         (uses) => LZ.s('lab_conjugations_page_other_cell', conjugations.tense(tense, language), uses))) : [],
-      verbs: verbs.slice(0, 5).map((verb, at) => ({ lemma: verb.lemma, divided: at > 0, summary: conjugations.summary(verb, report, null),
+      verbs: verbs.slice(0, 5).map((verb, at) => ({ lemma: verb.lemma, divided: at > 0, forms: String(verb.cells), tenses: LZ.after.tenses(verb, language),
         open: () => conjugations.openVerb(verb.lemma, language) })),
       showAll: verbs.length > 5 ? verbs.length : 0, verbsNote: verbs.length <= 5,
       openAll: () => LZ.nav.open(`conjugation_verbs:${language}:`),

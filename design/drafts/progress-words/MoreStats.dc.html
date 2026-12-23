@@ -30,24 +30,23 @@ body{margin:0}
 </helmet>
 <sc-if value="{{open}}" hint-placeholder-val="{{ false }}">
   <sc-for list="{{groups}}" as="group" hint-placeholder-count="1">
-    <div class="more-stats"><sc-if value="{{group.title}}" hint-placeholder-val="{{ false }}"><p class="t-title-small more-stats__title">{{group.title}}</p></sc-if><sc-for list="{{group.stats}}" as="stat" hint-placeholder-count="4"><div><p class="t-title-medium">{{stat.value}}</p><p class="quiet">{{stat.label}}</p></div></sc-for></div>
+    <div class="more-stats"><dc-import name="Stats" stats="{{group.stats}}" title="{{group.title}}" size="small" hint-size="288px,60px"></dc-import></div>
   </sc-for>
-  <sc-if value="{{note}}" hint-placeholder-val="{{ false }}"><p class="quiet" style="padding-top: 12px">{{note}}</p></sc-if>
 </sc-if>
 <button class="more-stats__toggle" aria-expanded="{{open}}" onClick="{{toggle}}"><span class="t-label-large">{{text}}</span><span class="disclosure__chevron {{chevron}}"></span></button>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"groups":{"editor":null},"note":{"editor":"text","default":""},"open":{"editor":"boolean","default":false},"onToggle":{"editor":null},"$preview":{"width":288,"height":60}}'>
+<script type="text/x-dc" data-dc-script data-props='{"groups":{"editor":null},"open":{"editor":"boolean","default":false},"onToggle":{"editor":null},"$preview":{"width":288,"height":60}}'>
 // The rest of a page's numbers, at the end of its first card: closed until More stats. groups: [{ title, stats: [{ value,
-// label }] }]. note: a line after them. open and onToggle: for a page that shows more itself too, or keeps it open.
+// label }] }]. open and onToggle: for a page that shows more itself too, or keeps it open.
 class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = { open: props.open === true || props.open === 'true' };
   }
   renderVals() {
-    const { groups = [], note, onToggle } = this.props;
+    const { groups = [], onToggle } = this.props;
     const open = onToggle ? this.props.open === true : this.state.open;
-    return { groups, note, open, toggle: onToggle ?? (() => this.setState({ open: !open })), text: open ? 'Fewer stats' : 'More stats', chevron: open ? 'disclosure__chevron--open' : '' };
+    return { groups, open, toggle: onToggle ?? (() => this.setState({ open: !open })), text: open ? 'Fewer stats' : 'More stats', chevron: open ? 'disclosure__chevron--open' : '' };
   }
 }
 </script>

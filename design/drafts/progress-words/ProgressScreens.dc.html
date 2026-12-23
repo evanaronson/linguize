@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What goes on each screen of Progress</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<link rel="stylesheet" href="after.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+<script src="after.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.screens { width: 1120px; box-sizing: border-box; padding: 16px; display: grid; grid-template-columns: 440px 176px 440px; justify-content: space-between; color: var(--on-surface); font: 18px/26px var(--font-16); }
+.screens__box { padding: 28px 32px; border-radius: 28px; background: var(--card); }
+.screens h2 { margin: 0 0 12px; font: 500 24px/32px var(--font-24, var(--font-22)); }
+.screens ul { margin: 0; padding: 0; list-style: none; }
+.screens li { padding: 10px 0; display: flex; flex-direction: column; border-top: 1px solid var(--row-divider); }
+.screens b { font-weight: 500; }
+.screens li span, .screens__way span { color: var(--on-surface-variant); }
+.screens__way { display: flex; flex-direction: column; justify-content: center; gap: 28px; text-align: center; }
+.screens__way p { margin: 0; display: flex; flex-direction: column; }
+.screens__way i { font: 500 32px/36px var(--font-22); color: var(--proof); }
+.screens__down { padding: 16px 0; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.screens__down i { font: 500 32px/36px var(--font-22); color: var(--proof); }
+</style>
+</helmet>
+<div class="screens" data-theme="{{theme}}">
+  <div class="screens__box"><h2>All languages</h2><ul><li><b>Time and messages</b><span>This week and in all</span></li><li><b>Words over time</b><span>A line for each language</span></li><li><b>A card for each language</b><span>Words used, and fixes per 100 words</span></li><li><b>Phrasebook</b><span>How many phrases</span></li></ul></div>
+  <div class="screens__way"><p><i style="transform: rotate(-90deg)">↓</i><b>Tap a language card</b><span>The selector at the top changes too</span></p><p><i style="transform: rotate(90deg)">↓</i><b>Tap All languages</b><span>The selector goes back too</span></p></div>
+  <div class="screens__box"><h2>One language</h2><ul><li><b>Time and messages</b><span>This week and in all</span></li><li><b>Words over time</b><span>Words used, and new this month</span></li><li><b>Fixes per 100 words</b><span>And how that changed</span></li><li><b>Verb forms used</b><span>And new this month</span></li><li><b>Replies translated</b><span>And lately</span></li><li><b>Phrasebook</b><span>How many phrases</span></li></ul></div>
+  <div class="screens__down"><i>↓</i><b>Tap a number</b></div><div></div><div class="screens__down"><i>↓</i><b>Tap a number</b></div>
+  <div class="screens__box"><h2>Behind all languages</h2><ul><li><b>Time spent</b><span>By week, then by language</span></li><li><b>Phrasebook</b><span>Every phrase, in groups by language</span></li></ul></div>
+  <div class="screens__way"><p><b>No way across here</b><span>Back goes up to the numbers you came from</span></p></div>
+  <div class="screens__box"><h2>Behind one language</h2><ul><li><b>Time spent</b><span>By week, then how long a message and a word take</span></li><li><b>Words</b><span>Common words, words you get wrong, the word list. Then one word</span></li><li><b>Your patterns</b><span>Fixes that keep coming back. Then one pattern</span></li><li><b>Your conjugations</b><span>Tenses, persons and verbs. Then one verb form</span></li><li><b>Translations</b><span>By week</span></li><li><b>Phrasebook</b><span>Phrases in this language</span></li></ul></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":1280}}'>
+// The four kinds of screens in Progress, what goes on each and which tap leads where. The new screens are made from it.
+class Component extends DCLogic { renderVals() { return { theme: LZ.theme(this) }; } }
+</script>
+</body>
+</html>

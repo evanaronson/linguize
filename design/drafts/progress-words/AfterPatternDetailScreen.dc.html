@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A pattern, new</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<link rel="stylesheet" href="conjugations.css">
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+<link rel="stylesheet" href="progress.css">
+<link rel="stylesheet" href="after.css">
+<script src="after.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}">
+  <dc-import name="AppBar" title="{{title}}" hint-size="360px,64px"></dc-import>
+  <div class="scroll">
+    <div class="screen-column">
+      <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><div class="conjugations-loading" role="status"><span class="spinner"></span><p class="quiet" data-str="lab_patterns_loading">Loading your patterns</p></div></sc-if>
+      <sc-if value="{{failed}}" hint-placeholder-val="{{ false }}"><div class="fill" style="padding: 12px 20px"><p class="quiet" data-str="history_load_failed">Couldn't load your checks.</p><button class="button button--text" data-str="retry" onClick="{{retry}}">Retry</button></div></sc-if>
+      <sc-if value="{{missing}}" hint-placeholder-val="{{ false }}"><p class="card-note t-body-medium" data-str="lab_patterns_missing">This pattern isn't in your saved checks anymore.</p></sc-if>
+      <sc-if value="{{ungrouped}}" hint-placeholder-val="{{ false }}"><p class="card-note t-body-medium" style="margin-bottom: 4px" data-str="lab_patterns_about_other">Fixes seen in only one check, or that no rule matched.</p></sc-if>
+      <sc-if value="{{pattern}}" hint-placeholder-val="{{ true }}">
+        <div style="height: 8px"></div>
+        <div class="section-card conjugations-card">
+          <dc-import name="NumberChart" stats="{{pattern.stats}}" bars="{{pattern.bars}}" from="{{pattern.from}}" to="{{pattern.to}}" spoken="{{pattern.spoken}}" hint-size="288px,170px"></dc-import>
+        </div>
+        <p class="card-note t-body-medium">{{pattern.about}}</p>
+        <sc-if value="{{pairs}}" hint-placeholder-val="{{ true }}">
+          <h2 class="section-header t-label-large"><span data-str="lab_patterns_most_common">Most common</span><span class="column-name">Times</span></h2>
+          <div class="section-card"><sc-for list="{{pairs}}" as="pair" hint-placeholder-count="2"><dc-import name="NumberRow" title="{{pair.change}}" value="{{pair.times}}" divided="{{pair.divided}}" hint-size="288px,56px"></dc-import></sc-for></div>
+        </sc-if>
+      </sc-if>
+      <sc-if value="{{examples}}" hint-placeholder-val="{{ true }}">
+        <h2 class="section-header t-label-large"><span data-str="lab_patterns_examples">Examples</span></h2>
+        <div class="section-card">
+          <sc-for list="{{examples}}" as="example" hint-placeholder-count="6">
+            <sc-if value="{{example.divided}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"></sc-if>
+            <button class="patterns-row patterns-row--example" onClick="{{example.open}}"><span class="t-label-medium muted">{{example.meta}}</span><span class="patterns-change t-body-large">{{example.change}}</span><sc-if value="{{example.why}}" hint-placeholder-val="{{ true }}"><span class="patterns-why t-body-small muted">{{example.why}}</span></sc-if></button>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["page","loading","failed","empty"],"default":"page"},"route":{"editor":"text","default":"pattern:accents"},"language":{"editor":"text","default":""},"$preview":{"width":360,"height":1480}}'>
+// The new page of a pattern: one kind of fix over time, its most common change, and every
+// example, each opening its saved check. route: pattern:<kind>, or pattern:other for the fixes in no group.
+// state: 'loading', 'failed', or 'empty' when every fix is in a group. language: a board's own.
+const LATELY = { fewer: 'Less often', more: 'More often', steady: 'The same' };
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { showing: props.state ?? 'page' };
+  }
+  componentDidMount() { this.off = LZ.watch(this); }
+  componentWillUnmount() { this.off(); clearTimeout(this.timer); }
+  /** Try again: a moment of counting, then the page. */
+  retry() {
+    this.setState({ showing: 'loading' });
+    this.timer = setTimeout(() => this.setState({ showing: 'page' }), 700);
+  }
+  renderVals() {
+    const { showing } = this.state;
+    const { patterns: kit } = LZ;
+    const kind = (this.props.route || 'pattern:accents').split(':').at(-1);
+    const language = this.props.language || kit.language() || LZ.messages.found()[0];
+    const page = showing !== 'loading' && showing !== 'failed';
+    const report = kit.report(language);
+    const other = kind === 'other';
+    const pattern = other ? null : report.patterns.find((it) => it.kind === kind);
+    const list = !page || showing === 'empty' ? [] : other ? report.unpatterned : pattern?.examples ?? [];
+    const separator = LZ.s('status_separator');
+    const first = page && pattern ? LZ.dates.shortDate(report.since) : null;
+    const last = page && pattern ? LZ.dates.shortDate(report.until) : null;
+    const repeated = page && pattern ? pattern.pairs.filter((pair) => pair.count > 1).slice(0, 5) : [];
+    return {
+      theme: LZ.theme(this), title: kit.kind(kind), loading: showing === 'loading', failed: showing === 'failed', retry: () => this.retry(),
+      missing: page && !other && !pattern, ungrouped: page && other,
+      pattern: page && pattern ? {
+        stats: [{ value: String(pattern.examples.length), label: pattern.examples.length === 1 ? 'Time' : 'Times' }, LATELY[pattern.trend] && { value: LATELY[pattern.trend], label: 'Lately' }], about: kit.about(kind), bars: LZ.after.bars(pattern.buckets), from: first, to: last,
+        spoken: LZ.s('lab_patterns_chart_description', first, last, pattern.buckets.join(', ')),
+      } : null,
+      pairs: repeated.length > 0 && repeated.map((pair, at) => ({ divided: at > 0, change: kit.change(pair), times: String(pair.count) })),
+      examples: list.length > 0 && list.map((example, at) => ({
+        divided: at > 0, change: kit.change(example), why: example.why ?? null, open: () => LZ.nav.open(`detail:${example.check}`),
+        meta: [LZ.dates.shortDate(example.at), LZ.s(example.chat ? 'lab_chat_origin_chat' : 'lab_chat_origin_app'),
+          other && example.kind !== 'other' && kit.kind(example.kind), pattern?.bases.length > 1 && kit.basis(example.basis)].filter(Boolean).join(separator),
+      })),
+    };
+  }
+}
+</script>
+</body>
+</html>

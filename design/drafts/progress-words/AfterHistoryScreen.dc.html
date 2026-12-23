@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>History, new</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<link rel="stylesheet" href="card.css">
+<link rel="stylesheet" href="history.css">
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="card.js"></script>
+<script src="data-card.js"></script>
+<link rel="stylesheet" href="after.css">
+<script src="after.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}">
+  <dc-import name="AppBar" root="true" hint-size="360px,64px"></dc-import>
+  <div class="scroll scroll--list" ref="{{list}}" onScroll="{{scrolled}}">
+    <div class="screen-column">
+      <sc-if value="{{off}}" hint-placeholder-val="{{ false }}">
+        <div class="section-card" style="margin-top: 16px">
+          <div class="history-off"><p class="quiet grow" data-str="history_off">History is off. New checks aren't saved.</p><button class="button button--text" data-str="open_settings" onClick="{{openSettings}}">Open settings</button></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{filterShown}}" hint-placeholder-val="{{ true }}">
+        <div class="history-filter">
+          <div class="dropdown">
+            <button class="dropdown__closed" aria-haspopup="listbox" aria-expanded="{{menuOpen}}" aria-label="{{filterSpoken}}" onClick="{{toggleMenu}}"><span class="t-label-large one-line">{{filterName}}</span><span class="dropdown__arrow" aria-hidden="true"></span></button>
+            <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+              <button class="menu-catcher" aria-label="Close menu" tabindex="-1" style="position: fixed" onClick="{{toggleMenu}}"></button>
+              <div class="menu" role="listbox">
+                <sc-for list="{{sources}}" as="source" hint-placeholder-count="4">
+                  <button class="menu__item" role="option" aria-selected="{{source.selected}}" onClick="{{source.pick}}"><span class="grow">{{source.name}}</span><sc-if value="{{source.selected}}" hint-placeholder-val="{{ false }}"><i class="ic ic-check"></i></sc-if></button>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{nothing}}" hint-placeholder-val="{{ false }}"><div class="section-card" style="margin-top: {{nothingTop}}"><p class="quiet" style="padding: 16px 0">{{nothing}}</p></div></sc-if>
+      <sc-for list="{{days}}" as="day" hint-placeholder-count="3">
+        <sc-if value="{{day.title}}" hint-placeholder-val="{{ true }}"><h2 class="section-header t-label-large"><span>{{day.title}}</span></h2></sc-if>
+        <div class="fill history-card">
+          <sc-for list="{{day.rows}}" as="row" hint-placeholder-count="3">
+            <div class="card-segment" key="{{row.id}}">
+              <sc-if value="{{row.divided}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"></sc-if>
+              <div class="swipe">
+                <div class="swipe__behind t-label-large" aria-hidden="true"><span data-str="delete">Delete</span></div>
+                <div class="swipe__row" style="{{row.shift}}" onPointerDown="{{row.swipe.down}}" onPointerMove="{{row.swipe.move}}" onPointerUp="{{row.swipe.release}}" onPointerCancel="{{row.swipe.release}}" onClickCapture="{{row.swipe.click}}" onKeyDown="{{row.swipe.key}}">
+                  <button class="session-row" onClick="{{row.open}}">
+                    <span class="t-label-medium muted">{{row.meta}}</span>
+                    <span class="session-row__text t-body-large">{{row.text}}</span>
+                    <span class="t-body-small muted">{{row.status}}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </sc-for>
+          <sc-if value="{{day.more}}" hint-placeholder-val="{{ false }}">
+            <div class="card-segment">
+              <sc-if value="{{loadingMore}}" hint-placeholder-val="{{ false }}"><div class="history-loading" role="progressbar" aria-label="{{loadingLabel}}"><span class="spinner"></span></div></sc-if>
+              <sc-if value="{{failedMore}}" hint-placeholder-val="{{ false }}"><div class="history-retry"><p class="quiet" data-str="history_load_failed">Couldn't load your checks.</p><button class="button button--text" data-str="retry" onClick="{{retryMore}}">Retry</button></div></sc-if>
+              <sc-if value="{{offerMore}}" hint-placeholder-val="{{ false }}"><div class="row" style="justify-content: center; padding: 8px 0"><button class="button button--text" data-str="load_more_checks" onClick="{{loadMore}}">Load more checks</button></div></sc-if>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+      <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><div class="history-loading" role="progressbar" aria-label="{{loadingLabel}}"><span class="spinner"></span></div></sc-if>
+      <sc-if value="{{failed}}" hint-placeholder-val="{{ false }}"><div class="history-retry"><p class="quiet" data-str="history_load_failed">Couldn't load your checks.</p><button class="button button--text" data-str="retry" onClick="{{retry}}">Retry</button></div></sc-if>
+      <sc-if value="{{kept}}" hint-placeholder-val="{{ true }}">
+        <h2 class="section-header t-label-large"><span>Saved on this phone</span></h2>
+        <div class="section-card">
+          <div class="stat-row"><dc-import name="Stats" stats="{{kept}}" size="medium" hint-size="288px,48px"></dc-import></div>
+          <hr class="row-divider">
+          <button class="list-row {{exportOff}}" disabled="{{exporting}}" onClick="{{export}}"><span class="list-row__text"><span class="t-body-large" data-str="export">Export</span><span class="t-body-medium muted">{{exportSummary}}</span></span></button>
+          <hr class="row-divider">
+          <button class="list-row" onClick="{{askDeleteAll}}"><span class="list-row__text"><span class="t-body-large error" data-str="delete_all">Delete all</span><span class="t-body-medium muted" data-str="delete_all_summary">Deletes every saved check from this phone</span></span></button>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+  <dc-import name="AppTabs" tab="history" hint-size="360px,80px"></dc-import>
+  <sc-if value="{{snackbar}}" hint-placeholder-val="{{ false }}">
+    <div class="snackbar" role="status" style="bottom: 92px"><span class="grow">{{snackbar.text}}</span><button class="button button--text" onClick="{{snackbar.act}}">{{snackbar.action}}</button></div>
+  </sc-if>
+  <sc-if value="{{confirming}}" hint-placeholder-val="{{ false }}">
+    <div class="scrim" onClick="{{cancel}}">
+      <div class="dialog" role="alertdialog" aria-modal="true" onClick="{{stay}}">
+        <h2 class="dialog__title" data-str="delete_all_question">Delete all checks?</h2>
+        <p class="dialog__text" data-str="delete_all_history_description">This deletes all saved history from this phone. It can't be undone.</p>
+        <div class="dialog__buttons"><button class="button button--text" data-str="cancel" onClick="{{cancel}}">Cancel</button><button class="button button--destructive" data-str="delete" onClick="{{deleteAll}}">Delete</button></div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{sharing}}" hint-placeholder-val="{{ false }}"><dc-import name="HistoryShareSheet" heading="{{shareHeading}}" file="linguize-history-2026-11-17.jsonl" on-close="{{closeShare}}" hint-size="360px,800px"></dc-import></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["list","empty","off","empty-off","loading","failed","more","more-loading","more-failed","deleted","delete-incomplete","delete-all","exporting","menu","swipe"],"default":"list"},"language":{"editor":"text","default":""},"source":{"editor":"text","default":""},"page":{"editor":"number","default":0},"$preview":{"width":360,"height":3236}}'>
+// HistoryScreen in ui/history/HistoryScreen.kt: every saved check, by day, newest first; one source at a time; Export and
+// Delete all at the end. The language selector at the top filters it. Swipe a row to delete it, with Undo.
+// state: where it starts. language, source ('chat' or an app's name): what a board starts filtered to. page: how many
+// checks are loaded.
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const { state, source, page } = props;
+    if (source) LZ.saved.filter = source;
+    this.listRef = (node) => { this.list = node; };
+    this.state = {
+      menu: state === 'menu', confirming: state === 'delete-all', exporting: state === 'exporting', sharing: false,
+      hidden: state === 'deleted' || state === 'delete-incomplete' ? 'informe' : null,
+      loading: state === 'loading', failed: state === 'failed',
+      page: Number(page) || LZ.saved.PAGE, more: { more: 'offered', 'more-loading': 'loading', 'more-failed': 'failed' }[state] ?? null,
+    };
+  }
+  componentDidMount() {
+    this.off = LZ.watch(this);
+    this.fill();
+    if (this.props.language) LZ.store.set({ language: this.props.language });
+  }
+  componentDidUpdate() { this.fill(); }
+  componentWillUnmount() {
+    this.off();
+    clearTimeout(this.timer);
+    // The filter is there again on the way back from a check, not on the next visit.
+    if (!LZ.nav.stack.includes('history')) LZ.saved.filter = 'all';
+  }
+  /** Main.dc.html draws the snackbar; a board on its own draws it here. */
+  snackbar() {
+    const { hidden } = this.state;
+    if (hidden) {
+      const failed = this.props.state === 'delete-incomplete';
+      return { text: LZ.s(failed ? 'history_delete_incomplete' : 'check_deleted'), action: LZ.s(failed ? 'retry' : 'undo'),
+        act: () => { if (failed) LZ.saved.remove(hidden); this.setState({ hidden: null }); } };
+    }
+    const shown = LZ.nav.remember ? null : LZ.store.get('snackbar', null);
+    return shown && { ...shown, act: () => { LZ.store.set({ snackbar: null }); shown.onAction(); } };
+  }
+  remove(check) {
+    LZ.saved.remove(check.id);
+    LZ.notify(LZ.s('check_deleted'), LZ.s('undo'), () => LZ.saved.add(check));
+  }
+  /** Loads more once the fifth row from the end shows, or while the filter leaves nothing to show. */
+  fill() {
+    if (!this.hasMore || this.state.more) return;
+    const bottom = this.list.getBoundingClientRect().bottom;
+    const rows = this.list.querySelectorAll('h2, .swipe');
+    if (rows.length === 0 || [...rows].at(-5)?.getBoundingClientRect().top < bottom || rows.length < 5) this.loadMore();
+  }
+  loadMore() {
+    this.setState({ more: 'loading' });
+    this.timer = setTimeout(() => this.setState({ more: null, page: this.state.page + LZ.saved.PAGE }), 700);
+  }
+  empty(filter, language) {
+    const name = language && LZ.language(language).english;
+    if (filter === 'chat') return language ? LZ.s('lab_ia_history_no_chat_messages_in', name) : LZ.s('lab_history_flat_no_chat_messages');
+    if (filter !== 'all') return language ? LZ.s('lab_ia_history_no_app_messages_in', filter, name) : LZ.s('lab_history_flat_no_app_messages', filter);
+    return LZ.s('lab_language_scope_history_empty', name);
+  }
+  renderVals() {
+    const { menu, confirming, exporting, sharing, hidden, loading, failed, page, more } = this.state;
+    const tweak = this.props.state ?? 'list';
+    const none = tweak === 'empty' || tweak === 'empty-off';
+    const all = none || loading || failed ? [] : LZ.saved.all().filter((check) => check.id !== hidden);
+    const loaded = all.slice(0, page);
+    const hasMore = (this.hasMore = all.length > page);
+    const language = LZ.store.get('language', null);
+    const filter = LZ.saved.filter;
+    const isOff = tweak === 'off' || tweak === 'empty-off' || !LZ.settings.get().historyEnabled;
+
+    const inLanguage = loaded.filter((check) => !language || check.language === language);
+    const sourceOf = (check) => (check.origin === 'chat' ? 'chat' : check.app);
+    const apps = [...new Set([...inLanguage.map(sourceOf), filter])].filter((it) => it && it !== 'chat' && it !== 'all');
+    const hasChat = filter === 'chat' || inLanguage.some((check) => check.origin === 'chat');
+    const choices = ['all', ...apps, ...(hasChat ? ['chat'] : [])];
+    const nameOf = (source) => ({ all: LZ.s('lab_language_scope_source_all'), chat: LZ.s('lab_chat_origin_chat') })[source] ?? source;
+
+    const rows = inLanguage.filter((check) => filter === 'all' || sourceOf(check) === filter);
+    const days = [];
+    for (const check of rows) {
+      const title = LZ.dates.day(check.at);
+      if (days.at(-1)?.title !== title) days.push({ title, rows: [], more: false });
+      const day = days.at(-1);
+      day.rows.push({
+        id: check.id, divided: day.rows.length > 0, text: check.text.split('\n').map((line) => line.trim()).find(Boolean) ?? '',
+        meta: LZ.saved.join([LZ.dates.time(check.at), LZ.saved.sourceLabel(check), !language && LZ.saved.languageLabel(check)]),
+        status: LZ.saved.statusLine(check), open: () => LZ.nav.open(`detail:${check.id}`),
+        swipe: LZ.swipe(() => this.remove(check)), shift: tweak === 'swipe' && days.length === 1 && day.rows.length === 0 ? { transform: 'translateX(-144px)' } : undefined,
+      });
+    }
+    // A filter may have nothing to show yet of what is loaded.
+    if (hasMore && !days.length) days.push({ title: null, rows: [] });
+    if (hasMore) days.at(-1).more = true;
+
+    const kept = LZ.store.get('saved', LZ.data.saved);
+    const nothing = all.length === 0 ? (!loading && !failed && !isOff ? LZ.s('lab_ia_history_empty') : null)
+      : rows.length === 0 && !hasMore ? this.empty(filter, language) : null;
+    return {
+      theme: LZ.theme(this), off: isOff, openSettings: () => LZ.nav.open('settings'),
+      filterShown: all.length > 0 && (choices.length > 2 || filter !== 'all'),
+      filterName: nameOf(filter), filterSpoken: `${LZ.s('lab_history_flat_filter')}: ${nameOf(filter)}`,
+      menuOpen: menu, toggleMenu: () => this.setState({ menu: !menu }),
+      sources: choices.map((source) => ({ name: nameOf(source), selected: source === filter,
+        pick: () => { LZ.saved.filter = source; this.setState({ menu: false }); } })),
+      days, nothing, nothingTop: all.length === 0 ? '16px' : '8px',
+      loading, failed, loadingLabel: LZ.s('loading_history'),
+      retry: () => { this.setState({ failed: false, loading: true }); this.timer = setTimeout(() => this.setState({ loading: false }), 700); },
+      loadingMore: more === 'loading', failedMore: more === 'failed', offerMore: more === 'offered' || !more,
+      loadMore: () => this.loadMore(), retryMore: () => this.loadMore(),
+      list: this.listRef, scrolled: () => this.fill(),
+      kept: !none && !loading && kept.length ? [{ value: String(kept.length), label: kept.length === 1 ? 'Check' : 'Checks' }, { value: LZ.dates.shortDate(Math.min(...kept.map((check) => check.at))), label: 'Oldest' }] : null,
+      exporting, exportOff: exporting ? 'is-disabled' : '', exportSummary: LZ.s(exporting ? 'exporting' : 'export_summary'),
+      export: () => { this.setState({ exporting: true }); this.timer = setTimeout(() => this.setState({ exporting: false, sharing: true }), 700); },
+      sharing, shareHeading: LZ.s('export_history'), closeShare: () => this.setState({ sharing: false }),
+      confirming, askDeleteAll: () => this.setState({ confirming: true }), cancel: () => this.setState({ confirming: false }),
+      stay: (event) => event.stopPropagation(),
+      deleteAll: () => { LZ.saved.filter = 'all'; this.setState({ confirming: false }); LZ.store.set({ saved: [], snackbar: null }); },
+      snackbar: this.snackbar(),
+    };
+  }
+}
+</script>
+</body>
+</html>

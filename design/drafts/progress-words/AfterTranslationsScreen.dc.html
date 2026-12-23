@@ -38,9 +38,7 @@ body{margin:0}
     </sc-if>
     <sc-if value="{{summary}}" hint-placeholder-val="{{ true }}">
       <div class="section-card text-card">
-        <dc-import name="NumberChart" value="{{value}}" label="{{about}}" bars="{{weeks}}" from="{{first}}" to="{{last}}" spoken="{{weeksSpoken}}" hint-size="288px,170px"></dc-import>
-        <sc-if value="{{inAll}}" hint-placeholder-val="{{ true }}"><p class="t-body-medium" style="padding-top: 12px">{{inAll}}</p></sc-if>
-        <p class="quiet" style="padding-top: 4px" data-str="lab_reliance_kind">Needing a translation is part of learning. A new topic or a new partner can raise it for a while.</p>
+        <dc-import name="NumberChart" stats="{{stats}}" bars="{{weeks}}" from="{{first}}" to="{{last}}" spoken="{{weeksSpoken}}" hint-size="288px,230px"></dc-import>
       </div>
     </sc-if>
   </div></div>
@@ -65,9 +63,8 @@ class Component extends DCLogic {
     return {
       theme: LZ.theme(this), title: LZ.s('lab_reliance_title'), scope: LZ.language(language).english,
       loading, empty: !loading && report.replies === 0, summary: !loading && LZ.reliance.summary(report),
-      start: this.props.start, value: trend ? `${trend.now}% of replies` : `${report.needed} of ${report.replies} ${report.replies === 1 ? 'reply' : 'replies'}`,
-      about: trend ? `needed a translation, ${{ down: `down from ${trend.before}%`, up: `up from ${trend.before}%`, same: 'about the same as before' }[trend.direction]}` : 'needed a translation',
-      inAll: report.percent === null ? null : trend ? `${report.needed} of ${report.replies} replies in all, or ${report.percent}%` : `${report.percent}% of all replies`,
+      start: this.props.start, stats: [LZ.after.replyFields(report)[0], report.percent !== null && { value: LZ.s('lab_ia_progress_stat_of', report.needed, report.replies), label: 'Replies in all' },
+        ...(trend ? [{ value: `${trend.now}%`, label: 'Last 4 weeks' }, { value: `${trend.before}%`, label: '4 weeks before' }] : [])],
       weeks: drawn && weeks.map((week) => (week.percent === null ? null : week.percent / 100)), first: drawn && first, last: drawn && 'This week',
       weeksSpoken: LZ.s('lab_reliance_weeks_description', first,
         weeks.map((week) => (week.percent === null ? LZ.s('lab_reliance_week_too_few') : LZ.s('lab_reliance_week_percent', week.percent))).join(', ')),

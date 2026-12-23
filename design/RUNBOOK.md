@@ -70,8 +70,10 @@ Create a Design canvas (Artifact `quickstart`, `intent: "design"`), add `design/
 **Before and after:** to show a redesign beside today's app, put only what changes in `design/drafts/NAME/`:
 
 - `After<Screen>.dc.html` for each screen that changes. In the second phone it takes `<Screen>`'s place.
+- A `<Part>.dc.html` for anything two screens share, so each is made once.
 - `after.css` and `after.js` for what these screens need. `after.js` sets `LZ.home = 'AfterMain.dc.html'`.
 - `boards.json`: the rows, each with its heading, one or two sentences on why, and its boards.
+  For a new round, copy what the owner saw to `Round1<Screen>.dc.html` and list it under `earlier`, on a page of its own.
 
 Add `"draft": "NAME"` to the canvas's record. `canvas.py prepare NAME` then sends only the files these boards use, and
 `DRAFT=NAME node scripts/design/check.cjs` checks them. Before is always today's app. Once the owner agrees, move the new

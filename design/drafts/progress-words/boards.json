@@ -1,18 +1,36 @@
 {
  "title": "Progress and Words, before and after",
+ "round": "Round 2",
  "start": "progress",
  "rows": [
-  {"row": "Try it", "why": "Both phones work. In each, find the mistake you make most, find a new word to use, then export your words.",
+  {"row": "Try it", "why": "Both phones work. In each, find out if your Spanish is getting better, then find the mistake you make most.",
    "boards": [{"file": "Main", "title": "Before"}, {"file": "AfterMain", "title": "After"}]},
-  {"row": "Progress", "why": "It opens with what to work on and words to try. Today it opens with minutes, and doesn't show your mistakes. Each language is one row that opens its own page.",
+  {"row": "Progress", "why": "The whole picture first: words used, fixes per 100 words, translations and time, each since the start. Then each language, which opens its own page. No suggestions.",
    "boards": [{"file": "ProgressScreen", "title": "Before"}, {"file": "AfterProgressScreen", "title": "After"}]},
-  {"row": "One language", "why": "The same order: mistakes, words to try, then what you have used so far. Time spent moves to the end.",
+  {"row": "One language", "why": "The same page for one language. Here every number opens its details, like Words or Your patterns.",
    "boards": [{"file": "ProgressSpanish", "title": "Before"}, {"file": "AfterProgressSpanish", "title": "After"}]},
-  {"row": "Nothing yet", "why": "A new person sees what will show here and where to begin, in place of eight rows with nothing behind them.",
+  {"row": "Nothing yet", "why": "A new person sees where to begin, in place of eight rows with nothing behind them.",
    "boards": [{"file": "ProgressEmpty", "title": "Before"}, {"file": "AfterProgressEmpty", "title": "After"}]},
-  {"row": "Words", "why": "One count, the same as on Progress, in place of five. Then words to try, words you get wrong, and a list that starts with the words you have used.",
-   "boards": [{"file": "WordsSpanish", "title": "Before"}, {"file": "AfterWordsSpanish", "title": "After"}]},
-  {"row": "Decks, export and how it’s counted", "why": "These are in a menu at the top. Today they come after the last of 5,000 words. The explanation is about half as long.",
-   "boards": [{"file": "WordsFootToday", "title": "Before, below the whole list"}, {"file": "AfterWordsMenu", "title": "After, the menu"}, {"file": "AfterWordsDecks", "title": "After, Decks"}, {"file": "AfterWordsHow", "title": "After, How it’s counted"}]}
+  {"row": "Words", "why": "The top card opens to show the rest of today's numbers. Below it are words you get wrong and common words you haven't used. The list shows 20 words until you tap Show all.",
+   "boards": [{"file": "WordsSpanish", "title": "Before"}, {"file": "AfterWordsSpanish", "title": "After"}, {"file": "AfterWordsMore", "title": "After, More stats open"}]},
+  {"row": "Time spent", "why": "The same first card as Words: one number, how it changed, and More stats with the rest. This week, all time and the averages are in there, so the page is half as long.",
+   "boards": [{"file": "TimeSpentScreen", "title": "Before"}, {"file": "AfterTimeSpentScreen", "title": "After"}]},
+  {"row": "Translations", "why": "The same first card. All of its numbers fit, so there is no More stats.",
+   "boards": [{"file": "TranslationsScreen", "title": "Before"}, {"file": "AfterTranslationsScreen", "title": "After"}]},
+  {"row": "Your conjugations", "why": "The same first card, with the forms used so far. The forms used each month are in More stats. The table and the verbs stay as they are.",
+   "boards": [{"file": "ConjugationsScreen", "title": "Before"}, {"file": "AfterConjugationsScreen", "title": "After"}]},
+  {"row": "Your patterns", "why": "It starts with the number you tapped on Progress. The patterns behind it stay as they are.",
+   "boards": [{"file": "PatternsScreen", "title": "Before"}, {"file": "AfterPatternsScreen", "title": "After"}]},
+  {"row": "How it’s counted", "why": "The same on every page of numbers: last in the menu at the top, at most five short points. Today it is a long section at the bottom of each page.",
+   "boards": [{"file": "AfterWordsHow", "title": "Words"}, {"file": "AfterTimeHow", "title": "Time spent"}, {"file": "AfterTranslationsHow", "title": "Translations"}, {"file": "AfterConjugationsHow", "title": "Your conjugations"}, {"file": "AfterPatternsHow", "title": "Your patterns"}]},
+  {"row": "Decks and export", "why": "These are in the menu on Words. Today they come after the last of 5,000 words.",
+   "boards": [{"file": "WordsFootToday", "title": "Before, below the whole list"}, {"file": "AfterWordsMenu", "title": "After, the menu"}, {"file": "AfterWordsDecks", "title": "After, Decks"}]}
+ ],
+ "earlier": [
+  {"round": "Round 1", "rows": [
+  {"row": "Progress", "why": "It opened with suggestions. Changed because Progress should show progress, from the whole to its parts.",
+   "boards": [{"file": "Round1ProgressScreen", "title": "Every language"}, {"file": "Round1ProgressSpanish", "title": "Spanish"}]},
+  {"row": "Words", "why": "It left out some of today's numbers, and the list was long.",
+   "boards": [{"file": "Round1WordsSpanish", "title": "Spanish"}]}]}
  ]
 }

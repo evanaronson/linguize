@@ -9,4 +9,14 @@
 .after-word__word { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
 .after-word__use { flex: none; max-width: 60%; text-align: end; }
 .after-dialog__text { padding-bottom: 12px; }
-.card-segment-plain { width: 100%; padding: 0 20px; background: var(--card); }
+
+/* ---- The parts every page of numbers shares: NumberChart, MoreStats and ShowAll. ---- */
+.number-chart { width: 100%; display: flex; flex-direction: column; }
+.number-chart__chart { margin-top: 12px; }
+.number-chart__change { padding-top: 8px; }
+.number-chart__legend { padding-top: 8px; display: flex; flex-direction: column; }
+.number-pair { width: 100%; padding: 12px 0 16px; display: grid; grid-template-columns: repeat(2, 132px); gap: 24px; }
+.more-stats { width: 100%; padding-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.more-stats__title { grid-column: 1 / -1; }
+.more-stats__toggle { width: 100%; min-height: 48px; margin: 8px 0 -8px; display: flex; align-items: center; justify-content: space-between; }
+.show-all { margin: 4px 0 0 8px; }

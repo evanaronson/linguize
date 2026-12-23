@@ -162,7 +162,9 @@ class CanvasTest(unittest.TestCase):
                            "design/drafts/words/AfterWordsScreen.dc.html": board("new"),
                            "design/drafts/words/after.css": "", "design/drafts/words/after.js": "",
                            "design/drafts/words/boards.json": json.dumps({"title": "Words", "start": "progress", "rows": [
-                               {"row": "Try it", "why": "Why", "boards": [{"file": "Main", "title": "Before"}, {"file": "AfterMain", "title": "After"}]}]}),
+                               {"row": "Try it", "why": "Why", "boards": [{"file": "Main", "title": "Before"}, {"file": "AfterMain", "title": "After"}]}],
+                               "round": "Round 2", "earlier": [{"round": "Round 1", "rows": [{"row": "Words", "why": "Why", "boards": [{"file": "Round1Words", "title": "Spanish"}]}]}]}),
+                           "design/drafts/words/Round1Words.dc.html": board("old"),
                            "design/canvases/words.json": json.dumps({"url": "https://example.com", "createdAt": "2026-01-01T00:00:00Z", "draft": "words", "assets": {}})}.items():
             (self.root / path).parent.mkdir(parents=True, exist_ok=True)
             (self.root / path).write_text(text)
@@ -172,7 +174,9 @@ class CanvasTest(unittest.TestCase):
         self.assertIn("kit.css", files)
         self.assertNotIn("Words.dc.html", files)
         pages = {name: place["page"] for name, place in json.loads(files["canvas.json"])["boards"].items()}
-        self.assertEqual({"Main.dc.html": "round", "AfterMain.dc.html": "round", "WordsScreen.dc.html": "parts", "AfterWordsScreen.dc.html": "parts"}, pages)
+        self.assertEqual({"Main.dc.html": "round", "AfterMain.dc.html": "round", "WordsScreen.dc.html": "parts", "AfterWordsScreen.dc.html": "parts",
+                          "Round1Words.dc.html": "round-1"}, pages)
+        self.assertEqual(["Round 2", "Round 1"], [page["name"] for page in json.loads(files["canvas.json"])["pages"]][:2])
 
     def test_affected_names_the_prototypes_of_changed_kotlin(self):
         canvas.affected("reference")

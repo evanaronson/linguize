@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Translations, new</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+<link rel="stylesheet" href="after.css">
+<script src="after.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}">
+  <dc-import name="StatsBar" title="Translations" subtitle="{{scope}}" page="translations" start="{{start}}" hint-size="360px,64px"></dc-import>
+  <div class="scroll"><div class="screen-column">
+    <div style="height: 8px"></div>
+    <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><div class="page-loading" role="status"><span class="spinner"></span><span class="quiet" data-str="lab_reliance_title">Translations</span></div></sc-if>
+    <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+      <div class="section-card text-card" style="margin-top: 8px"><p class="t-title-small" data-str="lab_reliance_empty_title">No replies measured yet</p><p class="quiet" style="padding-top: 2px" data-str="lab_reliance_empty">Replies in the chat count from this version on. Tap one to see its translation.</p></div>
+    </sc-if>
+    <sc-if value="{{summary}}" hint-placeholder-val="{{ true }}">
+      <div class="section-card text-card">
+        <dc-import name="NumberChart" value="{{value}}" label="{{about}}" bars="{{weeks}}" from="{{first}}" to="{{last}}" spoken="{{weeksSpoken}}" hint-size="288px,170px"></dc-import>
+        <sc-if value="{{inAll}}" hint-placeholder-val="{{ true }}"><p class="t-body-medium" style="padding-top: 12px">{{inAll}}</p></sc-if>
+        <p class="quiet" style="padding-top: 4px" data-str="lab_reliance_kind">Needing a translation is part of learning. A new topic or a new partner can raise it for a while.</p>
+      </div>
+    </sc-if>
+  </div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["","menu","how"],"default":""},"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["measured","nothing yet","loading","few","up","same"],"default":"measured"},"language":{"editor":"text","default":""},"route":{"editor":null},"$preview":{"width":360,"height":800}}'>
+// The new Translations: how often a reply's translation was needed lately and before, with the last eight weeks from 0 to 100%.
+// state: 'nothing yet', 'loading', 'few' (too few replies for a percentage or a trend), 'up', 'same'.
+class Component extends DCLogic {
+  componentDidMount() { this.off = LZ.watch(this); }
+  componentWillUnmount() { this.off(); }
+  renderVals() {
+    const { state = 'measured', route = '', language: shown } = this.props;
+    const language = shown || (route.startsWith('scoped:') ? route.split(':')[1] : LZ.store.get('language', null));
+    const samples = { 'nothing yet': Array(8).fill([0, 0]), few: [[2, 1], [0, 0], [1, 0], [0, 0], [2, 1], [0, 0], [1, 0], [0, 0]],
+      up: [[7, 2], [8, 2], [6, 1], [7, 2], [8, 3], [7, 3], [6, 3], [5, 3]], same: [[7, 3], [8, 3], [6, 2], [7, 3], [8, 3], [7, 3], [6, 2], [5, 2]] };
+    const report = LZ.reliance.report(language, samples[state] && LZ.reliance.reads({ [language ?? 'ca']: samples[state] }));
+    const { weeks, trend } = report;
+    const loading = state === 'loading';
+    const drawn = weeks.some((week) => week.percent !== null);
+    const first = LZ.dates.shortDate(weeks[0].start);
+    return {
+      theme: LZ.theme(this), title: LZ.s('lab_reliance_title'), scope: language ? LZ.language(language).english : 'All languages',
+      loading, empty: !loading && report.replies === 0, summary: !loading && LZ.reliance.summary(report),
+      start: this.props.start, value: trend ? `${trend.now}% of replies` : `${report.needed} of ${report.replies} ${report.replies === 1 ? 'reply' : 'replies'}`,
+      about: trend ? `needed a translation, ${{ down: `down from ${trend.before}%`, up: `up from ${trend.before}%`, same: 'about the same as before' }[trend.direction]}` : 'needed a translation',
+      inAll: report.percent === null ? null : trend ? `${report.needed} of ${report.replies} replies in all, or ${report.percent}%` : `${report.percent}% of all replies`,
+      weeks: drawn && weeks.map((week) => (week.percent === null ? null : week.percent / 100)), first: drawn && first, last: drawn && 'This week',
+      weeksSpoken: LZ.s('lab_reliance_weeks_description', first,
+        weeks.map((week) => (week.percent === null ? LZ.s('lab_reliance_week_too_few') : LZ.s('lab_reliance_week_percent', week.percent))).join(', ')),
+    };
+  }
+}
+</script>
+</body>
+</html>

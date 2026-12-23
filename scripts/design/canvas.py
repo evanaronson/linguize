@@ -101,7 +101,7 @@ GAP, ROW_GAP, SECTION_GAP = 80, 200, 480
 # Headings read from far out, where a whole page is in view: a screen's, and a row's. Each is (text size, room for it).
 SECTION, ROW = (144, 240), (64, 250)
 # A draft's rows: where the reason and the boards start, under the heading. Zoomed out, a board's name needs 220 above it.
-WHY_TOP, BOARDS_TOP = 100, 540
+WHY_TOP, BOARDS_TOP, NOTE_WIDTH = 100, 540, 800
 PARTS_WIDTH = 6000
 MAP_WIDTH, MAP_LINE = 1704, 516
 WINDOW = 1.6
@@ -227,22 +227,26 @@ def draft_phones(draft):
 
 
 def draft_index(record):
-    """Each row of a draft is a column of the canvas: a heading, why, and the boards beside each other."""
+    """A page for the newest round and one for each earlier round. Each row of a round is a column of its page: a heading,
+    why, and the boards beside each other."""
     draft, created_at = record["draft"], record["createdAt"]
     plan = json.loads((DRAFTS / draft / "boards.json").read_text())
-    boards, notes, left = {}, {}, 0
-    for number, row in enumerate(plan["rows"]):
-        sizes = [size(board["file"], draft) for board in row["boards"]]
-        wide = sum(width + GAP for width, _ in sizes) - GAP
-        notes[f"row-{number}"] = {"x": left, "y": 0, "text": row["row"], "kind": "title1", "size": 56, "maxW": wide, "page": "round"}
-        notes[f"why-{number}"] = {"x": left, "y": WHY_TOP, "w": min(wide, 800), "text": row["why"], "size": 28, "page": "round"}
-        x = left
-        for board, (width, height) in zip(row["boards"], sizes):
-            boards[f"{board['file']}.dc.html"] = {"x": x, "y": BOARDS_TOP, "w": width, "h": height, "title": board["title"], "page": "round", "is_interactive": True}
-            x += width + GAP
-        left += wide + SECTION_GAP // 2
+    pages, boards, notes = [], {}, {}
+    for back, part in enumerate([plan, *plan.get("earlier", [])]):
+        page, left = f"round-{back}" if back else "round", 0
+        pages.append({"id": page, "name": part.get("round", "Round 1")})
+        for number, row in enumerate(part["rows"]):
+            sizes = [size(board["file"], draft) for board in row["boards"]]
+            wide = max(sum(width + GAP for width, _ in sizes) - GAP, NOTE_WIDTH)
+            notes[f"{page}-row-{number}"] = {"x": left, "y": 0, "text": row["row"], "kind": "title1", "size": 56, "maxW": wide, "page": page}
+            notes[f"{page}-why-{number}"] = {"x": left, "y": WHY_TOP, "w": NOTE_WIDTH, "text": row["why"], "size": 28, "page": page}
+            x = left
+            for board, (width, height) in zip(row["boards"], sizes):
+                boards[f"{board['file']}.dc.html"] = {"x": x, "y": BOARDS_TOP, "w": width, "h": height, "title": board["title"], "page": page, "is_interactive": True}
+                x += width + GAP
+            left += wide + SECTION_GAP // 2
     return {"v": 3, "createdOnFiles": {"v": 1, "at": created_at}, "title": plan["title"], "launch": {"view": "canvas", "page": "round"},
-            "pages": [{"id": "round", "name": plan.get("round", "Round 1")}], "boards": boards, "order": list(boards), "notes": notes,
+            "pages": pages, "boards": boards, "order": list(boards), "notes": notes,
             "designSystems": [{"title": "Linguize", "namespace": "linguize", "artifact": DESIGN_SYSTEM, "version": None, "copiedAt": created_at}]}
 
 

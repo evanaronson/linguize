@@ -282,20 +282,18 @@
       const fixes = check.fixes ?? count(check, 'fix');
       const rewordings = check.rewordings ?? count(check, 'natural');
       const taken = check.taken ?? check.changes.filter((change) => change.decision === 'accepted').length;
-      if (check.outcome === 'failed') return LZ.s('check_failed');
-      if (check.outcome === 'abandoned') return LZ.s('end_not_saved');
       if (check.status === 'unclear') return LZ.s('meaning_unclear');
       if (check.status === 'wrong_language') return LZ.s('wrong_language_status');
       if (fixes + rewordings === 0) return LZ.s(check.status === null ? 'no_result' : 'no_changes');
       return join([
         fixes && LZ.plural('fix_count', fixes), rewordings && LZ.plural('rewording_count', rewordings),
-        taken ? LZ.plural('accepted_count', taken) : check.outcome === 'copied' && LZ.s('copied_status'),
+        taken && LZ.plural('accepted_count', taken),
       ]);
     },
     timeLine(check) {
       if (!check.time) return null;
       const [writing, reviewing] = check.time.map((seconds) => seconds !== null && LZ.dates.duration(seconds));
-      return LZ.s(`lab_time_spent_message${check.measured ? '' : '_estimated'}${reviewing ? '' : '_untimed'}`, writing, reviewing);
+      return LZ.s(!reviewing ? 'lab_time_spent_message_estimated_untimed' : check.measured ? 'lab_time_spent_message' : 'lab_time_spent_message_estimated', writing, reviewing);
     },
     join,
   });
@@ -323,13 +321,16 @@
   });
 
   const same = (a, b) => a.phrase === b.phrase && (a.replaced ?? '') === (b.replaced ?? '') && a.language === b.language;
+  let unstarred = [];
   LZ.phrases = Object.assign(store('phrases'), {
     has(phrase) { return this.all().some((other) => same(other, phrase)); },
-    /** The star on a change: saves it, or takes it out again. */
+    /** The star on a change: saves it, or takes it out again. Tapped once more, the same phrase is back, as it was. */
     toggle(phrase) {
       const saved = this.all().find((other) => same(other, phrase));
-      if (saved) this.remove(saved.id);
-      else this.add({ id: `phrase-${this.all().length}-${phrase.phrase}`, at: LZ.now, ...phrase });
+      if (saved) {
+        this.remove(saved.id);
+        unstarred = [...unstarred.filter((other) => !same(other, phrase)), saved];
+      } else this.add(unstarred.find((other) => same(other, phrase)) ?? { id: `phrase-${this.all().length}-${phrase.phrase}`, at: LZ.now, ...phrase });
     },
   });
 

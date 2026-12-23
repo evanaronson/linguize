@@ -83,6 +83,8 @@ body{margin:0}
       </div>
     </div>
     <sc-if value="{{composing}}" hint-placeholder-val="{{ true }}">
+      <sc-if value="{{draftKept}}" hint-placeholder-val="{{ false }}"><p class="composer__kept quiet" data-str="lab_chat_draft_kept">Your unsent text comes back after you send this.</p></sc-if>
+      <sc-if value="{{restoreDraft}}" hint-placeholder-val="{{ false }}"><button class="button button--text composer__restore" data-str="lab_chat_draft_restore" onClick="{{restoreDraft}}">Restore unsent text</button></sc-if>
       <div class="composer">
         <label class="composer__field t-body-large"><textarea rows="1" data-composer data-str-label="lab_chat_composer_label" aria-label="Your message" lang="{{language}}" dir="ltr" autocapitalize="sentences" placeholder="{{placeholder}}" value="{{draft}}" onInput="{{type}}"></textarea></label>
         <button class="icon-button composer__send" data-str-label="lab_chat_send_checked" aria-label="Check and send message" disabled="{{cantSend}}" onClick="{{send}}"><i class="ic ic-send"></i></button>
@@ -128,7 +130,7 @@ body{margin:0}
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["thread","opener","flipped","translating","corrections","menu","editing","edit-confirm","edit-failed","checking","fixes","type-to-accept","check-failed","unclear","saving","save-failed","typing","no-reply","no-connection","reply-not-saved","making","not-made","not-loaded","no-key"],"default":"thread"},"$preview":{"width":360,"height":1524}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["thread","opener","flipped","translating","corrections","menu","editing","editing-kept","editing-cleared","edit-confirm","edit-failed","checking","fixes","type-to-accept","check-failed","unclear","saving","save-failed","typing","no-reply","no-connection","reply-not-saved","making","not-made","not-loaded","no-key"],"default":"thread"},"$preview":{"width":360,"height":1524}}'>
 // ChatThreadScreen in ui/chat/ChatScreen.kt: one conversation. Send checks the message first, on the card used
 // everywhere; then the partner answers. Tapping an answer flips it to its translation, tapping a corrected message opens
 // its corrections, holding a message's edge opens its menu. What outlives the screen is LZ.chat.open (data-chat.js).
@@ -196,7 +198,11 @@ class Component extends DCLogic {
       const bubble = [...this.node.querySelectorAll('.message--mine .bubble')].at(-1);
       this.openMenu(bubble.closest('[data-message]').dataset.message, bubble);
     }
-    if (this.props.state === 'editing') this.rewind(conversation.messages.findLast((it) => it.mine).id);
+    if (this.props.state?.startsWith('editing')) {
+      if (this.props.state !== 'editing') this.setDraft(LZ.data.chatDraft.text);
+      this.rewind(conversation.messages.findLast((it) => it.mine).id);
+      if (this.props.state === 'editing-cleared') this.setDraft('');
+    }
   }
   componentWillUnmount() {
     this.off();
@@ -239,7 +245,7 @@ class Component extends DCLogic {
     }
     LZ.chat.add(this.id, { mine: true, raw, text: accepted.length ? outcome.text : raw, time: session && time, session, changes: accepted, check: accepted.length ? 'corrected' : check });
     this.closeReview();
-    this.setDraft('');
+    this.nextDraft();
     LZ.chat.ask();
   }
   /** What CheckCard checks: the text, or a check that is ready. */
@@ -261,13 +267,21 @@ class Component extends DCLogic {
     this.setState({ typing: false });
   }
 
-  /** Back to just before a message, with its text in the composer. What came after it goes, with its checks. */
+  /** The text set aside last by editing a sent message, or an empty box. */
+  nextDraft() {
+    const { held = [] } = LZ.chat.open;
+    LZ.chat.put({ held: held.slice(0, -1) });
+    this.setDraft(held.at(-1) ?? '');
+  }
+  /** Back to just before a message, with its text in the composer. What came after it goes, with its checks; what was
+      being typed is set aside until the message is sent again. */
   rewind(id) {
+    const { draft = '', held = [] } = LZ.chat.open;
     const { messages } = LZ.chat.get(this.id);
     const from = messages.findIndex((it) => it.id === id);
     LZ.chat.forget(this.id, messages.slice(from));
     LZ.chat.update(this.id, { messages: messages.slice(0, from) });
-    LZ.chat.put({ opened: null, failure: null, problem: null, startedAt: null });
+    LZ.chat.put({ opened: null, failure: null, problem: null, startedAt: null, held: draft.trim() ? [...held, draft] : held });
     this.setState({ confirm: null });
     this.setDraft(messages[from].text);
     this.focusDraft();
@@ -367,7 +381,7 @@ class Component extends DCLogic {
 
   renderVals() {
     const { typing, menu, confirm } = this.state;
-    const { draft = '', replying, failure, review, outcome, problem, busy } = LZ.chat.open;
+    const { draft = '', held = [], replying, failure, review, outcome, problem, busy } = LZ.chat.open;
     const conversation = (problem !== 'load' && LZ.chat.get(this.id)) || { title: '', messages: [], language: 'ca' };
     const { messages, language } = conversation;
     const title = conversation.title || LZ.s('lab_chat_untitled');
@@ -389,6 +403,7 @@ class Component extends DCLogic {
       messages: messages.map((it) => this.bubble(it, it.id === hinted)), letGo: stopHold,
       replying, replyNotSaved: problem === 'reply', noReply: isMissing && { failure, quiet: !failure }, retryReply: () => LZ.chat.ask(),
       composing: isMade && !review && !isSaving, draft, placeholder: LZ.chat.placeholder(language), type: (event) => this.setDraft(event.target.value),
+      draftKept: held.length > 0 && draft.trim() !== '', restoreDraft: held.length > 0 && draft.trim() === '' && (() => { this.nextDraft(); this.focusDraft(); }),
       cantSend: draft.trim() === '', send: () => LZ.chat.put({ review: { text: draft.trim() }, outcome: null, sentAt: Date.now() }),
       saving: isSaving, review: Boolean(review), messageNotSaved: problem === 'message', retrySend: () => this.send(outcome, 'as_written'),
       editDraft: () => { this.closeReview(); this.focusDraft(); },

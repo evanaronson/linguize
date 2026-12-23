@@ -228,7 +228,7 @@ class Component extends DCLogic {
       result.wrongLanguage = { title: S('wrong_language', LZ.language(check.language).english), hint: found ? S(seen, found) : S(unseen) };
     }
     if (phase === 'done' && check.kind === 'unclear') {
-      result.unclear = { text: check.text, hint: S(props.noClarify ? 'unclear_hint_read_only' : 'unclear_hint'), answer: card.settled.find((it) => it.about === '')?.answer ?? '', title: S('meaning'), kind: retained?.canUndo ? 'tonal' : 'filled', reply: host === 'popup' && !props.noReply };
+      result.unclear = { text: check.text, hint: S('unclear_hint'), answer: card.settled.find((it) => it.about === '')?.answer ?? '', title: S('meaning'), kind: retained?.canUndo ? 'tonal' : 'filled', reply: host === 'popup' && !props.noReply };
     }
 
     if (isReviewed && !revision.edits.length && !check.withheld.length) {

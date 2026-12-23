@@ -49,7 +49,6 @@ body{margin:0}
         </sc-if>
         <div class="milestone-bars"><sc-for list="{{page.milestones}}" as="milestone" hint-placeholder-count="5"><dc-import name="WordsMilestone" top="{{milestone.top}}" used="{{milestone.used}}" all="{{milestone.all}}" hint-size="288px,32px"></dc-import></sc-for></div>
         <sc-if value="{{page.bySpelling}}" hint-placeholder-val="{{ false }}"><p class="quiet" style="padding-top: 8px">{{page.bySpelling}}</p></sc-if>
-        <sc-if value="{{page.formsOnly}}" hint-placeholder-val="{{ false }}"><p class="quiet" style="padding-top: 8px" data-str="lab_vocab_gaps_forms_only">This list counts word forms. “Vaig” and “anar” are separate entries until Linguize can group them.</p></sc-if>
         <sc-if value="{{page.deckFailed}}" hint-placeholder-val="{{ false }}"><p class="quiet" style="padding-bottom: 16px" data-str="lab_vocab_gaps_failed">Linguize couldn't read this deck</p></sc-if>
         <sc-if value="{{page.divided}}" hint-placeholder-val="{{ true }}"><hr class="row-divider" style="margin: 16px 0"></sc-if>
         <sc-if value="{{page.stats}}" hint-placeholder-val="{{ true }}">
@@ -189,8 +188,8 @@ class Component extends DCLogic {
     const listed = words.names.slice(0, 8).map((name) => name.written).join(', ');
     return {
       language: name, unwritten: written ? null : LZ.s('lab_vocab_gaps_empty_title', name),
-      headline: cover && written && LZ.s(`lab_vocab_gaps_level_${deck.formsOnly ? 'forms' : deck.bundled ? 'common' : 'deck'}`, share(cover.headline), cover.headline.top),
-      milestones: (cover?.milestones ?? []).map((it) => ({ ...it, all: it.top === cover.rows.length })), formsOnly: cover && deck.formsOnly,
+      headline: cover && written && LZ.s(`lab_vocab_gaps_level_${deck.bundled ? 'common' : 'deck'}`, share(cover.headline), cover.headline.top),
+      milestones: (cover?.milestones ?? []).map((it) => ({ ...it, all: it.top === cover.rows.length })),
       bySpelling: cover?.bySpelling ? LZ.plural('lab_vocab_gaps_by_spelling', cover.bySpelling, cover.bySpelling) : null, deckFailed, divided: cover && written,
       stats: written && [stat(words.distinct.f, 'lab_words_stat_distinct'), ...(words.morphology ? [stat(words.distinct.x, 'lab_words_stat_lexemes'), stat(words.distinct.l, 'lab_words_stat_lemmas')] : [])],
       totals: [stat(words.total, 'lab_words_stat_total'), stat(words.month, 'lab_words_stat_month')],

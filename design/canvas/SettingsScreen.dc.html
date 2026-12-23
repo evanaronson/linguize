@@ -30,7 +30,7 @@ body{margin:0}
     <div class="section-card">
       <sc-if value="{{hasKey}}" hint-placeholder-val="{{ true }}">
         <div class="list-row"><span class="list-row__text"><span class="t-body-large" data-str="api_key">API key</span><span class="t-body-medium muted">{{keySaved}}</span></span>
-          <button class="button button--destructive" data-str="delete_key" onClick="{{removeKey}}">Delete key</button></div>
+          <button class="button button--destructive" data-str="delete_key" onClick="{{askDeleteKey}}">Delete key</button></div>
         <hr class="row-divider">
       </sc-if>
       <button class="list-row" onClick="{{open.service}}"><span class="list-row__text"><span class="t-body-large" data-str="service">Service</span><span class="t-body-medium muted">{{service}}</span></span></button>
@@ -43,7 +43,7 @@ body{margin:0}
           <div class="key-entry__actions">
             <button type="submit" class="button button--filled" data-str="save" disabled="{{draftEmpty}}">Save</button>
             <a class="button button--text" data-str="get_key" href="{{keyUrl}}" target="_blank" rel="noopener">Get a key</a>
-            <sc-if value="{{unreadable}}" hint-placeholder-val="{{ false }}"><button type="button" class="button button--destructive" data-str="delete_key" onClick="{{removeKey}}">Delete key</button></sc-if>
+            <sc-if value="{{unreadable}}" hint-placeholder-val="{{ false }}"><button type="button" class="button button--destructive" data-str="delete_key" onClick="{{askDeleteKey}}">Delete key</button></sc-if>
           </div>
         </form>
       </sc-if>
@@ -110,9 +110,18 @@ body{margin:0}
       <button class="list-row" onClick="{{open.notices}}"><span class="list-row__text"><span class="t-body-large" data-str="lab_lang_selector_notices">Open-source notices</span><span class="t-body-medium muted" data-str="lab_lang_selector_notices_summary">Language names, flags and word lists</span></span></button>
     </div>
   </div></div>
+  <sc-if value="{{deletingKey}}" hint-placeholder-val="{{ false }}">
+    <div class="scrim" onClick="{{keepKey}}">
+      <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-key" onClick="{{stay}}">
+        <h2 class="dialog__title" id="delete-key" data-str="delete_key_question">Delete this key?</h2>
+        <p class="dialog__text">{{deleteKeySays}}</p>
+        <div class="dialog__buttons"><button class="button button--text" data-str="cancel" onClick="{{keepKey}}">Cancel</button><button class="button button--destructive" data-str="delete" onClick="{{deleteKey}}">Delete</button></div>
+      </div>
+    </div>
+  </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["default","no key","key unreadable","key not saved","connection failed","type to accept"],"default":"default"},"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":1820}}'>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["default","no key","key unreadable","key not saved","connection failed","type to accept","deleting the key"],"default":"default"},"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":1820}}'>
 // SettingsScreen in ui/settings/SettingsScreen.kt, with the rows HomeActivity.kt gives it. Each row shows its current
 // choice, kept in LZ.store 'settings' (data-settings.js). Exporting and deleting history are on the History page.
 const STATES = {
@@ -123,7 +132,7 @@ const STATES = {
   'type to accept': { typeToAccept: true },
 };
 class Component extends DCLogic {
-  constructor(props) { super(props); this.showState(); }
+  constructor(props) { super(props); this.state = { deletingKey: props.state === 'deleting the key' }; this.showState(); }
   componentDidMount() {
     this.off = LZ.watch(this);
     LZ.settings.showModels();
@@ -152,7 +161,9 @@ class Component extends DCLogic {
     const toggle = (key) => () => LZ.settings.set({ [key]: !LZ.settings.get()[key] });
     return {
       theme: LZ.theme(this), hasKey: settings.hasKey, noKey: !settings.hasKey,
-      keySaved: LZ.s('key_saved_summary', settings.keys[settings.service]), removeKey: LZ.settings.removeKey,
+      keySaved: LZ.s('key_saved_summary', settings.keys[settings.service]), askDeleteKey: () => this.setState({ deletingKey: true }),
+      deletingKey: this.state.deletingKey, deleteKeySays: LZ.s('delete_key_description', name), stay: (event) => event.stopPropagation(),
+      keepKey: () => this.setState({ deletingKey: false }), deleteKey: () => { this.setState({ deletingKey: false }); LZ.settings.removeKey(); },
       service: name, model: settings.hasKey ? model : LZ.s('model_more_with_key', model),
       keyLabel: LZ.s('provider_api_key', name), keyUrl: service.keyUrl, draft, draftEmpty: !draft.trim(),
       fieldError: keyProblem ? 'field--error' : '', unreadable: keyProblem === 'unreadable',

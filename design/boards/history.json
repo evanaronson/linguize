@@ -25,19 +25,16 @@
     {"file": "SessionScreen", "title": "A saved check", "app": "history-check-accepted", "sources": ["ui/history/SessionScreen.kt", "ui/history/SessionViewModel.kt", "ui/history/SavedSuggestions.kt", "ui/history/Rebuild.kt", "ui/history/RecentSection.kt", "ui/tonecheck/SavedLanding.kt", "ui/card/ChangeRecord.kt", "ui/card/Explanation.kt", "ui/card/MeaningLands.kt", "ui/time/MessageTimeLine.kt"]},
     {"file": "SessionChat", "title": "From a conversation"},
     {"file": "SessionAsWritten", "title": "Left as written"},
-    {"file": "SessionNothingAccepted", "title": "Nothing accepted"},
     {"file": "SessionListed", "title": "Changes that no longer fit the text"},
-    {"file": "SessionAbandoned", "title": "End not saved"},
-    {"file": "SessionUnclear", "title": "Meaning unclear"},
-    {"file": "SessionWrongLanguage", "title": "Another language"}]},
+    {"file": "SessionUnclear", "title": "Checked again, meaning unclear"},
+    {"file": "SessionWrongLanguage", "title": "Checked again, another language"}]},
   {"row": "Menus and actions", "boards": [
     {"file": "SessionFix", "title": "A change open"},
     {"file": "SessionMeaning", "title": "Meaning open"},
-    {"file": "SessionCopied", "title": "Copied"},
     {"file": "SessionDelete", "title": "Deleting it"}]},
   {"row": "Empty, loading and failed", "boards": [
     {"file": "SessionLoading", "title": "Loading"},
-    {"file": "SessionAttemptFailed", "title": "A check that failed"},
+    {"file": "SessionAttemptFailed", "title": "Checked again, failed"},
     {"file": "SessionLoadFailed", "title": "Couldn’t load"},
     {"file": "SessionDeleteFailed", "title": "Couldn’t delete"},
     {"file": "SessionDeleted", "title": "Already deleted"}]}]

@@ -44,9 +44,8 @@ body{margin:0}
         <div class="section-card saved-block"><p class="text-block t-body-large">{{check.text}}</p><sc-if value="{{check.warning}}" hint-placeholder-val="{{ false }}"><p class="quiet" style="padding-top: 12px">{{check.warning}}</p></sc-if></div>
         <h2 class="section-header t-label-large"><span data-str="history_after">After</span></h2>
         <div class="section-card saved-block">
-          <sc-if value="{{check.final}}" hint-placeholder-val="{{ true }}"><p class="text-block t-body-large">{{check.final}}</p></sc-if>
+          <p class="text-block t-body-large">{{check.final}}</p>
           <sc-if value="{{check.asWritten}}" hint-placeholder-val="{{ false }}"><p class="quiet" style="padding-top: 8px" data-str="lab_left_as_written">Left as written</p></sc-if>
-          <sc-if value="{{check.outcome}}" hint-placeholder-val="{{ false }}"><p class="quiet">{{check.outcome}}</p></sc-if>
         </div>
         <h2 class="section-header t-label-large"><span data-str="history_suggestions">Suggestions</span></h2>
         <sc-if value="{{check.record}}" hint-placeholder-val="{{ true }}"><div class="section-card saved-block"><dc-import name="CardRecord" text="{{check.text}}" changes="{{check.record}}" origin="{{check.origin}}" open="{{openChange}}" hint-size="288px,48px"></dc-import></div></sc-if>
@@ -81,7 +80,7 @@ body{margin:0}
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"session":{"editor":"text","default":"platja"},"state":{"editor":"enum","options":["shown","change-open","meaning-open","listed","closed","copied","abandoned","unclear","wrong-language","attempt-failed","delete","deleting","delete-failed","missing","loading","failed"],"default":"shown"},"$preview":{"width":360,"height":876}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"session":{"editor":"text","default":"platja"},"state":{"editor":"enum","options":["shown","change-open","meaning-open","listed","unclear","wrong-language","attempt-failed","delete","deleting","delete-failed","missing","loading","failed"],"default":"shown"},"$preview":{"width":360,"height":876}}'>
 // SessionScreen in ui/history/SessionScreen.kt: a saved check as it was: before, after, every suggestion in the text with
 // what became of it, how it was read, and Delete. Nothing here can change it. The changes and the meaning are the check
 // card's own parts (CardRecord, CardMeaning). session: the check, or the id in the route (detail:<id>).
@@ -93,31 +92,18 @@ class Component extends DCLogic {
   }
   componentDidMount() { this.off = LZ.watch(this); }
   componentWillUnmount() { this.off(); clearTimeout(this.timer); }
-  /** The check, or an older record of it that ended another way. */
+  /** The check. One checked again on the same card says so when that last check gave nothing to put back. */
   check() {
     const { route, session = 'platja', state } = this.props;
     const saved = LZ.saved.find(route ? route.split(':').slice(1).join(':') : session);
     if (!saved) return null;
-    const decided = (decision) => saved.changes.map((change) => ({ ...change, decision }));
-    const bare = { ...saved, language: null, time: null, meaning: '', assumptions: [], landing: null, changes: [] };
-    return {
-      closed: { ...saved, outcome: 'none', changes: decided('ignored') },
-      copied: { ...saved, outcome: 'copied', changes: saved.changes.map((change) => ({ ...change, decision: change.kind === 'fix' ? 'copied' : 'ignored' })) },
-      abandoned: { ...saved, outcome: 'abandoned' },
-      unclear: { ...bare, text: 'asdf qwer', status: 'unclear', outcome: 'none' },
-      'wrong-language': { ...bare, text: 'Bonjour tout le monde', status: 'wrong_language', language: 'ca', found: 'fr', outcome: 'none' },
-      'attempt-failed': { ...bare, app: null, text: 'Una frase sense connexió', failure: 'offline', outcome: 'failed' },
-    }[state] ?? saved;
-  }
-  outcome({ outcome }) {
-    return LZ.s({ copied: 'history_copy_only', none: 'outcome_closed', abandoned: 'outcome_abandoned' }[outcome] ?? 'history_no_applied_result');
+    return { unclear: { ...saved, status: 'unclear' }, 'wrong-language': { ...saved, status: 'wrong_language' }, 'attempt-failed': { ...saved, failure: 'offline' } }[state] ?? saved;
   }
   /** How it lands is read from the corrected text. */
   corrected(check) { return LZ.saved.finalText({ ...check, final: null, changes: check.changes.map((change) => ({ ...change, decision: change.kind === 'fix' ? 'accepted' : 'ignored' })) }); }
   shown(check) {
     const { state } = this.props;
-    const put = check.outcome === undefined || check.outcome === 'applied' || check.outcome === 'as_written';
-    const status = ({ decision }) => LZ.s({ accepted: put ? 'history_applied' : 'history_application_not_recorded', copied: 'history_copied', retired: 'history_covered', covered: 'history_covered' }[decision] ?? 'history_not_applied');
+    const status = ({ decision }) => LZ.s({ accepted: 'history_applied', copied: 'history_copied', retired: 'history_covered', covered: 'history_covered' }[decision] ?? 'history_not_applied');
     const changes = LZ.saved.place(check).map((change) => ({ ...change, why: change.why || LZ.s('history_no_explanation'), status: status(change) }));
     const listed = state === 'listed' || changes.some((change) => change.start < 0);
     const target = LZ.s('history_target_language', LZ.saved.languageLabel(check));
@@ -132,7 +118,7 @@ class Component extends DCLogic {
       openChat: chat ? () => { if (LZ.nav.remember) LZ.nav.open('lab_chat'); LZ.nav.open(`lab_chat_thread:${chat}`); } : null,
       text: check.text, asWritten: check.outcome === 'as_written',
       warning: check.failure ? LZ.s('check_failed_reason', LZ.s(`failure_${check.failure}`)) : check.status === 'unclear' ? LZ.s('meaning_unclear') : check.status === 'wrong_language' ? LZ.s('wrong_language_status') : null,
-      final: put ? LZ.saved.finalText(check) : null, outcome: put ? null : this.outcome(check),
+      final: LZ.saved.finalText(check),
       origin: { language: check.language, app: check.app, check: check.id },
       none: !changes.length, record: changes.length && !listed ? changes : null,
       listed: changes.length && listed ? changes.map((change, index) => ({

@@ -39,16 +39,37 @@ body{margin:0}
     </sc-for>
     <sc-if value="{{hasRule}}" hint-placeholder-val="{{ true }}"><button class="button button--destructive settings-reset" data-str="lab_app_voice_reset_rule" onClick="{{reset}}">Reset rule</button></sc-if>
   </div></div>
+  <sc-if value="{{snackbar}}" hint-placeholder-val="{{ false }}">
+    <div class="snackbar" role="status" style="bottom: 12px"><span class="grow">{{snackbar.text}}</span><button class="button button--text" onClick="{{snackbar.act}}">{{snackbar.action}}</button></div>
+  </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":"enum","options":["com.google.android.gm","com.whatsapp","org.telegram.messenger","com.Slack"],"default":"com.google.android.gm"},"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":1032}}'>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":"enum","options":["com.google.android.gm","com.whatsapp","org.telegram.messenger","com.Slack"],"default":"com.google.android.gm"},"state":{"editor":"enum","options":["page","reset"],"default":"page"},"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":1032}}'>
 // AppVoiceRuleScreen in ui/appvoice/AppVoiceScreens.kt: one app's language, register and suggestions, each at first as
-// Settings says. app: the package when there is no route.
+// Settings says. app: the package when there is no route. state 'reset': its rule was just reset.
 class Component extends DCLogic {
-  componentDidMount() { this.off = LZ.watch(this); }
+  constructor(props) {
+    super(props);
+    this.state = { removed: null };
+  }
+  get app() { return this.props.route?.replace('appvoice:', '') ?? this.props.app ?? 'com.google.android.gm'; }
+  componentDidMount() {
+    this.off = LZ.watch(this);
+    if (this.props.state === 'reset') this.reset();
+  }
+  reset() {
+    const { app } = this;
+    const rule = LZ.appVoice.rule(app);
+    const undo = () => LZ.appVoice.set(app, rule);
+    LZ.appVoice.reset(app);
+    // Main.dc.html draws the snackbar; a board on its own draws it here.
+    if (LZ.nav.remember) LZ.notify(LZ.s('lab_app_voice_rule_reset'), LZ.s('undo'), undo);
+    else this.setState({ removed: undo });
+  }
   componentWillUnmount() { this.off(); }
   renderVals() {
-    const app = this.props.route?.replace('appvoice:', '') ?? this.props.app ?? 'com.google.android.gm';
+    const { app } = this;
+    const { removed } = this.state;
     const rule = LZ.appVoice.rule(app);
     const same = LZ.s('lab_app_voice_same_as_settings');
     const group = (key, title, options, note = null) => ({
@@ -60,7 +81,8 @@ class Component extends DCLogic {
     });
     const languages = [...new Set([...LZ.languagesOf(), ...(rule?.language ? [rule.language] : [])])];
     return {
-      theme: LZ.theme(this), app: LZ.appVoice.name(app), hasRule: Boolean(rule), reset: () => LZ.appVoice.reset(app),
+      theme: LZ.theme(this), app: LZ.appVoice.name(app), hasRule: Boolean(rule), reset: () => this.reset(),
+      snackbar: removed && { text: LZ.s('lab_app_voice_rule_reset'), action: LZ.s('undo'), act: () => { removed(); this.setState({ removed: null }); } },
       groups: [
         group('language', 'lab_app_voice_language', [[null, LZ.s('auto_detect'), LZ.s('detect_language')], ...languages.map((code) => [code, LZ.language(code).english])],
           LZ.s('lab_app_voice_language_note')),

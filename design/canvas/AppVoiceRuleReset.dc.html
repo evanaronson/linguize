@@ -2,23 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Copied</title>
+<title>Rule reset</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="generated/tokens.css">
 <link rel="stylesheet" href="generated/motion.css">
 <link rel="stylesheet" href="generated/icons.css">
 <link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="settings.css">
 <script src="generated/strings.js"></script>
 <script src="generated/languages.js"></script>
 <script src="generated/motion.js"></script>
 <script src="proto.js"></script>
 <script src="data.js"></script>
-<link rel="stylesheet" href="card.css">
-<link rel="stylesheet" href="history.css">
 <script src="data-settings.js"></script>
-<script src="data-history.js"></script>
-<script src="card.js"></script>
-<script src="data-card.js"></script>
 </head>
 <body>
 <x-dc>
@@ -27,9 +23,9 @@
 body{margin:0}
 </style>
 </helmet>
-<dc-import name="SessionScreen" session="platja" state="copied" dark="{{dark}}" hint-size="360px,842px"></dc-import>
+<dc-import name="AppVoiceRuleScreen" app="com.google.android.gm" state="reset" dark="{{dark}}"></dc-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":842}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":360,"height":968}}'>
 class Component extends DCLogic { renderVals() { return { dark: LZ.theme(this) === 'dark' }; } }
 </script>
 </body>

@@ -61,7 +61,7 @@ class Component extends DCLogic {
       step: props.job && from !== 'clipboard' ? props.job : first, language: language || LZ.appVoice?.rule(app)?.language || '',
       override: props.override ?? {}, recheck: 0, retained: props.canGoBack === true, reads: from === 'button' ? null : text?.trim() ?? '',
     };
-    this.outcome = null;
+    this.outcome = kept?.outcome ?? null;
     this.root = (node) => { this.node = node; };
     this.keys = (event) => { if (event.key === 'Escape' && this.node?.isConnected) this.back(event); };
   }
@@ -72,7 +72,7 @@ class Component extends DCLogic {
   }
   componentWillUnmount() { this.off(); document.removeEventListener('keydown', this.keys); clearTimeout(this.timer); }
   put(values) {
-    const next = { ...this.state, ...values };
+    const next = { ...this.state, ...values, outcome: this.outcome };
     if (this.props.session) LZ.card.sessions[this.props.session] = next;
     this.setState(values);
   }
@@ -102,8 +102,8 @@ class Component extends DCLogic {
   }
   close(asWritten = false) {
     const { session, from = 'menu', readOnly, text = '', app, onClose } = this.props;
-    const { step } = this.state;
-    const outcome = step === 'check' ? this.outcome : null;
+    // From an explanation too: the check it was opened from still has its accepted changes.
+    const { outcome } = this;
     const accepted = outcome?.accepted ? outcome.text : null;
     const origin = { app: app && LZ.appVoice ? LZ.appVoice.name(app) : null };
     // The spaces around a selection aren't checked, and stay where they were.

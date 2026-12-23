@@ -2,6 +2,8 @@
   {"section": "Settings", "row": "The screen", "boards": [
     {"file": "SettingsScreen", "title": "Settings", "app": "settings-set-up", "sources": ["ui/settings/SettingsScreen.kt", "ui/settings/ModelSection.kt", "ui/settings/HistorySection.kt", "ui/settings/StartOnSettings.kt", "ui/settings/TypeToAcceptSetting.kt", "ui/settings/OpenSourceNotices.kt", "ui/language/LanguagesScreen.kt", "ui/appvoice/AppVoiceScreens.kt", "ui/memory/MemoryEntry.kt", "ui/home/HomeActivity.kt"]},
     {"file": "SettingsTypeToAccept", "title": "Type to accept on"}]},
+  {"row": "Menus and actions", "boards": [
+    {"file": "SettingsDeleteKey", "title": "Deleting the key"}]},
   {"row": "Empty, loading and failed", "boards": [
     {"file": "SettingsNoKey", "title": "No API key"},
     {"file": "SettingsKeyUnreadable", "title": "Couldn’t read the key"},
@@ -32,6 +34,7 @@
     {"file": "AppVoiceRuleScreen", "title": "One app", "app": "app-voice-page-rule", "sources": ["ui/appvoice/AppVoiceScreens.kt"]},
     {"file": "AppVoiceNoRule", "title": "One app, no rule"}]},
   {"row": "Menus and actions", "boards": [
+    {"file": "AppVoiceRuleReset", "title": "One app’s rule reset"},
     {"file": "AppVoiceResetting", "title": "Resetting all rules"}]},
   {"row": "Empty, loading and failed", "boards": [
     {"file": "AppVoiceNoRules", "title": "No rules"},

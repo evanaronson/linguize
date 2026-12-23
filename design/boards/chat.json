@@ -30,6 +30,8 @@
     {"file": "ChatCorrected", "title": "Corrections open"},
     {"file": "ChatMessageMenu", "title": "A message’s menu"},
     {"file": "ChatEditing", "title": "Editing"},
+    {"file": "ChatEditingKept", "title": "Editing with something unsent"},
+    {"file": "ChatEditingCleared", "title": "The same, box emptied"},
     {"file": "ChatEditConfirm", "title": "Editing deletes later messages"}]},
   {"row": "Empty, loading and failed", "boards": [
     {"file": "ChatMaking", "title": "Making the conversation", "app": "chat-thread-making"},

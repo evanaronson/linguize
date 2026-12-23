@@ -87,6 +87,9 @@
     <string name="key_unreadable">This phone can no longer read the saved key. Paste it again.</string>
     <string name="get_key">Get a key</string>
     <string name="delete_key">Delete key</string>
+    <string name="delete_key_question">Delete this key?</string>
+    <!-- %1$s is the service the key is for, such as Google Gemini. -->
+    <string name="delete_key_description">It will be deleted from this phone. To check with %1$s again, add a key.</string>
     <string name="selection_menu_label">Show in selection menu</string>
     <string name="punctuation">Punctuation</string>
     <string name="what_to_suggest">What to suggest</string>

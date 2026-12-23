@@ -28,16 +28,16 @@
 body{margin:0}
 </style>
 </helmet>
-<h2 class="scope-heading {{place}}"><sc-if value="{{code}}" hint-placeholder-val="{{ true }}"><dc-import name="LanguageIcon" code="{{code}}" variety="{{variety}}" hint-size="24px,24px"></dc-import></sc-if><span class="t-title-large grow">{{title}}</span><sc-if value="{{out}}" hint-placeholder-val="{{ false }}"><button class="button button--text" onClick="{{out}}">All languages</button></sc-if></h2>
+<h2 class="scope-heading {{place}}"><sc-if value="{{code}}" hint-placeholder-val="{{ true }}"><dc-import name="LanguageIcon" code="{{code}}" variety="{{variety}}" hint-size="24px,24px"></dc-import></sc-if><span class="t-title-large grow">{{title}}</span></h2>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"title":{"editor":"text","default":"Catalan"},"code":{"editor":"text","default":"ca"},"variety":{"editor":"text","default":""},"first":{"editor":"boolean","default":false},"onOut":{"editor":null},"$preview":{"width":328,"height":72}}'>
+<script type="text/x-dc" data-dc-script data-props='{"title":{"editor":"text","default":"Catalan"},"code":{"editor":"text","default":"ca"},"variety":{"editor":"text","default":""},"first":{"editor":"boolean","default":false},"$preview":{"width":328,"height":72}}'>
 // The top heading of a page of numbers: whose they are, all languages or one with its flag. The headers above its cards
 // (SectionHeader) are one level down. It holds its own space: more above than SectionHeader has, so a new group shows, and
-// none when it is first on the page. onOut: the way back to all languages.
+// none when it is first on the page.
 class Component extends DCLogic {
   renderVals() {
-    const { title = 'Catalan', code, variety, first = false, onOut } = this.props;
-    return { title, code: code || null, variety, out: onOut || null, place: String(first) === 'true' ? 'scope-heading--first' : '' };
+    const { title = 'Catalan', code, variety, first = false } = this.props;
+    return { title, code: code || null, variety, place: String(first) === 'true' ? 'scope-heading--first' : '' };
   }
 }
 </script>

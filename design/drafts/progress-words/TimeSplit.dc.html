@@ -36,7 +36,7 @@ body{margin:0}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"language":{"editor":"text","default":""},"frame":{"editor":"enum","options":["week","all"],"default":"week"},"older":{"editor":"boolean","default":false},"$preview":{"width":288,"height":220}}'>
 // Time in one language or in all, for this week or for all time (frame): how long and how many messages, one bar split into
-// writing (timed, then estimated) and reviewing, and a row for each colour with its time at the end.
+// writing (timed, then estimated) and reviewing, and a row for each colour with its time at the end. One language's week also has how long a word took, as on Progress.
 class Component extends DCLogic {
   renderVals() {
     const { language, frame = 'week', older = false } = this.props;
@@ -46,7 +46,7 @@ class Component extends DCLogic {
     const writing = of.measured + of.estimated;
     const parts = ['measured', 'estimated', 'review'].filter((key) => of[key] > 0).map((key) => ({ series: `series-${key}`, size: { flex: `${of[key]} 0 0` } }));
     return {
-      top: [{ value: duration(whole(of)), label: 'Time spent' }, { value: String(of.messages), label: 'Messages' }],
+      top: [{ value: duration(whole(of)), label: 'Time spent' }, { value: String(of.messages), label: 'Messages' }, language && frame === 'week' && LZ.after.week(language).speed].filter(Boolean),
       parts, barLook: parts.length ? '' : 'time-split__bar--empty',
       // Writing is all of it. What was estimated is a part of that, so it stands under it and says so.
       rows: [{ series: 'series-measured', name: 'Writing', look: '', value: duration(writing) }, { series: 'series-estimated', name: 'Estimated writing', look: 'time-split__name--part', value: duration(of.estimated) },

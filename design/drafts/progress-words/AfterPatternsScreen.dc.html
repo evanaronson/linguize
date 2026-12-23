@@ -29,7 +29,7 @@
 body{margin:0}
 </style>
 </helmet>
-<div class="phone" data-theme="{{theme}}">
+<div class="phone {{tone}}" data-theme="{{theme}}">
   <dc-import name="StatsBar" title="Patterns" subtitle="{{languageName}}" page="patterns" start="{{start}}" hint-size="360px,64px"></dc-import>
   <div class="scroll">
     <div class="screen-column">
@@ -121,7 +121,7 @@ class Component extends DCLogic {
     const open = (kind) => LZ.nav.open(LZ.nav.block ? `scoped:${LZ.nav.block}:pattern:${kind}` : `pattern:${kind}`);
     const alone = showing === 'none' ? 2 : showing === 'empty' ? 0 : report.unpatterned.length;
     return {
-      theme: LZ.theme(this), loading: showing === 'loading', failed: showing === 'failed', page, failedKept: showing === 'failed-kept',
+      theme: LZ.theme(this), tone: LZ.after.tone(this.language), loading: showing === 'loading', failed: showing === 'failed', page, failedKept: showing === 'failed-kept',
       retry: () => this.retry(), languageName: LZ.language(language).english,
       empty: nothing, found: !nothing, historyOff: !settings.historyEnabled || !!props.off,
       start: props.start, fixes: { stats: LZ.after.fixFields(language), bars: LZ.after.bars(fixes.rates), from: LZ.dates.shortDate(fixes.start), to: LZ.dates.shortDate(LZ.now) },

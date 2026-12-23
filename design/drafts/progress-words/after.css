@@ -94,3 +94,11 @@
 .number-lead { width: 100%; padding: 12px 0 16px; }
 .number-chart__heading { padding-bottom: 12px; display: flex; align-items: center; gap: 12px; }
 .number-chart__note { padding-top: 12px; }
+/* Red and black are the first two languages' lines. A page of one language draws its charts in that language's colour (tone),
+   and time, which has no language, is in greys: writing, what of it was estimated, and reviewing. */
+.tone-review .series-measured { --series: var(--on-surface); }
+.tone-estimated .series-measured { --series: color-mix(in srgb, var(--proof) 40%, transparent); }
+.tone-none .series-measured { --series: var(--row-divider); }
+.time-tones .series-measured { --series: var(--on-surface-variant); }
+.time-tones .series-estimated { --series: color-mix(in srgb, var(--on-surface-variant) 30%, transparent); }
+.time-tones .series-review { --series: color-mix(in srgb, var(--on-surface-variant) 62%, transparent); }

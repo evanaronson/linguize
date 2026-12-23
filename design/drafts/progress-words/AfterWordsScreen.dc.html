@@ -31,7 +31,12 @@ body{margin:0}
 <div class="phone" data-theme="{{theme}}">
   <dc-import name="StatsBar" title="Words" subtitle="{{languageName}}" page="words" actions="{{actions}}" start="{{start}}" hint-size="360px,64px"></dc-import>
   <div class="scroll scroll--list" onScroll="{{scrolled}}"><div class="screen-column">
-    <div class="section-card text-card" style="margin-top: 8px">
+    <sc-if value="{{total}}" hint-placeholder-val="{{ true }}">
+      <h2 class="section-header t-label-large"><span>This week</span></h2>
+      <div class="section-card text-card"><dc-import name="Stats" stats="{{week}}" hint-size="288px,52px"></dc-import></div>
+      <h2 class="section-header t-label-large"><span>All time</span></h2>
+    </sc-if>
+    <div class="section-card text-card">
       <sc-if value="{{unwritten}}" hint-placeholder-val="{{ false }}"><p class="t-title-small">{{unwritten}}</p><p class="quiet" style="padding-top: 2px">Text you write in checks and chats will count here.</p></sc-if>
       <sc-if value="{{total}}" hint-placeholder-val="{{ true }}">
         <dc-import name="NumberChart" stats="{{total}}" lines="{{lines}}" from="{{from}}" to="{{to}}" spoken="Total unique words by each day" hint-size="288px,170px"></dc-import>
@@ -141,12 +146,14 @@ class Component extends DCLogic {
     const shown = LZ.words.shown({ language, level: view.level, deck: view.deck, sort });
     const { words, cover, level } = shown;
     const searching = Boolean(view.query.trim());
-    const list = LZ.words.arrange(searching ? { ...shown, sort: cover ? 'rank' : 'most_used' } : shown, { filter: searching ? 'all' : view.filter, query: view.query });
+    const list = LZ.words.arrange(searching ? { ...shown, sort: cover ? 'rank' : 'most_used' } : view.filter === 'used' ? { ...shown, rows: LZ.after.usedRows(shown) } : shown, { filter: searching ? 'all' : view.filter, query: view.query });
     const drawn = list.slice(0, view.page ? view.page * PAGE : FIRST);
     const wrong = LZ.words.arrange({ ...shown, sort: 'most_misused' }, { filter: 'tried', query: '' });
     const next = cover ? LZ.words.tryNext(cover).targets : [];
     const common = Boolean(shown.deck?.bundled);
     const total = words.distinct[level];
+    const month = new Date(new Date(LZ.now).getFullYear(), new Date(LZ.now).getMonth(), 1).getTime();
+    const fresh = (shown.growth.at(-1)?.words ?? 0) - (shown.growth.findLast(({ day }) => day < month)?.words ?? 0);
     const stat = (value, label) => ({ value: value.toLocaleString('en-US'), label });
     const { not_yet: unusedCount } = shown.counts;
     const topName = cover && (cover.trendTop < cover.rows.length || common ? `Of the top ${cover.trendTop}` : `Of the words in ${shown.deck.name}`);
@@ -156,11 +163,11 @@ class Component extends DCLogic {
       theme: LZ.theme(this), languageName: LZ.words.languageLabel(language), list: this.list, toast,
       start: this.start, actions: [{ name: 'Decks', act: open({ dialog: 'decks' }) }, ...(words.morphology ? [{ name: 'Count by', act: open({ dialog: 'count' }) }] : []),
         { name: 'Export CSV', act: open({ sharing: `linguize-words-${language}-2026-11-17.csv` }) }],
-      unwritten: total ? null : `No ${LZ.words.languageLabel(language)} words yet`, total: total ? [{ value: String(total), label: 'Total unique words' }, { value: String(words.fresh ?? 0), label: 'New words this month' }] : null,
+      unwritten: total ? null : `No ${LZ.words.languageLabel(language)} words yet`, total: total ? [{ value: String(total), label: 'Total unique words' }] : null, week: total ? [LZ.after.week(language).words] : null,
       lines: [{ series: LZ.after.series(language), name: 'All your words', filled: true, points: shown.growth.map(({ day, words: count }) => ({ day, count })) }, ...(view.more && topName ? [{ series: LZ.after.series(language) === 'series-review' ? 'series-measured' : 'series-review', name: topName, points: shown.growth.map(({ day, top }) => ({ day, count: top })) }] : [])],
       from: shown.growth[0] && LZ.dates.shortDate(shown.growth[0].day), to: LZ.dates.shortDate(LZ.now),
       more: view.more, toggleMore: () => this.set({ more: !view.more, page: view.page }),
-      stats: [{ stats: [stat(words.total, 'Words written'), stat(words.month, 'Written this month'), ...(words.morphology ? LEVELS.filter(([id]) => id !== level).map(([id, name]) => stat(words.distinct[id], id === 'x' ? 'Words, forms counted once' : name)) : []), cover?.bySpelling && stat(cover.bySpelling, 'Matched by spelling')] }],
+      stats: [{ stats: [stat(fresh, 'New words this month'), stat(words.total, 'Words written'), stat(words.month, 'Written this month'), ...(words.morphology ? LEVELS.filter(([id]) => id !== level).map(([id, name]) => stat(words.distinct[id], id === 'x' ? 'Words, forms counted once' : name)) : []), cover?.bySpelling && stat(cover.bySpelling, 'Matched by spelling')] }],
       milestones: total && cover ? cover.milestones.filter(({ top }) => view.more || !common || top === 100 || top === 1000).map((it) => ({ ...it, all: it.top === cover.rows.length })) : [],
       ofDeck: common ? 'Of the most common words' : `Of the words in ${shown.deck?.name}`,
       unused: next.length && total ? { title: common ? "Common words you haven't used" : `Words in ${shown.deck.name} you haven't used`, words: next.join(', '), count: unusedCount, show: () => this.show('not_yet') } : null,

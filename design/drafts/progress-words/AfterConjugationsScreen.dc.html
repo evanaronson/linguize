@@ -29,7 +29,7 @@
 body{margin:0}
 </style>
 </helmet>
-<div class="phone" data-theme="{{theme}}">
+<div class="phone {{tone}}" data-theme="{{theme}}">
   <dc-import name="StatsBar" title="Conjugations" subtitle="{{languageName}}" page="conjugations" start="{{start}}" hint-size="360px,64px"></dc-import>
   <div class="scroll">
     <div class="screen-column">
@@ -41,6 +41,9 @@ body{margin:0}
         <div class="section-card conjugations-card"><p class="t-title-small">{{empty.title}}</p><sc-if value="{{empty.hint}}" hint-placeholder-val="{{ true }}"><p class="quiet" style="padding-top: 2px">{{empty.hint}}</p></sc-if></div>
       </sc-if>
       <sc-if value="{{page}}" hint-placeholder-val="{{ true }}">
+        <h2 class="section-header t-label-large"><span>This week</span></h2>
+        <div class="section-card text-card"><dc-import name="Stats" stats="{{week}}" hint-size="288px,52px"></dc-import></div>
+        <h2 class="section-header t-label-large"><span>All time</span></h2>
         <div class="section-card text-card">
           <dc-import name="NumberChart" stats="{{used}}" bars="{{growth}}" from="{{first}}" to="{{last}}" spoken="Forms used by the end of each month" hint-size="288px,170px"></dc-import>
           <sc-if value="{{stats}}" hint-placeholder-val="{{ true }}"><dc-import name="MoreStats" groups="{{stats}}" hint-size="288px,60px"></dc-import></sc-if>
@@ -82,7 +85,7 @@ body{margin:0}
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["","menu","how"],"default":""},"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["page","loading","failed","failed-kept","empty"],"default":"page"},"language":{"editor":"text","default":""},"$preview":{"width":360,"height":2614}}'>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["","menu","how"],"default":""},"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["page","loading","failed","failed-kept","empty"],"default":"page"},"language":{"editor":"text","default":""},"$preview":{"width":360,"height":2820}}'>
 // The new Your conjugations: how many forms have been used and how that grew, then which tenses and persons the writer has used, of the ones
 // the language has. The language is the one it was opened from, whatever the other tabs are on.
 // state: 'loading', 'failed' (nothing to show), 'failed-kept' (the last results stay) or 'empty'. language: a board's own.
@@ -125,9 +128,10 @@ class Component extends DCLogic {
       retry: () => this.retry(), loading: covered && showing === 'loading',
       empty: !covered ? { title: LZ.s('lab_lang_generic_conjugations_unavailable', name) }
         : !written && !failed && showing !== 'loading' ? { title: LZ.s('lab_ia_progress_conjugations_empty'), hint: LZ.s('lab_conjugations_empty_hint') } : null,
-      start: this.props.start, used: [{ value: LZ.s('lab_ia_progress_stat_of', report.used, report.of), label: 'Verb forms used' }, months.length > 1 && { value: String(months.at(-1).total - months.at(-2).total), label: 'New this month' }],
+      start: this.props.start, used: [{ value: LZ.s('lab_ia_progress_stat_of', report.used, report.of), label: 'Verb forms used' }],
+      tone: LZ.after.tone(language), week: covered ? [LZ.after.week(language).forms] : [],
       growth: months.length > 1 && LZ.after.bars(months.map(({ total }) => total)), first: months.length > 1 && month(months[0].month, { month: 'long' }), last: months.length > 1 && month(months.at(-1).month, { month: 'long' }),
-      stats: months.length > 0 && [{ stats: [{ value: String(verbs.length), label: verbs.length === 1 ? 'Verb' : 'Verbs' }] }, { title: 'Different forms used each month', stats: months.map((point) => ({ value: String(point.cells), label: month(point.month, { month: 'long' }) })) }],
+      stats: months.length > 0 && [{ stats: [{ value: String(verbs.length), label: verbs.length === 1 ? 'Verb' : 'Verbs' }, months.length > 1 && { value: String(months.at(-1).total - months.at(-2).total), label: 'New forms this month' }].filter(Boolean) }, { title: 'Different forms used each month', stats: months.map((point) => ({ value: String(point.cells), label: month(point.month, { month: 'long' }) })) }],
       persons: page ? conjugations.PERSONS.map((person) => ({ name: conjugations.pronoun(person, language) })) : [],
       rows: page ? conjugations.TENSES[language].map((tense) => ({
         tense, name: conjugations.tense(tense, language),

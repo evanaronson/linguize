@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A word</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="generated/motion.css">
+<link rel="stylesheet" href="generated/icons.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="progress.css">
+<script src="generated/strings.js"></script>
+<script src="generated/languages.js"></script>
+<script src="generated/motion.js"></script>
+<script src="proto.js"></script>
+<script src="data.js"></script>
+<script src="data-settings.js"></script>
+<script src="data-history.js"></script>
+<script src="data-conjugations.js"></script>
+<script src="data-progress.js"></script>
+<script src="after.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="phone" data-theme="{{theme}}">
+  <dc-import name="AppBar" title="{{title}}" hint-size="360px,64px"></dc-import>
+  <div class="scroll"><div class="screen-column">
+    <sc-if value="{{failure}}" hint-placeholder-val="{{ false }}"><dc-import name="ProgressEvidenceFailure" on-retry="{{retry}}" hint-size="328px,100px"></dc-import></sc-if>
+    <sc-if value="{{gone}}" hint-placeholder-val="{{ false }}"><p class="card-note t-body-medium" data-str="lab_words_gone">This word isn't in your words anymore.</p></sc-if>
+    <sc-if value="{{facts}}" hint-placeholder-val="{{ true }}">
+      <div class="section-card" style="margin-top: 8px">
+        <sc-for list="{{facts}}" as="fact" hint-placeholder-count="9">
+          <sc-if value="{{fact.divided}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"></sc-if>
+          <div class="list-row"><span class="list-row__text"><span class="t-body-large">{{fact.name}}</span><sc-if value="{{fact.about}}" hint-placeholder-val="{{ false }}"><span class="t-body-medium muted">{{fact.about}}</span></sc-if></span><sc-if value="{{fact.value}}" hint-placeholder-val="{{ true }}"><span class="t-body-large muted">{{fact.value}}</span></sc-if></div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ambiguous}}" hint-placeholder-val="{{ false }}"><p class="card-note t-body-medium" data-str="lab_words_how_ambiguous">When a form could be more than one word, it counts toward each and is marked ambiguous.</p></sc-if>
+    <sc-if value="{{contexts}}" hint-placeholder-val="{{ true }}">
+      <h2 class="section-header t-label-large"><span data-str="lab_words_contexts">Where you used it</span></h2>
+      <div class="section-card">
+        <sc-for list="{{contexts}}" as="context" hint-placeholder-count="3">
+          <sc-if value="{{context.divided}}" hint-placeholder-val="{{ true }}"><hr class="row-divider"></sc-if>
+          <button class="word-context" title="{{context.opens}}" disabled="{{context.closed}}" onClick="{{context.open}}"><span class="t-body-large">{{context.before}}<span class="word-context__use {{context.fixed}}">{{context.word}}</span>{{context.after}}</span><span class="quiet">{{context.caption}}</span></button>
+        </sc-for>
+      </div>
+      <sc-if value="{{newest}}" hint-placeholder-val="{{ false }}"><p class="card-note t-body-medium">{{newest}}</p></sc-if>
+    </sc-if>
+  </div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["counted","gone","failed"],"default":"counted"},"word":{"editor":"text","default":"x:ca:d:anar/v"},"route":{"editor":null},"$preview":{"width":360,"height":3400}}'>
+// WordDetailScreen in ui/words/WordDetailScreen.kt: one row of Words, its counts and the sentences it is in, newest first.
+// The new one also finds a word of the writer's by its own key, which the new Words list opens it with (LZ.after.usedRows).
+// A sentence opens the check it came from. word: the route after "word:", as level:language:key ("x:ca:d:anar/v"); a key
+// starts with d: for a deck's word and w: for one of the writer's own.
+// state: 'gone' (its last check was deleted), 'failed'.
+class Component extends DCLogic {
+  state = { state: this.props.state ?? 'counted' };
+  constructor(props) {
+    super(props);
+    const [level, language, ...key] = (props.route?.replace(/^word:/, '') || props.word || 'x:ca:d:anar/v').split(':');
+    Object.assign(this, { level, language, key: key.join(':') });
+  }
+  componentDidMount() {
+    this.off = LZ.watch(this);
+    // Going back finds the list in this word's language and at its level.
+    const view = LZ.words.view(this.language, this.level);
+    if (view.level !== LZ.words.view(this.language).level || view.language !== LZ.store.get('words')?.language) LZ.words.set(view, {});
+  }
+  componentWillUnmount() { this.off(); clearTimeout(this.timer); }
+  facts({ row, shown }) {
+    const { deck, words } = shown;
+    const { counts } = row;
+    const date = LZ.dates.shortDate;
+    const forms = counts?.forms?.length ? { name: LZ.s('lab_words_detail_forms'), about: counts.forms.join(', ') } : null;
+    const lexemes = counts?.lexemes?.map(LZ.words.lexemeTitle).join(', ');
+    const about = [row.pos && LZ.words.posLabel(row.pos), row.gloss].filter(Boolean).join(', ');
+    return [
+      row.rank && deck && { name: LZ.s('lab_words_detail_rank', deck.bundled ? LZ.s('lab_vocab_gaps_bundled_deck') : deck.name), value: String(row.rank) },
+      about && { name: row.label, about },
+      ...(!counts ? [{ name: LZ.s('lab_words_detail_not_used') }] : [
+        { name: LZ.s('lab_words_detail_right'), value: String(counts.right) },
+        { name: LZ.s('lab_words_detail_tried'), value: String(counts.wrong) },
+        { name: LZ.s('lab_words_detail_accuracy'), value: LZ.s('lab_words_percent', counts.accuracy) },
+        { name: LZ.s('lab_words_detail_messages'), value: String(counts.messages) },
+        { name: LZ.s('lab_words_detail_first'), value: date(counts.firstAt) },
+        { name: LZ.s('lab_words_detail_last'), value: date(counts.lastAt) },
+        counts.level === 'f' && words.morphology && { name: LZ.s('lab_words_detail_lexemes'), about: lexemes },
+        counts.level === 'l' && words.morphology && { name: LZ.s('lab_words_detail_lexemes_under'), about: lexemes },
+        counts.level !== 'f' && forms,
+        counts.level === 'x' && counts.ambiguous.length && { name: LZ.s('lab_words_detail_ambiguous'), about: counts.ambiguous.join(', ') },
+        counts.bySpelling && { name: LZ.s('lab_vocab_gaps_matched_by_spelling') },
+      ]),
+    ].filter(Boolean).map((fact, index) => ({ ...fact, divided: index > 0 }));
+  }
+  renderVals() {
+    const { state } = this.state;
+    const { level, language, key } = this;
+    const shown = LZ.words.shown(LZ.words.view(language, level));
+    const row = state === 'counted' && [key, `d:${key}`, `w:${key}`].map((wanted) => shown.rows.find((it) => it.key === wanted) ?? LZ.after.usedRows(shown).find((it) => it.key === wanted)).find(Boolean);
+    const counts = row?.counts;
+    const recent = counts?.recent ?? [];
+    return {
+      theme: LZ.theme(this), title: LZ.words.split(key.replace(/^d:/, '').replace(/^w:/, '')).lemma,
+      failure: state === 'failed', retry: () => { this.timer = setTimeout(() => this.setState({ state: 'counted' }), 400); },
+      gone: !row && state !== 'failed', facts: row && this.facts({ row, shown }),
+      ambiguous: counts?.ambiguous?.length > 0 || (counts?.level === 'f' && counts.lexemes.length > 1 && shown.words.morphology)
+        || (counts?.level === 'd' && counts.forms.some((form) => shown.cover.formRows.get(form)?.length > 1)),
+      contexts: counts && recent.map((use, index) => {
+        const { id, source = 'check' } = use.check;
+        const isCheck = source === 'check';
+        return {
+          ...LZ.words.context(use), divided: index > 0, fixed: use.wrong ? 'word-context__use--fixed' : '',
+          closed: !isCheck, opens: isCheck ? LZ.s('lab_words_open_check') : null, open: () => LZ.nav.open(`detail:${id}`),
+          caption: LZ.s(use.wrong ? 'lab_words_context_tried' : 'lab_words_context_caption', LZ.dates.shortDate(use.at),
+            isCheck ? LZ.s('lab_words_source_check') : source),
+        };
+      }),
+      newest: counts?.uses > recent.length ? LZ.plural('lab_words_contexts_newest', recent.length, recent.length, counts.uses) : null,
+    };
+  }
+}
+</script>
+</body>
+</html>

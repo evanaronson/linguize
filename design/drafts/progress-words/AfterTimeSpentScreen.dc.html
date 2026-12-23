@@ -28,7 +28,7 @@
 body{margin:0}
 </style>
 </helmet>
-<div class="phone" data-theme="{{theme}}">
+<div class="phone time-tones" data-theme="{{theme}}">
   <dc-import name="StatsBar" title="Time spent" subtitle="{{scope}}" page="{{how}}" start="{{start}}" hint-size="360px,64px"></dc-import>
   <div class="scroll"><div class="screen-column">
     <sc-if value="{{off}}" hint-placeholder-val="{{ false }}"><div class="section-card text-card" style="margin-bottom: 8px"><p class="quiet" data-str="lab_time_spent_history_off">History is off, so new messages aren't timed.</p></div></sc-if>
@@ -45,7 +45,7 @@ body{margin:0}
       <div class="section-card text-card"><dc-import name="TimeWeeks" language="{{code}}" hint-size="288px,170px"></dc-import></div>
 
       <sc-if value="{{typical}}" hint-placeholder-val="{{ false }}">
-        <h2 class="section-header t-label-large"><span>Typical time</span></h2>
+        <h2 class="section-header t-label-large"><span>Typical time, all time</span></h2>
         <div class="section-card text-card"><dc-import name="Stats" stats="{{typical}}" hint-size="288px,108px"></dc-import></div>
       </sc-if>
 
@@ -71,12 +71,17 @@ class Component extends DCLogic {
   componentDidMount() { this.off = LZ.watch(this); }
   componentWillUnmount() { this.off(); }
   /** How long a word and a change take, by week, or none: true with too little to tell. */
-  speed({ points, change }) {
+  speed({ points, change, every }) {
     const { duration, perWord } = LZ.time;
     const of = (key, text, label) => {
       const dots = points.map((point) => point[key]);
-      const last = dots.findLast((value) => value !== null);
-      return last == null ? null : { dots, stats: [{ value: text(last), label }] };
+      const at = dots.findLastIndex((value) => value !== null);
+      if (at < 0) return null;
+      // The number is the last dot's, which is a week or two, so it says which.
+      const start = new Date(points[at].start);
+      const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + every * 7 - 1).getTime();
+      const when = end >= LZ.now ? `since ${LZ.dates.shortDate(points[at].start)}` : `${LZ.dates.shortDate(points[at].start)} to ${LZ.dates.shortDate(end)}`;
+      return { dots, stats: [{ value: text(dots[at]), label: `${label}, ${when}` }] };
     };
     const [writing, review] = [of('word', perWord, 'Time to type a word'), of('change', duration, 'Time to review a change')];
     if (!writing && !review) return { none: true };

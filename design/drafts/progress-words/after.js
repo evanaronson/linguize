@@ -125,6 +125,17 @@
       const all = ['series-measured', 'series-review', 'series-estimated', 'series-none'];
       return all[Math.max(0, LZ.after.languages().indexOf(language)) % all.length];
     },
+    /** The class that gives a page's charts its language's colour, where they are drawn in the first one. */
+    tone: (language) => `tone-${LZ.after.series(language).slice(7)}`,
+    /** The words the writer has used, one row for each the total counts. A deck's rows don't add up to it: two of its words
+        can match one of the writer's, and one of its words two. */
+    usedRows({ words, cover, level }) {
+      return words[{ f: 'words', x: 'lexemes', l: 'lemmas' }[level]].filter(({ right }) => right > 0).map((entry) => {
+        const kinds = new Set((entry.level === 'x' ? [entry] : entry.lexemes).map(({ pos }) => pos));
+        const ranks = (entry.forms ?? [entry.key]).map((form) => cover?.formRows.get(form)?.[0].rank).filter(Boolean);
+        return { key: `w:${entry.key}`, label: entry.label, pos: kinds.size === 1 ? [...kinds][0] : null, rank: ranks.length ? Math.min(...ranks) : null, gloss: null, counts: entry, notInList: false };
+      });
+    },
     /** Rounds 4 and 5: words, fixes per 100 words and time this week. */
     topBefore(language) {
       const time = LZ.after.practice(language);
@@ -134,6 +145,10 @@
     /** A language's top stats, on its card and on its own page, all of this week (Monday to now), which the heading says once.
         A word's time needs one timed chat message of 3 words or more. */
     top(language) {
+      return Object.values(LZ.after.week(language)).filter(Boolean);
+    },
+    /** The same numbers by name, for the page that has more on each: time, words, speed, forms. */
+    week(language) {
       const { week, weeks } = LZ.time.report(language);
       const from = weeks.at(-1).start;
       const lately = ({ at }) => at >= from && at <= LZ.now;
@@ -142,12 +157,12 @@
       const forms = new Set(LZ.writing.all().filter((check) => check.language === language && lately(check))
         .flatMap(({ units }) => units.filter((unit) => !unit.corrected).flatMap(({ readings }) => readings.map(({ cell }) => cell))).filter((cell) => cell.includes(':')));
       const timed = LZ.time.records().filter((record) => record.language === language && lately(record) && record.writing !== null && record.words >= 3);
-      return [
-        { value: LZ.time.duration(LZ.time.whole(week)), label: 'Time spent' },
-        { value: String(words), label: 'New words' },
-        { value: timed.length ? LZ.time.perWord(middle(timed)) : 'Not yet', label: 'Time to type a word' },
-        LZ.conjugations.covers(language) && { value: String(forms.size), label: 'Verb forms used' },
-      ].filter(Boolean);
+      return {
+        time: { value: LZ.time.duration(LZ.time.whole(week)), label: 'Time spent' },
+        words: { value: String(words), label: 'New words' },
+        speed: { value: timed.length ? LZ.time.perWord(middle(timed)) : 'Not yet', label: 'Time to type a word' },
+        forms: LZ.conjugations.covers(language) && { value: String(forms.size), label: 'Verb forms used' },
+      };
     },
     /** The words used in a language, by day, as one line for NumberChart. */
     line(language, series = 'series-measured', name = null) {

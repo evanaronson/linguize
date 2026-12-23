@@ -29,7 +29,7 @@
 body{margin:0}
 </style>
 </helmet>
-<div class="phone" data-theme="{{theme}}">
+<div class="phone {{tone}}" data-theme="{{theme}}">
   <dc-import name="AppBar" title="{{title}}" hint-size="360px,64px"></dc-import>
   <div class="scroll">
     <div class="screen-column">
@@ -93,7 +93,7 @@ class Component extends DCLogic {
     const last = page && pattern ? LZ.dates.shortDate(report.until) : null;
     const repeated = page && pattern ? pattern.pairs.filter((pair) => pair.count > 1).slice(0, 5) : [];
     return {
-      theme: LZ.theme(this), title: kit.kind(kind), loading: showing === 'loading', failed: showing === 'failed', retry: () => this.retry(),
+      theme: LZ.theme(this), tone: LZ.after.tone(this.language), title: kit.kind(kind), loading: showing === 'loading', failed: showing === 'failed', retry: () => this.retry(),
       missing: page && !other && !pattern, ungrouped: page && other,
       pattern: page && pattern ? {
         stats: [{ value: String(pattern.examples.length), label: pattern.examples.length === 1 ? 'Time' : 'Times' }, LATELY[pattern.trend] && { value: LATELY[pattern.trend], label: 'Lately' }], about: kit.about(kind), bars: LZ.after.bars(pattern.buckets), from: first, to: last,

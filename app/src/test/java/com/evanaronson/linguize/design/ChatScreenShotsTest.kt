@@ -46,6 +46,7 @@ import com.evanaronson.linguize.llm.ProviderClient
 import com.evanaronson.linguize.llm.chat.ChatPrompt
 import com.evanaronson.linguize.llm.lab.ReplyPrompt
 import com.evanaronson.linguize.testing.OwnComposition
+import com.evanaronson.linguize.testing.finishFrames
 import com.evanaronson.linguize.ui.card.CardState
 import com.evanaronson.linguize.ui.card.CheckViewModel
 import com.evanaronson.linguize.ui.card.LocalFeedbackOutput
@@ -84,6 +85,7 @@ class ChatScreenShotsTest {
         chats.forEach(Chat::close)
         typeToAccept.enabled = false
         ChatPreferences(context).translateHintSeen = false
+        finishFrames()
     }
 
     /** Storage that answers at once, or not at all while it is [held]. */

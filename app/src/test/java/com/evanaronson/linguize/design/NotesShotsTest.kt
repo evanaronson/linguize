@@ -24,6 +24,7 @@ import com.evanaronson.linguize.history.SqliteHistoryStore
 import com.evanaronson.linguize.llm.CheckFailure
 import com.evanaronson.linguize.llm.ModelAnswer
 import com.evanaronson.linguize.testing.OwnComposition
+import com.evanaronson.linguize.testing.finishFrames
 import com.evanaronson.linguize.ui.card.CardState
 import com.evanaronson.linguize.ui.card.CheckViewModel
 import com.evanaronson.linguize.ui.home.NotePage
@@ -97,6 +98,7 @@ class NotesShotsTest {
     @After fun close() {
         owners.forEach { it.viewModelStore.clear() }
         scope.cancel()
+        finishFrames()
     }
 
     // The list.

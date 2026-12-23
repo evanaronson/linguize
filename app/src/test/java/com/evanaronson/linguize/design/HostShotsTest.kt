@@ -26,6 +26,7 @@ import com.evanaronson.linguize.core.Edit
 import com.evanaronson.linguize.core.EditKind
 import com.evanaronson.linguize.core.Revision
 import com.evanaronson.linguize.menu.ShareActivity
+import com.evanaronson.linguize.testing.finishFrames
 import com.evanaronson.linguize.ui.card.CardState
 import com.evanaronson.linguize.ui.card.CheckViewModel
 import java.io.File
@@ -62,7 +63,11 @@ class HostShotsTest {
     private val recomposer = Recomposer(scope.coroutineContext).also { scope.launch { it.runRecomposeAndApplyChanges() } }
     private var time = 0L
 
-    @After fun tearDown() { recomposer.cancel(); scope.cancel() }
+    @After fun tearDown() {
+        recomposer.cancel()
+        scope.cancel()
+        finishFrames()
+    }
 
     /** Draws the window [open] opens, light and dark; what it returns with it closes it. */
     private fun draw(name: String, open: () -> Pair<View, () -> Unit>) {

@@ -28,6 +28,8 @@ import org.robolectric.Shadows.shadowOf
  * that passes alone fails in the suite (seen with LanguagesScreenTest, TypeToAcceptSettingTest,
  * SpeedOverTimeTest). Driving our own clock makes every frame explicit.
  *
+ * A test that draws calls [finishFrames] once it has closed everything, so as not to be that earlier test.
+ *
  * Each frame measures the content within [width] by [height] pixels: exactly [width] wide unless
  * [exactWidth] is false, at most [height] tall unless [exactHeight] is set. Both loose matches
  * `activity.setContent`, whose wrap-content host lets `Modifier.width` narrow the content.
@@ -102,3 +104,6 @@ class OwnComposition(
         scope.cancel()
     }
 }
+
+/** Runs what still waits for a frame. Left waiting, it stalls the frames of every test after this one. */
+fun finishFrames() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))

@@ -43,11 +43,11 @@ import com.evanaronson.linguize.core.language.Languages
 import com.evanaronson.linguize.data.language.CatalogLanguageNames
 import com.evanaronson.linguize.data.language.LanguageCatalogAsset
 import com.evanaronson.linguize.testing.OwnComposition
+import com.evanaronson.linguize.testing.finishFrames
 import com.evanaronson.linguize.ui.components.MenuHost
 import com.evanaronson.linguize.ui.components.MenuState
 import com.evanaronson.linguize.ui.theme.LinguizeTheme
 import java.io.File
-import java.time.Duration
 import java.util.Locale
 import java.util.TimeZone
 import org.junit.rules.ExternalResource
@@ -127,7 +127,7 @@ internal object ScreenShots {
         } finally {
             compose.dispose()
             controller.pause().stop().destroy()
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+            finishFrames()
         }
     }
 

@@ -46,7 +46,8 @@ body{margin:0}
           <sc-if value="{{frames.list}}" hint-placeholder-val="{{ false }}"><div class="frame-switch" role="group" aria-label="Time shown"><sc-for list="{{frames.list}}" as="one" hint-placeholder-count="3"><button class="t-label-large" aria-pressed="{{one.on}}" onClick="{{one.pick}}">{{one.name}}</button></sc-for></div><div class="part part--under"><dc-import name="TimeFrames" view="switch" frame="{{frame}}" hint-size="288px,170px"></dc-import></div></sc-if>
         </sc-if>
         <hr class="row-divider">
-        <button class="part" onClick="{{openWords}}"><span class="part__title"><span class="t-title-small grow">{{wordsTitle}}</span><span class="chevron" aria-hidden="true"></span></span><dc-import name="WordLines" languages="{{codes}}" hint-size="288px,130px"></dc-import></button>
+        <sc-if value="{{openWords}}" hint-placeholder-val="{{ false }}"><button class="part" onClick="{{openWords}}"><span class="part__title"><span class="t-title-small grow">{{wordsTitle}}</span><span class="chevron" aria-hidden="true"></span></span><dc-import name="WordLines" languages="{{codes}}" hint-size="288px,130px"></dc-import></button></sc-if>
+        <sc-if value="{{wordsOnly}}" hint-placeholder-val="{{ true }}"><div class="part"><span class="part__title"><span class="t-title-small grow">{{wordsTitle}}</span></span><dc-import name="WordLines" languages="{{codes}}" hint-size="288px,130px"></dc-import></div></sc-if>
         <sc-for list="{{pages}}" as="page" hint-placeholder-count="2"><dc-import name="NumberRow" title="{{page.title}}" about="{{page.about}}" value="{{page.value}}" divided="true" on-open="{{page.open}}" hint-size="288px,68px"></dc-import></sc-for>
       </div>
 
@@ -61,12 +62,13 @@ body{margin:0}
   <dc-import name="AppTabs" tab="progress" hint-size="360px,80px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["written","nothing yet"],"default":"written"},"view":{"editor":"enum","options":["bars","zoom","calendar","switch"],"default":"bars"},"language":{"editor":"text","default":""},"route":{"editor":null},"$preview":{"width":360,"height":1160}}'>
-// The new Progress. An arrow is on everything that opens, and only there. It opens on all languages: one card with time spent
-// and words used, each opening its page, then a card for each language with its own top stats. A card opens that language
-// (scoped:es:progress), which has the same top stats, then its pages. All languages, or Back, goes back out. What belongs to
-// one language, like its Phrasebook, is only there. There is no language selector: it stays on Chat, Notes and History, and
-// nothing here changes it. With one language in use there is only its page.
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["written","nothing yet"],"default":"written"},"view":{"editor":"enum","options":["bars","zoom","calendar","switch"],"default":"bars"},"language":{"editor":"text","default":""},"route":{"editor":null},"$preview":{"width":360,"height":1060}}'>
+// The new Progress. An arrow is on everything that opens, and only there. It opens on all languages: one card with the time
+// per week, which opens Time spent, and the total unique words of each language, which opens nothing, then a card for each
+// language with its own top stats. A card opens that language (scoped:es:progress), which has the same top stats, then its
+// pages. All languages, or Back, goes back out. What belongs to one language, like its words and its Phrasebook, is only
+// there. There is no language selector: it stays on Chat, Notes and History, and nothing here changes it. With one language
+// in use there is only its page.
 // To build: a language with phrases but no messages needs its card too, or its Phrasebook can't be reached.
 // view: how time spent is drawn (TimeFrames). language: a board's own. state: 'nothing yet'.
 // A header says what its chart counts: a week's time in each bar, or the unique words so far.
@@ -107,7 +109,7 @@ class Component extends DCLogic {
       scope: { code: language, variety: varieties[language], name: language ? name(language) : 'All languages', out: chosen && used.length > 1 ? () => LZ.nav.open('progress') : null },
       top: written && language ? LZ.after.top(language) : null,
       view, still: view !== 'switch', frame, frames: every && { list: view === 'switch' ? FRAMES.map(([id, text]) => ({ name: text, on: String(id === frame), pick: () => this.setState({ frame: id }) })) : null }, openTime: () => LZ.nav.open('lab_time_spent'),
-      timeTitle: TIME[view], wordsTitle: 'Total unique words', codes: language ? [language] : used, openWords: () => LZ.nav.open(language ? `scoped:${language}:words` : 'words'),
+      timeTitle: TIME[view], wordsTitle: 'Total unique words', codes: language ? [language] : used, openWords: language ? () => LZ.nav.open(`scoped:${language}:words`) : null, wordsOnly: !language,
       pages: written && language ? this.pages(language) : [],
       languages: every && used.map((code) => ({ code, variety: varieties[code], name: name(code), top: LZ.after.top(code), open: () => LZ.nav.open(`scoped:${code}:progress`) })),
     };

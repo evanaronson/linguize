@@ -29,30 +29,30 @@ body{margin:0}
 </style>
 </helmet>
 <div class="time-split">
-  <div class="time-split__row t-label-medium muted"><span class="grow"></span><span>This week</span><span>All time</span></div>
-  <div class="time-split__row time-split__row--total"><span class="grow t-body-large">Time</span><b class="t-title-large">{{week.time}}</b><b class="t-title-large">{{all.time}}</b></div>
-  <div class="time-split__row"><span class="grow t-body-large">Messages</span><b class="t-title-medium">{{week.messages}}</b><b class="t-title-medium">{{all.messages}}</b></div>
-  <div class="time-split__bars" role="img" aria-label="{{spoken}}"><sc-for list="{{bars}}" as="bar" hint-placeholder-count="2"><span class="time-split__bar"><span class="t-label-medium muted">{{bar.name}}</span><span class="time-split__parts"><sc-for list="{{bar.parts}}" as="part" hint-placeholder-count="3"><i class="{{part.series}}" style="{{part.size}}"></i></sc-for></span></span></sc-for></div>
-  <sc-for list="{{rows}}" as="row" hint-placeholder-count="3"><div class="time-split__row"><span class="grow time-split__name {{row.look}}"><i class="chart-legend__dot {{row.series}}"></i><span class="t-body-medium">{{row.name}}</span></span><b class="t-title-medium">{{row.week}}</b><b class="t-title-medium">{{row.all}}</b></div></sc-for>
-  <sc-if value="{{untimed}}" hint-placeholder-val="{{ true }}"><div class="time-split__row"><span class="grow t-body-medium">Reviews not timed</span><b class="t-title-medium">{{untimed.week}}</b><b class="t-title-medium">{{untimed.all}}</b></div></sc-if>
+  <dc-import name="Stats" stats="{{top}}" hint-size="288px,60px"></dc-import>
+  <div class="time-split__bar {{barLook}}" role="img" aria-label="{{spoken}}"><sc-for list="{{parts}}" as="part" hint-placeholder-count="3"><i class="{{part.series}}" style="{{part.size}}"></i></sc-for></div>
+  <sc-for list="{{rows}}" as="row" hint-placeholder-count="3"><div class="time-split__row"><span class="grow time-split__name {{row.look}}"><i class="chart-legend__dot {{row.series}}"></i><span class="t-body-large">{{row.name}}</span></span><b class="t-title-medium">{{row.value}}</b></div></sc-for>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"language":{"editor":"text","default":""},"$preview":{"width":288,"height":300}}'>
-// Time in one language or in all, this week and in all, beside each other: how long, how many messages, and how much of it was
-// writing (timed, or estimated) and reviewing. The bars are each whole, so their parts compare. The rows name the colours. Reviews from before
-// Time spent began have no time, so how many there are stands last.
+<script type="text/x-dc" data-dc-script data-props='{"language":{"editor":"text","default":""},"frame":{"editor":"enum","options":["week","all"],"default":"week"},"older":{"editor":"boolean","default":false},"$preview":{"width":288,"height":220}}'>
+// Time in one language or in all, for this week or for all time (frame): how long and how many messages, one bar split into
+// writing (timed, then estimated) and reviewing, and a row for each colour with its time at the end.
 class Component extends DCLogic {
   renderVals() {
-    const { all, week } = LZ.time.report(this.props.language || null);
+    const { language, frame = 'week', older = false } = this.props;
+    const report = LZ.time.report(language || null, older === true || older === 'true');
+    const of = frame === 'all' ? report.all : report.week;
     const { duration, whole } = LZ.time;
-    const PARTS = [['measured', 'Writing'], ['estimated', 'Estimated'], ['review', 'Reviewing']];
-    // Writing is all of it. What was estimated is a part of that, so it stands under it.
-    const time = (of, key) => duration(key === 'measured' ? of.measured + of.estimated : of[key]);
-    const total = (of) => ({ time: duration(whole(of)), messages: String(of.messages) });
-    const parts = (of) => PARTS.filter(([key]) => of[key] > 0).map(([key]) => ({ series: `series-${key}`, size: { flex: `${of[key]} 0 0` } }));
-    return { untimed: all.untimed > 0 && { week: String(week.untimed), all: String(all.untimed) }, all: total(all), week: total(week), bars: [{ name: 'This week', parts: parts(week) }, { name: 'All time', parts: parts(all) }],
-      rows: PARTS.map(([key, name]) => ({ series: `series-${key}`, name, look: key === 'estimated' ? 'time-split__name--part' : '', week: time(week, key), all: time(all, key) })),
-      spoken: `This week, writing ${duration(week.measured + week.estimated)} and reviewing ${duration(week.review)}. All time, writing ${duration(all.measured + all.estimated)} and reviewing ${duration(all.review)}.` };
+    const writing = of.measured + of.estimated;
+    const parts = ['measured', 'estimated', 'review'].filter((key) => of[key] > 0).map((key) => ({ series: `series-${key}`, size: { flex: `${of[key]} 0 0` } }));
+    return {
+      top: [{ value: duration(whole(of)), label: 'Time' }, { value: String(of.messages), label: 'Messages' }],
+      parts, barLook: parts.length ? '' : 'time-split__bar--empty',
+      // Writing is all of it. What was estimated is a part of that, so it stands under it and says so.
+      rows: [{ series: 'series-measured', name: 'Writing', look: '', value: duration(writing) }, { series: 'series-estimated', name: 'Estimated writing', look: 'time-split__name--part', value: duration(of.estimated) },
+        { series: 'series-review', name: 'Reviewing', look: '', value: duration(of.review) }],
+      spoken: `Writing ${duration(writing)}, of it ${duration(of.estimated)} estimated, and reviewing ${duration(of.review)}`,
+    };
   }
 }
 </script>

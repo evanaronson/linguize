@@ -56,7 +56,7 @@ class Component extends DCLogic {
       path.setAttribute('d', d);
       return path;
     }));
-    return { draw, from: LZ.dates.shortDate(weeks[0].start), legend: [{ series: 'series-measured', name: 'Writing' }, { series: 'series-estimated', name: 'Estimated' }, { series: 'series-review', name: 'Reviewing' }] };
+    return { draw, from: LZ.dates.shortDate(weeks[0].start), legend: [{ series: 'series-measured', name: 'Writing' }, { series: 'series-estimated', name: 'Estimated writing' }, { series: 'series-review', name: 'Reviewing' }] };
   }
 }
 </script>

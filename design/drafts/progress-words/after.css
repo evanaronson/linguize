@@ -43,7 +43,6 @@
 .frames { width: 100%; display: flex; flex-direction: column; }
 .frames__row { display: flex; align-items: baseline; justify-content: space-between; }
 .frames__row--one { justify-content: flex-start; gap: 16px; }
-.frames__count { display: flex; align-items: baseline; gap: 4px; }
 .frames__chart { margin: 8px 0; }
 .frames__now { fill: var(--proof); }
 .frames__past { fill: color-mix(in srgb, var(--on-surface) 24%, transparent); }
@@ -62,18 +61,14 @@
 /* The words used, with a flag and a number where each line ends. */
 .word-lines { position: relative; display: block; width: 288px; }
 .word-lines__end { position: absolute; right: 0; width: 64px; height: 28px; display: flex; align-items: center; gap: 8px; }
-/* Writing and reviewing, this week beside all time. */
+/* Time in one frame (TimeSplit): its two numbers, one bar split into writing and reviewing, and a row for each colour. */
 .time-split { width: 100%; display: flex; flex-direction: column; }
-.time-split__row { min-height: 32px; display: grid; grid-template-columns: minmax(0, 1fr) 64px 112px; white-space: nowrap; align-items: center; text-align: end; }
-.time-split__row > :first-child { text-align: start; }
-.time-split__row.t-label-medium { min-height: 20px; }
+.time-split__bar { height: 12px; margin: 16px 0 8px; border-radius: 4px; overflow: hidden; display: flex; gap: 2px; }
+.time-split__bar--empty { background: var(--row-divider); }
+.time-split__bar i { background: var(--series); }
+.time-split__row { min-height: 36px; display: flex; align-items: center; gap: 12px; }
 .time-split__name { display: flex; align-items: center; gap: 8px; }
-.time-split__name--part { padding-left: 18px; }
-.time-split__bars { padding: 16px 0 12px; display: flex; flex-direction: column; gap: 8px; }
-.time-split__bar { display: flex; align-items: center; }
-.time-split__bar > :first-child { width: 72px; flex: none; }
-.time-split__parts { flex: 1; height: 12px; border-radius: 4px; overflow: hidden; display: flex; gap: 2px; }
-.time-split__parts i { background: var(--series); }
+.time-split__name--part { padding-left: 16px; }
 .language-card__name { display: flex; align-items: center; gap: 12px; }
 .show-all { margin: 4px 0 0 8px; }
 

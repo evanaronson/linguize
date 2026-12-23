@@ -33,15 +33,14 @@ body{margin:0}
     <span class="frames__row t-label-medium muted"><span>All time</span><span>This week</span></span>
     <span class="frames__row"><span class="t-headline-small stat-value">{{all.time}}</span><span class="t-headline-small stat-value">{{week.time}}</span></span>
   </sc-if>
-  <sc-if value="{{countsFirst}}" hint-placeholder-val="{{ false }}"><span class="frames__row"><span class="frames__count"><b class="t-title-medium">{{all.count}}</b><span class="quiet">{{all.unit}}</span></span><span class="frames__count"><b class="t-title-medium">{{week.count}}</b><span class="quiet">{{week.unit}}</span></span></span></sc-if>
-  <sc-if value="{{one}}" hint-placeholder-val="{{ false }}"><span class="frames__row"><sc-if value="{{one.name}}" hint-placeholder-val="{{ false }}"><span class="frames__name t-label-medium muted">{{one.name}}</span></sc-if></span><span class="frames__row frames__row--one"><span class="t-headline-small stat-value">{{one.time}}</span><span class="frames__count"><b class="t-title-medium">{{one.count}}</b><span class="quiet">{{one.unit}}</span></span></span></sc-if>
+  <sc-if value="{{one}}" hint-placeholder-val="{{ false }}"><span class="frames__row"><sc-if value="{{one.name}}" hint-placeholder-val="{{ false }}"><span class="frames__name t-label-medium muted">{{one.name}}</span></sc-if></span><span class="frames__row frames__row--one"><span class="t-headline-small stat-value">{{one.time}}</span></span></sc-if>
   <svg class="chart frames__chart" style="{{area}}" role="img" aria-label="{{spoken}}"><g ref="{{draw}}"></g></svg>
   <sc-if value="{{dates}}" hint-placeholder-val="{{ false }}"><span class="frames__row frames__dates t-label-medium muted" aria-hidden="true"><sc-for list="{{dates}}" as="date" hint-placeholder-count="2"><span>{{date}}</span></sc-for></span></sc-if>
-  <sc-if value="{{under}}" hint-placeholder-val="{{ false }}"><span class="frames__row"><span class="frames__name t-label-medium muted">All time</span></span><span class="frames__row frames__row--one"><span class="t-headline-small stat-value">{{all.time}}</span><span class="frames__count"><b class="t-title-medium">{{all.count}}</b><span class="quiet">{{all.unit}}</span></span></span></sc-if>
+  <sc-if value="{{under}}" hint-placeholder-val="{{ false }}"><span class="frames__row"><span class="frames__name t-label-medium muted">All time</span></span><span class="frames__row frames__row--one"><span class="t-headline-small stat-value">{{all.time}}</span></span></sc-if>
 </span>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["bars","zoom","calendar","switch"],"default":"bars"},"frame":{"editor":"enum","options":["week","month","all"],"default":"week"},"dark":{"editor":"boolean","default":false},"$preview":{"width":288,"height":220}}'>
-// Time and messages of every language, this week and in all: one picture for both frames, in place of four numbers. view:
+// Time of every language, this week and in all: one picture for both frames. Messages are on Time spent. view:
 //   bars      the time of every week since the first, with this week picked out at the end, under its numbers
 //   zoom      this week's days, opening out of the last of all the weeks under them
 //   calendar  a square for every day, darker with more time, with this week marked
@@ -103,9 +102,9 @@ class Component extends DCLogic {
     const days = LZ.after.days();
     const weeks = LZ.after.weeks(days);
     const { height, shapes, total, dates } = this.picture(view, frame, days, weeks);
-    const words = ({ ms, messages }) => ({ time: LZ.time.duration(ms), count: String(messages), unit: messages === 1 ? 'message' : 'messages' });
+    const words = ({ ms }) => ({ time: LZ.time.duration(ms) });
     const report = LZ.time.report(null);
-    const of = (sum) => words({ ms: LZ.time.whole(sum), messages: sum.messages });
+    const of = (sum) => words({ ms: LZ.time.whole(sum) });
     const [all, week] = [of(report.all), of(report.week)];
     const draw = (group) => group?.replaceChildren(...shapes.map(([look, d, x, y, anchor = 'middle']) => {
       const node = document.createElementNS('http://www.w3.org/2000/svg', look === 'text' ? 'text' : 'path');
@@ -114,9 +113,9 @@ class Component extends DCLogic {
       else node.setAttribute('d', d);
       return node;
     }));
-    return { all, week, both: view === 'bars' || view === 'calendar', countsFirst: view === 'calendar' || view === 'bars', under: view === 'zoom',
+    return { all, week, both: view === 'bars' || view === 'calendar', under: view === 'zoom',
       one: view === 'zoom' ? { name: 'This week', ...week } : view === 'switch' ? { name: null, ...words(total) } : null, dates: dates ?? null,
-      area: { width: `${WIDTH}px`, height: `${Math.ceil(height)}px` }, draw, spoken: `This week ${week.time} and ${week.count} ${week.unit}. All time ${all.time} and ${all.count} ${all.unit}.` };
+      area: { width: `${WIDTH}px`, height: `${Math.ceil(height)}px` }, draw, spoken: `This week ${week.time}. All time ${all.time}.` };
   }
 }
 </script>

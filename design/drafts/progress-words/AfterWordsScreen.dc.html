@@ -28,8 +28,6 @@
 body{margin:0}
 </style>
 </helmet>
-<sc-if value="{{every}}" hint-placeholder-val="{{ false }}"><dc-import name="AfterWordsTogether" dark="{{dark}}" hint-size="360px,800px"></dc-import></sc-if>
-<sc-if value="{{one}}" hint-placeholder-val="{{ true }}">
 <div class="phone" data-theme="{{theme}}">
   <dc-import name="StatsBar" title="Words" subtitle="{{languageName}}" page="words" actions="{{actions}}" start="{{start}}" hint-size="360px,64px"></dc-import>
   <div class="scroll scroll--list" onScroll="{{scrolled}}"><div class="screen-column">
@@ -89,7 +87,6 @@ body{margin:0}
   <sc-if value="{{sharing}}" hint-placeholder-val="{{ false }}"><dc-import name="HistoryShareSheet" heading="Export your words" file="{{sharing}}" on-close="{{stopSharing}}" hint-size="360px,800px"></dc-import></sc-if>
   <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status">{{toast}}</div></sc-if>
 </div>
-</sc-if>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"language":{"editor":"text","default":""},"menu":{"editor":"boolean","default":false},"more":{"editor":"boolean","default":false},"dialog":{"editor":"enum","options":["","decks","count","how"],"default":""},"route":{"editor":null},"$preview":{"width":360,"height":1900}}'>
 // The new Words: one count, with the rest of the numbers behind More stats, then words that go wrong, common words not used
@@ -137,8 +134,6 @@ class Component extends DCLogic {
     return null;
   }
   renderVals() {
-    // Opened from all languages, it is about all of them.
-    if (!this.props.language && !this.props.route?.startsWith('scoped:') && LZ.messages.found().length > 1) return { every: true, one: false, dark: LZ.theme(this) === 'dark' };
     const { language } = this;
     const view = LZ.after.page(language);
     const { importing, sharing, toast } = this.state;
@@ -158,7 +153,6 @@ class Component extends DCLogic {
     const open = (values) => () => this.setState(values);
     const named = (pairs) => pairs.map(([id, name]) => ({ id, name }));
     return {
-      every: false, one: true,
       theme: LZ.theme(this), languageName: LZ.words.languageLabel(language), list: this.list, toast,
       start: this.start, actions: [{ name: 'Decks', act: open({ dialog: 'decks' }) }, ...(words.morphology ? [{ name: 'Count by', act: open({ dialog: 'count' }) }] : []),
         { name: 'Export CSV', act: open({ sharing: `linguize-words-${language}-2026-11-17.csv` }) }],

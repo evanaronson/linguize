@@ -33,15 +33,14 @@ body{margin:0}
   <sc-if value="{{line}}" hint-placeholder-val="{{ true }}"><svg class="chart number-chart__chart" style="{{size}}" role="img" aria-label="{{spoken}}"><path class="chart__base" ref="{{line.base}}"></path><path class="chart__area" ref="{{line.area}}"></path><path class="chart__line series-measured" ref="{{line.words}}"></path><path class="chart__line series-review" ref="{{line.top}}"></path></svg></sc-if>
   <sc-if value="{{bars}}" hint-placeholder-val="{{ false }}"><span class="number-chart__chart"><dc-import name="ProgressBars" values="{{bars}}" over="{{over}}" label="{{spoken}}" width="{{width}}" height="{{height}}" gap="{{gap}}" round="6" least="2" hint-size="288px,80px"></dc-import></span></sc-if>
   <sc-if value="{{from}}" hint-placeholder-val="{{ false }}"><span class="chart-dates t-label-medium" aria-hidden="true"><span>{{from}}</span><span>{{to}}</span></span></sc-if>
-  <sc-if value="{{change}}" hint-placeholder-val="{{ false }}"><span class="t-body-medium number-chart__change">{{change}}</span></sc-if>
   <sc-if value="{{legend.length}}" hint-placeholder-val="{{ false }}"><span class="number-chart__legend"><sc-for list="{{legend}}" as="of" hint-placeholder-count="2"><span class="chart-legend"><i class="chart-legend__dot {{of.series}}"></i><span class="quiet">{{of.text}}</span></span></sc-for></span></sc-if>
 </button>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"value":{"editor":"text","default":"513"},"label":{"editor":"text","default":"words used"},"points":{"editor":null},"second":{"editor":"boolean","default":false},"bars":{"editor":null},"over":{"editor":null},"from":{"editor":"text","default":""},"to":{"editor":"text","default":""},"change":{"editor":"text","default":""},"legend":{"editor":null},"small":{"editor":"boolean","default":false},"spoken":{"editor":"text","default":""},"opens":{"editor":"text","default":""},"onOpen":{"editor":null},"$preview":{"width":288,"height":160}}'>
-// One number, what it counts and how it has changed: the start of every page of numbers, and two side by side on Progress.
-// points: a line that steps up, [{ day, words, top }], with top as a second line when second is on. bars: heights from 0
-// to 1, or null for a time with nothing, with over on top of them. from and to: the dates under the chart. change: a line
-// under it. legend: [{ series, text }]. small: half a card wide. onOpen: a tap opens what is behind the number.
+<script type="text/x-dc" data-dc-script data-props='{"value":{"editor":"text","default":"513"},"label":{"editor":"text","default":"words used"},"points":{"editor":null},"second":{"editor":"boolean","default":false},"bars":{"editor":null},"over":{"editor":null},"from":{"editor":"text","default":""},"to":{"editor":"text","default":""},"legend":{"editor":null},"spoken":{"editor":"text","default":""},"opens":{"editor":"text","default":""},"onOpen":{"editor":null},"$preview":{"width":288,"height":160}}'>
+// One number, what it counts and how it has changed: the start of Progress and of every page of numbers. points: a line
+// that steps up, [{ day, words, top }], with top as a second line when second is on. bars: heights from 0 to 1, or null for
+// a time with nothing, with over on top of them. from and to: the dates under the chart. legend: [{ series, text }].
+// onOpen: a tap opens what is behind the number.
 class Component extends DCLogic {
   line(width, height) {
     const { points, second } = this.props;
@@ -55,9 +54,9 @@ class Component extends DCLogic {
     return { base: draw(`M0 ${height}H${width}`), area: draw(`${steps('words')}V${height}H0z`), words: draw(steps('words')), top: draw(second ? steps('top') : '') };
   }
   renderVals() {
-    const { value, label, bars, over = [], from, to, change, legend = [], small, spoken, opens, onOpen } = this.props;
-    const [width, height, gap] = small === true || small === 'true' ? [132, 48, 4] : [288, 80, 6];
-    return { value, label, line: this.line(width, height), bars: bars || null, over, from, to, change, legend, width, height, gap, spoken: spoken || label,
+    const { value, label, bars, over = [], from, to, legend = [], spoken, opens, onOpen } = this.props;
+    const [width, height, gap] = [288, 80, 6];
+    return { value, label, line: this.line(width, height), bars: bars || null, over, from, to, legend, width, height, gap, spoken: spoken || label,
       size: { width: `${width}px`, height: `${height}px` }, still: !onOpen, open: onOpen, opens: onOpen ? opens : null };
   }
 }

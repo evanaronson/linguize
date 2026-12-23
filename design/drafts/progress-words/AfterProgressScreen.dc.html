@@ -39,10 +39,7 @@ body{margin:0}
     <sc-if value="{{written}}" hint-placeholder-val="{{ true }}">
       <h2 class="section-header t-label-large"><span>{{since}}</span></h2>
       <div class="section-card">
-        <div class="number-pair">
-          <dc-import name="NumberChart" small="true" value="{{words.value}}" label="words used" points="{{words.points}}" change="{{words.change}}" spoken="{{words.spoken}}" opens="Open words" on-open="{{words.open}}" hint-size="132px,150px"></dc-import>
-          <dc-import name="NumberChart" small="true" value="{{fixes.value}}" label="fixes per 100 words" bars="{{fixes.bars}}" change="{{fixes.change}}" spoken="Fixes per 100 words, every 4 weeks" opens="Open your patterns" on-open="{{fixes.open}}" hint-size="132px,150px"></dc-import>
-        </div>
+        <div class="number-lead"><dc-import name="NumberChart" value="{{words.value}}" label="{{words.label}}" points="{{words.points}}" from="{{words.from}}" to="{{words.to}}" spoken="{{words.spoken}}" opens="Open words" on-open="{{words.open}}" hint-size="288px,150px"></dc-import></div>
         <sc-for list="{{measures}}" as="measure" hint-placeholder-count="2">
           <hr class="row-divider">
           <button class="list-row" onClick="{{measure.open}}"><span class="list-row__text"><span class="t-body-large">{{measure.name}}</span><span class="t-body-medium muted">{{measure.about}}</span></span><sc-if value="{{measure.bars}}" hint-placeholder-val="{{ true }}"><dc-import name="ProgressBars" values="{{measure.bars}}" label="{{measure.name}}" width="56" height="24" hint-size="56px,24px"></dc-import></sc-if></button>
@@ -66,7 +63,7 @@ body{margin:0}
   <sc-if value="{{tab}}" hint-placeholder-val="{{ true }}"><dc-import name="AppTabs" tab="progress" hint-size="360px,80px"></dc-import></sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["written","nothing yet"],"default":"written"},"language":{"editor":"text","default":""},"route":{"editor":null},"$preview":{"width":360,"height":876}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["written","nothing yet"],"default":"written"},"language":{"editor":"text","default":""},"route":{"editor":null},"$preview":{"width":360,"height":968}}'>
 // The new Progress, from the whole to its parts. Under Linguize: every language together, then each language, which opens
 // this same page for itself (scoped:es:progress, with Back). There each measure opens its own page. state: 'nothing yet'.
 class Component extends DCLogic {
@@ -79,13 +76,8 @@ class Component extends DCLogic {
     const counts = languages.map((code) => LZ.after.used(code));
     const sum = (key) => counts.reduce((all, count) => all + (count[key] || 0), 0);
     const points = LZ.after.growth(languages);
-    return { value: String(sum('words')), points, change: `${sum('fresh') || 'None'} new this month`, spoken: `Words used since ${LZ.dates.shortDate(points[0]?.day ?? LZ.now)}`, open };
-  }
-  fixes(language, open) {
-    const fixes = LZ.after.fixes(language);
-    const change = LZ.after.change(fixes);
-    return { value: fixes.now === null ? '–' : String(fixes.now), bars: LZ.after.bars(fixes.rates), open,
-      change: fixes.now === null ? 'Shows after 50 words' : change ? change[0].toUpperCase() + change.slice(1) : 'In the last 4 weeks' };
+    const first = LZ.dates.shortDate(points[0]?.day ?? LZ.now);
+    return { value: String(sum('words')), label: `words used, ${sum('fresh') || 'none'} new this month`, points, from: first, to: LZ.dates.shortDate(LZ.now), spoken: `Words used since ${first}`, open };
   }
   measures(language, open) {
     const { all, week, weeks } = LZ.time.report(language);
@@ -93,8 +85,10 @@ class Component extends DCLogic {
     const reliance = LZ.reliance.report(language);
     const { trend } = reliance;
     const moved = trend && { down: `, down from ${trend.before}%`, up: `, up from ${trend.before}%`, same: '' }[trend.direction];
+    const fixes = LZ.after.fixes(language);
     const seconds = (sum) => Math.floor(LZ.time.whole(sum) / 1000);
     return [
+      { name: 'Fixes per 100 words', about: fixes.now === null ? 'Shows after 50 words' : [`${fixes.now} now`, LZ.after.change(fixes)].filter(Boolean).join(', '), bars: fixes.now !== null && LZ.after.bars(fixes.rates), open: open('patterns') },
       of && { name: 'Your conjugations', about: LZ.plural('lab_conjugations_cells_used', of, used, of), bars: LZ.after.bars(months.slice(-6).map(({ total }) => total)), open: open('conjugations') },
       { name: 'Translations', about: !reliance.replies ? LZ.s('lab_reliance_row_empty') : `Needed for ${trend ? `${trend.now}% of replies${moved}` : `${reliance.needed} of ${reliance.replies} replies`}`,
         bars: trend && LZ.after.bars(reliance.weeks.map(({ percent }) => percent)), open: open('lab_translation_reliance') },
@@ -119,7 +113,6 @@ class Component extends DCLogic {
       theme: LZ.theme(this), tab: !scoped, page: Boolean(scoped), all: !language, nothing, written: !nothing, languageName: language && name(language),
       since: `${language ? 'Since' : 'All languages since'} ${began}`,
       words: nothing ? {} : this.words(languages, language && at('words')),
-      fixes: nothing ? {} : this.fixes(language, at('patterns')),
       measures: nothing ? [] : this.measures(language, at),
       languages: nothing || language ? [] : languages.map((code, index) => {
         const { words, text } = LZ.after.used(code);

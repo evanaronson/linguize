@@ -5,7 +5,7 @@
  "rows": [
   {"row": "Try it", "why": "Both phones work. In each, find out if your Spanish is getting better, then find the mistake you make most.",
    "boards": [{"file": "Main", "title": "Before"}, {"file": "AfterMain", "title": "After"}]},
-  {"row": "Progress", "why": "The whole picture first: words used, fixes per 100 words, translations and time, each since the start. Then each language, which opens its own page. No suggestions.",
+  {"row": "Progress", "why": "The whole picture first: words used since the start, then fixes per 100 words, translations and time, each on its own row. Then each language, which opens its own page. No suggestions.",
    "boards": [{"file": "ProgressScreen", "title": "Before"}, {"file": "AfterProgressScreen", "title": "After"}]},
   {"row": "One language", "why": "The same page for one language. Here every number opens its details, like Words or Your patterns.",
    "boards": [{"file": "ProgressSpanish", "title": "Before"}, {"file": "AfterProgressSpanish", "title": "After"}]},

@@ -36,34 +36,33 @@ body{margin:0}
   <sc-if value="{{countsFirst}}" hint-placeholder-val="{{ false }}"><span class="frames__row"><span class="frames__count"><b class="t-title-medium">{{all.count}}</b><span class="quiet">{{all.unit}}</span></span><span class="frames__count"><b class="t-title-medium">{{week.count}}</b><span class="quiet">{{week.unit}}</span></span></span></sc-if>
   <sc-if value="{{one}}" hint-placeholder-val="{{ false }}"><span class="frames__row"><sc-if value="{{one.name}}" hint-placeholder-val="{{ false }}"><span class="frames__name t-label-medium muted">{{one.name}}</span></sc-if></span><span class="frames__row frames__row--one"><span class="t-headline-small stat-value">{{one.time}}</span><span class="frames__count"><b class="t-title-medium">{{one.count}}</b><span class="quiet">{{one.unit}}</span></span></span></sc-if>
   <svg class="chart frames__chart" style="{{area}}" role="img" aria-label="{{spoken}}"><g ref="{{draw}}"></g></svg>
-  <sc-if value="{{countsLast}}" hint-placeholder-val="{{ true }}"><span class="frames__row"><span class="frames__count"><b class="t-title-medium">{{all.count}}</b><span class="quiet">{{all.unit}}</span></span><span class="frames__count"><b class="t-title-medium">{{week.count}}</b><span class="quiet">{{week.unit}}</span></span></span></sc-if>
   <sc-if value="{{dates}}" hint-placeholder-val="{{ false }}"><span class="frames__row frames__dates t-label-medium muted" aria-hidden="true"><sc-for list="{{dates}}" as="date" hint-placeholder-count="2"><span>{{date}}</span></sc-for></span></sc-if>
   <sc-if value="{{under}}" hint-placeholder-val="{{ false }}"><span class="frames__row"><span class="frames__name t-label-medium muted">All time</span></span><span class="frames__row frames__row--one"><span class="t-headline-small stat-value">{{all.time}}</span><span class="frames__count"><b class="t-title-medium">{{all.count}}</b><span class="quiet">{{all.unit}}</span></span></span></sc-if>
 </span>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["bars","zoom","calendar","switch"],"default":"bars"},"frame":{"editor":"enum","options":["week","month","all"],"default":"week"},"dark":{"editor":"boolean","default":false},"$preview":{"width":288,"height":220}}'>
 // Time and messages of every language, this week and in all: one picture for both frames, in place of four numbers. view:
-//   bars      every week since the first, time up and messages down, with this week picked out at the end, under its numbers
+//   bars      the time of every week since the first, with this week picked out at the end, under its numbers
 //   zoom      this week's days, opening out of the last of all the weeks under them
 //   calendar  a square for every day, darker with more time, with this week marked
 //   switch    one frame at a time (frame), chosen above it
-// Longer than half a year, bars, zoom and switch draw months instead of weeks.
+// To build: after half a year, bars, zoom and switch need months in place of weeks, or the bars get too thin.
 const WIDTH = 288;
 const n = (value) => Number(value.toFixed(2));
-/** A bar that stands on y (or hangs from it, down: true), with its far end rounded. */
-const bar = (x, y, width, height, down) => {
+/** A bar that stands on y, with its top rounded. */
+const bar = (x, y, width, height) => {
   const r = Math.min(3, width / 2, height);
-  const to = down ? y + height : y - height;
-  const bend = down ? to - r : to + r;
+  const to = y - height;
+  const bend = to + r;
   return `M${n(x)} ${n(y)}V${n(bend)}Q${n(x)} ${n(to)} ${n(x + r)} ${n(to)}H${n(x + width - r)}Q${n(x + width)} ${n(to)} ${n(x + width)} ${n(bend)}V${n(y)}z`;
 };
 class Component extends DCLogic {
   /** Bars side by side over the whole width: [look, d]. look: a class for each. */
-  bars(values, { y, height, look, down, least = 2 }) {
+  bars(values, { y, height, look, least = 2 }) {
     const most = Math.max(1, ...values);
     const step = WIDTH / values.length;
     const gap = values.length > 14 ? 2 : values.length > 7 ? 3 : 8;
-    return values.map((value, at) => [value ? look(at) : 'frames__none', value ? bar(step * at + gap / 2, y, step - gap, Math.max(least, (value / most) * height), down) : `M${n(step * at + gap / 2)} ${y - (down ? 0 : 1)}h${n(step - gap)}v1h${n(gap - step)}z`]);
+    return values.map((value, at) => [value ? look(at) : 'frames__none', value ? bar(step * at + gap / 2, y, step - gap, Math.max(least, (value / most) * height)) : `M${n(step * at + gap / 2)} ${y - 1}h${n(step - gap)}v1h${n(gap - step)}z`]);
   }
   picture(view, frame, days, weeks) {
     const last = weeks.length - 1;
@@ -97,7 +96,7 @@ class Component extends DCLogic {
       return { height: frame === 'week' ? 118 : 96, total: sum({ week: now, month, all: weeks }[frame]), shapes: [...this.bars(values, { y: 96, height: 96, look: () => 'frames__now' }), ...letters],
         dates: { month: [LZ.dates.shortDate(month[0].start), LZ.dates.shortDate(new Date(month[0].start).setDate(length))], all: [LZ.dates.shortDate(weeks[0].start), 'This week'] }[frame] };
     }
-    return { height: 72 + 2 + 36, shapes: [...this.bars(weeks.map(({ ms }) => ms), { y: 72, height: 72, look: pick }), ...this.bars(weeks.map(({ messages }) => messages), { y: 74, height: 36, look: pick, down: true })] };
+    return { height: 96, shapes: this.bars(weeks.map(({ ms }) => ms), { y: 96, height: 96, look: pick }), dates: [LZ.dates.shortDate(weeks[0].start), LZ.dates.shortDate(LZ.now)] };
   }
   renderVals() {
     const { view = 'bars', frame = 'week' } = this.props;
@@ -115,7 +114,7 @@ class Component extends DCLogic {
       else node.setAttribute('d', d);
       return node;
     }));
-    return { all, week, both: view === 'bars' || view === 'calendar', countsFirst: view === 'calendar', countsLast: view === 'bars', under: view === 'zoom',
+    return { all, week, both: view === 'bars' || view === 'calendar', countsFirst: view === 'calendar' || view === 'bars', under: view === 'zoom',
       one: view === 'zoom' ? { name: 'This week', ...week } : view === 'switch' ? { name: null, ...words(total) } : null, dates: dates ?? null,
       area: { width: `${WIDTH}px`, height: `${Math.ceil(height)}px` }, draw, spoken: `This week ${week.time} and ${week.count} ${week.unit}. All time ${all.time} and ${all.count} ${all.unit}.` };
   }

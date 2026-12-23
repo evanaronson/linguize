@@ -33,17 +33,18 @@ body{margin:0}
   <button class="feature__open" aria-label="{{spoken}}" disabled="{{still}}" onClick="{{open}}"><sc-if value="{{arrow}}" hint-placeholder-val="{{ true }}"><span class="chevron" aria-hidden="true"></span></sc-if></button>
   <sc-if value="{{stats}}" hint-placeholder-val="{{ true }}"><dc-import name="Stats" stats="{{stats}}" hint-size="288px,52px"></dc-import></sc-if>
   <sc-if value="{{words}}" hint-placeholder-val="{{ false }}"><div class="feature__more"><dc-import name="WordLines" languages="{{words}}" hint-size="288px,130px"></dc-import></div></sc-if>
-  <sc-if value="{{days}}" hint-placeholder-val="{{ false }}"><div class="feature__more"><dc-import name="TimeDays" hint-size="288px,136px"></dc-import></div></sc-if>
+  <sc-if value="{{days}}" hint-placeholder-val="{{ false }}"><div class="feature__more"><dc-import name="TimeDays" language="{{of}}" hint-size="288px,136px"></dc-import></div></sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"title":{"editor":"text","default":"Time per day"},"stats":{"editor":null},"words":{"editor":null},"days":{"editor":"boolean","default":false},"onOpen":{"editor":null},"$preview":{"width":328,"height":300}}'>
-// A number and its picture in one card, under its header: words (languages, as WordLines) or days (TimeDays). onOpen: the
+<script type="text/x-dc" data-dc-script data-props='{"title":{"editor":"text","default":"Time per day"},"stats":{"editor":null},"words":{"editor":null},"days":{"editor":"boolean","default":false},"of":{"editor":"text","default":""},"onOpen":{"editor":null},"$preview":{"width":328,"height":300}}'>
+// A number and its picture in one card, under its header: words (languages, as WordLines) or days (TimeDays, of one language
+// or of every one). Progress has the same ones for all languages and for one. onOpen: the
 // whole card opens its page, with an arrow at the top.
 class Component extends DCLogic {
   renderVals() {
-    const { title = 'Time per day', stats, words, days, onOpen } = this.props;
+    const { title = 'Time per day', stats, words, days, of = '', onOpen } = this.props;
     const list = (stats ?? []).filter(Boolean);
-    return { title, stats: list.length ? list : null, words: words || null, days: String(days) === 'true',
+    return { title, stats: list.length ? list : null, words: words || null, days: String(days) === 'true', of,
       spoken: [title, ...list.map(({ value, label }) => `${label}, ${value}`)].join('. '), open: onOpen || null, arrow: Boolean(onOpen), still: !onOpen };
   }
 }

@@ -157,7 +157,7 @@ class Component extends DCLogic {
       start: this.start, actions: [{ name: 'Decks', act: open({ dialog: 'decks' }) }, ...(words.morphology ? [{ name: 'Count by', act: open({ dialog: 'count' }) }] : []),
         { name: 'Export CSV', act: open({ sharing: `linguize-words-${language}-2026-11-17.csv` }) }],
       unwritten: total ? null : `No ${LZ.words.languageLabel(language)} words yet`, total: total ? [{ value: String(total), label: 'Total unique words' }, { value: String(words.fresh ?? 0), label: 'New words this month' }] : null,
-      lines: [{ series: 'series-measured', name: 'All your words', filled: true, points: shown.growth.map(({ day, words: count }) => ({ day, count })) }, ...(view.more && topName ? [{ series: 'series-review', name: topName, points: shown.growth.map(({ day, top }) => ({ day, count: top })) }] : [])],
+      lines: [{ series: LZ.after.series(language), name: 'All your words', filled: true, points: shown.growth.map(({ day, words: count }) => ({ day, count })) }, ...(view.more && topName ? [{ series: LZ.after.series(language) === 'series-review' ? 'series-measured' : 'series-review', name: topName, points: shown.growth.map(({ day, top }) => ({ day, count: top })) }] : [])],
       from: shown.growth[0] && LZ.dates.shortDate(shown.growth[0].day), to: LZ.dates.shortDate(LZ.now),
       more: view.more, toggleMore: () => this.set({ more: !view.more, page: view.page }),
       stats: [{ stats: [stat(words.total, 'Words written'), stat(words.month, 'Written this month'), ...(words.morphology ? LEVELS.filter(([id]) => id !== level).map(([id, name]) => stat(words.distinct[id], id === 'x' ? 'Words, forms counted once' : name)) : []), cover?.bySpelling && stat(cover.bySpelling, 'Matched by spelling')] }],

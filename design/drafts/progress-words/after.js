@@ -120,6 +120,11 @@
       const [mine, found] = [LZ.store.get('languages', LZ.data.languages), LZ.messages.found()];
       return [...mine.filter((code) => found.includes(code)), ...found.filter((code) => !mine.includes(code)).sort()];
     },
+    /** The colour of a language's line, the same on every page: by its place among the languages in use. */
+    series(language) {
+      const all = ['series-measured', 'series-review', 'series-estimated', 'series-none'];
+      return all[Math.max(0, LZ.after.languages().indexOf(language)) % all.length];
+    },
     /** Rounds 4 and 5: words, fixes per 100 words and time this week. */
     topBefore(language) {
       const time = LZ.after.practice(language);

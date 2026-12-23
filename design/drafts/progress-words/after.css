@@ -28,6 +28,10 @@
 /* Whose numbers these are, with the way back to every language, and the small cards that go the other way. */
 .scope { width: 100%; min-height: 48px; margin: -8px 0 4px; display: flex; align-items: center; gap: 12px; }
 .scope .button { margin-inline-end: -12px; }
+/* Everything about one scope in one card: its top stats, its chart and the pages behind them. */
+.scope-card { padding: 16px 20px 4px; }
+.scope-card__chart { padding: 24px 0 12px; }
+.scope-card__pages { width: 100%; padding-top: 16px; }
 .language-cards { width: 100%; display: flex; flex-direction: column; gap: 8px; }
 .language-card { width: 100%; display: flex; flex-direction: column; gap: 12px; }
 .language-card__name { display: flex; align-items: center; gap: 12px; }

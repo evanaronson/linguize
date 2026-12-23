@@ -86,7 +86,7 @@ class Component extends DCLogic {
     super(props);
     this.state = { showing: props.state ?? 'page' };
   }
-  get language() { return this.props.language || LZ.patterns.language() || LZ.messages.found()[0]; }
+  get language() { return this.props.language || LZ.nav.block || LZ.messages.found()[0]; }
   componentDidMount() {
     this.off = LZ.watch(this);
     const { showing } = this.state;

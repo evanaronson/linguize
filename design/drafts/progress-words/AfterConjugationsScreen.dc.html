@@ -84,7 +84,7 @@ body{margin:0}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["","menu","how"],"default":""},"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["page","loading","failed","failed-kept","empty"],"default":"page"},"language":{"editor":"text","default":""},"$preview":{"width":360,"height":2614}}'>
 // The new Your conjugations: how many forms have been used and how that grew, then which tenses and persons the writer has used, of the ones
-// the language has. The language is the one the selector shows; with Auto-detect, the one written most.
+// the language has. The language is the one it was opened from, whatever the other tabs are on.
 // state: 'loading', 'failed' (nothing to show), 'failed-kept' (the last results stay) or 'empty'. language: a board's own.
 class Component extends DCLogic {
   constructor(props) {
@@ -109,7 +109,7 @@ class Component extends DCLogic {
   renderVals() {
     const { showing } = this.state;
     const conjugations = LZ.conjugations;
-    const language = this.props.language || conjugations.language();
+    const language = this.props.language || LZ.nav.block || LZ.messages.found()[0];
     const name = LZ.language(language).english;
     const covered = conjugations.covers(language);
     const report = conjugations.report(language);

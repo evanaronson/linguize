@@ -106,7 +106,7 @@ class Component extends DCLogic {
   }
   get language() {
     const { language, route = '' } = this.props;
-    return language || (route.startsWith('scoped:') ? route.split(':')[1] : LZ.store.get('language', null)) || LZ.messages.found()[0] || 'ca';
+    return language || (route.startsWith('scoped:') ? route.split(':')[1] : null) || LZ.messages.found()[0] || 'ca';
   }
   componentDidMount() { this.off = LZ.watch(this); if (this.props.more === true || this.props.more === 'true') this.set({ more: true }); }
   componentWillUnmount() { this.off(); clearTimeout(this.toasting); }

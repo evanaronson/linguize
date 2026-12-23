@@ -82,7 +82,7 @@ class Component extends DCLogic {
     const { showing } = this.state;
     const { patterns: kit } = LZ;
     const kind = (this.props.route || 'pattern:accents').split(':').at(-1);
-    const language = this.props.language || kit.language() || LZ.messages.found()[0];
+    const language = this.props.language || LZ.nav.block || LZ.messages.found()[0];
     const page = showing !== 'loading' && showing !== 'failed';
     const report = kit.report(language);
     const other = kind === 'other';

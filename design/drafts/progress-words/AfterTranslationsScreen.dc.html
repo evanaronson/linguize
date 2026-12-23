@@ -52,7 +52,7 @@ class Component extends DCLogic {
   componentWillUnmount() { this.off(); }
   renderVals() {
     const { state = 'measured', route = '', language: shown } = this.props;
-    const language = shown || (route.startsWith('scoped:') ? route.split(':')[1] : LZ.store.get('language', null)) || LZ.messages.found()[0];
+    const language = shown || (route.startsWith('scoped:') ? route.split(':')[1] : null) || LZ.messages.found()[0];
     const samples = { 'nothing yet': Array(8).fill([0, 0]), few: [[2, 1], [0, 0], [1, 0], [0, 0], [2, 1], [0, 0], [1, 0], [0, 0]],
       up: [[7, 2], [8, 2], [6, 1], [7, 2], [8, 3], [7, 3], [6, 3], [5, 3]], same: [[7, 3], [8, 3], [6, 2], [7, 3], [8, 3], [7, 3], [6, 2], [5, 2]] };
     const report = LZ.reliance.report(language, samples[state] && LZ.reliance.reads({ [language ?? 'ca']: samples[state] }));

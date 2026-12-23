@@ -70,6 +70,12 @@
       return [{ value: duration(whole(week)), label: 'Time this week' }, { value: String(week.messages), label: `${messages(week.messages)} this week` },
         { value: duration(whole(all)), label: 'Time in all' }, { value: String(all.messages), label: `${messages(all.messages)} in all` }];
     },
+    /** The top stats: of every language together (null), or of one. A language's are the same on its card and on its own page. */
+    top(language) {
+      const time = LZ.after.practice(language);
+      if (!language) return time;
+      return [...LZ.after.wordFields(language), LZ.after.fixFields(language)[0], time[0]];
+    },
     /** The words used in a language, by day, as one line for NumberChart. */
     line(language, series = 'series-measured', name = null) {
       return { series, name, points: LZ.words.shown({ language, level: 'x' }).growth.map(({ day, words }) => ({ day, count: words })) };

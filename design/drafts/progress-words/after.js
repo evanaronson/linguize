@@ -127,6 +127,12 @@
     },
     /** The class that gives a page's charts its language's colour, where they are drawn in the first one. */
     tone: (language) => `tone-${LZ.after.series(language).slice(7)}`,
+    /** The name of a verb form, with its whole pronoun: vos. is short for vosotros in the table, but vos is another word. */
+    formTitle(cell, language) {
+      const kit = LZ.conjugations;
+      const [tense, person] = cell.split(':');
+      return person ? `${kit.tense(tense, language)}, ${kit.pronouns(person, language).split(/[,/ ]/)[0]}` : kit.title(cell, language);
+    },
     /** The words the writer has used, one row for each the total counts. A deck's rows don't add up to it: two of its words
         can match one of the writer's, and one of its words two. */
     usedRows({ words, cover, level }) {

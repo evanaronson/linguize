@@ -102,3 +102,6 @@
 .time-tones .series-measured { --series: var(--on-surface-variant); }
 .time-tones .series-estimated { --series: color-mix(in srgb, var(--on-surface-variant) 30%, transparent); }
 .time-tones .series-review { --series: color-mix(in srgb, var(--on-surface-variant) 62%, transparent); }
+/* A row of text that opens something, with its arrow at the end like every other. */
+.opens-row { position: relative; padding-inline-end: 28px; text-align: start; }
+.opens-row > .chevron { position: absolute; top: 50%; right: 0; transform: translateY(-50%); }

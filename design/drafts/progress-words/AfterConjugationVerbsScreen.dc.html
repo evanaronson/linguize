@@ -30,7 +30,7 @@ body{margin:0}
 </style>
 </helmet>
 <div class="phone" data-theme="{{theme}}">
-  <dc-import name="AppBar" title="{{title}}" hint-size="360px,64px"></dc-import>
+  <dc-import name="AppBar" title="{{title}}" subtitle="{{languageName}}" hint-size="360px,64px"></dc-import>
   <div class="scroll scroll--list">
     <div class="screen-column">
       <sc-if value="{{failure}}" hint-placeholder-val="{{ false }}"><p class="card-note t-body-medium">{{failure}}</p><button class="button button--text" data-str="lab_evidence_retry" onClick="{{retry}}">Try again</button></sc-if>
@@ -98,17 +98,19 @@ class Component extends DCLogic {
     const all = conjugations.verbs(report, cell);
     const verbs = conjugations.arrange(all, sort, query, language);
     const label = (token) => LZ.s(`lab_conjugations_page_sort_${token}`);
+    // The number is what the list is in order of.
+    const byForms = !cell && sort === 'forms';
     const page = showing === 'page';
     return {
-      theme: LZ.theme(this), title: cell ? LZ.s('lab_conjugations_page_cell_verbs_title', conjugations.title(cell, language)) : LZ.s('lab_conjugations_verbs'),
+      theme: LZ.theme(this), title: cell ? LZ.s('lab_conjugations_page_cell_verbs_title', LZ.after.formTitle(cell, language)) : LZ.s('lab_conjugations_verbs'), languageName: LZ.language(language).english,
       page, failure: showing === 'failed' ? LZ.s('lab_evidence_load_failed') : null, retry: () => this.retry(), loading: showing === 'loading',
       count: LZ.plural('lab_conjugations_verb_count', all.length), searchLabel: LZ.s('lab_conjugations_page_search'),
       query, search: (event) => this.setState({ query: event.target.value }),
       sortName: `${LZ.s('lab_conjugations_page_sort')}: ${label(sort)}`,
       menuOpen: menu, toggleMenu: () => this.setState({ menu: !menu }),
       sorts: conjugations.sorts(cell).map((token) => ({ name: label(token), selected: token === sort, pick: () => this.setState({ sort: token, menu: false }) })),
-      noMatch: verbs.length === 0, column: cell ? 'Times used' : 'Forms',
-      verbs: verbs.map((verb, at) => ({ lemma: verb.lemma, divided: at > 0, tenses: cell ? null : LZ.after.tenses(verb, language), number: cell ? conjugations.number(verb.weight) : String(verb.cells),
+      noMatch: verbs.length === 0, column: byForms ? 'Forms' : 'Times used',
+      verbs: verbs.map((verb, at) => ({ lemma: verb.lemma, divided: at > 0, tenses: cell ? null : LZ.after.tenses(verb, language), number: byForms ? String(verb.cells) : conjugations.number(verb.weight),
         open: () => conjugations.openVerb(verb.lemma, language) })),
     };
   }

@@ -66,7 +66,7 @@ body{margin:0}
           </div>
         </div>
         <p class="card-note t-body-medium" data-str="lab_conjugations_grid_note">Empty cells are forms you haven't used yet. Tap a cell to see your sentences.</p>
-        <h2 class="section-header t-label-large"><span data-str="lab_conjugations_verbs">Verbs you use</span><span class="column-name">Forms</span></h2>
+        <h2 class="section-header t-label-large"><span data-str="lab_conjugations_verbs">Verbs you use</span><span class="column-name">Times used</span></h2>
         <div class="section-card"><sc-for list="{{verbs}}" as="verb" hint-placeholder-count="5"><dc-import name="NumberRow" key="{{verb.lemma}}" title="{{verb.lemma}}" about="{{verb.tenses}}" value="{{verb.forms}}" divided="{{verb.divided}}" on-open="{{verb.open}}" hint-size="288px,68px"></dc-import></sc-for></div>
         <dc-import name="ShowAll" count="{{showAll}}" what="verbs" on-open="{{openAll}}" hint-size="328px,52px"></dc-import>
         <sc-if value="{{verbsNote}}" hint-placeholder-val="{{ false }}"><p class="card-note t-body-medium" data-str="lab_conjugations_page_verbs_note">Tap a verb to see its counts and sentences in Words.</p></sc-if>
@@ -140,7 +140,7 @@ class Component extends DCLogic {
       })) : [],
       others: page ? conjugations.NON_FINITE.map((tense) => this.cell(tense, report,
         (uses) => LZ.s('lab_conjugations_page_other_cell', conjugations.tense(tense, language), uses))) : [],
-      verbs: verbs.slice(0, 5).map((verb, at) => ({ lemma: verb.lemma, divided: at > 0, forms: String(verb.cells), tenses: LZ.after.tenses(verb, language),
+      verbs: verbs.slice(0, 5).map((verb, at) => ({ lemma: verb.lemma, divided: at > 0, forms: conjugations.number(verb.weight), tenses: LZ.after.tenses(verb, language),
         open: () => conjugations.openVerb(verb.lemma, language) })),
       showAll: verbs.length > 5 ? verbs.length : 0, verbsNote: verbs.length <= 5,
       openAll: () => LZ.nav.open(`conjugation_verbs:${language}:`),

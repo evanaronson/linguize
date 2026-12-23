@@ -81,7 +81,7 @@
   "generated/motion.js": "ae7141082e0634f33cc94a6035052111b3b9a90b0989dcd60de094350d9d76ed",
   "generated/languages.js": "d008f0b1438d9c80a2d514291556b75f70ec06ab8b3287e2566b5848834fa128",
   "generated/strings.js": "5ab4248bae83ceaa5266311c97a9eb8ccda0612b75651defe566d51675d4c596",
-  "after.css": "c11dbce22f5042089dc6806d27c015340a0dee7c93902c17126daa5a3eb9435a",
+  "after.css": "22cecd7f44f4d6540d98c58a55bca9c9bead26aab9faa6c2cbe3255dbd6bc405",
   "progress.css": "424adab9971758bb87a36968089ba99ef7f45f9e63f2be7bf24e9bd0e545ca4e",
   "kit.css": "154f1ff0550a7ca1d32d0299f97986a536ec2e42cd88858a38a2eae1ad731038",
   "generated/icons.css": "ff537fb80e63304983fc2d9535f0ccfd8705829feca9e4a5c2af1d5227edfca4",
@@ -108,7 +108,7 @@
   "AfterWordsScreen.dc.html": "4eba4803c161216ba1f619a9efd53c759f9749f19eab14737444ee5e222504eb",
   "ShowAll.dc.html": "500a7def04cebfcebf0a7e1d9251d54f43fa88637818224b5dae99665bc49cb9",
   "MoreStats.dc.html": "80d9696806ce82b6ad9621aed5652daeb67241b91a52ba9d14d05f6c615237b0",
-  "NumberChart.dc.html": "463f42cf2e7a87729f610e7e87eb1863356f45988038f96d3ec12bc4f183c24b",
+  "NumberChart.dc.html": "c5873a1503ffd4b3bc67b4ad8af99b4feb9f558328958caaef6bc9b4bfee8449",
   "StatsBar.dc.html": "e733d33c77b4993ee7bf250b1293521c2ebea77fbc268752446c579b72d0c035",
   "HowItsCounted.dc.html": "3b0329c03f9d15d1c2df0645172e4fd52215fe1b8932ee038caf77c9b4699be6",
   "AfterWordsMenu.dc.html": "effa1ade928801c781a81fb42fba9e73f4a7adca400b6907e125decf8811c4a1",
@@ -140,7 +140,7 @@
   "WordsStorageNotice.dc.html": "969cd80440090d1e2b617551e6b392e586b0ef15fef50e742c99fd272b92b1d5",
   "ProgressEvidenceFailure.dc.html": "c6a0a63247bd597c2223881f7df2887fb32072733e7556424d230e1f220a2a98",
   "AfterProgressEmpty.dc.html": "73f44db9b10410b81e86b03003952e04874e96bc95fa608eebccc5683b8dc764",
-  "AfterProgressScreen.dc.html": "fdcafadee9462b23bfc4f45e644de2c0cd76900c9463be15e608e19beb8d527e",
+  "AfterProgressScreen.dc.html": "2d776f95c246d4f31e149ecc48d5a32f4839ed135b8aad70c9530e19dd7103d6",
   "ProgressEmpty.dc.html": "75f01ebe083341426a9e30deaad3e41eb6e186c129fb9aba0c0d1258f952da20",
   "ProgressScreen.dc.html": "3399b4f42ad157b89590c45440ee0fa68c2afaaad3eeb7e9af6bbc09bd1b0aa5",
   "AfterProgressSpanish.dc.html": "2d2b2b30ae89234504cd6748f4c76e08b9cbf87e216af34b953e5eaab530e731",
@@ -197,10 +197,10 @@
   "ChatListScreen.dc.html": "ee33779c353f05658315ded1d6dab9a771e2f859fe78a49978ba906344af57d9",
   "Main.dc.html": "33586dce1a8d1813e2b3370b73fc0937cb2d5a8e3a9fda5c0ffcb7732697bdab",
   "ds/linguize/tokens.json": "d9744ffe95b60e35af068da195833cff083014c32c50348162df840f9647deb0",
-  "canvas.json": "514dc92a4449aa2d6c41296c71719996a19da3eabab4c3cc96ae48d5c32c5674"
+  "canvas.json": "58f4e8445584006f7dd8eb29b31b5d49c213f7d8420207e3fb2c3145fa05fe2f"
  },
  "url": "https://claude.ai/artifact/9QfDJBiw2sKtuBrQjcBizn",
  "createdAt": "2026-12-23T13:22:41Z",
  "draft": "progress-words",
- "commit": "8d4b4b961c84a2dd142ff44b38a66e20f57ac7bd"
+ "commit": "56983216bb134224e167da26a34213def9e0ca48"
 }

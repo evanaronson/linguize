@@ -12,6 +12,7 @@ Start with the [project README](../README.md) for installation, local builds, an
 | [Chat cleanup review](chat-cleanup-review.md) | Full-path review, implemented reductions, and preserved save/navigation contracts |
 | [History today](history.md) | What is recorded, decision meanings, reuse, replay, storage, and evidence limits |
 | [Accessibility shortcut reliability](accessibility-spec.md) | Current lookup and replacement contracts, plus the handset evidence behind them |
+| [Information hierarchy](information-hierarchy/spec.md) | Everything you can see in the app and where it lives: every screen, part, text, button, message and state |
 | [Copy style](copy-style.md) | English wording for screens, toasts, platform labels, and screen readers |
 | [Localization](localization.md) | Android resource conventions and locale-aware display |
 | [Checker repair](checker-repair-plan.md) | Implemented edit construction, atomicity, rejection and input contracts |

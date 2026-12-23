@@ -6,6 +6,12 @@
   // Whole words, where today's list has room only for "prep" and "interj".
   const KINDS = { adj: 'adjective', adv: 'adverb', art: 'article', conj: 'conjunction', interj: 'interjection', num: 'number', prep: 'preposition', pron: 'pronoun', det: 'determiner' };
   const DAY = 86_400_000;
+  /** How long a word took, for messages with the time their writing took: half of all the words took this long or less. */
+  const middle = (records) => {
+    const sorted = records.map(({ writing, words }) => [writing / words, words]).sort((a, b) => a[0] - b[0]);
+    let left = sorted.reduce((sum, [, words]) => sum + words, 0) / 2;
+    return sorted.find(([, words]) => (left -= words) < 0)[0];
+  };
   const START = { filter: 'used', sort: null, query: '', level: 'x', deck: null, page: 0, more: false };
 
   const month = (at) => new Date(at).toLocaleDateString('en-US', { month: 'long' });
@@ -121,19 +127,24 @@
       if (!language) return time;
       return [...LZ.after.wordFields(language), LZ.after.fixFields(language)[0], time[0]];
     },
-    /** A language's top stats, on its card and on its own page: only numbers the app has today, and only ones that say
-        what the practice led to. New words, verb forms used, how much faster the writing is, and how many replies still
-        need their translation, lately against before. */
+    /** A language's top stats, on its card and on its own page. All four are of the last 4 weeks, so the period is named once,
+        above them: new words, verb forms used, how long a word takes to write, and how many replies needed their translation. */
     top(language) {
-      const [, fresh] = LZ.after.wordFields(language);
-      const forms = LZ.conjugations.covers(language) && LZ.conjugations.report(language);
-      const { change } = LZ.time.report(language).speed;
-      const since = change && LZ.dates.shortDate(LZ.now - change.weeksAgo * 7 * 86_400_000);
-      const speed = !change ? { value: 'Not yet', label: 'Writing speed' }
-        : change.direction === 'same' ? { value: 'Same', label: `Writing since ${since}` } : { value: `${change.percent}% ${change.direction}`, label: `Writing since ${since}` };
-      const reliance = LZ.reliance.report(language);
-      const replies = reliance.trend ? { value: `${reliance.trend.now}%`, label: `Translated, was ${reliance.trend.before}%` } : LZ.after.replyFields(reliance)[0];
-      return [{ value: `+${fresh.value}`, label: 'Words this month' }, forms && { value: LZ.s('lab_ia_progress_stat_of', forms.used, forms.of), label: 'Verb forms used' }, speed, replies].filter(Boolean);
+      const from = LZ.now - 28 * DAY;
+      const lately = ({ at }) => at > from && at <= LZ.now;
+      const { points } = LZ.after.line(language);
+      const words = (points.at(-1)?.count ?? 0) - (points.findLast(({ day }) => day <= from)?.count ?? 0);
+      const forms = new Set(LZ.writing.all().filter((check) => check.language === language && lately(check))
+        .flatMap(({ units }) => units.filter((unit) => !unit.corrected).flatMap(({ readings }) => readings.map(({ cell }) => cell))).filter((cell) => cell.includes(':')));
+      const timed = LZ.time.records().filter((record) => record.language === language && lately(record) && record.writing !== null && record.words >= 3);
+      const enough = timed.length >= 5 && timed.reduce((sum, record) => sum + record.words, 0) >= 30;
+      const replies = LZ.reliance.reads().filter((read) => read.language === language && lately(read));
+      return [
+        { value: String(words), label: 'New words' },
+        LZ.conjugations.covers(language) && { value: String(forms.size), label: 'Verb forms used' },
+        { value: enough ? LZ.time.perWord(middle(timed)) : 'Not yet', label: 'To write a word' },
+        { value: replies.length >= 10 ? `${Math.round((replies.filter((read) => read.needed).length * 100) / replies.length)}%` : 'Not yet', label: 'Replies translated' },
+      ].filter(Boolean);
     },
     /** The words used in a language, by day, as one line for NumberChart. */
     line(language, series = 'series-measured', name = null) {

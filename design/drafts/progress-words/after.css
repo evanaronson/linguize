@@ -39,6 +39,7 @@
 .part__title { width: 100%; min-height: 32px; margin-bottom: 4px; display: flex; align-items: center; }
 .part--under { padding-top: 12px; }
 .part b, .time-split b { font-weight: 500; }
+.scope-card__period { padding-top: 16px; }
 .part__count { margin-right: 12px; }
 /* Time spent in two frames (TimeFrames): this week picked out in colour, the rest quiet. */
 .frames { width: 100%; display: flex; flex-direction: column; }

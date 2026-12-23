@@ -39,20 +39,20 @@ body{margin:0}
     <sc-if value="{{written}}" hint-placeholder-val="{{ true }}">
       <div class="section-card scope-card">
         <div class="scope"><sc-if value="{{scope.code}}" hint-placeholder-val="{{ false }}"><dc-import name="LanguageIcon" code="{{scope.code}}" variety="{{scope.variety}}" hint-size="24px,24px"></dc-import></sc-if><span class="t-title-medium grow">{{scope.name}}</span><sc-if value="{{scope.out}}" hint-placeholder-val="{{ false }}"><button class="button button--text" onClick="{{scope.out}}">All languages</button></sc-if></div>
-        <sc-if value="{{top}}" hint-placeholder-val="{{ false }}"><dc-import name="Stats" stats="{{top}}" hint-size="288px,120px"></dc-import><div style="height: 16px"></div></sc-if>
+        <sc-if value="{{top}}" hint-placeholder-val="{{ false }}"><dc-import name="Stats" title="Last 4 weeks" stats="{{top}}" hint-size="288px,148px"></dc-import><div style="height: 16px"></div></sc-if>
         <sc-if value="{{frames}}" hint-placeholder-val="{{ true }}">
           <hr class="row-divider">
           <button class="part" onClick="{{openTime}}"><span class="part__title"><span class="t-title-small grow">{{timeTitle}}</span><span class="chevron" aria-hidden="true"></span></span><sc-if value="{{still}}" hint-placeholder-val="{{ true }}"><dc-import name="TimeFrames" view="{{view}}" hint-size="288px,220px"></dc-import></sc-if></button>
           <sc-if value="{{frames.list}}" hint-placeholder-val="{{ false }}"><div class="frame-switch" role="group" aria-label="Time shown"><sc-for list="{{frames.list}}" as="one" hint-placeholder-count="3"><button class="t-label-large" aria-pressed="{{one.on}}" onClick="{{one.pick}}">{{one.name}}</button></sc-for></div><div class="part part--under"><dc-import name="TimeFrames" view="switch" frame="{{frame}}" hint-size="288px,170px"></dc-import></div></sc-if>
         </sc-if>
         <hr class="row-divider">
-        <sc-if value="{{openWords}}" hint-placeholder-val="{{ false }}"><button class="part" onClick="{{openWords}}"><span class="part__title"><span class="t-title-small grow">{{wordsTitle}}</span><span class="t-title-medium part__count">{{wordsCount}}</span><span class="chevron" aria-hidden="true"></span></span><dc-import name="WordLines" languages="{{codes}}" hint-size="288px,130px"></dc-import></button></sc-if>
+        <sc-if value="{{openWords}}" hint-placeholder-val="{{ false }}"><p class="t-title-small scope-card__period">All time</p><button class="part" onClick="{{openWords}}"><span class="part__title"><span class="t-title-small grow">{{wordsTitle}}</span><span class="t-title-medium part__count">{{wordsCount}}</span><span class="chevron" aria-hidden="true"></span></span><dc-import name="WordLines" languages="{{codes}}" hint-size="288px,130px"></dc-import></button></sc-if>
         <sc-if value="{{wordsOnly}}" hint-placeholder-val="{{ true }}"><div class="part"><span class="part__title"><span class="t-title-small grow">{{wordsTitle}}</span></span><dc-import name="WordLines" languages="{{codes}}" hint-size="288px,130px"></dc-import></div></sc-if>
         <sc-for list="{{pages}}" as="page" hint-placeholder-count="2"><dc-import name="NumberRow" title="{{page.title}}" about="{{page.about}}" value="{{page.value}}" divided="true" on-open="{{page.open}}" hint-size="288px,68px"></dc-import></sc-for>
       </div>
 
       <sc-if value="{{languages}}" hint-placeholder-val="{{ true }}">
-        <h2 class="section-header t-label-large"><span>By language</span></h2>
+        <h2 class="section-header t-label-large"><span>By language</span><span class="column-name">Last 4 weeks</span></h2>
         <div class="language-cards"><sc-for list="{{languages}}" as="of" hint-placeholder-count="2">
           <div class="section-card text-card"><button class="language-card" onClick="{{of.open}}"><span class="language-card__name"><dc-import name="LanguageIcon" code="{{of.code}}" variety="{{of.variety}}" hint-size="24px,24px"></dc-import><span class="t-title-medium grow">{{of.name}}</span><span class="chevron" aria-hidden="true"></span></span><dc-import name="Stats" stats="{{of.top}}" size="medium" hint-size="288px,108px"></dc-import></button></div>
         </sc-for></div>
@@ -87,9 +87,9 @@ class Component extends DCLogic {
     const [replies] = LZ.after.replyFields(LZ.reliance.report(language));
     return [
       { title: 'Your patterns', about: 'Fixes that keep coming back', value: String(LZ.patterns.report(language).patterns.length), page: 'patterns' },
-      forms && { title: 'Your conjugations', about: 'Verbs used', value: String(forms.verbs.length), page: 'conjugations' },
-      { title: 'Translations', about: replies.value === 'Not yet' ? replies.label : `${replies.label}, all time`, value: replies.value, page: 'lab_translation_reliance' },
-      { title: 'Time spent', about: 'Time in all', value: LZ.after.practice(language)[2].value, page: 'lab_time_spent' },
+      forms && { title: 'Your conjugations', about: 'Verb forms used', value: LZ.s('lab_ia_progress_stat_of', forms.used, forms.of), page: 'conjugations' },
+      { title: 'Translations', about: replies.label, value: replies.value, page: 'lab_translation_reliance' },
+      { title: 'Time spent', about: 'Writing and reviewing', value: LZ.after.practice(language)[2].value, page: 'lab_time_spent' },
       { title: 'Phrasebook', about: 'Phrases saved', value: String(LZ.phrases.all().filter((phrase) => phrase.language === language).length), page: 'phrasebook' },
     ].filter(Boolean).map(({ page, ...row }) => ({ ...row, open: () => LZ.nav.open(`scoped:${language}:${page}`) }));
   }

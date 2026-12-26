@@ -335,7 +335,7 @@ Opens from: [2.1 Popup](#21-popup) and [2.8 Copied or shared text](#28-copied-or
   - `2.2.2.1.3` **Marked text** (text): your whole text with each rewording marked where it stands, as in [2.2.4 Marks in the text](#224-marks-in-the-text); fixes still on offer are already made in it, without marks, but fixes you skipped are not
   - `2.2.2.1.4` **Copy** (icon button "Copy with rewordings"): after the last word; copies the text with what you accepted and every rewording and fix left, skipped ones included; the card stays open
   - `2.2.2.1.5` **Open rewording** (card): under the text → [2.2.5 An open change](#225-an-open-change) · *one of the rewordings is open*
-  - `2.2.2.1.6` **Accept all** (button) "Accept all": grey; accepts every rewording left, skipped ones included, as one step · *the text can be changed*
+  - `2.2.2.1.6` **Accept all** (button) "Accept all": grey; accepts every rewording left, skipped ones included, as one step · *the text can be changed, and Type to accept is off*
   - `2.2.2.1.7` **Section done** (message) "{n} rewordings accepted": one grey line with a check mark in place of the section · *all rewordings accepted, fixes still left*
 
 #### 2.2.3 Fixes
@@ -346,7 +346,7 @@ Opens from: [2.1 Popup](#21-popup) and [2.8 Copied or shared text](#28-copied-or
   - `2.2.3.1.3` **Marked text** (text): your whole text with each fix marked where it stands, as in [2.2.4 Marks in the text](#224-marks-in-the-text); what you accepted is already in it
   - `2.2.3.1.4` **Copy** (icon button "Copy with fixes"): after the last word; copies the text with what you accepted and every fix left, skipped ones included; the card stays open
   - `2.2.3.1.5` **Open fix** (card): under the text → [2.2.5 An open change](#225-an-open-change) · *one of the fixes is open*
-  - `2.2.3.1.6` **Accept all** (button) "Accept all": grey; accepts every fix left, skipped ones included, as one step · *the text can be changed*
+  - `2.2.3.1.6` **Accept all** (button) "Accept all": grey; accepts every fix left, skipped ones included, as one step · *the text can be changed, and Type to accept is off*
   - `2.2.3.1.7` **Section done** (message): one grey line with a check mark in place of the section · *all fixes accepted or covered, rewordings still left*
     - `2.2.3.1.7.1` **All accepted** (text) "{n} fixes accepted"
     - `2.2.3.1.7.2` **All covered** (text) "{n} fixes covered by rewordings": accepted rewordings already include them
@@ -465,7 +465,6 @@ Opens from: [2.2.5 An open change](#225-an-open-change), once "Type to accept" i
   - `2.3.1.1.2` **Keyboard** (field): no autocorrect and no automatic capitals; in the check's language when one was chosen
 - `2.3.1.2` **Star** (icon button "Save {phrase} in Phrasebook"): after the field, as in [2.2.5 An open change](#225-an-open-change)
 - `2.3.1.3` **Skip** (button) "Skip": after the star, as in [2.2.5 An open change](#225-an-open-change)
-- `2.3.1.4` **Accept all** (button) "Accept all": still under the text; needs no typing
 
 #### 2.3.2 While you type
 

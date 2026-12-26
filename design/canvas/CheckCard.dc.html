@@ -258,7 +258,7 @@ class Component extends DCLogic {
           return {
             divided, text, count: LZ.plural(isFix ? 'fix_count' : 'rewording_count', count), countLook: `t-label-large ${isFix ? 'proof' : 'muted'}`,
             copyLabel: S(isFix ? 'copy_with_fixes' : 'copy_with_rewordings'), copy: () => LZ.card.copy(revision.preview(kind).text),
-            acceptAll: canApply ? () => this.review((it) => it.acceptAll(kind)) : null, readOnly: !canApply,
+            acceptAll: canApply && !(props.typeToAccept ?? LZ.card.settings().typeToAccept) ? () => this.review((it) => it.acceptAll(kind)) : null, readOnly: !canApply,
             changes: remaining.filter((edit) => ranges[edit.id]).map((edit) => ({ ...edit, range: ranges[edit.id], readings: linked(edit).filter((it) => !answerTo(it)), answers: linked(edit).map(answerTo).filter(Boolean) })),
           };
         });

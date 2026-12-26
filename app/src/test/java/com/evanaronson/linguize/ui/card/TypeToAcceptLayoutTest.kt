@@ -206,10 +206,10 @@ class TypeToAcceptLayoutTest {
         assertTrue("The field is in view: $field in $viewport", field.top >= viewport.top && field.bottom <= viewport.bottom)
         assertTrue("The change line is shown", hasText(activity.getString(R.string.change_replacement, "amb", "amb la")))
 
-        // Nothing is taken off the card: the rest sits below the field, where scrolling reaches it.
+        // The explanation keeps everything: the rest sits below the field, where scrolling reaches it.
         val meters = nodes().first { it.config.getOrNull(SemanticsProperties.ContentDescription)?.any { d -> "Impact" in d } == true }
         assertTrue("Impact and Confidence stay, below the field", unclipped(meters).top >= field.bottom)
-        assertTrue("Accept all stays", hasText(activity.getString(R.string.accept_all)))
+        assertFalse("Accept all would skip the typing", hasText(activity.getString(R.string.accept_all)))
         // The narrowed text is still the whole text for screen readers.
         assertTrue(textNode().config.getOrNull(SemanticsProperties.Text)?.any { it.text.startsWith("Frase numero 1 ") } == true)
     }

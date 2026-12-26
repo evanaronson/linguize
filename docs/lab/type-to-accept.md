@@ -44,7 +44,7 @@ came up over much of the card before they had seen the result. Now:
 - **The keyboard opens when the writer reaches for it**: a tap on the field, or a tap on
   another change in the text (which opens that change with its field focused).
 - **Once the writer has engaged** (typed in a field, tapped one, tapped a change, or accepted
-  a change, including with Accept all or the screen reader's action), every later change's
+  a change with the screen reader's action), every later change's
   field takes focus by itself, as before, so they can fly through. Within the same
   explanation the field keeps focus between changes; in a new passage the new field takes it.
 - **Skip is not engaging.** Skipping before engaging moves on with nothing focused.
@@ -133,7 +133,7 @@ and the space comes from what can give it up.
   has opened, and again whenever the keyboard settles at a new height. While typing, the
   explanation's own scroll into view (which brought the whole panel up and pushed the text
   away) stands back.
-- **Nothing is removed.** Impact and Confidence, Teach me, Accept all and Meaning stay on
+- **Nothing is removed.** Impact and Confidence, Teach me and Meaning stay on
   the card, below the field, where scrolling reaches them.
 - **Chat.** The review normally takes at most 62% of the height above the keyboard, so the
   conversation stays in view. While typing it takes all of it: the conversation yields its
@@ -175,13 +175,16 @@ normal Accept button. An insertion is typed like any other change.
 
 **Long rewordings are typed in full.** A rewording can be a whole clause. The field wraps,
 so the writer sees everything they typed, and typed line breaks are dropped. Typing a long
-rewording is the point of the setting; Skip and Accept all are there when it isn't worth it.
+rewording is the point of the setting; Skip is there when it isn't worth it.
 
-**What still accepts without typing.** Accept all, under each section, and the screen-reader
-action on the text that accepts a change ("Accept amigo to amigos") stay as they are.
-Accept all is a deliberate choice to take a whole section at once, and the screen-reader
-action is how the card is used without seeing the field. The setting changes the one
-tap that happens on every change, not every way to accept.
+**No Accept all.** The sections have no Accept all while the setting is on: one tap would take
+every change without typing any, which is what the setting is there to stop (the owner: "accept
+all is like cheating because you don't have to type the right thing"). Each change is typed or
+skipped. With the setting off, Accept all is there as before.
+
+**What still accepts without typing.** The screen-reader action on the text that accepts a
+change ("Accept amigo to amigos") stays, because it is how the card is used without seeing the
+field. The copy buttons still copy the text with every fix in it.
 
 **Where the switch lives.** Settings › Checking, under What to suggest: both say how checks
 behave on the card. Not App, which is about the app's shell (Start on).

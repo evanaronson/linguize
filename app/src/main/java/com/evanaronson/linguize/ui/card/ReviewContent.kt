@@ -182,9 +182,12 @@ private fun EditSection(kind: EditKind, result: CheckResult.Reviewed, settled: L
         edge = Linguize.colors.proof,
         selection = selection,
     )
-    Spacer(Modifier.height(10.dp))
-    if (review != null) {
-        LinguizeButton(stringResource(R.string.accept_all), { review.onAcceptAll(kind) }, ButtonKind.Tonal)
+    // Lab, Type to accept: each change is typed or skipped, so nothing takes them all in one tap.
+    if (selection?.typeToAccept != true) {
+        Spacer(Modifier.height(10.dp))
+        if (review != null) {
+            LinguizeButton(stringResource(R.string.accept_all), { review.onAcceptAll(kind) }, ButtonKind.Tonal)
+        }
     }
 }
 
